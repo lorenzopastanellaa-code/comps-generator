@@ -125,3 +125,38 @@ def test_rate_limit_message(monkeypatch):
     at = find_peers(at)
     assert not at.exception
     assert "rate-limiting" in at.error[0].value
+
+
+def test_daily_comps_section(monkeypatch, tmp_path):
+    from datetime import date
+
+    import comps.refresh as R
+
+    class Runner:
+        def __call__(self, ticker, out, wl):
+            if ticker == "BAD":
+                return False, "rate limited"
+            out.write_bytes(b"x")
+            return True, "ok"
+
+    R.refresh(R.Watchlist(("AAPL", "BAD")), tmp_path, date(2026, 12, 14), Runner(), lambda s: None)
+    monkeypatch.setattr(R, "SNAPSHOTS_DIR", tmp_path)
+    monkeypatch.setattr(pipeline, "default_services",
+                        lambda: pipeline.Services(FullStub(DATA), StubFx(), make_universe()))
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    at.run()
+    assert not at.exception
+    assert any(h.value == "Daily comps" for h in at.sidebar.header)
+    assert any("Latest refresh" in c.value for c in at.sidebar.caption)
+    labels = [b.proto.label for b in at.get("download_button")]
+    assert labels == ["AAPL"]
+    assert any("Not available today: BAD" in c.value for c in at.sidebar.caption)
+
+
+def test_daily_comps_section_before_first_refresh(monkeypatch, tmp_path):
+    import comps.refresh as R
+
+    monkeypatch.setattr(R, "SNAPSHOTS_DIR", tmp_path)
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    at.run()
+    assert any("No automated refresh has run yet" in c.value for c in at.sidebar.caption)

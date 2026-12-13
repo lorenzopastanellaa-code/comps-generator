@@ -358,3 +358,17 @@ fallback, and keeps the size band as a user setting. Seen in the five-region tes
 are within 0.25x–4x of Toyota, so retailers entered the list. The alternative (widen the size band
 before the classification) keeps peers in the industry but mixes very different sizes. It is a
 judgment call, so the tool surfaces it instead of deciding silently.
+
+## D-042 — Daily snapshots are full, independent re-runs   (Phase 7, 2026-12-13)
+**Decision:**
+- Each weekday the workflow re-runs the whole pipeline for each watchlist company (peer screening
+  included), with that day's prices and FX rates, and saves the workbook in a dated folder.
+- A failed ticker is retried once. If it still fails, the previous good file stays in `latest/`,
+  labelled stale with its date and the error, instead of disappearing.
+- Dated folders are kept for 30 days.
+
+**Why:** A snapshot should be the analysis you would have produced that day. Freezing the peer set
+would hide new listings, delistings and companies moving in or out of the size band. The trade-off:
+two snapshots differ through market moves *and* peer changes, so each file carries its own Peer
+Selection sheet for traceability. Showing yesterday's file clearly labelled beats showing nothing when
+Yahoo rate-limits one request. 30 days bounds the working tree; git history still keeps everything.

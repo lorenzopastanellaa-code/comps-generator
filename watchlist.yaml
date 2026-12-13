@@ -1,0 +1,15 @@
+# Companies refreshed automatically every weekday by .github/workflows/daily-refresh.yml
+# (18:30 UTC, after the European close). Edit freely: one Yahoo Finance ticker per line.
+#   US: AAPL   Milan: RACE.MI   Swiss: NESN.SW   Tokyo: 7203.T   London: SHEL.L   Paris: MC.PA
+tickers:
+  - RACE.MI
+  - AAPL
+  - NESN.SW
+  - MSFT
+  - 7203.T
+
+# Optional settings (defaults shown)
+peers: 10                  # peers per comps table
+currency: USD              # reporting currency of the Excel files
+keep_days: 30              # dated snapshot folders older than this are deleted
+retry_delay_seconds: 60    # wait before the single retry of a failed ticker

@@ -65,7 +65,7 @@ Saved output/RACE.MI_comps_2026-12-11.xlsx
 
 ## Methodology
 
-Every choice is logged with its reasoning in [DECISIONS.md](DECISIONS.md) (41 entries). The key ones:
+Every choice is logged with its reasoning in [DECISIONS.md](DECISIONS.md) (42 entries). The key ones:
 
 **Enterprise Value**, built from components, never the provider's EV:
 
@@ -94,6 +94,13 @@ EV = Market cap + Total debt (incl. lease liabilities) + Preferred equity + Mino
 - Outliers above a cap (e.g. EV/EBITDA > 100x) are shown with `*` and excluded from the statistics. The caps are editable in Excel.
 - Max / 75th percentile / Mean / Median / 25th percentile / Min, matching Excel `PERCENTILE.INC`.
 - **Implied valuation:** the peer 25th percentile, median and 75th percentile multiples × the target's metric → implied EV → less net debt and other claims → implied price per share in the trading currency.
+
+**Daily snapshots.** Each snapshot is a complete, independent comps run on that day:
+- that day's prices and FX rates, and the latest filings and consensus available;
+- peers re-screened from scratch.
+
+Comparing two snapshots therefore shows market moves *and* any change in the peer set. The Peer
+Selection sheet in each file records which peers were used and why.
 
 **Peer similarity score (0–100)**, shown for every candidate:
 
@@ -130,10 +137,11 @@ Missing data scores 0, so a company is never rewarded for gaps.
 multiple and statistic must equal the Python calculation (690 cells, tolerance 1e-9).
 
 **Automated tests**
-- 199 offline tests: synthetic data, no network, about 5 seconds. 88% coverage, 95% on the valuation maths.
+- 220 offline tests: synthetic data, no network, about 6 seconds. 88% coverage, 95% on the valuation maths.
 - They cover the EV bridge, NM and outlier rules, FX (including cross rates and minor units), LTM/NTM construction, peer scoring, the Excel formulas (recalculated and tied to Python, including "change an input → stats update"), the CLI, and the Streamlit app driven headlessly.
 - 8 live tests against Yahoo Finance, including the five-region run above.
 - CI runs the offline suite on Python 3.12 and 3.13 on every push.
+- The daily refresh is tested offline too: retry, carry-on after a failure, stale-file fallback, 30-day pruning and the workflow definition.
 
 ## Run it
 
@@ -170,6 +178,34 @@ python -m comps.output.excel RACE.MI --peers 7 --include RMS.PA MC.PA
 ```
 </details>
 
+## Automated daily refresh
+
+Every weekday at **18:30 UTC** (after the European close), a GitHub Actions workflow
+([`daily-refresh.yml`](.github/workflows/daily-refresh.yml)) rebuilds the comps for every company in
+[`watchlist.yaml`](watchlist.yaml) and commits the Excel files to the repo:
+
+```
+snapshots/
+├── 2026-12-14/            one folder per run day: RACE.MI_comps.xlsx, AAPL_comps.xlsx, … + manifest.json
+├── 2026-12-15/
+└── latest/                the most recent good file for each company + manifest.json
+```
+
+- **Watchlist:** edit `watchlist.yaml` to change the tickers. Peers, currency, retention and retry
+  delay are set there too.
+- **One ticker failing doesn't stop the run.** Each ticker runs `python cli.py TICKER --refresh` in its
+  own process.
+  - A failure (missing data, Yahoo rate limit) is logged and retried once after 60 seconds, then the
+    run moves on.
+  - If it still fails, `latest/` keeps the previous good file, marked as stale in the manifest.
+  - The job only fails if *no* ticker could be refreshed.
+- **Retention:** dated folders older than 30 days are deleted on each run, so the working tree stays
+  small. Git history keeps old versions; each file is about 25 KB.
+- **In the app:** the sidebar's *Daily comps* section shows the time of the latest refresh, with a
+  download button per company.
+- **Run it by hand:** on GitHub, open **Actions → daily-refresh → Run workflow**. Locally:
+  `python -m comps.refresh`.
+
 ## Architecture
 
 ```
@@ -183,9 +219,12 @@ comps/
 ├── calc/multiples.py   EV bridge, multiples, NM/outliers, statistics, implied valuation
 ├── output/excel.py     bank-formatted workbook with live formulas
 ├── ui/view.py          display tables shared by the app and the CLI
-└── pipeline.py         select → fetch → FX → comps (the single engine behind every front end)
+├── pipeline.py         select → fetch → FX → comps (the single engine behind every front end)
+└── refresh.py          daily watchlist refresh: retries, snapshots, latest/ copy, pruning
 app.py                  Streamlit UI
 cli.py                  command line
+watchlist.yaml          tickers refreshed every weekday
+snapshots/              daily Excel snapshots (written by GitHub Actions)
 tests/                  offline unit/integration tests + live tests
 ```
 

@@ -16,6 +16,7 @@ import pandas as pd
 import streamlit as st
 
 import comps.pipeline as pipeline
+import comps.refresh as refresh
 from comps.calc.multiples import CompsConfig
 from comps.output.excel import default_filename, workbook_bytes
 from comps.peers.select import select_peers
@@ -94,6 +95,34 @@ def _update_link(build: bool) -> None:
                                          ss.get("currency", "USD"), ss.get("include_leases", True), build))
 
 
+def render_daily_comps() -> None:
+    """Workbooks rebuilt every weekday by GitHub Actions (snapshots/latest/, see comps/refresh.py)."""
+    st.header("Daily comps")
+    manifest = refresh.load_latest(refresh.SNAPSHOTS_DIR)
+    if not manifest:
+        st.caption("No automated refresh has run yet.")
+        return
+    when = pd.Timestamp(manifest["refreshed_at"]).strftime("%d %b %Y, %H:%M UTC")
+    st.caption(f"Latest refresh: **{when}** · {manifest['peers']} peers · {manifest['currency']} · "
+               "rebuilt every weekday after the European close.")
+    failed = []
+    for ticker, info in manifest["tickers"].items():
+        if info.get("path") is None:
+            failed.append(ticker)
+            continue
+        stale = info["status"] != "ok"
+        label = f"{ticker}" + (f"  (from {info['as_of']})" if stale else "")
+        st.download_button(
+            label, data=info["path"].read_bytes(), key=f"daily_{ticker}",
+            file_name=f"{ticker}_comps_{info['as_of']}.xlsx", icon=":material/download:", width="stretch",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            help=(f"Today's refresh failed ({info['error']}); this is the last good file." if stale
+                  else f"Refreshed {info['as_of']}"),
+        )
+    if failed:
+        st.caption("Not available today: " + ", ".join(failed))
+
+
 link = parse_link(st.query_params.to_dict(), REGION_CHOICES, CURRENCIES)
 # A link is acted on only when the session opens; later the app itself keeps the URL in sync.
 open_from_link = bool(link["ticker"]) and "session_started" not in ss
@@ -120,6 +149,7 @@ with st.sidebar:
                                  help="Default (D-025). Untick to compare US GAAP and IFRS lessees on a "
                                       "pre-lease basis.")
     st.caption("Valuation settings apply when you press Build comps; no need to re-screen peers.")
+    render_daily_comps()
     with st.expander("About this tool"):
         st.markdown(
             "Trading comparables for any listed company worldwide.\n\n"
