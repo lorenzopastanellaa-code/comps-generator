@@ -4,7 +4,7 @@ Enter any listed ticker (AAPL, RACE.MI, NESN.SW, 7203.T, …). The tool finds co
 companies, pulls their financials, builds Enterprise Value step by step, computes trading multiples,
 and exports an Excel comps table in investment-banking format.
 
-> Status: **Phase 1** done: data layer (fetch, FX, cache). Peers, multiples and Excel come next.
+> Status: **Phase 2** done: data layer + peer selection. Multiples and Excel come next.
 
 ## Features (planned)
 - Global peer screening by industry/sector, size band and region, ranked by a transparent similarity score
@@ -25,6 +25,12 @@ pip install -r requirements.txt
 Check the normalized data for any tickers (values in native currency and USD):
 ```bash
 python -m comps.data.fetch AAPL RACE.MI 7203.T            # add --currency EUR, --refresh
+```
+Find and rank peers (shows the funnel and the score breakdown):
+```bash
+python -m comps.peers.select RACE.MI --top 15
+python -m comps.peers.select MSFT --band 0.1 10 --region "North America"
+python -m comps.peers.select RACE.MI --include RMS.PA CFR.SW --exclude F
 ```
 Coming in later phases:
 ```bash
@@ -47,8 +53,8 @@ comps-generator/
 │   ├── data/fetch.py        # fetch & normalize company data for one ticker
 │   ├── data/cache.py        # SQLite cache (24h for company data, permanent for past FX)
 │   ├── data/fx.py           # FX conversion to the reporting currency
-│   ├── peers/universe.py    # load & filter the global equity universe
-│   ├── peers/select.py      # score and rank peer candidates
+│   ├── peers/universe.py    # global universe: one primary listing per company, filters
+│   ├── peers/select.py      # funnel + transparent 0-100 similarity score
 │   ├── calc/multiples.py    # EV build-up, multiples, NM handling, summary stats
 │   └── output/excel.py      # bank-formatted Excel export
 ├── app.py                   # Streamlit UI
@@ -72,3 +78,8 @@ See [DECISIONS.md](DECISIONS.md).
 - **Basic shares**, not fully diluted (no option/RSU data for the treasury stock method).
 - **Reported, not adjusted** EBIT/EBITDA (one-offs not normalised).
 - **Captive finance debt** (e.g. Toyota Financial Services) is included in total debt and flagged.
+- **Peer classification is standardized** (GICS-style): it can't tell luxury from mass-market cars.
+  Use manual include/exclude for judgment calls.
+- **Multi-class share structures** can make provider market caps wrong (e.g. Lindt); flagged, not fixed.
+- **financedatabase is a static snapshot**: stale tickers and renamed companies are cleaned up by the
+  live market-data check, but recent IPOs may be missing.

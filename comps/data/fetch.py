@@ -14,6 +14,7 @@ Run ``python -m comps.data.fetch AAPL RACE.MI 7203.T`` to print a readable summa
 from __future__ import annotations
 
 import argparse
+import logging
 import math
 import numbers
 from dataclasses import dataclass, field
@@ -25,7 +26,7 @@ import pandas as pd
 
 from comps.data.cache import Cache, df_from_json, df_to_json
 from comps.data.fx import normalize_currency
-from comps.data.models import CompanyData
+from comps.data.models import CompanyData, ScreeningData
 
 
 class DataFetchError(Exception):
@@ -36,6 +37,8 @@ class DataProvider(Protocol):
     name: str
 
     def fetch(self, ticker: str, refresh: bool = False) -> CompanyData: ...
+
+    def screen(self, ticker: str, refresh: bool = False) -> ScreeningData | None: ...
 
 
 # ============================================================================================
@@ -80,6 +83,8 @@ class YFinanceProvider:
 
     def __init__(self, cache: Cache | None = None):
         self.cache = cache if cache is not None else Cache()
+        # yfinance logs raw HTTP 404s for stale tickers; we handle those ourselves (cached as "not found").
+        logging.getLogger("yfinance").setLevel(logging.CRITICAL)
 
     def get_raw(self, ticker: str, refresh: bool = False) -> RawCompanyData:
         ticker = ticker.strip().upper()
@@ -124,6 +129,31 @@ class YFinanceProvider:
 
     def fetch(self, ticker: str, refresh: bool = False) -> CompanyData:
         return normalize_yfinance(self.get_raw(ticker, refresh=refresh), source=self.name)
+
+    def get_info(self, ticker: str, refresh: bool = False) -> dict[str, Any] | None:
+        """Only the summary 'info' dict (1 HTTP call). Reuses a cached full download if present."""
+        ticker = ticker.strip().upper()
+        if not refresh:
+            full = self.cache.get(f"yf:raw:{ticker}")
+            if full is not None:
+                return full["info"]
+            hit = self.cache.get(f"yf:info:{ticker}")
+            if hit is not None:
+                return hit or None          # {} = cached "not found"
+        import yfinance as yf
+
+        try:
+            info = yf.Ticker(ticker).info or {}
+        except Exception:
+            return None                     # network / rate limit: not cached, retried next run
+        if _first(info, "currentPrice", "regularMarketPrice", "previousClose") is None:
+            info = {}
+        self.cache.set(f"yf:info:{ticker}", info)
+        return info or None
+
+    def screen(self, ticker: str, refresh: bool = False) -> ScreeningData | None:
+        info = self.get_info(ticker, refresh=refresh)
+        return screening_from_info(ticker, info, source=self.name) if info else None
 
 
 def fetch_company(ticker: str, provider: DataProvider | None = None, refresh: bool = False) -> CompanyData:
@@ -565,6 +595,49 @@ def normalize_yfinance(raw: RawCompanyData, source: str = "yfinance") -> Company
         fetched_at=raw.fetched_at,
         source=source,
         warnings=tuple(warnings),
+    )
+
+
+SHARE_CLASS_TOLERANCE = 0.25   # provider mcap vs price x shares: >25% gap suggests several share classes
+EXTREME_GROWTH = 1.0           # >100% YoY revenue growth
+
+
+def screening_from_info(ticker: str, info: dict[str, Any], source: str = "yfinance") -> ScreeningData:
+    """Screening ratios from Yahoo's summary fields.
+
+    Yahoo reports marketCap in the major currency unit even for pence-quoted shares, so only the
+    currency code is normalized (GBp -> GBP), not the amount. A 0.0 EBITDA margin with no EBITDA
+    (banks) means "not meaningful", not zero.
+    """
+    ccy = info.get("currency")
+    mcap = info.get("marketCap")
+    margin = info.get("ebitdaMargins")
+    if not _is_num(info.get("ebitda")) or not _is_num(margin):
+        margin = None
+    growth = info.get("revenueGrowth")
+    mcap = float(mcap) if _is_num(mcap) and mcap > 0 else None
+    growth = float(growth) if _is_num(growth) else None
+
+    flags = []
+    price = _first(info, "currentPrice", "regularMarketPrice", "previousClose")
+    shares = info.get("sharesOutstanding")
+    if mcap and _is_num(price) and _is_num(shares) and shares > 0 and ccy:
+        implied = float(price) * normalize_currency(ccy)[1] * float(shares)
+        ratio = mcap / implied
+        if abs(ratio - 1) > SHARE_CLASS_TOLERANCE:
+            flags.append(f"multi-class shares? provider market cap = {ratio:.1f}x price x shares")
+    if growth is not None and abs(growth) > EXTREME_GROWTH:
+        flags.append(f"extreme revenue growth {growth:+.0%} (IPO / M&A / base effect?)")
+
+    return ScreeningData(
+        ticker=ticker.strip().upper(),
+        name=_first(info, "longName", "shortName"),
+        currency=normalize_currency(ccy)[0] if ccy else None,
+        market_cap=mcap,
+        revenue_growth=growth,
+        ebitda_margin=float(margin) if margin is not None else None,
+        source=source,
+        flags=tuple(flags),
     )
 
 

@@ -163,3 +163,65 @@ Warnings attached to each company (shown in output): LTM fell back to annual, st
 missing items assumed zero, provider vs computed market cap mismatch, price/financial currency
 mismatch, and **debt > market cap** (typical of captive finance arms: Toyota's ¥43tn debt is mostly
 Toyota Financial Services. Banks normally strip that out of industrial comps).
+
+## D-018 — Universe = one primary listing per company   (Phase 2, 2026-12-13)
+**Decision:** From financedatabase (~97k listings) we keep ~42k companies: OTC and third-country
+venues dropped; per company we keep the home-market listing (else NYSE/Nasdaq, else other);
+duplicates collapsed by ISIN, then by normalized name + country (catches ADRs, which have their
+own ISIN). A second pass removes duplicates using the provider's current name (DAI.F "Daimler AG"
+is today's Mercedes-Benz, MBG.DE).
+**Why:** Ferrari has 8 listings and Toyota 17. Counting the same company twice would distort the
+peer mean and median. The home listing has the deepest liquidity and the reference price.
+**Interview line:** "A comps set is a set of companies, not tickers: I de-duplicate cross-listings and
+ADRs and always value off the primary listing."
+
+## D-019 — Classification: same industry first, widen only if needed   (Phase 2)
+**Decision:** GICS-style hierarchy from financedatabase. Start with the target's industry; if fewer
+than `min_peers` (default 10) pass the size band, widen to its industry group, then its sector.
+Never automatically beyond the sector.
+**Why:** Same industry = same business model, margins and risks, which is the point of comps. Widening
+is the standard banker fallback when the industry is thin, and the match level is shown and scored.
+**Limitation:** A standardized classification can't see business models. Ferrari is "Automobiles"
+(GM, Ford), but the market values it like a luxury brand (Hermès, Richemont). Fix = manual include.
+
+## D-020 — Size band on live market cap in USD (default 0.25x–4x)   (Phase 2)
+**Decision:** Candidate market cap / target market cap must be within the band, after converting
+both to USD at the same FX date. financedatabase size labels are used only as a cheap,
+deliberately loose pre-filter (2x slack) to limit provider calls.
+**Why:** Size drives diversification, liquidity, cost of capital and growth potential, so very
+different-sized companies trade on different multiples. 4x either way is a common rule of thumb.
+**Limitation:** For mega caps (Microsoft $3.3tn) the band leaves few companies: Oracle, SAP or Salesforce
+fall below 0.25x. Bankers relax size for the largest companies (`--band 0.1 10`).
+
+## D-021 — Transparent similarity score (0–100)   (Phase 2)
+**Decision:** industry match 40 (same industry) / 25 (industry group) / 10 (sector);
+size 20 × (1 − |ln(ratio)| / ln(band edge)); revenue growth 20 × (1 − |gap| / 20pp);
+EBITDA margin 20 × (1 − |gap| / 20pp). Missing metric = 0 points for that component. Weights and
+tolerances are configurable; every component is shown.
+**Why:** A banker picks peers on business mix first, then size, growth and profitability. A weighted
+score with visible components makes the ranking explainable ("BYD ranks above Toyota because it is
+closer in size"). Log scale for size because 2x bigger and 2x smaller should be equally far.
+Missing data earns nothing because we don't reward what we can't verify.
+**Interview line:** "The score is a starting point for judgment, not a substitute: industry carries 40%
+because business model matters most, and I can override any pick."
+
+## D-022 — Screening uses the provider's summary ratios   (Phase 2)
+**Decision:** For ranking we use one provider call per candidate: market cap, most recent quarter
+YoY revenue growth, LTM EBITDA margin. The full EV build-up (Phase 1 logic) runs only for the
+final peer set.
+**Why:** Screening hundreds of companies with 8 calls each would be slow and hit rate limits. This
+mirrors practice: a quick screen on a database, then a detailed spread of the chosen peers.
+**Limitation:** Quarterly growth is noisy (base effects, M&A). Provider EBITDA definitions differ from
+ours (Ferrari: 34% vs our 39%). Both are good enough to rank, not to value.
+
+## D-023 — Data-quality flags on candidates   (Phase 2)
+**Decision:** Flag (do not drop) candidates where (a) provider market cap differs from price × shares
+by more than 25% (multi-class shares: Lindt, BYD A/H, Hyundai preferred), and (b) revenue growth
+is above 100% (IPO, M&A or a base effect: Anthropic, Micron).
+**Why:** These are the cases where screening data is most likely wrong (Lindt's market cap is shown at
+~5x its true value), but some are legitimate, so the analyst decides.
+
+## D-024 — Manual overrides   (Phase 2)
+**Decision:** `include` adds any ticker regardless of filters (scored, marked manual, always kept);
+`exclude` removes a company (all its listings).
+**Why:** Peer selection is judgment. The model proposes and the banker decides.

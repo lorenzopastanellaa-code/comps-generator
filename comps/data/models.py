@@ -104,3 +104,21 @@ class CompanyData:
     source: str
     warnings: tuple[str, ...] = field(default_factory=tuple)
     fx: FxInfo | None = None            # set once converted to a reporting currency
+
+
+@dataclass(frozen=True)
+class ScreeningData:
+    """Light-weight data used only to screen and rank peer candidates (one provider call).
+
+    The final comps use the full CompanyData build-up; screening ratios come from the provider's
+    summary fields so that thousands of candidates can be checked cheaply.
+    """
+
+    ticker: str
+    name: str | None
+    currency: str | None                # currency of market_cap (ISO major unit)
+    market_cap: float | None            # full units, native currency
+    revenue_growth: float | None        # most recent quarter, year-on-year (0.10 = 10%)
+    ebitda_margin: float | None         # LTM EBITDA / LTM revenue
+    source: str
+    flags: tuple[str, ...] = ()         # data-quality notes shown next to the candidate
