@@ -162,6 +162,13 @@ def test_widens_to_industry_group_then_sector():
     assert c.loc["LUX1", "match"] == "Sector" and c.loc["LUX1", "pts_industry"] == 10
     assert "FOOD" not in c.index                       # other sector never included automatically
     assert len(c) == 7 and not any("Only" in w for w in sel.warnings)
+    assert any(w.startswith("Search widened to sector level: just 4 same-industry") for w in sel.warnings)
+
+
+def test_no_widening_warning_when_industry_suffices():
+    sel = run(config=PeerConfig(min_peers=3))
+    assert sel.levels_used == ["industry"]
+    assert not any("widened" in w for w in sel.warnings)
 
 
 def test_bucket_prefilter_avoids_screening_tiny_companies():

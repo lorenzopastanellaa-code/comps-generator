@@ -1,14 +1,14 @@
+# Runtime dependencies (this file is what Streamlit Community Cloud installs).
+# Ranges are tested with: pandas 3.1, numpy 2.5, pyarrow 26, yfinance 1.8, financedatabase 2.5,
+# openpyxl 3.1, streamlit 1.68 on Python 3.12–3.14.
+
 # Core data
-pandas>=2.2
+pandas>=2.2,<4
+numpy>=1.26,<3
 pyarrow>=15.0          # parquet cache
-yfinance>=0.2.40       # market + financial data (unofficial Yahoo Finance API)
-financedatabase>=2.2   # global equity universe with sector/industry/country
+yfinance>=1.0,<2       # market + financial data (unofficial Yahoo Finance API)
+financedatabase>=2.2,<3  # global equity universe with sector/industry/country
 
 # Output & UI
-openpyxl>=3.1
-streamlit>=1.35
-
-# Testing
-pytest>=8.0
-pytest-cov>=5.0
-formulas>=1.2         # pure-Python Excel engine: tests recalculate the exported workbook
+openpyxl>=3.1,<4
+streamlit>=1.50,<2

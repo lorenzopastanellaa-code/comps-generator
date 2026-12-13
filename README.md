@@ -1,118 +1,211 @@
 # Global Trading Comps Generator
 
-Enter any listed ticker (AAPL, RACE.MI, NESN.SW, 7203.T, …). The tool finds comparable public
-companies, pulls their financials, builds Enterprise Value step by step, computes trading multiples,
-and exports an Excel comps table in investment-banking format.
+[![tests](https://github.com/lorenzopastanellaa-code/comps-generator/actions/workflows/tests.yml/badge.svg)](https://github.com/lorenzopastanellaa-code/comps-generator/actions/workflows/tests.yml)
+![python](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14-blue)
 
-> Status: **Phase 5** done: data layer, peer selection, multiples, live-formula Excel export,
-> Streamlit web app and command line.
+Enter any listed ticker in the world (`AAPL`, `RACE.MI`, `NESN.SW`, `7203.T`). The tool finds comparable
+public companies, pulls their financials, builds Enterprise Value step by step, converts everything to
+one currency at one date, computes trading multiples and exports a **bank-formatted Excel comps table
+with live formulas**.
 
-## Features
-- Global peer screening by industry/sector, size band and region, ranked by a transparent similarity score
-- EV build-up: Market Cap + Debt + Preferred + Minority Interest − Cash
-- EV/Revenue, EV/EBITDA, EV/EBIT, P/E, LTM and NTM, with "NM" handling and outlier flags
-- FX conversion of every figure to one reporting currency at a single date
-- Excel export with live formulas, blue inputs / black formulas, summary stats and implied valuation range
-- Streamlit UI and a command-line interface
+Web app (Streamlit) · command line · Excel output · 200+ tests, with every exported workbook
+recalculated in tests and checked against the Python engine.
 
-## Setup (macOS)
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+![Comps table](docs/screenshots/comps-table.png)
+
+---
+
+## What it does
+
+| Step | What happens | You see |
+|---|---|---|
+| **1. Screen peers** | Same industry first, widening to industry group, then sector, only if needed. Size band 0.25x–4x of the target's market cap, optional region filter. | Ranked candidates with a 0–100 similarity score and the reason for each pick |
+| **2. Edit the list** | Untick peers, add your own tickers (scored the same way) | The peer set you'd defend in a meeting |
+| **3. Build comps** | Fetch financials → LTM/NTM → FX at one date → EV bridge → multiples → statistics → implied valuation | Multiples, EV build-up, implied share price range, data flags |
+| **4. Export** | One-click Excel download | Formatted workbook: blue inputs, black formulas, live statistics |
+
+![Peer selection](docs/screenshots/peer-selection.png)
+
+<!-- Excel screenshot: save one as docs/screenshots/excel.png, then remove this comment's arrows.
+![Excel output](docs/screenshots/excel.png)
+-->
+
+## Example: Ferrari (RACE.MI), data as of 11 Dec 2026
+
+Automatic screening puts Ferrari with automakers, because standard classifications have no "luxury
+cars" industry. Swapping in luxury peers with one click shows why peer selection is the key judgment
+in comps:
+
+| EV / LTM EBITDA | Ferrari | Peer 25th pct | Peer median | Peer 75th pct | Implied price (25th–75th) | Share price |
+|---|---|---|---|---|---|---|
+| Automakers (auto-selected: GM, Toyota, BYD, Mercedes, Hyundai, …) | 23.2x | 7.4x | 10.7x | 12.9x | €116 – €207 | €380 |
+| Luxury (Hermès, LVMH, Richemont, Kering, Moncler, Cucinelli, Prada) | 23.2x | 8.3x | 8.4x | 15.7x | €130 – €254 | €380 |
+
+Ferrari trades above both peer groups. The market prices its scarcity model and brand above
+mass-market automakers *and* diversified luxury houses. A comps table frames that premium; it does
+not explain it away.
+
+![Implied valuation](docs/screenshots/implied-valuation.png)
+
+Command-line output for the same run (trimmed):
+
+```text
+$ python cli.py RACE.MI --currency EUR
+TRADING MULTIPLES  (* = above outlier cap, excluded from statistics)
+Ticker            Company                      Mkt cap (EURm)  EV (EURm)  EV / LTM EBITDA  EV / LTM EBIT  P / E NTM
+GM                General Motors Company             65,943.3  161,325.7             9.4x          40.0x       5.7x
+7203.T            Toyota Motor Corporation          226,977.4  398,485.4            10.7x          17.5x       9.8x
+MBG.DE            Mercedes-Benz Group AG             34,855.8   92,061.8             6.6x          13.9x       6.6x
+...
+Median                                                                              10.7x          16.8x       7.5x
+RACE.MI (target)  Ferrari N.V.                       66,564.7   67,955.9            23.2x          30.6x      34.4x
+
+Saved output/RACE.MI_comps_2026-12-11.xlsx
 ```
 
-## Quick start
-**Web app** (opens http://localhost:8501 in your browser; Ctrl+C in the terminal to stop):
-```bash
-source .venv/bin/activate
-streamlit run app.py
+## Methodology
+
+Every choice is logged with its reasoning in [DECISIONS.md](DECISIONS.md) (41 entries). The key ones:
+
+**Enterprise Value**, built from components, never the provider's EV:
+
 ```
-1. Sidebar: ticker, peer region, size band, number of peers, then **Find peers**.
-2. Review the ranked candidates (score breakdown and rationale for each). Untick to remove a peer;
-   type tickers in *Add peers manually* to add your own.
-3. Pick the reporting currency and lease treatment, then **Build comps**: multiples with summary stats,
-   EV build-up, implied valuation and data flags, plus **Download Excel**.
+EV = Market cap + Total debt (incl. lease liabilities) + Preferred equity + Minority interest − Cash & short-term investments
+```
+- Market cap = price × shares across **all** share classes (Alphabet and BYD would be understated otherwise).
+- Balance sheet = latest **complete** period. Debt and cash always come from the same date.
+- Leases are in debt by default, so IFRS and US GAAP lessees are comparable. One switch excludes them.
+
+**Financials**
+- **LTM** = sum of the last four reported quarters (checked to be consecutive). Otherwise the last fiscal year, flagged.
+- **EBIT** = reported operating income. **EBITDA** = EBIT + D&A from the cash-flow statement.
+- **Net income** = attributable to common shareholders. **P/E** uses equity value, not EV.
+- **NTM** = time-weighted blend of current and next fiscal-year consensus (e.g. 5% FY26E + 95% FY27E in December).
+
+**Currency**
+- Every figure is converted to one reporting currency at **one valuation date**.
+- Price, financials and estimates each keep their own currency and rate (Tencent trades in HKD but reports in CNY).
+- Minor units are normalised (GBp → GBP ÷ 100).
+- The original currency and FX rate are shown next to every company.
+
+**Multiples & statistics**
+- EV/Revenue, EV/EBITDA, EV/EBIT and P/E, LTM and NTM.
+- Negative or missing denominator → **NM**, never a number.
+- Outliers above a cap (e.g. EV/EBITDA > 100x) are shown with `*` and excluded from the statistics. The caps are editable in Excel.
+- Max / 75th percentile / Mean / Median / 25th percentile / Min, matching Excel `PERCENTILE.INC`.
+- **Implied valuation:** the peer 25th percentile, median and 75th percentile multiples × the target's metric → implied EV → less net debt and other claims → implied price per share in the trading currency.
+
+**Peer similarity score (0–100)**, shown for every candidate:
+
+| Component | Points |
+|---|---|
+| Classification match | same industry 40 · same industry group 25 · same sector 10 |
+| Size closeness | 20 (log scale: 2x bigger and 2x smaller score the same) |
+| Revenue growth similarity | 20 (0 at a 20-percentage-point gap) |
+| EBITDA margin similarity | 20 (0 at a 20-percentage-point gap) |
+
+Missing data scores 0, so a company is never rewarded for gaps.
+
+## Excel output (IB conventions)
+
+- **Comps sheet:** formulas only. FX conversion → market cap → EV bridge → multiples → statistics → implied valuation, with the target shown below the peer set.
+- **Inputs sheet:** every hardcoded number in blue, in the company's *original* currency, so any figure can be checked against the annual report.
+- **Peer Selection sheet:** the screening funnel and score breakdown.
+- **Levers:** a lease switch and outlier caps on the Comps sheet. Change one and every multiple and statistic updates.
+- **Formatting:** millions to 1 decimal, multiples `0.0x`, "NM", footnotes with sources, definitions and per-company data flags.
+
+## Validation
+
+**Final run on five regions** (10 peers, USD; data as of 11–13 Dec 2026):
+
+| Target | Region | Peers found | EV/EBITDA target vs peer median | Implied price, EV/EBITDA 25th–75th | Price | Workbook check |
+|---|---|---|---|---|---|---|
+| AAPL Apple | North America | 5 (only 5 companies within 0.25x–4x of a ~$5tn company) | 28.8x vs 15.5x | $172 – $236 | $338.65 | 0 errors, 0 mismatches |
+| RACE.MI Ferrari | Europe | 10, same industry | 23.2x vs 10.7x | €116 – €207 | €380.25 | 0 errors, 0 mismatches |
+| 7203.T Toyota | Japan | 10, widened to sector (3 automakers in the band) | 10.7x vs 15.9x | ¥2,739 – ¥6,828 | ¥3,365 | 0 errors, 0 mismatches |
+| 0700.HK Tencent | Greater China | 10, widened to sector | 8.8x vs 7.9x | HK$278 – HK$436 | HK$347.20 | 0 errors, 0 mismatches |
+| BHP.AX BHP | Australia | 10, same industry | 6.4x vs 8.0x | A$55.67 – A$97.16 | A$56.10 | 0 errors, 0 mismatches |
+
+"Workbook check": the exported file is recalculated with an independent Excel engine and every EV,
+multiple and statistic must equal the Python calculation (690 cells, tolerance 1e-9).
+
+**Automated tests**
+- 199 offline tests: synthetic data, no network, about 5 seconds. 88% coverage, 95% on the valuation maths.
+- They cover the EV bridge, NM and outlier rules, FX (including cross rates and minor units), LTM/NTM construction, peer scoring, the Excel formulas (recalculated and tied to Python, including "change an input → stats update"), the CLI, and the Streamlit app driven headlessly.
+- 8 live tests against Yahoo Finance, including the five-region run above.
+- CI runs the offline suite on Python 3.12 and 3.13 on every push.
+
+## Run it
+
+```bash
+git clone https://github.com/lorenzopastanellaa-code/comps-generator.git
+cd comps-generator
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt        # runtime + test dependencies
+
+streamlit run app.py                       # web app on http://localhost:8501
+pytest                                     # offline tests
+pytest -m live                             # live tests (network)
+```
 
 **Command line** (same engine, same Excel file):
 ```bash
 python cli.py RACE.MI                                       # 10 peers, USD, saves ./output/...xlsx
 python cli.py RACE.MI --peers 8 --region Europe --band 0.2 5 --currency EUR
-python cli.py RACE.MI --include RMS.PA MC.PA --exclude STLAM.MI --exclude-leases
-python cli.py NESN.SW --peers-only                          # just the ranked candidates
-python cli.py --help
+python cli.py RACE.MI --include RMS.PA MC.PA --exclude F --exclude-leases
+python cli.py NESN.SW --peers-only                          # only the ranked candidates
 ```
 
-## Module-level tools
-Check the normalized data for any tickers (values in native currency and USD):
-```bash
-python -m comps.data.fetch AAPL RACE.MI 7203.T            # add --currency EUR, --refresh
-```
-Find and rank peers (shows the funnel and the score breakdown):
-```bash
-python -m comps.peers.select RACE.MI --top 15
-python -m comps.peers.select MSFT --band 0.1 10 --region "North America"
-python -m comps.peers.select RACE.MI --include RMS.PA CFR.SW --exclude F
-```
-Step-by-step EV build-up and multiples for a company:
-```bash
-python -m comps.calc.multiples RACE.MI 7203.T            # add --currency EUR, --exclude-leases
-```
-Build the Excel comps table (saved in ./output/, git-ignored) and open it:
-```bash
-python -m comps.output.excel RACE.MI                       # 10 auto-selected peers
-python -m comps.output.excel RACE.MI --peers 7 --include RMS.PA MC.PA CFR.SW KER.PA MONC.MI BC.MI 1913.HK \
-    --out output/RACE.MI_comps_luxury.xlsx                 # your own peer set
-open output/RACE.MI_comps_*.xlsx                           # macOS: opens in Excel
-```
-The workbook: **Comps** (formulas), **Inputs** (blue hardcodes in original currency), **Peer Selection**.
-Change any blue cell and everything recalculates.
+**Shareable links:** the app's URL always reproduces the current view, e.g.
+`?ticker=RACE.MI&peers=8&region=Europe&ccy=EUR&build=1`.
 
-## Tests
-```bash
-source .venv/bin/activate
-pytest            # offline unit tests (synthetic data, no network)
-pytest -m live    # live checks against Yahoo Finance
-pytest --cov=comps --cov-report=term-missing   # coverage
-```
+<details>
+<summary>Module-level tools (for debugging the data)</summary>
 
-## Project structure
+```bash
+python -m comps.data.fetch AAPL RACE.MI 7203.T       # normalized data, native currency and USD
+python -m comps.peers.select RACE.MI --top 15        # funnel + score breakdown
+python -m comps.calc.multiples RACE.MI               # step-by-step EV walkthrough
+python -m comps.output.excel RACE.MI --peers 7 --include RMS.PA MC.PA
 ```
-comps-generator/
-├── comps/
-│   ├── data/models.py       # CompanyData: the provider-independent record
-│   ├── data/fetch.py        # fetch & normalize company data for one ticker
-│   ├── data/cache.py        # SQLite cache (24h for company data, permanent for past FX)
-│   ├── data/fx.py           # FX conversion to the reporting currency
-│   ├── peers/universe.py    # global universe: one primary listing per company, filters
-│   ├── peers/select.py      # funnel + transparent 0-100 similarity score
-│   ├── calc/multiples.py    # EV build-up, multiples, NM, outliers, stats, implied valuation
-│   ├── output/excel.py      # bank-formatted Excel export with live formulas
-│   ├── ui/view.py           # display tables shared by the app and the CLI
-│   └── pipeline.py          # ticker -> peers -> data -> FX -> comps (shared by Excel/CLI/UI)
-├── app.py                   # Streamlit UI (config in .streamlit/config.toml: localhost only)
-├── cli.py                   # command line
-├── tests/
-├── output/                  # generated Excel files (git-ignored)
-├── cache/                   # local data cache (git-ignored)
-├── SPEC.md                  # project spec
-└── DECISIONS.md             # finance / methodology decision log
+</details>
+
+## Architecture
+
+```
+comps/
+├── data/models.py      CompanyData: provider-independent record (the contract between layers)
+├── data/fetch.py       yfinance adapter: download → normalize (LTM, NTM, balance sheet, flags)
+├── data/fx.py          FX rates at one date; direct, inverse or cross via USD
+├── data/cache.py       SQLite cache: 24h for company data, permanent for historical FX
+├── peers/universe.py   ~42k-company global universe, one primary listing per company
+├── peers/select.py     screening funnel + transparent similarity score
+├── calc/multiples.py   EV bridge, multiples, NM/outliers, statistics, implied valuation
+├── output/excel.py     bank-formatted workbook with live formulas
+├── ui/view.py          display tables shared by the app and the CLI
+└── pipeline.py         select → fetch → FX → comps (the single engine behind every front end)
+app.py                  Streamlit UI
+cli.py                  command line
+tests/                  offline unit/integration tests + live tests
 ```
 
-## Methodology
-See [DECISIONS.md](DECISIONS.md).
+The **data layer is swappable**: everything downstream only sees `CompanyData`. Moving to FactSet,
+Capital IQ or Bloomberg means writing one adapter that implements `fetch()` and `screen()`. The
+calculations, Excel output and UI stay unchanged.
 
 ## Known limitations
-- **Data source:** yfinance is an unofficial Yahoo Finance wrapper. Data can be incomplete, delayed,
-  or rate-limited. The data layer is isolated behind one module so it can be swapped for a paid
-  provider (FactSet, Capital IQ, Bloomberg, Refinitiv) without touching the calculations or the output.
-- **LTM for semi-annual reporters** (many European companies) falls back to the last fiscal year, since yfinance has no half-year statements. Flagged as stale.
-- **No NTM EBITDA/EBIT consensus** in yfinance: NTM EV/EBITDA and EV/EBIT will be NM.
-- **Basic shares**, not fully diluted (no option/RSU data for the treasury stock method).
-- **Reported, not adjusted** EBIT/EBITDA (one-offs not normalised).
-- **Captive finance debt** (e.g. Toyota Financial Services) is included in total debt and flagged.
-- **Peer classification is standardized** (GICS-style): it can't tell luxury from mass-market cars.
-  Use manual include/exclude for judgment calls.
-- **Multi-class share structures** can make provider market caps wrong (e.g. Lindt); flagged, not fixed.
-- **financedatabase is a static snapshot**: stale tickers and renamed companies are cleaned up by the
-  live market-data check, but recent IPOs may be missing.
+
+- **Data source.** yfinance is an unofficial Yahoo Finance wrapper. Data can be incomplete, delayed or rate-limited, especially from shared cloud servers. Some figures are wrong at the source (e.g. Lindt's market cap). These are flagged, not silently fixed.
+- **Semi-annual reporters** (many European and Australian companies) fall back to the last fiscal year for LTM, because yfinance has no half-year statements. Flagged as stale.
+- **No NTM EBITDA/EBIT consensus** in yfinance, so NTM EV/EBITDA and EV/EBIT are NM. NTM revenue and P/E are available.
+- **Basic shares**, not fully diluted (no option or RSU data for the treasury stock method).
+- **Reported, not adjusted** EBIT/EBITDA: one-offs are not normalised.
+- **Captive finance debt** (Toyota, GM, Ford) is included in debt and flagged. A banker would usually strip it out.
+- **Standard classifications** can't tell luxury from mass-market cars. Peer edits exist for exactly these judgment calls.
+- **Mega caps and small industries** run out of peers inside the size band. The funnel then widens to the sector (Toyota above) or returns fewer peers (Apple). A wider size band fixes this, and the app says so.
+- **financedatabase is a static snapshot.** Stale tickers are cleaned by the live market-data check, but very recent IPOs may be missing.
+
+---
+
+*Educational project, not investment advice. Market data © its respective providers, retrieved via
+yfinance; no data is redistributed in this repository.*

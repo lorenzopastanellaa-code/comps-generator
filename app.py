@@ -2,6 +2,8 @@
 
 Launch from the project folder:   streamlit run app.py
 
+Shareable links reproduce a view, e.g.  ?ticker=RACE.MI&peers=8&region=Europe&ccy=EUR&build=1
+
 Flow (each step is a button, so nothing slow runs on every click):
   1. Sidebar: ticker, reporting currency, region, size band, number of peers -> "Find peers"
   2. Ranked candidates with a 'Use' tick box; untick to remove, type tickers to add
@@ -15,10 +17,8 @@ import streamlit as st
 
 import comps.pipeline as pipeline
 from comps.calc.multiples import CompsConfig
-from comps.data.fetch import DataFetchError
-from comps.data.fx import FxError
 from comps.output.excel import default_filename, workbook_bytes
-from comps.peers.select import PeerSelectionError, select_peers
+from comps.peers.select import select_peers
 from comps.peers.universe import REGION_CHOICES
 from comps.ui.view import (
     STAT_INDEX,
@@ -27,24 +27,41 @@ from comps.ui.view import (
     ev_bridge_frame,
     flags_list,
     implied_frame,
+    link_query,
     multiples_frame,
+    parse_link,
     parse_tickers,
     target_line,
 )
 
 CURRENCIES = ["USD", "EUR", "GBP", "CHF", "JPY", "CNY", "HKD", "CAD", "AUD", "SEK", "NOK", "DKK", "INR", "KRW", "BRL"]
-ERRORS = (PeerSelectionError, DataFetchError, FxError, ValueError)
 TARGET_FILL, STATS_FILL = "background-color: #DDEBF7", "background-color: #F2F2F2"
 
 st.set_page_config(page_title="Global Trading Comps", page_icon="📊", layout="wide")
 ss = st.session_state
 
 
+@st.cache_resource(show_spinner="Loading the global equity universe…")
+def shared_universe():
+    """One copy of the ~42k-company universe for every visitor (parquet cache, 30-day refresh)."""
+    return pipeline.load_universe()
+
+
 def services() -> pipeline.Services:
     """One data layer per browser session (yfinance by default; swappable, D-001)."""
     if "services" not in ss:
-        ss.services = pipeline.default_services()
+        svc = pipeline.default_services()
+        if svc._universe is None:
+            svc._universe = shared_universe()
+        ss.services = svc
     return ss.services
+
+
+def show_error(prefix: str, exc: Exception) -> None:
+    msg = str(exc)
+    if any(k in msg.lower() for k in ("too many requests", "rate limit", "ratelimit", "429")):
+        msg += " (Yahoo Finance is rate-limiting this server: wait a minute and try again.)"
+    st.error(f"{prefix}: {msg}")
 
 
 def run_selection(ticker: str, params: dict, include: list[str], chosen: list[str] | None) -> None:
@@ -57,31 +74,68 @@ def run_selection(ticker: str, params: dict, include: list[str], chosen: list[st
     ss.base_chosen = chosen
     ss.editor_version = ss.get("editor_version", 0) + 1    # fresh editor for the new candidate list
     ss.pop("run", None)
+    _update_link(build=False)
 
+
+def run_build(chosen: list[str]) -> None:
+    with st.spinner(f"Fetching financials for {ss.ticker} and {len(chosen)} peers…"):
+        run = pipeline.build_from_tickers(ss.ticker, chosen, ss.currency,
+                                          CompsConfig(include_leases=ss.include_leases),
+                                          services().provider, services().fx_provider)
+    run.selection = ss.selection
+    ss.run, ss.run_peers = run, list(chosen)
+    ss.run_settings = (ss.currency, ss.include_leases)
+    _update_link(build=True)
+
+
+def _update_link(build: bool) -> None:
+    p = ss.params
+    st.query_params.from_dict(link_query(ss.ticker, p["n_peers"], p["band"], p["region"],
+                                         ss.get("currency", "USD"), ss.get("include_leases", True), build))
+
+
+link = parse_link(st.query_params.to_dict(), REGION_CHOICES, CURRENCIES)
+# A link is acted on only when the session opens; later the app itself keeps the URL in sync.
+open_from_link = bool(link["ticker"]) and "session_started" not in ss
+ss.session_started = True
 
 # ============================================================================================ sidebar
 with st.sidebar:
     st.header("Target & filters")
     with st.form("setup"):
-        ticker_in = st.text_input("Ticker (Yahoo format)", value=ss.get("ticker", "RACE.MI"),
+        ticker_in = st.text_input("Ticker (Yahoo format)", value=ss.get("ticker", link["ticker"] or "RACE.MI"),
                                   help="Examples: AAPL, RACE.MI (Milan), NESN.SW (Swiss), 7203.T (Tokyo), HSBA.L")
-        region = st.selectbox("Peer region", REGION_CHOICES, index=0)
+        region = st.selectbox("Peer region", REGION_CHOICES, index=REGION_CHOICES.index(link["region"]))
         c1, c2 = st.columns(2)
-        band_lo = c1.number_input("Size band low (x)", min_value=0.05, max_value=0.95, value=0.25, step=0.05,
-                                  format="%.2f")
-        band_hi = c2.number_input("Size band high (x)", min_value=1.5, max_value=20.0, value=4.0, step=0.5,
-                                  format="%.1f")
-        n_peers = st.slider("Number of peers", min_value=3, max_value=25, value=10)
+        band_lo = c1.number_input("Size band low (x)", min_value=0.05, max_value=0.95, value=link["band"][0],
+                                  step=0.05, format="%.2f")
+        band_hi = c2.number_input("Size band high (x)", min_value=1.5, max_value=20.0, value=link["band"][1],
+                                  step=0.5, format="%.1f")
+        n_peers = st.slider("Number of peers", min_value=3, max_value=25, value=link["n_peers"])
         submitted = st.form_submit_button("Find peers", type="primary", width="stretch")
     st.header("Valuation settings")
-    currency = st.selectbox("Reporting currency", CURRENCIES, index=0,
+    currency = st.selectbox("Reporting currency", CURRENCIES, index=CURRENCIES.index(link["currency"]),
                             help="Every figure is converted to this currency at one FX date.")
-    include_leases = st.checkbox("Count lease liabilities as debt", value=True,
+    include_leases = st.checkbox("Count lease liabilities as debt", value=link["leases"],
                                  help="Default (D-025). Untick to compare US GAAP and IFRS lessees on a "
                                       "pre-lease basis.")
-    st.caption("Valuation settings apply when you press Build comps; no need to re-screen peers. ")
-    st.caption("Size band = peer market cap ÷ target market cap, in USD at today's FX. "
-               "Data: Yahoo Finance (unofficial, can be incomplete); cached 24h.")
+    st.caption("Valuation settings apply when you press Build comps; no need to re-screen peers.")
+    with st.expander("About this tool"):
+        st.markdown(
+            "Trading comparables for any listed company worldwide.\n\n"
+            "- **EV** = market cap + total debt (incl. leases) + preferred + minority interest − cash\n"
+            "- **LTM** = last four reported quarters; **NTM** = time-weighted blend of current and next "
+            "fiscal-year consensus\n"
+            "- One reporting currency, one FX date for every figure\n"
+            "- Negative or missing denominators → **NM**; outliers above the cap are shown but excluded "
+            "from the statistics\n\n"
+            "Data: Yahoo Finance via `yfinance` (unofficial, can be incomplete or delayed), cached 24h. "
+            "Size band = peer market cap ÷ target market cap in USD.\n\n"
+            "*Educational project, not investment advice.*"
+        )
+
+# Valuation settings apply at build time, so they can change without re-screening.
+ss.currency, ss.include_leases = currency, include_leases
 
 if submitted:
     tk = ticker_in.strip().upper()
@@ -91,11 +145,18 @@ if submitted:
         try:
             run_selection(tk, {"n_peers": n_peers, "band": (band_lo, band_hi), "region": region},
                           include=[], chosen=None)
-        except ERRORS as exc:
+        except Exception as exc:
             ss.pop("selection", None)
-            st.error(f"Could not screen peers for {tk}: {exc}")
-# Valuation settings apply at build time, so they can change without re-screening.
-ss.currency, ss.include_leases = currency, include_leases
+            show_error(f"Could not screen peers for {tk}", exc)
+elif open_from_link:
+    # Opened from a shareable link: run the same steps a user would click through.
+    try:
+        run_selection(link["ticker"], {"n_peers": link["n_peers"], "band": link["band"], "region": link["region"]},
+                      include=[], chosen=None)
+        if link["build"]:
+            run_build(list(ss.selection.top(link["n_peers"]).index))
+    except Exception as exc:
+        show_error(f"Could not load {link['ticker']}", exc)
 
 st.title("Global Trading Comps")
 
@@ -166,9 +227,12 @@ if c2.button("Add peers", width="stretch"):
         try:
             run_selection(ss.ticker, params, include=list(dict.fromkeys(ss.include + new)),
                           chosen=list(dict.fromkeys(chosen + new)))
+            added = True
+        except Exception as exc:
+            added = False
+            show_error(f"Could not add {', '.join(new)}", exc)
+        if added:
             st.rerun()
-        except ERRORS as exc:
-            st.error(f"Could not add {', '.join(new)}: {exc}")
 
 missing = [t for t in ss.include if t not in sel.candidates.index]
 st.caption(f"**{len(chosen)} peers selected.** Untick a row to remove a peer. Manually added peers are scored "
@@ -178,16 +242,10 @@ st.caption(f"**{len(chosen)} peers selected.** Untick a row to remove a peer. Ma
 build = st.button("Build comps", type="primary", disabled=not chosen)
 if build:
     try:
-        with st.spinner(f"Fetching financials for {ss.ticker} and {len(chosen)} peers…"):
-            run = pipeline.build_from_tickers(ss.ticker, chosen, ss.currency,
-                                              CompsConfig(include_leases=ss.include_leases),
-                                              services().provider, services().fx_provider)
-        run.selection = sel
-        ss.run, ss.run_peers = run, list(chosen)
-        ss.run_settings = (ss.currency, ss.include_leases)
-    except ERRORS as exc:
+        run_build(chosen)
+    except Exception as exc:
         ss.pop("run", None)
-        st.error(f"Could not build the comps: {exc}")
+        show_error("Could not build the comps", exc)
 
 if "run" not in ss:
     st.stop()
@@ -217,18 +275,45 @@ def _style_rows(row: pd.Series) -> list[str]:
     return [""] * len(row)
 
 
+TEXT_COLS = {"Company", "Country", "Orig. ccy", "Data date", "FYE"}
+TABLE_CSS = """<style>
+.bank {border-collapse: collapse; font-size: 0.82rem; width: 100%; font-variant-numeric: tabular-nums;}
+.bank th, .bank td {padding: 4px 8px; border-bottom: 1px solid #E5E5E5; white-space: nowrap;}
+.bank thead th {background: #1F3864; color: #FFFFFF; font-weight: 600; text-align: right; vertical-align: bottom;}
+.bank thead th.txt, .bank tbody th {text-align: left;}
+.bank tbody th {font-weight: 500; color: #404040;}
+.bank td {text-align: right;}
+.bank td.txt {text-align: left;}
+.wrap {overflow-x: auto;}
+</style>"""
+
+
+def bank_table(df: pd.DataFrame, highlight: bool = False) -> None:
+    """HTML table in the Excel house style: navy header, numbers right-aligned, stats grey, target blue."""
+    sty = df.style.hide(axis="index", names=True)       # one header row, like the Excel
+    if highlight:
+        sty = sty.apply(_style_rows, axis=1)
+    text = [c for c in df.columns if c in TEXT_COLS]
+    sty = sty.set_table_attributes('class="bank"').set_td_classes(
+        pd.DataFrame([["txt" if c in TEXT_COLS else "" for c in df.columns]] * len(df),
+                     index=df.index, columns=df.columns))
+    sty = sty.set_table_styles({c: [{"selector": "th", "props": "text-align: left;"}] for c in text},
+                               overwrite=False)
+    st.html(TABLE_CSS + f'<div class="wrap">{sty.to_html()}</div>')
+
+
 tab_mult, tab_ev, tab_imp, tab_notes = st.tabs(["Multiples", "EV build-up", "Implied valuation", "Notes & flags"])
 with tab_mult:
-    st.dataframe(mult.style.apply(_style_rows, axis=1), width="stretch", height=38 * (len(mult) + 1))
+    bank_table(mult, highlight=True)
 with tab_ev:
     st.markdown("**EV = Market cap + Total debt + Preferred + Minority interest − Cash.** Each component is "
                 "converted from the company's reporting currency at the FX rate shown.")
-    st.dataframe(ev_bridge_frame(res), width="stretch")
+    bank_table(ev_bridge_frame(res), highlight=True)
 with tab_imp:
     st.markdown("Target value implied by the peers' 25th percentile, median and 75th percentile multiples. "
                 "Implied equity = implied EV − (debt + preferred + minority interest − cash); "
                 "price = equity ÷ shares, shown in the target's trading currency.")
-    st.dataframe(implied_frame(res), width="stretch")
+    bank_table(implied_frame(res))
 with tab_notes:
     notes = flags_list(res, run.failures)
     st.markdown("\n".join(f"- {n}" for n in notes) if notes else "No data flags.")

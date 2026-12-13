@@ -1,12 +1,10 @@
-# Local-only: the app is served on this machine, not on the network.
-[server]
-address = "localhost"
-port = 8501
-headless = false
-
+# Used both locally and on Streamlit Community Cloud.
 [browser]
 gatherUsageStats = false
 
 [theme]
 primaryColor = "#1F3864"
 font = "sans serif"
+
+[client]
+toolbarMode = "minimal"   # no developer "Deploy" button in the app's toolbar

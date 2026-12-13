@@ -348,3 +348,13 @@ sheet. Screening is the slow step, so it only runs when its inputs change.
 `comps/ui/view.py`. Nothing is recalculated in the UI layer.
 **Why:** The number on screen, in the terminal and in Excel must be the same number. Tests check that
 the downloaded workbook is identical to the saved one.
+
+## D-041 — When peers are scarce, widen the classification (and say so)   (Phase 6, 2026-12-13)
+**Decision:** If fewer than N same-industry companies fall within the size band, the funnel widens to
+industry group and then sector, keeping the size band fixed. A visible warning states how many
+same-industry peers existed and suggests a wider band or fewer peers.
+**Why:** Size and business model both matter; the spec puts classification first with sector as the
+fallback, and keeps the size band as a user setting. Seen in the five-region test: only 3 automakers
+are within 0.25x–4x of Toyota, so retailers entered the list. The alternative (widen the size band
+before the classification) keeps peers in the industry but mixes very different sizes. It is a
+judgment call, so the tool surfaces it instead of deciding silently.

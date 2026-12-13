@@ -55,8 +55,9 @@ def test_build_comps_preview_and_download(app):
     assert at.subheader[1].value == "2 · Comps for TGT Corp (USD)"
     tabs = [t.label for t in at.tabs]
     assert tabs == ["Multiples", "EV build-up", "Implied valuation", "Notes & flags"]
-    mult = next(d.value for d in at.dataframe if "TGT (target)" in d.value.index)
-    assert "TGT (target)" in mult.index and "Median" in mult.index
+    tables = [h.proto.body for h in at.get("html")]
+    mult = next(t for t in tables if "TGT (target)" in t and "EV / LTM EBITDA" in t)
+    assert "Median" in mult and "Peers in statistics" in mult and 'class="bank"' in mult
     notes = at.tabs[3].markdown[0].value
     assert "AUT3: dropped" in notes
     dl = at.get("download_button")[0]
@@ -91,3 +92,36 @@ def test_settings_change_after_build_prompts_rebuild(app):
     at.run()
     assert at.subheader[1].value == "2 · Comps for TGT Corp (EUR)"
     assert not at.info
+
+
+def test_shareable_link_builds_everything(monkeypatch):
+    monkeypatch.setattr(pipeline, "default_services",
+                        lambda: pipeline.Services(FullStub(DATA), StubFx(), make_universe()))
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    at.query_params.update({"ticker": "tgt", "peers": "4", "ccy": "EUR", "build": "1"})
+    at.run()
+    assert not at.exception and not at.error
+    assert at.subheader[1].value == "2 · Comps for TGT Corp (EUR)"
+    assert at.query_params["build"] == "1" and at.query_params["ticker"] == "TGT"
+
+
+def test_find_peers_updates_link(app):
+    at = find_peers(app)
+    assert at.query_params["ticker"] == "TGT" and at.query_params["peers"] == "4"
+    assert "build" not in at.query_params
+
+
+def test_rate_limit_message(monkeypatch):
+    from comps.data.fetch import DataFetchError
+
+    class Limited(FullStub):
+        def screen(self, ticker, refresh=False):
+            raise DataFetchError(f"{ticker}: could not download data from Yahoo Finance (Too Many Requests)")
+
+    monkeypatch.setattr(pipeline, "default_services",
+                        lambda: pipeline.Services(Limited(DATA), StubFx(), make_universe()))
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    at.run()
+    at = find_peers(at)
+    assert not at.exception
+    assert "rate-limiting" in at.error[0].value

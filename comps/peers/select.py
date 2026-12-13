@@ -343,6 +343,11 @@ def select_peers(
     if dupes:
         warnings.append("Removed duplicate listings of the same company: " + ", ".join(dupes))
 
+    if levels_used[-1] != "industry" and len(passing) >= config.min_peers:
+        n_industry = funnel[0]["cumulative_in_size_band"]
+        warnings.append(f"Search widened to {LEVEL_LABEL[levels_used[-1]].lower()} level: just {n_industry} "
+                        f"same-industry companies fall within the size band. Widen the size band, or ask for "
+                        f"fewer peers, to stay within {t.industry}.")
     if len(passing) < config.min_peers:
         warnings.append(f"Only {len(passing)} peers found even at sector level "
                         f"(minimum {config.min_peers}): consider a wider size band or region")

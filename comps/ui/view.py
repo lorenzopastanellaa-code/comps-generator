@@ -193,3 +193,55 @@ def flags_list(result: CompsResult, failures: dict[str, str] | None = None) -> l
            for f in cc.flags]
     out += [f"{t}: dropped ({why})" for t, why in (failures or {}).items()]
     return out
+
+
+# ----------------------------------------------------------------------------------- shareable links
+
+LINK_DEFAULTS = {"ticker": None, "n_peers": 10, "band": (0.25, 4.0), "region": "Global", "currency": "USD",
+                 "leases": True, "build": False}
+
+
+def parse_link(query: dict, regions: tuple[str, ...], currencies: list[str]) -> dict:
+    """URL query (?ticker=RACE.MI&peers=8&band=0.2,5&region=Europe&ccy=EUR&leases=0&build=1) -> settings.
+
+    Anything missing or invalid falls back to the default, so a bad link never breaks the app.
+    """
+    def first(key):
+        v = query.get(key)
+        return v[0] if isinstance(v, list) else v
+
+    out = dict(LINK_DEFAULTS)
+    tickers = parse_tickers(first("ticker"))
+    out["ticker"] = tickers[0] if tickers else None
+    try:
+        out["n_peers"] = min(max(int(first("peers")), 3), 25)
+    except (TypeError, ValueError):
+        pass
+    try:
+        lo, hi = (float(x) for x in str(first("band")).split(","))
+        if 0.05 <= lo < 1 < hi <= 20:
+            out["band"] = (lo, hi)
+    except (TypeError, ValueError):
+        pass
+    region = first("region")
+    match = [r for r in regions if region and r.lower() == str(region).lower()]
+    if match:
+        out["region"] = match[0]
+    ccy = str(first("ccy") or "").upper()
+    if ccy in currencies:
+        out["currency"] = ccy
+    out["leases"] = str(first("leases") or "1") not in ("0", "false", "no")
+    out["build"] = str(first("build") or "0") in ("1", "true", "yes")
+    return out
+
+
+def link_query(ticker: str, n_peers: int, band: tuple[float, float], region: str, currency: str,
+               leases: bool, build: bool) -> dict[str, str]:
+    """Inverse of parse_link: the query string that reproduces the current view."""
+    q = {"ticker": ticker, "peers": str(n_peers), "band": f"{band[0]:g},{band[1]:g}", "region": region,
+         "ccy": currency}
+    if not leases:
+        q["leases"] = "0"
+    if build:
+        q["build"] = "1"
+    return q

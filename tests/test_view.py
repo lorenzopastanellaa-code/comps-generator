@@ -142,3 +142,35 @@ def test_no_nan_strings_anywhere(result):
         text = " ".join(map(str, df.to_numpy().ravel()))
         assert "nan" not in text.lower() and "none" not in text.lower()
         assert not any(isinstance(v, float) and math.isnan(v) for v in df.to_numpy().ravel())
+
+
+# --- shareable links ----------------------------------------------------------------------------
+
+from comps.ui.view import LINK_DEFAULTS, link_query, parse_link  # noqa: E402
+
+REGIONS = ("Global", "Europe", "North America", "Asia", "Same country")
+CCYS = ["USD", "EUR", "CHF"]
+
+
+def test_parse_link_full():
+    q = {"ticker": "race.mi", "peers": "8", "band": "0.2,5", "region": "europe", "ccy": "eur",
+         "leases": "0", "build": "1"}
+    assert parse_link(q, REGIONS, CCYS) == {"ticker": "RACE.MI", "n_peers": 8, "band": (0.2, 5.0),
+                                            "region": "Europe", "currency": "EUR", "leases": False, "build": True}
+
+
+def test_parse_link_bad_values_fall_back_to_defaults():
+    q = {"peers": "lots", "band": "5,0.2", "region": "Mars", "ccy": "XXX", "build": "maybe"}
+    assert parse_link(q, REGIONS, CCYS) == LINK_DEFAULTS
+    assert parse_link({}, REGIONS, CCYS) == LINK_DEFAULTS
+    assert parse_link({"peers": "99"}, REGIONS, CCYS)["n_peers"] == 25          # clamped
+    assert parse_link({"ticker": ["AAPL", "MSFT"]}, REGIONS, CCYS)["ticker"] == "AAPL"
+
+
+def test_link_round_trip():
+    q = link_query("NESN.SW", 6, (0.25, 4.0), "Europe", "CHF", leases=False, build=True)
+    assert q == {"ticker": "NESN.SW", "peers": "6", "band": "0.25,4", "region": "Europe", "ccy": "CHF",
+                 "leases": "0", "build": "1"}
+    back = parse_link(q, REGIONS, ["CHF"])
+    assert (back["ticker"], back["n_peers"], back["band"], back["region"], back["currency"], back["leases"],
+            back["build"]) == ("NESN.SW", 6, (0.25, 4.0), "Europe", "CHF", False, True)
