@@ -20,10 +20,12 @@ import comps.refresh as refresh
 from comps import style as S
 from comps.calc.multiples import CompsConfig
 from comps.output.excel import default_filename, workbook_bytes
-from comps.peers.select import select_peers
+from comps.peers.embeddings import load_descriptions
+from comps.peers.select import score_method_text, select_peers
 from comps.peers.universe import REGION_CHOICES
 from comps.reference import curated_peers_for
 from comps.ui.view import (
+    SCORE_COLUMNS,
     STAT_INDEX,
     candidates_frame,
     chosen_from_editor,
@@ -54,12 +56,20 @@ def shared_universe():
     return pipeline.load_universe()
 
 
+@st.cache_resource(show_spinner="Loading business-description vectors…")
+def shared_descriptions():
+    """Description vectors for the business-model similarity (D-051); None if they can't be loaded."""
+    return load_descriptions()
+
+
 def services() -> pipeline.Services:
     """One data layer per browser session (yfinance by default; swappable, D-001)."""
     if "services" not in ss:
         svc = pipeline.default_services()
         if svc._universe is None:
             svc._universe = shared_universe()
+        if svc._descriptions is pipeline._NOT_LOADED:      # tests inject their own (or None)
+            svc._descriptions = shared_descriptions()
         ss.services = svc
     return ss.services
 
@@ -73,13 +83,13 @@ def show_error(prefix: str, exc: Exception) -> None:
 
 def run_selection(ticker: str, params: dict, include: list[str], chosen: list[str] | None,
                   peer_set: str = "default") -> None:
-    """Screen peers. peer_set: default (curated set if peers_overrides.yaml has one) | auto | curated."""
+    """Screen peers. peer_set: default/auto = automatic screen | curated = the hand-picked set, if any."""
     svc = services()
     cfg = pipeline.peer_config_for(params["n_peers"], params["band"], params["region"])
     curated = pipeline.resolve_curated(ticker, peer_set if curated_peers_for(ticker) else "auto")
     with st.spinner(f"Screening peers for {ticker}… (first run for a sector can take a minute or two)"):
         sel = select_peers(ticker, cfg, include=include, universe=svc.universe, provider=svc.provider,
-                           fx_provider=svc.fx_provider, curated=curated)
+                           fx_provider=svc.fx_provider, curated=curated, descriptions=svc.descriptions)
     ss.selection, ss.ticker, ss.params, ss.include = sel, ticker, params, include
     ss.peer_set = "curated" if curated else "auto"
     ss.base_chosen = chosen
@@ -204,8 +214,9 @@ st.title("Global Trading Comps")
 if "selection" not in ss:
     st.markdown(
         "Enter a ticker on the left and press **Find peers**.\n\n"
-        "1. Peers are picked from the same industry first (widening to industry group, then sector), within the "
-        "size band and region, and ranked by a transparent 0–100 similarity score.\n"
+        "1. Candidates are found by business description (what the company says it does), by industry, and "
+        "through the neighbours of the closest matches, within the size band and region. They are ranked by a "
+        "transparent 0–100 score: business similarity, classification, EBITDA margin, growth and size.\n"
         "2. You can untick peers or add your own.\n"
         "3. **Build comps** fetches the financials, converts everything to one currency at one date, builds "
         "EV = market cap + debt + preferred + minority interest − cash, and computes EV/Revenue, EV/EBITDA, "
@@ -227,12 +238,13 @@ if sel.target.screening.flags:
 curated_set = curated_peers_for(ss.ticker)
 if curated_set:
     # Show the peer-selection judgment, not just the automatic result (D-045).
-    options = {curated_set.label: "curated", "Auto-selected": "auto"}
-    current = curated_set.label if ss.get("peer_set") == "curated" else "Auto-selected"
+    curated_label = f"{curated_set.label} (curated)"
+    options = {"Auto-selected": "auto", curated_label: "curated"}
+    current = curated_label if ss.get("peer_set") == "curated" else "Auto-selected"
     picked = st.segmented_control(
         "Peer set", list(options), default=current, key=f"peer_set_{ss.editor_version}",
-        help="The industry classification puts this company in the wrong group, so a curated peer set "
-             "(peers_overrides.yaml) is the default. Switch to see what the automatic screen picks.")
+        help="Auto-selected is the default for every company. A hand-picked alternative exists for this one "
+             "(peers_overrides.yaml, with its rationale); choose it to compare.")
     if picked and options[picked] != ss.get("peer_set"):
         try:
             run_selection(ss.ticker, params, include=ss.include, chosen=None, peer_set=options[picked])
@@ -241,13 +253,13 @@ if curated_set:
             show_error("Could not switch the peer set", exc)
 
 with st.expander("Selection funnel and scoring method"):
-    st.dataframe(pd.DataFrame(sel.funnel).rename(columns={
-        "tier": "Tier", "value": "Classification", "in_classification": "In class",
-        "in_size_buckets": "In size buckets", "with_market_data": "With market data",
-        "cumulative_in_size_band": "In size band (cumulative)"}), hide_index=True, width="stretch")
-    st.markdown("**Score (0–100)** = industry match (same industry 40 / industry group 25 / sector 10) "
-                "+ size closeness 20 (log scale) + revenue growth similarity 20 + EBITDA margin similarity 20. "
-                "Missing data scores 0, so a peer is never rewarded for gaps.")
+    st.dataframe(pd.DataFrame(sel.funnel).rename(columns={"step": "Step", "count": "Companies",
+                                                         "detail": "Detail"}), hide_index=True, width="stretch")
+    st.markdown(score_method_text(sel.config))
+    st.caption("Business similarity compares the companies' own business descriptions (sentence embeddings); "
+               "1 = as close as the target's nearest neighbour, 0 = the median company in its sector. "
+               "'Found via' shows how each candidate entered the pool: description, industry, industry group "
+               "or peer-of-peer (neighbour of a close match).")
 
 base = candidates_frame(sel, params["n_peers"], ss.get("base_chosen"))
 num = st.column_config.NumberColumn
@@ -263,10 +275,7 @@ edited = st.data_editor(
         "Size vs target": num(format="%.2fx"),
         "Rev. growth": num(format="%.1f%%", help="Last quarter YoY (screening data)"),
         "EBITDA margin": num(format="%.1f%%"),
-        "Industry pts": num(format="%.0f"),
-        "Size pts": num(format="%.1f"),
-        "Growth pts": num(format="%.1f"),
-        "Margin pts": num(format="%.1f"),
+        **{c: num(format="%.1f") for c in SCORE_COLUMNS},
         "Score": num(format="%.1f"),
         "Why / flags": st.column_config.TextColumn(width="large"),
     },

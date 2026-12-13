@@ -1,21 +1,32 @@
-"""Score and rank peer candidates for a target company.
+"""Find and rank comparable companies: business model first, classification second.
 
-Funnel (each step is recorded so the user can see why the list looks the way it does):
+Two stages (D-051). Each step is recorded in the funnel so the user can see why the list looks as it does.
 
-  1. Universe: one primary listing per company (peers/universe.py); the target itself removed.
-  2. Region filter (Global / Europe / North America / Asia / Same country).
-  3. Classification tier: same INDUSTRY first. If fewer than ``min_peers`` survive the size band,
-     widen to the same INDUSTRY GROUP, then the same SECTOR.
-  4. Cheap size pre-filter on financedatabase size buckets, then live screening data
-     (market cap, revenue growth, EBITDA margin) from the data provider.
-  5. Exact size band on live market cap in USD (default 0.25x-4x the target).
-  6. Similarity score (0-100), shown component by component:
-        industry match  40 (same industry) / 25 (same industry group) / 10 (same sector)
-        size proximity  20 x (1 - |ln(size ratio)| / ln(band edge))
-        revenue growth  20 x (1 - |growth gap| / 20pp)
-        EBITDA margin   20 x (1 - |margin gap| / 20pp)
+Stage 1, candidate pool (no market-data calls, so it can look widely):
+  1. Universe: one primary listing per company (peers/universe.py), region filter, the target and
+     user exclusions removed, a loose size pre-filter on financedatabase size buckets.
+  2. Scope: the target's sector plus "adjacent" sectors where business models often cross
+     (ADJACENT_SECTORS, e.g. Consumer Discretionary <-> Consumer Staples).
+  3. Three routes into the pool, each tagged so the user sees how a candidate was found:
+       description  the companies whose business description is closest to the target's
+                    (sentence-embedding cosine similarity, peers/embeddings.py);
+       industry     same industry / industry group, closest descriptions first;
+       peer-of-peer description neighbours of the target's closest neighbours.
+     The pool is capped at ``max_screen`` by a pre-score (description + classification).
+
+Stage 2, screen and score (one market-data call per pool member):
+  4. Live market cap in USD, relaxed size band (default 0.1x-10x the target).
+  5. Similarity score (0-100), shown component by component (SCORE_COMPONENTS):
+        business     description similarity, scaled per target (1 = as close as its nearest
+                     neighbour, 0 = the median company in scope)
+        classification  same industry 1 / industry group 0.6 / sector 0.3 / adjacent sector 0
+        margin       EBITDA margin gap, 0 at ``margin_tolerance``
+        growth       revenue growth gap, 0 at ``growth_tolerance``
+        size         log distance in market cap, 0 at the band edge
      A missing metric scores 0 for that component (we don't reward what we can't verify).
-  7. Manual overrides: ``include`` adds peers regardless of filters, ``exclude`` removes them.
+     Weights were tuned on the benchmark's tuning split and checked on its hold-out (D-052).
+  6. Manual overrides: ``include`` adds peers regardless of filters ("manually added"), ``exclude``
+     removes them. A curated peer set (peers_overrides.yaml) is only used when explicitly requested.
 
 Run ``python -m comps.peers.select RACE.MI --top 15`` to print the ranking.
 """
@@ -33,6 +44,7 @@ import pandas as pd
 from comps.data.fetch import DataProvider, YFinanceProvider
 from comps.data.fx import FxError, FxProvider, YFinanceFxProvider, get_fx_rate
 from comps.data.models import ScreeningData
+from comps.peers.embeddings import DescriptionIndex
 from comps.reference import CuratedPeers
 from comps.peers.universe import (
     SUFFIX_RANK,
@@ -40,7 +52,6 @@ from comps.peers.universe import (
     MARKET_CAP_BUCKETS_USD,
     REGION_CHOICES,
     Universe,
-    filter_classification,
     filter_region,
     load_universe,
     normalize_name,
@@ -49,7 +60,37 @@ from comps.peers.universe import (
 )
 
 LEVELS = ("industry", "industry_group", "sector")
-LEVEL_LABEL = {"industry": "Industry", "industry_group": "Industry group", "sector": "Sector", None: "None"}
+LEVEL_LABEL = {"industry": "Industry", "industry_group": "Industry group", "sector": "Sector",
+               "adjacent": "Adjacent sector", None: "Other sector"}
+
+# Credit for sharing a classification level (0-1), multiplied by the classification weight.
+CLASS_CREDIT = {"industry": 1.0, "industry_group": 0.6, "sector": 0.3, "adjacent": 0.0, None: 0.0}
+
+# Sectors whose business models often overlap: pairs that GICS itself has moved companies between
+# (2018 media/internet reshuffle, 2023 retail and payments changes) or where the same products are
+# sold under different labels (branded consumer goods, electronics vs. equipment). Symmetric.
+ADJACENT_SECTORS: dict[str, tuple[str, ...]] = {
+    "Consumer Discretionary": ("Consumer Staples", "Communication Services", "Industrials"),
+    "Consumer Staples": ("Consumer Discretionary", "Health Care"),
+    "Communication Services": ("Information Technology", "Consumer Discretionary"),
+    "Information Technology": ("Communication Services", "Industrials", "Financials"),
+    "Industrials": ("Materials", "Information Technology", "Consumer Discretionary"),
+    "Materials": ("Industrials", "Energy"),
+    "Energy": ("Utilities", "Materials"),
+    "Utilities": ("Energy",),
+    "Financials": ("Real Estate", "Information Technology"),
+    "Real Estate": ("Financials",),
+    "Health Care": ("Consumer Staples",),
+}
+
+# Score components in display order: (column, short label, what it measures).
+SCORE_COMPONENTS = (
+    ("pts_business", "Business", "business-description similarity"),
+    ("pts_class", "Classification", "industry / industry group / sector match"),
+    ("pts_margin", "Margin", "EBITDA margin similarity"),
+    ("pts_growth", "Growth", "revenue growth similarity"),
+    ("pts_size", "Size", "market cap closeness (log scale)"),
+)
 
 
 class PeerSelectionError(Exception):
@@ -58,23 +99,32 @@ class PeerSelectionError(Exception):
 
 @dataclass(frozen=True)
 class ScoreWeights:
-    industry: float = 40.0        # same industry
-    industry_group: float = 25.0  # same industry group only
-    sector: float = 10.0          # same sector only
-    size: float = 20.0
-    growth: float = 20.0
-    margin: float = 20.0
+    """Points for a perfect match on each component; they add up to 100 (tuned, D-052)."""
+    business: float = 42.0       # grid point 40/10/20/5/20, rescaled to 100 and rounded (D-052)
+    classification: float = 11.0
+    margin: float = 21.0
+    growth: float = 5.0
+    size: float = 21.0
+
+    @property
+    def total(self) -> float:
+        return self.business + self.classification + self.margin + self.growth + self.size
 
 
 @dataclass(frozen=True)
 class PeerConfig:
-    size_band: tuple[float, float] = (0.25, 4.0)   # peer market cap / target market cap
+    size_band: tuple[float, float] = (0.1, 10.0)   # peer market cap / target market cap
     region: str = "Global"
-    min_peers: int = 10                            # widen classification until this many pass
+    min_peers: int = 10                            # warn when fewer candidates than this pass
     top_n: int = 15
     growth_tolerance: float = 0.20                 # 20pp gap -> 0 growth points
     margin_tolerance: float = 0.20                 # 20pp gap -> 0 margin points
-    max_screen_per_tier: int = 400                 # cap on provider calls per tier
+    pool_description: int = 100                    # route 1: closest descriptions in scope
+    pool_industry: int = 40                        # route 2: same industry (closest descriptions first)
+    pool_group: int = 20                           #          same industry group
+    pool_seeds: int = 10                           # route 3: neighbours of the closest few ...
+    pool_seed_neighbours: int = 8                  #          ... this many each
+    max_screen: int = 150                          # cap on market-data calls per selection
     bucket_slack: float = 2.0                      # pre-filter tolerance on stale size buckets
     workers: int = 6
     weights: ScoreWeights = field(default_factory=ScoreWeights)
@@ -82,7 +132,7 @@ class PeerConfig:
     def __post_init__(self):
         lo, hi = self.size_band
         if not 0 < lo < 1 < hi:
-            raise ValueError("size_band must be (lower < 1 < upper), e.g. (0.25, 4.0)")
+            raise ValueError("size_band must be (lower < 1 < upper), e.g. (0.1, 10.0)")
         if self.region not in REGION_CHOICES:
             raise ValueError(f"region must be one of {REGION_CHOICES}")
 
@@ -98,18 +148,21 @@ class TargetProfile:
     company_key: str
     screening: ScreeningData
     market_cap_usd: float
+    symbol: str = ""          # primary listing in the universe (RACE -> RACE.MI); descriptions are keyed on it
 
 
 @dataclass
 class PeerSelection:
     target: TargetProfile
     candidates: pd.DataFrame          # every candidate that passed, scored, best first
-    funnel: list[dict]                # per classification tier: counts at each filter
-    levels_used: list[str]
+    funnel: list[dict]                # step, count, detail
     config: PeerConfig
     as_of: date
     warnings: list[str] = field(default_factory=list)
-    curated: CuratedPeers | None = None   # set when the curated peer set is in use (D-045)
+    curated: CuratedPeers | None = None   # set when a curated peer set was explicitly requested (D-045)
+    uses_descriptions: bool = False
+    pool: "Pool | None" = None            # stage-1 pool (diagnostics: benchmark, tuning)
+    prefiltered: frozenset = frozenset()  # symbols that passed the region and size pre-filter
 
     def top(self, n: int | None = None) -> pd.DataFrame:
         """Manual inclusions first (always kept), then the best scores up to n rows.
@@ -135,9 +188,12 @@ class PeerSelection:
 # ============================================================================================
 
 def match_level(candidate: pd.Series | dict, target: TargetProfile) -> str | None:
+    """Finest classification level shared with the target; 'adjacent' for an adjacent sector."""
     for level in LEVELS:
         if candidate.get(level) is not None and candidate.get(level) == getattr(target, level):
             return level
+    if candidate.get("sector") in ADJACENT_SECTORS.get(target.sector, ()):
+        return "adjacent"
     return None
 
 
@@ -155,12 +211,25 @@ def size_closeness(ratio: float, band: tuple[float, float]) -> float:
 
 def gap_closeness(a: float | None, b: float | None, tolerance: float) -> float | None:
     """1.0 for identical values, 0.0 at a gap >= tolerance. None if either is missing."""
-    if a is None or b is None:
+    if a is None or b is None or (isinstance(a, float) and math.isnan(a)) or (isinstance(b, float) and math.isnan(b)):
         return None
     return max(0.0, 1.0 - abs(a - b) / tolerance)
 
 
+def business_closeness(sim: float | None, low: float, high: float) -> float | None:
+    """Description similarity rescaled for this target: 0 at `low` (median company in scope),
+    1 at `high` (the target's closest description). None when a description is missing.
+
+    Raw cosine levels differ by industry (bank descriptions all sound alike), so a fixed scale would
+    favour some industries; rescaling per target compares a candidate with the target's own neighbours.
+    """
+    if sim is None or (isinstance(sim, float) and math.isnan(sim)) or high <= low:
+        return None
+    return min(1.0, max(0.0, (sim - low) / (high - low)))
+
+
 def score_candidate(
+    business: float | None,
     level: str | None,
     size_ratio: float,
     growth: float | None,
@@ -170,39 +239,122 @@ def score_candidate(
     config: PeerConfig,
 ) -> dict[str, float]:
     w = config.weights
-    industry_pts = {"industry": w.industry, "industry_group": w.industry_group, "sector": w.sector}.get(level, 0.0)
-    size_pts = w.size * size_closeness(size_ratio, config.size_band)
     g = gap_closeness(growth, target_growth, config.growth_tolerance)
     m = gap_closeness(margin, target_margin, config.margin_tolerance)
-    growth_pts = 0.0 if g is None else w.growth * g
-    margin_pts = 0.0 if m is None else w.margin * m
-    return {
-        "pts_industry": industry_pts,
-        "pts_size": size_pts,
-        "pts_growth": growth_pts,
-        "pts_margin": margin_pts,
-        "score": industry_pts + size_pts + growth_pts + margin_pts,
+    pts = {
+        "pts_business": 0.0 if business is None else w.business * business,
+        "pts_class": w.classification * CLASS_CREDIT.get(level, 0.0),
+        "pts_margin": 0.0 if m is None else w.margin * m,
+        "pts_growth": 0.0 if g is None else w.growth * g,
+        "pts_size": w.size * size_closeness(size_ratio, config.size_band),
     }
+    pts["score"] = sum(pts.values())
+    return pts
 
 
 def _pct(v: float | None) -> str:
     return "n/a" if v is None or (isinstance(v, float) and math.isnan(v)) else f"{v:.0%}"
 
 
-def rationale(level, ratio, growth, margin, target: TargetProfile, cand: pd.Series | dict) -> str:
+def rationale(level, ratio, growth, margin, target: TargetProfile, cand: pd.Series | dict,
+              business: float | None = None, route: str = "") -> str:
     what = {
         "industry": f"same industry ({target.industry})",
         "industry_group": f"same industry group ({target.industry_group}), industry {cand.get('industry')}",
         "sector": f"same sector ({target.sector}), industry {cand.get('industry')}",
-        None: f"different sector ({cand.get('sector')})",
+        "adjacent": f"adjacent sector ({cand.get('sector')}), industry {cand.get('industry')}",
+        None: f"other sector ({cand.get('sector')})",
     }[level]
     tg, tm = target.screening.revenue_growth, target.screening.ebitda_margin
-    return (f"{what}; {ratio:.2f}x target size; growth {_pct(growth)} vs {_pct(tg)}; "
-            f"EBITDA margin {_pct(margin)} vs {_pct(tm)}")
+    biz = "" if business is None else f"business description {business:.0%} as close as its nearest; "
+    found = f"; found via {route}" if route else ""
+    return (f"{biz}{what}; {ratio:.2f}x target size; growth {_pct(growth)} vs {_pct(tg)}; "
+            f"EBITDA margin {_pct(margin)} vs {_pct(tm)}{found}")
 
 
 # ============================================================================================
-# Selection
+# Stage 1: candidate pool (pure, no market-data calls)
+# ============================================================================================
+
+@dataclass
+class Pool:
+    symbols: list[str]                     # pool members, best pre-score first, at most max_screen
+    routes: dict[str, list[str]]           # symbol -> routes that found it
+    sims: dict[str, float]                 # raw description similarity to the target
+    sim_low: float = 0.0                   # calibration of business_closeness
+    sim_high: float = 1.0
+    counts: dict[str, int] = field(default_factory=dict)
+
+
+def _bucket_distance(df: pd.DataFrame, target_bucket: int) -> pd.Series:
+    return df["market_cap_category"].map(lambda b: abs(MARKET_CAP_ORDER.index(b) - target_bucket)
+                                         if b in MARKET_CAP_ORDER else 9)
+
+
+def build_pool(t: TargetProfile, base: pd.DataFrame, descriptions: DescriptionIndex | None,
+               config: PeerConfig) -> Pool:
+    """Candidate pool from the size/region-filtered universe `base` (target already removed)."""
+    target_bucket = MARKET_CAP_ORDER.index(_bucket_of(t.market_cap_usd))
+    scope = base[base["sector"].isin((t.sector,) + ADJACENT_SECTORS.get(t.sector, ()))]
+    routes: dict[str, list[str]] = {}
+
+    def add(syms, route):
+        for s in syms:
+            routes.setdefault(s, [])
+            if route not in routes[s]:
+                routes[s].append(route)
+
+    sims_all = descriptions.similarities(t.symbol) if descriptions is not None else None
+    sims: dict[str, float] = {}
+    low, high = 0.0, 1.0
+    if sims_all is not None:
+        in_scope = sims_all.reindex(scope.index).dropna()
+        if len(in_scope) >= 2:
+            low = float(in_scope.median())
+            high = float(in_scope.max())
+        # Route 1: closest business descriptions within the sector and adjacent sectors.
+        add(in_scope.nlargest(config.pool_description).index, "description")
+        # Route 3: peer-of-peers, the closest descriptions to the target's closest neighbours.
+        for seed in in_scope.nlargest(config.pool_seeds).index:
+            nb = descriptions.similarities(seed)
+            if nb is None:
+                continue
+            nb = nb.reindex(scope.index).dropna().drop(seed, errors="ignore")
+            add(nb.nlargest(config.pool_seed_neighbours).index, "peer-of-peer")
+        sims = sims_all.reindex(base.index).dropna().to_dict()
+
+    # Route 2: same industry / industry group, closest descriptions (else closest size bucket) first.
+    def ranked(df: pd.DataFrame) -> pd.Index:
+        if sims:
+            return df.assign(_s=df.index.map(lambda x: sims.get(x, -1.0))).sort_values("_s", ascending=False).index
+        return _bucket_distance(df, target_bucket).sort_values(kind="stable").index
+
+    same_ind = base[base["industry"] == t.industry]
+    add(ranked(same_ind)[: config.pool_industry], "industry")
+    same_grp = base[(base["industry_group"] == t.industry_group) & (base["industry"] != t.industry)]
+    add(ranked(same_grp)[: config.pool_group], "industry group")
+    if not sims:   # no descriptions: fall back to the rest of the sector, closest size first
+        same_sec = scope[(scope["sector"] == t.sector) & (scope["industry_group"] != t.industry_group)]
+        add(ranked(same_sec)[: config.pool_description], "sector")
+
+    # Cap with a pre-score built only from what is known before any market-data call.
+    w = config.weights
+
+    def prescore(sym: str) -> float:
+        row = base.loc[sym]
+        b = business_closeness(sims.get(sym), low, high) if sims else None
+        return (w.business * (b or 0.0) + w.classification * CLASS_CREDIT.get(match_level(row, t), 0.0)
+                - 0.01 * _bucket_distance(base.loc[[sym]], target_bucket).iloc[0])
+
+    ordered = sorted(routes, key=prescore, reverse=True)
+    counts = {r: sum(r in v for v in routes.values()) for r in
+              ("description", "industry", "industry group", "peer-of-peer", "sector")}
+    return Pool(ordered[: config.max_screen], routes, sims, low, high,
+                {**{k: v for k, v in counts.items() if v}, "union": len(ordered)})
+
+
+# ============================================================================================
+# Stage 2: screening and scoring
 # ============================================================================================
 
 class _UsdConverter:
@@ -278,8 +430,13 @@ def build_target(ticker: str, universe: Universe, provider: DataProvider, usd: _
     return TargetProfile(
         ticker=ticker.strip().upper(), name=row["name"], country=row["country"], sector=row["sector"],
         industry_group=row["industry_group"], industry=row["industry"], company_key=row["company_key"],
-        screening=scr, market_cap_usd=mcap_usd,
+        screening=scr, market_cap_usd=mcap_usd, symbol=str(row.name),
     )
+
+
+CANDIDATE_COLUMNS = ["ticker", "name", "country", "sector", "industry_group", "industry", "match", "route",
+                     "market_cap_usd", "size_x", "revenue_growth", "ebitda_margin", "description_similarity",
+                     *[c for c, _, _ in SCORE_COMPONENTS], "score", "manual", "curated", "flags", "rationale"]
 
 
 def select_peers(
@@ -292,11 +449,9 @@ def select_peers(
     fx_provider: FxProvider | None = None,
     as_of: date | None = None,
     curated: CuratedPeers | None = None,
+    descriptions: DescriptionIndex | None = None,
 ) -> PeerSelection:
-    """Screen and score peers. With `curated`, the curated tickers are added, marked and ranked first.
-
-    The automatic screen still runs, so its candidates stay available as optional extras.
-    """
+    """Build the candidate pool, screen it, score it. `descriptions=None` -> classification + financials only."""
     config = config or PeerConfig()
     universe = universe or load_universe()
     provider = provider or YFinanceProvider()
@@ -307,84 +462,87 @@ def select_peers(
     t = build_target(target, universe, provider, usd)
     lo_x, hi_x = config.size_band
     lo_usd, hi_usd = t.market_cap_usd * lo_x, t.market_cap_usd * hi_x
+    if descriptions is not None and not descriptions.has(t.symbol):
+        warnings.append(f"{t.ticker} has no business description in the data source: peers are ranked on "
+                        "classification and financials only")
+        descriptions = None
+    elif descriptions is None:
+        warnings.append("Business-description similarity unavailable: peers are ranked on classification "
+                        "and financials only")
 
     excluded_keys = {t.company_key}
     for x in exclude:
         row = universe.find(x)
         excluded_keys.add(row["company_key"] if row is not None else x.strip().upper())
 
-    pool = filter_region(universe.companies, config.region, t.country)
-    pool = pool[~pool["company_key"].isin(excluded_keys) & ~pool.index.isin(excluded_keys)]
-    buckets = size_buckets_for(lo_usd, hi_usd, config.bucket_slack)
-    target_bucket = MARKET_CAP_ORDER.index(_bucket_of(t.market_cap_usd))
+    region_pool = filter_region(universe.companies, config.region, t.country)
+    region_pool = region_pool[~region_pool["company_key"].isin(excluded_keys) & ~region_pool.index.isin(excluded_keys)]
+    base = region_pool[region_pool["market_cap_category"].isin(size_buckets_for(lo_usd, hi_usd, config.bucket_slack))]
 
-    screened: dict[str, ScreeningData | None] = {}
+    pool = build_pool(t, base, descriptions, config)
+    funnel = [
+        {"step": "Universe", "count": len(universe.companies),
+         "detail": "one primary listing per company (financedatabase)"},
+        {"step": "Region and size pre-filter", "count": len(base),
+         "detail": f"region {config.region}; size buckets around {lo_x:g}x–{hi_x:g}x the target"},
+        {"step": "Candidate pool", "count": pool.counts.get("union", 0),
+         "detail": ", ".join(f"{k} {v}" for k, v in pool.counts.items() if k != "union")},
+    ]
+    if pool.counts.get("union", 0) > config.max_screen:
+        funnel.append({"step": "Screened (cap)", "count": len(pool.symbols),
+                       "detail": f"best {config.max_screen} by description + classification pre-score"})
+
+    screened = _screen_many(provider, pool.symbols, config.workers)
     passing: dict[str, tuple[ScreeningData, float]] = {}
-    funnel, levels_used = [], []
-
-    for level in LEVELS:
-        tier = filter_classification(pool, level, getattr(t, level))
-        tier_b = tier[tier["market_cap_category"].isin(buckets)]
-        order = tier_b["market_cap_category"].map(lambda b: abs(MARKET_CAP_ORDER.index(b) - target_bucket))
-        to_screen = [s for s in order.sort_values(kind="stable").index if s not in screened]
-        if len(to_screen) > config.max_screen_per_tier:
-            warnings.append(f"{LEVEL_LABEL[level]} tier: screened only {config.max_screen_per_tier} "
-                            f"of {len(to_screen)} candidates (closest size buckets first)")
-            to_screen = to_screen[: config.max_screen_per_tier]
-        screened.update(_screen_many(provider, to_screen, config.workers))
-
-        with_data = 0
-        for sym in tier_b.index:
-            scr = screened.get(sym)
-            if scr is None or scr.market_cap is None:
-                continue
-            mcap_usd = usd(scr.market_cap, scr.currency)
-            if mcap_usd is None:
-                continue
-            with_data += 1
-            if lo_usd <= mcap_usd <= hi_usd:
-                passing[sym] = (scr, mcap_usd)
-        levels_used.append(level)
-        funnel.append({
-            "tier": LEVEL_LABEL[level], "value": getattr(t, level),
-            "in_classification": len(tier), "in_size_buckets": len(tier_b),
-            "with_market_data": with_data, "cumulative_in_size_band": len(passing),
-        })
-        if len(passing) >= config.min_peers:
-            break
+    with_data = 0
+    for sym in pool.symbols:
+        scr = screened.get(sym)
+        if scr is None or scr.market_cap is None:
+            continue
+        mcap_usd = usd(scr.market_cap, scr.currency)
+        if mcap_usd is None:
+            continue
+        with_data += 1
+        if lo_usd <= mcap_usd <= hi_usd:
+            passing[sym] = (scr, mcap_usd)
+    funnel.append({"step": "With market data", "count": with_data, "detail": "live market cap available"})
+    funnel.append({"step": "In size band", "count": len(passing),
+                   "detail": f"{lo_x:g}x–{hi_x:g}x target market cap (USD)"})
 
     passing, dupes = _dedupe_live(passing, universe.companies)
     if dupes:
         warnings.append("Removed duplicate listings of the same company: " + ", ".join(dupes))
-
-    if levels_used[-1] != "industry" and len(passing) >= config.min_peers:
-        n_industry = funnel[0]["cumulative_in_size_band"]
-        warnings.append(f"Search widened to {LEVEL_LABEL[levels_used[-1]].lower()} level: just {n_industry} "
-                        f"same-industry companies fall within the size band. Widen the size band, or ask for "
-                        f"fewer peers, to stay within {t.industry}.")
+        funnel.append({"step": "After duplicate removal", "count": len(passing), "detail": ", ".join(dupes)})
     if len(passing) < config.min_peers:
-        warnings.append(f"Only {len(passing)} peers found even at sector level "
-                        f"(minimum {config.min_peers}): consider a wider size band or region")
+        warnings.append(f"Only {len(passing)} candidates passed (wanted at least {config.min_peers}): "
+                        "consider a wider size band or region")
 
     rows = []
     comp = universe.companies
+    sim_of = (lambda sym: descriptions.similarity_to(t.symbol, [sym]).get(sym)) if descriptions else (lambda sym: None)
 
     def add_row(sym: str, scr: ScreeningData, mcap_usd: float, manual: bool, info: pd.Series | dict,
                 is_curated: bool = False):
         level = match_level(info, t)
         ratio = mcap_usd / t.market_cap_usd
-        s = score_candidate(level, ratio, scr.revenue_growth, scr.ebitda_margin,
+        sim = pool.sims.get(sym, sim_of(sym))
+        biz = business_closeness(sim, pool.sim_low, pool.sim_high)
+        s = score_candidate(biz, level, ratio, scr.revenue_growth, scr.ebitda_margin,
                             t.screening.revenue_growth, t.screening.ebitda_margin, config)
+        route = ", ".join(pool.routes.get(sym, []))
+        prefix = f"curated ({curated.label}); " if is_curated else "manually added; " if manual else ""
         rows.append({
             "ticker": sym, "name": info.get("name") or scr.name, "country": info.get("country"),
             "sector": info.get("sector"), "industry_group": info.get("industry_group"),
             "industry": info.get("industry"),
-            "match": ("Curated" if is_curated else "Manual" if manual and level is None else LEVEL_LABEL[level]),
+            "match": "Curated" if is_curated else "Manually added" if manual else LEVEL_LABEL[level],
+            "route": "curated" if is_curated else "manual" if manual else route,
             "market_cap_usd": mcap_usd, "size_x": ratio,
             "revenue_growth": scr.revenue_growth, "ebitda_margin": scr.ebitda_margin,
+            "description_similarity": sim,
             **s, "manual": manual, "curated": is_curated, "flags": "; ".join(scr.flags),
-            "rationale": (f"curated ({curated.label}); " if is_curated else "manually added; " if manual else "")
-            + rationale(level, ratio, scr.revenue_growth, scr.ebitda_margin, t, info),
+            "rationale": prefix + rationale(level, ratio, scr.revenue_growth, scr.ebitda_margin, t, info, biz,
+                                            "" if (manual or is_curated) else route),
         })
 
     for sym, (scr, mcap_usd) in passing.items():
@@ -403,8 +561,8 @@ def select_peers(
                 continue
             rows = [r for r in rows if r["ticker"] != sym]
             add_row(sym, scr, mcap_usd, False, row if row is not None else {"name": scr.name}, is_curated=True)
-        warnings.insert(0, f"Using the curated peer set '{curated.label}' (peers_overrides.yaml): "
-                           f"{curated.rationale}")
+        warnings.insert(0, f"Using the curated peer set '{curated.label}' (peers_overrides.yaml), chosen by "
+                           f"hand: {curated.rationale}")
 
     for x in include:
         row = universe.find(x)
@@ -418,49 +576,55 @@ def select_peers(
         rows = [r for r in rows if r["ticker"] != sym]
         add_row(sym, scr, mcap_usd, True, info)
 
-    cols = ["ticker", "name", "country", "sector", "industry_group", "industry", "match", "market_cap_usd",
-            "size_x", "revenue_growth", "ebitda_margin", "pts_industry", "pts_size", "pts_growth",
-            "pts_margin", "score", "manual", "curated", "flags", "rationale"]
-    df = pd.DataFrame(rows, columns=cols)
+    df = pd.DataFrame(rows, columns=CANDIDATE_COLUMNS)
     if not df.empty:
         df["_dist"] = df["size_x"].map(lambda r: abs(math.log(r)))
         df = df.sort_values(["curated", "score", "_dist"], ascending=[False, False, True]).drop(columns="_dist")
     df["curated"] = df["curated"].astype(bool)
+    df["manual"] = df["manual"].astype(bool)
     df = df.set_index("ticker")
-    return PeerSelection(t, df, funnel, levels_used, config, as_of, warnings, curated)
+    return PeerSelection(t, df, funnel, config, as_of, warnings, curated, descriptions is not None,
+                         pool, frozenset(base.index))
 
 
 # ============================================================================================
 # Readable output
 # ============================================================================================
 
+def score_method_text(config: PeerConfig | None = None) -> str:
+    """One-paragraph description of the score, shared by the app, CLI and Excel."""
+    c = config or PeerConfig()
+    w = c.weights
+    return (f"Score (0–100) = business description {w.business:g} + classification {w.classification:g} "
+            f"(same industry 100% / industry group 60% / sector 30%) + EBITDA margin {w.margin:g} "
+            f"(0 at a {c.margin_tolerance:.0%} gap) + revenue growth {w.growth:g} (0 at a "
+            f"{c.growth_tolerance:.0%} gap) + size {w.size:g} (log scale, 0 at the {c.size_band[0]:g}x/"
+            f"{c.size_band[1]:g}x band edge). Missing data scores 0, so a peer is never rewarded for gaps.")
+
+
 def format_selection(sel: PeerSelection, n: int | None = None) -> str:
     t, cfg = sel.target, sel.config
-    w = 150
+    w = 160
     out = ["=" * w,
            f"TARGET {t.name} ({t.ticker}) | {t.country} | {t.sector} > {t.industry_group} > {t.industry}",
            f"  market cap ${t.market_cap_usd / 1e9:,.1f}bn | revenue growth (last qtr YoY) "
            f"{_pct(t.screening.revenue_growth)} | EBITDA margin {_pct(t.screening.ebitda_margin)}"
            + (f" | (!) {'; '.join(t.screening.flags)}" if t.screening.flags else ""),
-           f"  size band {cfg.size_band[0]}x-{cfg.size_band[1]}x = ${t.market_cap_usd * cfg.size_band[0] / 1e9:,.1f}bn"
-           f" to ${t.market_cap_usd * cfg.size_band[1] / 1e9:,.1f}bn | region {cfg.region} | "
-           f"min peers {cfg.min_peers} | as of {sel.as_of}",
+           f"  size band {cfg.size_band[0]:g}x-{cfg.size_band[1]:g}x | region {cfg.region} | as of {sel.as_of}",
            "FUNNEL"]
     for f in sel.funnel:
-        out.append(f"  {f['tier']:<15} {f['value']:<36} in class {f['in_classification']:>5} -> size buckets "
-                   f"{f['in_size_buckets']:>4} -> with data {f['with_market_data']:>4} -> "
-                   f"in band (cumulative) {f['cumulative_in_size_band']:>3}")
+        out.append(f"  {f['step']:<28}{f['count']:>7,}   {f['detail']}")
     out.append("-" * w)
-    out.append(f"{'#':>2} {'Ticker':<14}{'Name':<30}{'Country':<15}{'Match':<15}{'Industry':<28}"
-               f"{'MCap $bn':>9}{'Size':>6}{'Growth':>7}{'Margin':>7} |{'Ind':>4}{'Size':>5}{'Grw':>5}{'Mgn':>5}"
-               f"{'SCORE':>7}")
+    out.append(f"{'#':>2} {'Ticker':<12}{'Name':<30}{'Country':<15}{'Match':<16}{'Industry':<28}"
+               f"{'MCap $bn':>9}{'Size':>6}{'Growth':>7}{'Margin':>7} |{'Biz':>5}{'Cls':>5}{'Mgn':>5}{'Grw':>5}"
+               f"{'Size':>5}{'SCORE':>7}")
     for i, (sym, r) in enumerate(sel.top(n).iterrows(), 1):
         out.append(
-            f"{i:>2} {sym:<14}{str(r['name'])[:29]:<30}{str(r['country'])[:14]:<15}{r['match']:<15}"
+            f"{i:>2} {sym:<12}{str(r['name'])[:29]:<30}{str(r['country'])[:14]:<15}{r['match']:<16}"
             f"{str(r['industry'])[:27]:<28}{r['market_cap_usd'] / 1e9:>9,.1f}{r['size_x']:>5.2f}x"
-            f"{_pct(r['revenue_growth']):>7}{_pct(r['ebitda_margin']):>7} |{r['pts_industry']:>4.0f}"
-            f"{r['pts_size']:>5.1f}{r['pts_growth']:>5.1f}{r['pts_margin']:>5.1f}{r['score']:>7.1f}"
-            + ("  [manual]" if r["manual"] else "") + ("  (!)" if r["flags"] else "")
+            f"{_pct(r['revenue_growth']):>7}{_pct(r['ebitda_margin']):>7} |{r['pts_business']:>5.1f}"
+            f"{r['pts_class']:>5.1f}{r['pts_margin']:>5.1f}{r['pts_growth']:>5.1f}{r['pts_size']:>5.1f}"
+            f"{r['score']:>7.1f}" + ("  [manually added]" if r["manual"] else "") + ("  (!)" if r["flags"] else "")
         )
     for sym, r in sel.top(n).iterrows():
         if r["flags"]:
@@ -471,6 +635,7 @@ def format_selection(sel: PeerSelection, n: int | None = None) -> str:
                    f"candidates available with --peer-set auto or --include)")
     else:
         out.append(f"  ({len(sel.candidates)} candidates passed all filters; showing top {shown})")
+    out.append("  " + score_method_text(cfg))
     for x in sel.warnings:
         out.append(f"  ! {x}")
     out.append("=" * w)
@@ -478,11 +643,13 @@ def format_selection(sel: PeerSelection, n: int | None = None) -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
+    from comps.peers.embeddings import load_descriptions
+
     p = argparse.ArgumentParser(description="Find and rank comparable companies.")
     p.add_argument("tickers", nargs="+")
     p.add_argument("--top", type=int, default=15)
     p.add_argument("--region", default="Global", choices=REGION_CHOICES)
-    p.add_argument("--band", type=float, nargs=2, default=(0.25, 4.0), metavar=("LOW", "HIGH"))
+    p.add_argument("--band", type=float, nargs=2, default=PeerConfig().size_band, metavar=("LOW", "HIGH"))
     p.add_argument("--min-peers", type=int, default=10)
     p.add_argument("--include", nargs="*", default=[])
     p.add_argument("--exclude", nargs="*", default=[])
@@ -490,9 +657,11 @@ def main(argv: list[str] | None = None) -> None:
 
     cfg = PeerConfig(size_band=tuple(args.band), region=args.region, min_peers=args.min_peers, top_n=args.top)
     universe = load_universe()
+    descriptions = load_descriptions()
     for tk in args.tickers:
         try:
-            sel = select_peers(tk, cfg, include=args.include, exclude=args.exclude, universe=universe)
+            sel = select_peers(tk, cfg, include=args.include, exclude=args.exclude, universe=universe,
+                               descriptions=descriptions)
         except PeerSelectionError as exc:
             print(f"ERROR {exc}")
             continue

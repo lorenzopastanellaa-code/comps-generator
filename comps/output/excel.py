@@ -50,7 +50,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 from comps import style as S
 from comps.calc.multiples import MULTIPLE_SPECS, SPECS_BY_KEY, CompanyComps, CompsResult
 from comps.data.cache import PROJECT_ROOT
-from comps.peers.select import PeerSelection
+from comps.peers.select import SCORE_COMPONENTS, PeerSelection, score_method_text
 
 OUTPUT_DIR = PROJECT_ROOT / "output"
 
@@ -643,8 +643,9 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
             parts.append(f"{len(curated)} curated ‡ ('{selection.curated.label}', peers_overrides.yaml: "
                          f"{selection.curated.rationale})")
         if n_auto:
-            lv = " → ".join(f["tier"] for f in selection.funnel)
-            parts.append(f"{n_auto} screened ({lv}: {selection.target.industry}; market cap "
+            basis = ("business description, classification, margin, growth and size" if selection.uses_descriptions
+                     else "classification, margin, growth and size")
+            parts.append(f"{n_auto} screened (ranked on {basis}; market cap "
                          f"{cfg.size_band[0]:g}x–{cfg.size_band[1]:g}x of target; region {cfg.region})")
         if manual:
             parts.append(f"{len(manual)} added manually ({', '.join(manual)})")
@@ -1093,11 +1094,14 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
     ])
     section("Peer selection judgment")
     para([
-        "Peers are screened automatically: same industry first (widening to industry group, then sector), within "
-        "the market-cap size band and region, ranked by a 0–100 similarity score (see 'Peer Selection').",
-        "Where a standard classification puts a company in the wrong group (Ferrari is classed as an automaker), "
-        "a curated peer set from peers_overrides.yaml is used instead and its peers are marked ‡ on 'Comps'. "
-        "Each curated set records its rationale, and the automatic set remains available.",
+        "Peers are screened automatically in two stages. First a wide candidate pool: companies whose business "
+        "description is closest to the target's (sentence embeddings), companies in the same industry, and the "
+        "closest neighbours of the best matches, within the target's sector and adjacent sectors. Then each "
+        "candidate gets market data and a 0–100 score: business similarity, classification, EBITDA margin, "
+        "revenue growth and size (see 'Peer Selection'). The weights were tuned against the peer groups "
+        "companies name in their own filings and checked on companies not used for tuning.",
+        "A hand-picked peer set (peers_overrides.yaml, with its rationale) is used only when the user chooses it; "
+        "its peers are marked ‡ on 'Comps'. Peers the user adds are marked 'manually added'.",
     ])
     section("Captive finance (automakers and equipment makers)")
     para([
@@ -1182,48 +1186,54 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
 
 def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str]):
     t = sel.target
-    widths = dict(zip("ABCDEFGHIJKLMNOP", [12, 30, 14, 14, 26, 11, 9, 9, 9, 8, 8, 8, 8, 8, 8, 70]))
+    comp_cols = [label for _, label, _ in SCORE_COMPONENTS]
+    n_cols = 11 + len(comp_cols) + 3            # ticker .. margin, similarity, components, score, in comps, note
+    last = get_column_letter(n_cols)
+    widths = dict(zip([get_column_letter(i) for i in range(1, n_cols + 1)],
+                      [12, 30, 14, 15, 18, 26, 11, 9, 9, 9, 9] + [9] * len(comp_cols) + [8, 8, 70]))
     _title_block(ws, f"Peer Selection: {t.name} ({t.ticker})", [
         f"{t.sector} > {t.industry_group} > {t.industry}  |  market cap ${t.market_cap_usd / 1e9:,.1f}bn  |  "
         f"size band {sel.config.size_band[0]:g}x–{sel.config.size_band[1]:g}x  |  region {sel.config.region}  |  "
-        f"screened {sel.as_of:%d-%b-%Y}. Values are model outputs pasted as hardcodes (blue)."], "P", widths)
+        f"screened {sel.as_of:%d-%b-%Y}. Values are model outputs pasted as hardcodes (blue)."], last, widths)
     _put(ws, "A4", "Funnel", F_SECTION)
-    _header_cells(ws, 5, ["Tier", "Classification", "In class", "In size buckets", "With market data",
-                          "In size band (cumulative)"])
+    _header_cells(ws, 5, ["Step", "Companies", "Detail"])
     r = 6
     for f in sel.funnel:
-        for i, key in enumerate(["tier", "value", "in_classification", "in_size_buckets", "with_market_data",
-                                 "cumulative_in_size_band"]):
-            v = f[key]
-            _put(ws, f"{get_column_letter(i + 1)}{r}", v, F_INPUT if isinstance(v, int) else F_BASE)
-        _row_style(ws, r, 1, 6)
+        _put(ws, f"A{r}", f["step"], F_BASE)
+        _put(ws, f"B{r}", f["count"], F_INPUT, "#,##0", alignment=RIGHT)
+        _put(ws, f"C{r}", f["detail"], F_BASE)
+        _row_style(ws, r, 1, 3)
         r += 1
     r += 1
-    _wrap(ws, "A", "P", r, "Score: industry 40 / industry group 25 / sector 10 + size 20 + revenue growth 20 + "
-                           "EBITDA margin 20 = 100. Missing data scores 0.", F_SUB)
+    _wrap(ws, "A", last, r, score_method_text(sel.config) + " Business similarity: cosine similarity of the "
+          "companies' business descriptions, rescaled so 1 = the target's nearest neighbour and 0 = the median "
+          "company in its sector.", F_SUB)
+    ws.row_dimensions[r].height = 28
     r += 1
-    heads = ["Ticker", "Company", "Country", "Match", "Industry", "Market cap ($bn)", "Size vs target",
-             "Revenue growth", "EBITDA margin", "Industry pts", "Size pts", "Growth pts", "Margin pts", "Score",
-             "In comps", "Rationale / data flags"]
+    heads = ["Ticker", "Company", "Country", "Match", "Found via", "Industry", "Market cap ($bn)",
+             "Size vs target", "Revenue growth", "EBITDA margin", "Description similarity",
+             *[f"{c} pts" for c in comp_cols], "Score", "In comps", "Rationale / data flags"]
     _header_cells(ws, r, heads, height=30)
     r += 1
-    fmts = [None, None, None, None, None, NUM_PRICE, NUM_MULT, NUM_PCT, NUM_PCT, '0.0', '0.0', '0.0', '0.0', '0.0']
+    fmts = [None, None, None, None, None, None, NUM_PRICE, NUM_MULT, NUM_PCT, NUM_PCT, '0.00',
+            *['0.0'] * len(comp_cols), '0.0']
     for sym, row in sel.candidates.iterrows():
-        vals = [sym, row["name"], row["country"], row["match"], row["industry"], row["market_cap_usd"] / 1e9,
-                row["size_x"], row["revenue_growth"], row["ebitda_margin"], row["pts_industry"], row["pts_size"],
-                row["pts_growth"], row["pts_margin"], row["score"]]
+        vals = [sym, row["name"], row["country"], row["match"], row["route"], row["industry"],
+                row["market_cap_usd"] / 1e9, row["size_x"], row["revenue_growth"], row["ebitda_margin"],
+                row["description_similarity"], *[row[c] for c, _, _ in SCORE_COMPONENTS], row["score"]]
         for i, (v, fmt) in enumerate(zip(vals, fmts)):
-            if isinstance(v, float) and v != v:  # NaN
+            if v is not None and isinstance(v, float) and v != v:  # NaN
                 v = None
             num = isinstance(v, (int, float)) and not isinstance(v, bool)
             _put(ws, f"{get_column_letter(i + 1)}{r}", v, F_INPUT if num else F_BASE, fmt,
                  alignment=RIGHT if num else LEFT)
             _hint(ws, f"{get_column_letter(i + 1)}{r}", v, fmt)
-        _put(ws, f"O{r}", "Yes" if sym in chosen else "", F_BOLD, alignment=CENTER)
+        in_col, note_col = get_column_letter(n_cols - 1), get_column_letter(n_cols)
+        _put(ws, f"{in_col}{r}", "Yes" if sym in chosen else "", F_BOLD, alignment=CENTER)
         note = row["rationale"] + (f" | FLAG: {row['flags']}" if row["flags"] else "")
-        _put(ws, f"P{r}", note, F_NOTE, alignment=Alignment(wrap_text=True, vertical="top"))
+        _put(ws, f"{note_col}{r}", note, F_NOTE, alignment=Alignment(wrap_text=True, vertical="top"))
         ws.row_dimensions[r].height = max(14, math.ceil(len(note) / (70 * 1.3)) * 11 + 3)
-        _row_style(ws, r, 1, 16)
+        _row_style(ws, r, 1, n_cols)
         r += 1
     _fit(ws)
     _page_setup(ws, None, None)

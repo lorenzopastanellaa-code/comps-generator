@@ -19,8 +19,8 @@ recalculated in tests and checked against the Python engine.
 
 | Step | What happens | You see |
 |---|---|---|
-| **1. Screen peers** | Same industry first, widening to industry group, then sector, only if needed. Size band 0.25x–4x of the target's market cap, optional region filter. | Ranked candidates with a 0–100 similarity score and the reason for each pick |
-| **2. Edit the list** | Untick peers, add your own tickers (scored the same way), or switch between a curated set and the automatic screen where one exists | The peer set you'd defend in a meeting |
+| **1. Screen peers** | A wide candidate pool: companies whose business description is closest to the target's, the same industry, and neighbours of the closest matches, in the target's sector and adjacent sectors. Size band 0.1x–10x of the target's market cap, optional region filter. | Ranked candidates with a 0–100 business-model-first score and the reason for each pick |
+| **2. Edit the list** | Untick peers, add your own tickers (scored the same way, marked "manually added"), or choose a hand-picked set where one exists | The peer set you'd defend in a meeting |
 | **3. Build comps** | Fetch financials → LTM/NTM → FX at one date → EV bridge → multiples → statistics → implied valuation | Multiples, EV build-up, implied share price range, data flags |
 | **4. Export** | One-click Excel download | Formatted workbook: blue inputs, black formulas, live statistics |
 
@@ -33,10 +33,11 @@ recalculated in tests and checked against the Python engine.
 ## Example: Ferrari (RACE.MI), data as of 11 Dec 2026
 
 Standard classifications put Ferrari with automakers, because there is no "luxury cars" industry.
-Ferrari sells about 14,000 cars a year on waiting lists, with luxury-goods margins, so the tool uses a
-**curated luxury peer set** for it (`peers_overrides.yaml`, with the rationale written down) and keeps
-the automatic screen one click away. The two sets give very different answers, which is why peer
-selection is the key judgment in comps:
+Ferrari sells about 14,000 cars a year on waiting lists, with luxury-goods margins. The automatic screen
+looks at business descriptions and margins, not only the label, and a hand-picked **luxury peer set**
+(`peers_overrides.yaml`, with the rationale written down) is one click away as an explicit choice.
+The sets give very different answers, which is why peer selection is the key judgment in comps
+(figures below are from the earlier, classification-first screen and will be refreshed):
 
 | Peer set | Ferrari | Peer 25th pct | Peer median | Peer 75th pct | Peers in stats | Implied price (25th–75th) | Share price |
 |---|---|---|---|---|---|---|---|
@@ -120,16 +121,28 @@ EV = Market cap + Total debt (incl. lease liabilities) + Preferred equity + Mino
 Comparing two snapshots therefore shows market moves *and* any change in the peer set. The Peer
 Selection sheet in each file records which peers were used and why.
 
-**Peer similarity score (0–100)**, shown for every candidate:
+**Peer selection: business model first.** Industry labels can mislead (Ferrari is filed under
+"Automobiles"), so candidates are found in two stages:
+
+1. **Candidate pool** (no market-data calls): the 100 companies whose *business description* is
+   closest to the target's (sentence-embedding similarity, model `BAAI/bge-small-en-v1.5`, vectors
+   rebuilt weekly), the closest 40 in the same industry and 20 in the same industry group, and the
+   closest neighbours of the target's 10 nearest matches ("peer-of-peer"). The description search
+   covers the target's sector plus adjacent sectors (e.g. Consumer Discretionary ↔ Consumer Staples).
+2. **Screen and score** (one market-data call per candidate, at most 150): live market cap within
+   0.1x–10x, then a 0–100 score, shown for every candidate:
 
 | Component | Points |
 |---|---|
-| Classification match | same industry 40 · same industry group 25 · same sector 10 |
-| Size closeness | 20 (log scale: 2x bigger and 2x smaller score the same) |
-| Revenue growth similarity | 20 (0 at a 20-percentage-point gap) |
-| EBITDA margin similarity | 20 (0 at a 20-percentage-point gap) |
+| Business similarity | 42 (1 = as close as the target's nearest description, 0 = median company in its sector) |
+| Classification match | 11 (same industry 100% · industry group 60% · sector 30% · adjacent sector 0) |
+| EBITDA margin similarity | 21 (0 at a 20-percentage-point gap) |
+| Size closeness | 21 (log scale: 2x bigger and 2x smaller score the same; 0 at the band edge) |
+| Revenue growth similarity | 5 (0 at a 20-percentage-point gap) |
 
-Missing data scores 0, so a company is never rewarded for gaps.
+Missing data scores 0, so a company is never rewarded for gaps. The weights were tuned on a benchmark
+of 32 companies whose own filings name their peers (`benchmark/`), and checked on 9 companies held out
+of the tuning (DECISIONS D-049, D-051, D-052). No ticker-specific rule is used.
 
 ## Excel output (IB conventions)
 
@@ -183,13 +196,13 @@ pytest -m live                             # live tests (network)
 ```bash
 python cli.py RACE.MI                                       # 10 peers, USD, saves ./output/...xlsx
 python cli.py RACE.MI --peers 8 --region Europe --band 0.2 5 --currency EUR
-python cli.py RACE.MI --peer-set auto                       # automatic screen instead of the curated luxury set
+python cli.py RACE.MI --peer-set curated                    # the hand-picked luxury set instead of the automatic screen
 python cli.py 7203.T --include 7267.T --exclude F --exclude-leases
 python cli.py NESN.SW --peers-only                          # only the ranked candidates
 ```
 
 **Shareable links:** the app's URL always reproduces the current view, e.g.
-`?ticker=RACE.MI&peers=8&region=Europe&ccy=EUR&build=1` (add `&set=auto` for the automatic peer screen).
+`?ticker=RACE.MI&peers=8&region=Europe&ccy=EUR&build=1` (add `&set=curated` for the hand-picked peer set where one exists).
 
 <details>
 <summary>Module-level tools (for debugging the data)</summary>
@@ -255,7 +268,10 @@ comps/
 ├── data/fx.py          FX rates at one date; direct, inverse or cross via USD
 ├── data/cache.py       SQLite cache: 24h for company data, permanent for historical FX
 ├── peers/universe.py   ~42k-company global universe, one primary listing per company
-├── peers/select.py     screening funnel + transparent similarity score
+├── peers/select.py     two-stage peer screen + transparent similarity score
+├── peers/embeddings.py business-description vectors (built weekly, loaded at run time)
+├── peers/benchmark.py  peer-selection benchmark against companies' own peer groups
+├── peers/tune.py       score-weight tuning on the benchmark (tuning / hold-out split)
 ├── calc/multiples.py   EV bridge, multiples, NM/outliers, statistics, implied valuation
 ├── output/excel.py     bank-formatted workbook with live formulas
 ├── ui/view.py          display tables shared by the app and the CLI
@@ -280,8 +296,8 @@ calculations, Excel output and UI stay unchanged.
 - **Basic shares**, not fully diluted (no option or RSU data for the treasury stock method).
 - **Reported, not adjusted** EBIT/EBITDA: one-offs are not normalised.
 - **Captive finance** (Toyota, GM, Ford, BMW, Deere, …): yfinance has only consolidated balance sheets, so the industrial-only EV a banker would build is not possible. These companies are listed in `captive_finance.yaml`; their EV multiples are shown with † and excluded from the statistics, P/E still counts. The list is maintained by hand.
-- **Standard classifications** can't tell luxury from mass-market cars. Curated peer sets (`peers_overrides.yaml`, currently Ferrari) and manual peer edits exist for exactly these judgment calls.
-- **Mega caps and small industries** run out of peers inside the size band. The funnel then widens to the sector (Toyota above) or returns fewer peers (Apple). A wider size band fixes this, and the app says so.
+- **Peer selection is a judgment.** Business descriptions help where labels mislead, but they are short, generic text: Ferrari's description is still closest to other carmakers', and a conglomerate (Berkshire, Siemens) has no natural peer set. On the benchmark the screen finds about half of the competitors companies name themselves. Hand-picked sets (`peers_overrides.yaml`) and manual edits exist for these calls, always labelled.
+- **Mega caps** run out of peers inside the size band (Microsoft has 6 candidates above 0.1x its size). A wider band fixes this, and the app says so.
 - **financedatabase is a static snapshot.** Stale tickers are cleaned by the live market-data check, but very recent IPOs may be missing.
 
 ---

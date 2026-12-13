@@ -15,7 +15,7 @@ APP = Path(__file__).resolve().parents[1] / "app.py"
 @pytest.fixture
 def app(monkeypatch):
     monkeypatch.setattr(pipeline, "default_services",
-                        lambda: pipeline.Services(FullStub(DATA), StubFx(), make_universe()))
+                        lambda: pipeline.Services(FullStub(DATA), StubFx(), make_universe(), None))
     at = AppTest.from_file(str(APP), default_timeout=60)
     at.run()
     return at
@@ -59,7 +59,7 @@ def test_build_comps_preview_and_download(app):
     mult = next(t for t in tables if "TGT (target)" in t and "EV / LTM EBITDA" in t)
     assert "Median" in mult and "Peers in statistics" in mult and 'class="bank"' in mult
     notes = at.tabs[3].markdown[0].value
-    assert "AUT3: dropped" in notes
+    assert "PART2: dropped" in notes
     dl = at.get("download_button")[0]
     assert dl.proto.label == "Download Excel"
 
@@ -96,7 +96,7 @@ def test_settings_change_after_build_prompts_rebuild(app):
 
 def test_shareable_link_builds_everything(monkeypatch):
     monkeypatch.setattr(pipeline, "default_services",
-                        lambda: pipeline.Services(FullStub(DATA), StubFx(), make_universe()))
+                        lambda: pipeline.Services(FullStub(DATA), StubFx(), make_universe(), None))
     at = AppTest.from_file(str(APP), default_timeout=60)
     at.query_params.update({"ticker": "tgt", "peers": "4", "ccy": "EUR", "build": "1"})
     at.run()
@@ -119,7 +119,7 @@ def test_rate_limit_message(monkeypatch):
             raise DataFetchError(f"{ticker}: could not download data from Yahoo Finance (Too Many Requests)")
 
     monkeypatch.setattr(pipeline, "default_services",
-                        lambda: pipeline.Services(Limited(DATA), StubFx(), make_universe()))
+                        lambda: pipeline.Services(Limited(DATA), StubFx(), make_universe(), None))
     at = AppTest.from_file(str(APP), default_timeout=60)
     at.run()
     at = find_peers(at)
@@ -142,7 +142,7 @@ def test_daily_comps_section(monkeypatch, tmp_path):
     R.refresh(R.Watchlist(("AAPL", "BAD")), tmp_path, date(2026, 12, 14), Runner(), lambda s: None)
     monkeypatch.setattr(R, "SNAPSHOTS_DIR", tmp_path)
     monkeypatch.setattr(pipeline, "default_services",
-                        lambda: pipeline.Services(FullStub(DATA), StubFx(), make_universe()))
+                        lambda: pipeline.Services(FullStub(DATA), StubFx(), make_universe(), None))
     at = AppTest.from_file(str(APP), default_timeout=60)
     at.run()
     assert not at.exception

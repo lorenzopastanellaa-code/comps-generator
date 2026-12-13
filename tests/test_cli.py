@@ -11,7 +11,7 @@ from tests.test_select import DATA, StubFx, make_universe
 
 @pytest.fixture
 def svc():
-    return Services(FullStub(DATA), StubFx(), make_universe())
+    return Services(FullStub(DATA), StubFx(), make_universe(), None)
 
 
 def test_cli_full_run(svc, tmp_path, capsys):
@@ -22,7 +22,7 @@ def test_cli_full_run(svc, tmp_path, capsys):
     for heading in ("TARGET Target Motors (TGT)", "EV BUILD-UP (USD millions)", "TRADING MULTIPLES",
                     "IMPLIED VALUATION", "Median", "TGT (target)", f"Saved {out}"):
         assert heading in text
-    assert "AUT3: dropped" in text                      # failed peer reported
+    assert "PART2: dropped" in text                     # failed peer reported
     wb = load_workbook(out)
     assert wb.sheetnames == ["Comps", "Implied Valuation", "Company Data", "Notes", "Peer Selection"]
 
@@ -41,7 +41,7 @@ def test_cli_options_flow_through(svc, tmp_path, capsys):
     text = capsys.readouterr().out
     assert code == 0
     assert "EV BUILD-UP (EUR millions)" in text
-    assert "LUX1" in text and "[manual]" in text
+    assert "LUX1" in text and "[manually added]" in text
     assert "AUT1 " not in text.split("TRADING MULTIPLES")[1]
     assert "Lease liabilities of" in text                   # lease exclusion flagged
     assert not out.exists()

@@ -1,7 +1,8 @@
 # Curated peer sets for companies that standard industry classifications put in the wrong group.
 #
-# The automatic screen (industry -> industry group -> sector, size band, similarity score) stays the
-# default for every other ticker and is still available for these ones ("Auto-selected" peer set).
+# The automatic screen (business description + classification + financials) is the default for EVERY
+# ticker. A set below is used only when the user explicitly chooses it ("<label> (curated)" in the app,
+# --peer-set curated in the CLI): never silently (DECISIONS.md D-051).
 # Every entry must say WHY the classification fails and why these peers fit (DECISIONS.md D-045).
 #
 #   <primary ticker>:

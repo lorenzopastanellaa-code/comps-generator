@@ -14,7 +14,7 @@ import pandas as pd
 
 from comps import style as S
 from comps.calc.multiples import MULTIPLE_SPECS, NM, SPECS_BY_KEY, CompanyComps, CompsResult, SummaryStats
-from comps.peers.select import PeerSelection
+from comps.peers.select import SCORE_COMPONENTS, PeerSelection
 
 STAT_DISPLAY = [("max", "Max"), ("p75", "75th percentile"), ("mean", "Mean"), ("median", "Median"),
                 ("p25", "25th percentile"), ("min", "Min")]
@@ -90,9 +90,9 @@ def target_line(sel: PeerSelection) -> str:
             f"region {cfg.region}")
 
 
-CANDIDATE_COLUMNS = ["Use", "Ticker", "Company", "Country", "Match", "Industry", "Mkt cap ($bn)", "Size vs target",
-                     "Rev. growth", "EBITDA margin", "Industry pts", "Size pts", "Growth pts", "Margin pts",
-                     "Score", "Why / flags"]
+SCORE_COLUMNS = [f"{label} pts" for _, label, _ in SCORE_COMPONENTS]
+CANDIDATE_COLUMNS = ["Use", "Ticker", "Company", "Country", "Match", "Found via", "Industry", "Mkt cap ($bn)",
+                     "Size vs target", "Rev. growth", "EBITDA margin", *SCORE_COLUMNS, "Score", "Why / flags"]
 
 
 def candidates_frame(sel: PeerSelection, n: int, chosen: list[str] | None = None) -> pd.DataFrame:
@@ -108,11 +108,11 @@ def candidates_frame(sel: PeerSelection, n: int, chosen: list[str] | None = None
     for sym in order:
         r = cands.loc[sym]
         why = r["rationale"] + (f" | FLAG: {r['flags']}" if r["flags"] else "")
-        rows.append([sym in use, sym, r["name"], r["country"], r["match"], r["industry"],
+        rows.append([sym in use, sym, r["name"], r["country"], r["match"], r["route"], r["industry"],
                      r["market_cap_usd"] / 1e9, r["size_x"],
                      None if _missing(r["revenue_growth"]) else r["revenue_growth"] * 100,
                      None if _missing(r["ebitda_margin"]) else r["ebitda_margin"] * 100,
-                     r["pts_industry"], r["pts_size"], r["pts_growth"], r["pts_margin"], r["score"], why])
+                     *[r[c] for c, _, _ in SCORE_COMPONENTS], r["score"], why])
     return pd.DataFrame(rows, columns=CANDIDATE_COLUMNS)
 
 
@@ -286,7 +286,7 @@ def flags_list(result: CompsResult, failures: dict[str, str] | None = None) -> l
 
 # ----------------------------------------------------------------------------------- shareable links
 
-LINK_DEFAULTS = {"ticker": None, "n_peers": 10, "band": (0.25, 4.0), "region": "Global", "currency": "USD",
+LINK_DEFAULTS = {"ticker": None, "n_peers": 10, "band": (0.1, 10.0), "region": "Global", "currency": "USD",
                  "leases": True, "build": False, "set": "default"}
 
 

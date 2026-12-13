@@ -17,8 +17,9 @@ def test_ferrari_has_a_curated_luxury_set_under_both_listings():
 def test_no_curated_set_means_automatic_screen():
     assert curated_peers_for("AAPL") is None
     assert resolve_curated("AAPL") is None
-    assert resolve_curated("RACE.MI") is not None              # default -> curated when one exists
+    assert resolve_curated("RACE.MI") is None                  # default = automatic screen, never silent (D-051)
     assert resolve_curated("RACE.MI", "auto") is None
+    assert resolve_curated("RACE.MI", "curated").label == "Luxury peers"   # only when explicitly chosen
     with pytest.raises(ValueError):
         resolve_curated("AAPL", "curated")
     with pytest.raises(ValueError):

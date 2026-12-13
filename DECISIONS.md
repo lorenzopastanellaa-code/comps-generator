@@ -395,7 +395,7 @@ trail (inputs, bridge, sources) sits behind it. Colour that means nothing makes 
 harder to see. A stacked-bar football field cannot place a vertical price line without a secondary-axis
 hack that breaks when the range changes.
 
-## D-045 — Curated peer sets override the algorithm for known misclassifications   (Phase 9A, 2026-12-13)
+## D-045 — Curated peer sets override the algorithm for known misclassifications   (Phase 9A, 2026-12-13; default changed by D-051)
 **Decision:**
 - `peers_overrides.yaml` maps a target ticker (plus aliases, e.g. `RACE` → `RACE.MI`) to a hand-picked
   peer list with a label and a written rationale. When one exists it is the default peer set; the
@@ -508,3 +508,55 @@ silently, so an outage (or a change to the sleep screen's wording) reaches the o
 Limits: GitHub may delay scheduled runs at busy times; the check relies on the sleep button's label
 and the app's title, both constants at the top of `scripts/keep_awake.py`.
 **In short:** a robot visitor every 4 hours, so real visitors never meet the sleep screen.
+
+## D-051 — Two-stage peer selection, business model first; curated sets only on request   (Peer redesign Step 2, 2026-12-14)
+**Decision:**
+- **Stage 1, candidate pool, without market-data calls.** Routes: (a) the 100 companies whose business
+  description is closest to the target's; (b) the closest 40 in the same industry and 20 in the same
+  industry group; (c) "peer-of-peer": the 8 closest descriptions to each of the target's 10 nearest
+  matches. Routes (a) and (c) search the target's sector plus adjacent sectors (`ADJACENT_SECTORS`,
+  a fixed 11-sector table, symmetric pairs). The pool is capped at 150 by a pre-score (description +
+  classification). Every candidate records the route that found it ("Found via" in the app and Excel).
+- **Description similarity:** financedatabase business descriptions (41,381 of 41,886 companies),
+  embedded with `BAAI/bge-small-en-v1.5` (384 dimensions), stored as int8 (~11 MB), rebuilt weekly
+  (only changed descriptions) by `embeddings.yml` and published as a release asset. The app only loads
+  the vectors; it never runs the model. Similarity is rescaled per target: 1 = its nearest neighbour,
+  0 = the median company in scope, because raw cosine levels differ by industry.
+- **Stage 2:** live market cap in a relaxed band, 0.1x–10x (was 0.25x–4x); size is now a score
+  component instead of a gate. Score = business 42 + classification 11 + EBITDA margin 21 + size 21
+  + growth 5 (D-052).
+- **Without vectors** (download failed, or the target has no description) the screen still runs on
+  classification and financials and says so in a warning.
+- **Curated peer sets (D-045) are no longer the default** for any ticker. `peers_overrides.yaml` stays
+  as an explicit, labelled option ("Luxury peers (curated)" in the app, `--peer-set curated` in the
+  CLI, `&set=curated` in links). Default = the automatic screen for every company.
+
+**Why:** Step 1 (D-049) showed the classification gate caused most misses: 185 reference peers were
+removed by the industry label vs. 87 found, and Ferrari's luxury peers were never even screened. A
+description describes what a company does, independent of its label. bge-small was chosen over
+all-MiniLM-L6-v2 on stage-1 recall (share of filing-named competitors among the 100 nearest
+descriptions: 58% vs 42%). Adjacent sectors are limited to pairs GICS itself has moved companies
+between, so the pool widens where business models genuinely cross without screening the whole market.
+A curated set applied silently by ticker is a per-ticker rule in code; the user's brief rules that out.
+**In short:** find candidates by what companies do, then rank them on how they make money.
+
+## D-052 — Score weights tuned on the benchmark's tuning split, checked on the hold-out   (Peer redesign Step 2, 2026-12-14)
+**Decision:** `python -m comps.peers.tune collect` screens each benchmark company once and saves every
+candidate's raw inputs; `grid` re-scores them under 1,728 weight combinations (business 20–50,
+classification 0–30, margin 10–30, growth 0–10, size 5–20, margin tolerance 10–20pp), weights always
+rescaled to 100. Objective on the tuning split only: mean of (precision@10 + recall@10)/2, industry
+reference sets weighted 2x pay peer groups. Ties within 0.005 go to the set closest to the starting
+weights. Chosen: grid point 40/10/20/5/20 with a 20pp margin tolerance, rescaled and rounded to
+42/11/21/5/21.
+
+Results (`benchmark/results/step2_tuning/tuning.json`, `step2_after/comparison.md`):
+
+| | Objective before tuning | After |
+|---|---|---|
+| Tuning split (16 companies with references) | 0.40 | 0.44 |
+| Hold-out split (9) | 0.33 | 0.36 |
+
+**Why:** 16 companies is a small sample, so the grid is coarse, near-ties favour the prior, and the
+hold-out is reported, not optimised. Valuation fit is measured after the choice, not used in it,
+to avoid tuning peers to make the target look fairly priced.
+**In short:** weights chosen on one half of the benchmark and checked on the other half; no per-ticker rules.

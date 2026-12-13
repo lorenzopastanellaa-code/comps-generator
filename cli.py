@@ -33,14 +33,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("ticker", help="Yahoo ticker of the target, e.g. AAPL, RACE.MI, NESN.SW, 7203.T")
     p.add_argument("--peers", type=int, default=10, help="number of peers in the comps (default 10)")
     p.add_argument("--region", default="Global", choices=REGION_CHOICES, help="peer region (default Global)")
-    p.add_argument("--band", type=float, nargs=2, default=(0.25, 4.0), metavar=("LOW", "HIGH"),
-                   help="market-cap size band vs target (default 0.25 4)")
+    p.add_argument("--band", type=float, nargs=2, default=(0.1, 10.0), metavar=("LOW", "HIGH"),
+                   help="market-cap size band vs target (default 0.1 10)")
     p.add_argument("--currency", default="USD", help="reporting currency (default USD)")
     p.add_argument("--include", nargs="*", default=[], metavar="TICKER", help="peers to add manually")
     p.add_argument("--exclude", nargs="*", default=[], metavar="TICKER", help="peers to remove")
     p.add_argument("--peer-set", default="default", choices=PEER_SETS,
-                   help="default = curated set from peers_overrides.yaml when one exists, else the automatic "
-                        "screen; auto = always the automatic screen; curated = require the curated set")
+                   help="default/auto = the automatic screen; curated = the hand-picked set from "
+                        "peers_overrides.yaml (error if the ticker has none)")
     p.add_argument("--exclude-leases", action="store_true", help="leave lease liabilities out of debt")
     p.add_argument("--refresh", action="store_true", help="ignore the 24h cache and re-download")
     p.add_argument("--peers-only", action="store_true", help="show the ranked candidates and stop")
@@ -72,7 +72,8 @@ def main(argv: list[str] | None = None, services: Services | None = None) -> int
         curated = resolve_curated(ticker, args.peer_set)
         sel = select_peers(ticker, cfg, include=[t.upper() for t in args.include],
                            exclude=[t.upper() for t in args.exclude], universe=services.universe,
-                           provider=services.provider, fx_provider=services.fx_provider, curated=curated)
+                           provider=services.provider, fx_provider=services.fx_provider, curated=curated,
+                           descriptions=services.descriptions)
     except (PeerSelectionError, DataFetchError, FxError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
