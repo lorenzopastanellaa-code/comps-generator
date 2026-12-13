@@ -1,0 +1,1855 @@
+# Reference peer sets for the peer-selection benchmark (comps/peers/benchmark.py, DECISIONS D-049).
+#
+# Every set comes from the company's OWN document (proxy statement, remuneration report, annual report or
+# 20-F), cited with URL and a verbatim excerpt. Nothing is filled in from memory.
+#
+# Selection rule, applied in this order:
+#   1. If the document names an industry-specific peer group (relative-TSR / performance group, competitor
+#      composite, named industry peers), use it                                  -> ref_type: industry
+#   2. Otherwise use the pay-benchmarking peer group; where a document gives a sector-specific sub-group next
+#      to a general-industry one, use the sector one                              -> ref_type: pay
+#   3. Changes the document states for the current year (additions / removals) are applied.
+#   4. No qualifying source: the company stays in the benchmark for the valuation-fit test only -> ref_type: none
+# Pay groups are chosen for the talent market and size, so many members are not business-model peers: results
+# are reported separately for industry and pay references.
+#
+# split: holdout tickers (chosen by hash of the ticker, before any tuning) are never used to tune weights.
+# Tickers are mapped by us; companies with no listing are kept with listed: false and do not count against recall.
+companies:
+  AAPL:
+    case: consumer hardware + services platform
+    ref_type: pay
+    source_type: DEF 14A compensation peer group (2025 primary peer group, as updated for 2026)
+    document: Apple Inc. 2026 Proxy Statement (Compensation Discussion and Analysis, 'Role of Peer Groups')
+    date: '2026-01-08'
+    url: https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/aapl014016-def14a.htm
+    excerpt: 'Our primary peer group consists of large U.S.-based, stand-alone, publicly traded companies in the technology,
+      media, and internet services industries that, in the People and Compensation Committee''s view, compete with Apple for
+      executive talent. ... The chart below lists the companies in our 2025 primary peer group. [Chart: Alphabet, Cisco, Mastercard,
+      NVIDIA, Verizon, Amazon, Comcast, Meta, Oracle, Visa, AT&T, Disney, Microsoft, Qualcomm, Warner Bros. Discovery, Broadcom,
+      Intel, Netflix, Salesforce] ... The People and Compensation Committee also determined a primary peer group solely focused
+      on the technology and media sectors would provide a more tailored source of competitive pay data and removed AT&T, Mastercard,
+      Verizon, and Visa from the 2026 primary peer group.'
+    verified: true
+    peers:
+    - name: Alphabet Inc.
+      ticker: GOOGL
+      listed: true
+    - name: Amazon.com, Inc.
+      ticker: AMZN
+      listed: true
+    - name: Broadcom Inc.
+      ticker: AVGO
+      listed: true
+    - name: Cisco Systems, Inc.
+      ticker: CSCO
+      listed: true
+    - name: Comcast Corporation
+      ticker: CMCSA
+      listed: true
+    - name: The Walt Disney Company
+      ticker: DIS
+      listed: true
+    - name: Intel Corporation
+      ticker: INTC
+      listed: true
+    - name: Meta Platforms, Inc.
+      ticker: META
+      listed: true
+    - name: Microsoft Corporation
+      ticker: MSFT
+      listed: true
+    - name: Netflix, Inc.
+      ticker: NFLX
+      listed: true
+    - name: NVIDIA Corporation
+      ticker: NVDA
+      listed: true
+    - name: Oracle Corporation
+      ticker: ORCL
+      listed: true
+    - name: Qualcomm Incorporated
+      ticker: QCOM
+      listed: true
+    - name: Salesforce, Inc.
+      ticker: CRM
+      listed: true
+    - name: Warner Bros. Discovery, Inc.
+      ticker: WBD
+      listed: true
+    notes: 'Peers = 2025 primary peer group (19 cos.) shown in a chart in the proxy (names only, no tickers; tickers mapped
+      by me). The proxy states that AT&T, Mastercard, Verizon and Visa were removed for 2026, so the effective 2026 group
+      is the 15 entries without removed_for_2026. The 2026 group is not re-listed explicitly; it is derived from the removal
+      sentence. A secondary peer group (AbbVie, Coca-Cola, J&J, Nike, Pfizer, P&G, Starbucks, UnitedHealth) was used for 2025
+      but eliminated for 2026. Pay-benchmark group (large-cap tech/media/telecom), not a business-competitor list. | Benchmark
+      uses the 2026 group: AT&T, Mastercard, Verizon and Visa removed as stated in the proxy.'
+    split: holdout
+  NVDA:
+    case: semiconductors (fabless)
+    ref_type: pay
+    source_type: DEF 14A compensation peer group
+    document: NVIDIA Corporation 2026 Proxy Statement (CD&A, 'Peer Companies and Market Compensation Data', Fiscal 2026 Peer
+      Group)
+    date: '2026-05-12'
+    url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000036/nvda-20260512.htm
+    excerpt: 'These changes resulted in the following Fiscal 2026 peer group: Alphabet Inc. (GOOG), Meta Platforms, Inc. (META),
+      Amazon.com, Inc. (AMZN), Microsoft Corporation (MSFT), Apple Inc. (AAPL), Netflix, Inc. (NFLX), Broadcom Inc. (AVGO),
+      Oracle Corporation (ORCL), Cisco Systems, Inc. (CSCO), Qualcomm Incorporated (QCOM), International Business Machines
+      Corporation (IBM), Salesforce, Inc. (CRM), Intel Corporation (INTC), Visa Inc. (V)'
+    verified: true
+    peers:
+    - name: Alphabet Inc.
+      ticker: GOOGL
+      listed: true
+    - name: Meta Platforms, Inc.
+      ticker: META
+      listed: true
+    - name: Amazon.com, Inc.
+      ticker: AMZN
+      listed: true
+    - name: Microsoft Corporation
+      ticker: MSFT
+      listed: true
+    - name: Apple Inc.
+      ticker: AAPL
+      listed: true
+    - name: Netflix, Inc.
+      ticker: NFLX
+      listed: true
+    - name: Broadcom Inc.
+      ticker: AVGO
+      listed: true
+    - name: Oracle Corporation
+      ticker: ORCL
+      listed: true
+    - name: Cisco Systems, Inc.
+      ticker: CSCO
+      listed: true
+    - name: Qualcomm Incorporated
+      ticker: QCOM
+      listed: true
+    - name: International Business Machines Corporation
+      ticker: IBM
+      listed: true
+    - name: Salesforce, Inc.
+      ticker: CRM
+      listed: true
+    - name: Intel Corporation
+      ticker: INTC
+      listed: true
+    - name: Visa Inc.
+      ticker: V
+      listed: true
+    notes: 14 peers. Proxy lists Alphabet as GOOG (class C); mapped to GOOGL (class A) as primary Yahoo ticker. This is the
+      Fiscal 2026 pay peer group (determined Dec 2024) as printed in the 2026 proxy; the FY2027 group is not yet published.
+      Previous group had Adobe, AMD, SAP removed. Pay-benchmark group (talent competitors of similar size), not a business-competitor
+      list; AMD, Adobe, SAP are excluded.
+    split: holdout
+  MSFT:
+    case: software + cloud
+    ref_type: pay
+    source_type: DEF 14A compensation peer group
+    document: Microsoft Corporation 2026 Proxy Statement (CD&A, 'Peer Group Used for Fiscal Year 2026 Pay Analysis')
+    date: '2026-10-21'
+    url: https://www.sec.gov/Archives/edgar/data/789019/000119312526427849/d61756ddef14a.htm
+    excerpt: 'For fiscal year 2026, the Compensation Committee reviewed the evolution of our business against our historical
+      peer group, and as a result approved moving to the use of a single peer group of bellwether technology companies ...
+      Fiscal Year 2026 Peer Group: Adobe, Alphabet, Amazon, Apple, Broadcom, Cisco Systems, IBM, Intel, Meta, NVIDIA, Oracle,
+      Qualcomm, Salesforce'
+    verified: true
+    peers:
+    - name: Adobe Inc.
+      ticker: ADBE
+      listed: true
+    - name: Alphabet Inc.
+      ticker: GOOGL
+      listed: true
+    - name: Amazon.com, Inc.
+      ticker: AMZN
+      listed: true
+    - name: Apple Inc.
+      ticker: AAPL
+      listed: true
+    - name: Broadcom Inc.
+      ticker: AVGO
+      listed: true
+    - name: Cisco Systems, Inc.
+      ticker: CSCO
+      listed: true
+    - name: International Business Machines Corporation
+      ticker: IBM
+      listed: true
+    - name: Intel Corporation
+      ticker: INTC
+      listed: true
+    - name: Meta Platforms, Inc.
+      ticker: META
+      listed: true
+    - name: NVIDIA Corporation
+      ticker: NVDA
+      listed: true
+    - name: Oracle Corporation
+      ticker: ORCL
+      listed: true
+    - name: Qualcomm Incorporated
+      ticker: QCOM
+      listed: true
+    - name: Salesforce, Inc.
+      ticker: CRM
+      listed: true
+    notes: 13 peers (names as in the table, laid out in two columns; tickers mapped by me). The proxy filed 2026-10-21 (FY
+      ended 2026-06-30) describes the FY2026 group as a single group replacing previous multi-group approach. Pay benchmark
+      group of large tech companies.
+    split: holdout
+  ADBE:
+    case: software
+    ref_type: pay
+    source_type: DEF 14A compensation peer group
+    document: Adobe Inc. 2026 Proxy Statement (CD&A, 'The Role of Peer Companies'; Peer Group for Fiscal Year 2025 plus FY2026
+      additions)
+    date: '2026-02-27'
+    url: https://www.sec.gov/Archives/edgar/data/796343/000079634326000043/adbe-20260227.htm
+    excerpt: 'Peer Group for Fiscal Year 2025: Alphabet Inc., Amazon.com, Inc., Advanced Micro Devices, Inc., Airbnb, Inc.,
+      Apple Inc., Autodesk, Inc., Broadcom Inc., Cisco Systems, Inc., Intuit Inc., Meta Platforms, Inc., Microsoft Corporation,
+      Netflix, Inc., NVIDIA Corporation, Oracle Corporation, Palo Alto Networks, Inc., PayPal Holdings, Inc., Salesforce,
+      Inc., SAP SE, ServiceNow, Inc., Workday, Inc. ... In August 2025, to strategically balance larger key talent competitors,
+      the Committee approved adding three smaller companies to the fiscal year 2026 peer group, Expedia Group, Inc., Snowflake
+      Inc. and Uber Technologies, Inc.'
+    verified: true
+    peers:
+    - name: Alphabet Inc.
+      ticker: GOOGL
+      listed: true
+    - name: Amazon.com, Inc.
+      ticker: AMZN
+      listed: true
+    - name: Advanced Micro Devices, Inc.
+      ticker: AMD
+      listed: true
+    - name: Airbnb, Inc.
+      ticker: ABNB
+      listed: true
+    - name: Apple Inc.
+      ticker: AAPL
+      listed: true
+    - name: Autodesk, Inc.
+      ticker: ADSK
+      listed: true
+    - name: Broadcom Inc.
+      ticker: AVGO
+      listed: true
+    - name: Cisco Systems, Inc.
+      ticker: CSCO
+      listed: true
+    - name: Intuit Inc.
+      ticker: INTU
+      listed: true
+    - name: Meta Platforms, Inc.
+      ticker: META
+      listed: true
+    - name: Microsoft Corporation
+      ticker: MSFT
+      listed: true
+    - name: Netflix, Inc.
+      ticker: NFLX
+      listed: true
+    - name: NVIDIA Corporation
+      ticker: NVDA
+      listed: true
+    - name: Oracle Corporation
+      ticker: ORCL
+      listed: true
+    - name: Palo Alto Networks, Inc.
+      ticker: PANW
+      listed: true
+    - name: PayPal Holdings, Inc.
+      ticker: PYPL
+      listed: true
+    - name: Salesforce, Inc.
+      ticker: CRM
+      listed: true
+    - name: SAP SE
+      ticker: SAP.DE
+      listed: true
+    - name: ServiceNow, Inc.
+      ticker: NOW
+      listed: true
+    - name: Workday, Inc.
+      ticker: WDAY
+      listed: true
+    - name: Expedia Group, Inc.
+      ticker: EXPE
+      listed: true
+    - name: Snowflake Inc.
+      ticker: SNOW
+      listed: true
+    - name: Uber Technologies, Inc.
+      ticker: UBER
+      listed: true
+    notes: 'Effective FY2026 group = the 20 FY2025 peers + 3 additions (23). The 2026 proxy prints the FY2025 list and states
+      the three FY2026 additions in text. Adobe says peers are tech companies where NEO roles are analogous in scope, incl.
+      companies that compete for talent; broad pay-benchmark group, not strict product competitors. SAP ticker: SAP.DE primary
+      (Xetra); SAP is also a NYSE ADR.'
+    split: holdout
+  V:
+    case: payments network
+    ref_type: pay
+    source_type: DEF 14A compensation peer group
+    document: Visa Inc. 2026 Proxy Statement (Compensation Discussion and Analysis, 'Compensation Peer Group')
+    date: '2026-12-09'
+    url: https://www.sec.gov/Archives/edgar/data/1403161/000130817926000453/v-20261209.htm
+    excerpt: 'Using the categories described above as a guideline, the Compensation Committee identified the following 21
+      companies as peers for 2026. Block, Inc. was removed from our peer company group and Uber Technologies, Inc. was added
+      ... Direct Peers: American Express Company, Capital One Financial Corporation, Mastercard Incorporated, PayPal Holdings,
+      Inc. Financial Services: Bank of America Corporation, BlackRock, Inc., Citigroup Inc., JPMorgan Chase & Co., Morgan
+      Stanley, The Goldman Sachs Group, Inc., Wells Fargo & Company. Technology & Interactive Media/Entertainment: Accenture
+      plc, Adobe Inc., Alphabet Inc., IBM Corporation, Intuit Inc., Meta Platforms, Inc., Microsoft Corporation, Oracle Corporation,
+      Salesforce, Inc., Uber Technologies, Inc.'
+    verified: true
+    peers:
+    - name: American Express Company
+      ticker: AXP
+      listed: true
+    - name: Capital One Financial Corporation
+      ticker: COF
+      listed: true
+    - name: Mastercard Incorporated
+      ticker: MA
+      listed: true
+    - name: PayPal Holdings, Inc.
+      ticker: PYPL
+      listed: true
+    - name: Bank of America Corporation
+      ticker: BAC
+      listed: true
+    - name: BlackRock, Inc.
+      ticker: BLK
+      listed: true
+    - name: Citigroup Inc.
+      ticker: C
+      listed: true
+    - name: JPMorgan Chase & Co.
+      ticker: JPM
+      listed: true
+    - name: Morgan Stanley
+      ticker: MS
+      listed: true
+    - name: The Goldman Sachs Group, Inc.
+      ticker: GS
+      listed: true
+    - name: Wells Fargo & Company
+      ticker: WFC
+      listed: true
+    - name: Accenture plc
+      ticker: ACN
+      listed: true
+    - name: Adobe Inc.
+      ticker: ADBE
+      listed: true
+    - name: Alphabet Inc.
+      ticker: GOOGL
+      listed: true
+    - name: International Business Machines Corporation
+      ticker: IBM
+      listed: true
+    - name: Intuit Inc.
+      ticker: INTU
+      listed: true
+    - name: Meta Platforms, Inc.
+      ticker: META
+      listed: true
+    - name: Microsoft Corporation
+      ticker: MSFT
+      listed: true
+    - name: Oracle Corporation
+      ticker: ORCL
+      listed: true
+    - name: Salesforce, Inc.
+      ticker: CRM
+      listed: true
+    - name: Uber Technologies, Inc.
+      ticker: UBER
+      listed: true
+    notes: 21 peers in three buckets (direct peers; financial services; technology & interactive media). Filed 2026-12-09
+      (FY ended 2026-09-30). The prior-year (2025) proxy had Block instead of Uber. Pay-benchmark group chosen on talent competition
+      and market cap criteria, so includes many non-payments companies.
+    split: tune
+  JPM:
+    case: bank
+    ref_type: industry
+    source_type: DEF 14A compensation peer group (primary financial services peer group)
+    document: JPMorgan Chase & Co. 2026 Proxy Statement (CD&A, 'Evaluating market practices')
+    date: '2026-04-06'
+    url: https://www.sec.gov/Archives/edgar/data/19617/000001961726000096/jpm-20260402.htm
+    excerpt: 'In evaluating market data for OC members, the CMDC benchmarks against our primary financial services peer group,
+      which consists of large financial services companies with which the Firm directly competes for both talent and business.
+      The following companies comprise our primary financial services peer group, which remains unchanged from last year:
+      American Express, Bank of America, Citigroup, Goldman Sachs, Morgan Stanley, Wells Fargo'
+    verified: true
+    peers:
+    - name: American Express Company
+      ticker: AXP
+      listed: true
+    - name: Bank of America Corporation
+      ticker: BAC
+      listed: true
+    - name: Citigroup Inc.
+      ticker: C
+      listed: true
+    - name: The Goldman Sachs Group, Inc.
+      ticker: GS
+      listed: true
+    - name: Morgan Stanley
+      ticker: MS
+      listed: true
+    - name: Wells Fargo & Company
+      ticker: WFC
+      listed: true
+    notes: '6 primary peers. The proxy also says the CMDC may reference other large global firms across industries (not part
+      of primary group): 3M, Alphabet, Amazon, Apple, AT&T, Barclays, BlackRock, BNY Mellon, Boeing, Capital One Financial,
+      Chevron, Coca-Cola, Comcast, CVS Health, Deutsche Bank, ExxonMobil, GE Aerospace, HSBC, IBM, Johnson & Johnson, Merck,
+      Meta, Microsoft, Oracle, PayPal, PepsiCo, Pfizer, Procter & Gamble, RTX, UBS, Verizon, Walmart and Walt Disney; I excluded
+      them from peers. The Pay-vs-Performance TSR peer is the S&P Financials Index (index, not companies). A proxy footnote
+      (12) lists an asset-management ranking peer group (Allianz, BofA, BNY Mellon, BlackRock, Schwab, DWS, Franklin, GS,
+      Invesco, MS, State Street, T. Rowe Price, UBS) which is segment-specific and not used.'
+    split: holdout
+  PLD:
+    case: REIT (logistics)
+    ref_type: pay
+    source_type: DEF 14A compensation peer group
+    document: Prologis, Inc. 2026 Proxy Statement (CD&A, 'Compensation Benchmarking Peer Group' - Peer Group for 2025)
+    date: '2026-03-19'
+    url: https://www.sec.gov/Archives/edgar/data/1045609/000119312626115132/d36709ddef14a.htm
+    excerpt: The executive compensation peer group is comprised of Adobe Inc., American Tower Corporation, Automatic Data
+      Processing, Inc., BlackRock, The Carlyle Group Inc., Crown Castle Inc., Digital Realty Trust, Inc., Equinix, Inc., Evercore
+      Inc., Global Payments Inc., Intuit Inc., Jefferies Financial Group Inc., Lazard Ltd., Northern Trust Corporation, Paychex,
+      Inc., S&P Global, Inc., ServiceNow, Inc., State Street Corporation, Welltower Inc. and Workday, Inc.
+    verified: true
+    peers:
+    - name: Adobe Inc.
+      ticker: ADBE
+      listed: true
+    - name: American Tower Corporation
+      ticker: AMT
+      listed: true
+    - name: Automatic Data Processing, Inc.
+      ticker: ADP
+      listed: true
+    - name: BlackRock, Inc.
+      ticker: BLK
+      listed: true
+    - name: The Carlyle Group Inc.
+      ticker: CG
+      listed: true
+    - name: Crown Castle Inc.
+      ticker: CCI
+      listed: true
+    - name: Digital Realty Trust, Inc.
+      ticker: DLR
+      listed: true
+    - name: Equinix, Inc.
+      ticker: EQIX
+      listed: true
+    - name: Evercore Inc.
+      ticker: EVR
+      listed: true
+    - name: Global Payments Inc.
+      ticker: GPN
+      listed: true
+    - name: Intuit Inc.
+      ticker: INTU
+      listed: true
+    - name: Jefferies Financial Group Inc.
+      ticker: JEF
+      listed: true
+    - name: Lazard, Inc.
+      ticker: LAZ
+      listed: true
+    - name: Northern Trust Corporation
+      ticker: NTRS
+      listed: true
+    - name: Paychex, Inc.
+      ticker: PAYX
+      listed: true
+    - name: S&P Global Inc.
+      ticker: SPGI
+      listed: true
+    - name: ServiceNow, Inc.
+      ticker: NOW
+      listed: true
+    - name: State Street Corporation
+      ticker: STT
+      listed: true
+    - name: Welltower Inc.
+      ticker: WELL
+      listed: true
+    - name: Workday, Inc.
+      ticker: WDAY
+      listed: true
+    notes: 20 peers ('Our 2025 Peer Group includes 20 companies'). Only 5 are REITs (American Tower, Crown Castle, Digital
+      Realty, Equinix, Welltower); the rest are financial services/asset managers and B2B tech chosen for talent competition.
+      Industrial/logistics REITs are NOT in the group (Ventas replaced by Digital Realty in 2025). The CD&A chart lists the
+      names in bullet columns (REITs / Financial Services & Asset Management / B2B Technology); the verbatim sentence is from
+      the proxy's Pay-vs-Performance footnote. Not a business-competitor list.
+    split: tune
+  KO:
+    case: beverages
+    ref_type: pay
+    source_type: DEF 14A compensation peer group (2025 comparator group, with 2026 changes)
+    document: The Coca-Cola Company 2026 Proxy Statement (CD&A, 'Compensation Comparator Group')
+    date: '2026-03-16'
+    url: https://www.sec.gov/Archives/edgar/data/21344/000110465926028215/ko-20260429xdef14a.htm
+    excerpt: '2025 Compensation Comparator Group: Abbott Laboratories; Archer-Daniels-Midland Company; Colgate-Palmolive Company;
+      Danone S.A.; Intel Corporation; Johnson & Johnson; Kimberly-Clark Corporation; The Kraft Heinz Company; McDonald''s
+      Corporation; Mondelez International, Inc.; Nestle S.A.; NIKE, Inc.; PepsiCo, Inc.; Pfizer Inc.; Philip Morris International
+      Inc.; The Procter & Gamble Company; Starbucks Corporation; Unilever PLC. ** In 2025, in collaboration with Meridian,
+      the Committee approved the following updates to the compensation comparator group to be effective in 2026: the addition
+      of Anheuser-Busch InBev SA/NV and the removal of Danone S.A. and Intel Corporation.'
+    verified: true
+    peers:
+    - name: Abbott Laboratories
+      ticker: ABT
+      listed: true
+    - name: Archer-Daniels-Midland Company
+      ticker: ADM
+      listed: true
+    - name: Colgate-Palmolive Company
+      ticker: CL
+      listed: true
+    - name: Johnson & Johnson
+      ticker: JNJ
+      listed: true
+    - name: Kimberly-Clark Corporation
+      ticker: KMB
+      listed: true
+    - name: The Kraft Heinz Company
+      ticker: KHC
+      listed: true
+    - name: McDonald's Corporation
+      ticker: MCD
+      listed: true
+    - name: Mondelez International, Inc.
+      ticker: MDLZ
+      listed: true
+    - name: Nestle S.A.
+      ticker: NESN.SW
+      listed: true
+    - name: NIKE, Inc.
+      ticker: NKE
+      listed: true
+    - name: PepsiCo, Inc.
+      ticker: PEP
+      listed: true
+    - name: Pfizer Inc.
+      ticker: PFE
+      listed: true
+    - name: Philip Morris International Inc.
+      ticker: PM
+      listed: true
+    - name: The Procter & Gamble Company
+      ticker: PG
+      listed: true
+    - name: Starbucks Corporation
+      ticker: SBUX
+      listed: true
+    - name: Unilever PLC
+      ticker: ULVR.L
+      listed: true
+    - name: Anheuser-Busch InBev SA/NV
+      ticker: ABI.BR
+      listed: true
+    notes: '18 peers in 2025 group; effective 2026 group = 17 (drop Danone, Intel; add AB InBev). Ticker doubts: Unilever
+      PLC primary listing now LSE ULVR.L (also NYSE ADR UL; Unilever''s primary may have shifted to Amsterdam/London - verify
+      on Yahoo); AB InBev ABI.BR (NYSE ADR BUD). Separate TSR comparator group for PSU modifier = companies in the S&P 500
+      Consumer Staples Index (index, not enumerated in proxy; not used as peers). Pay-benchmark group includes non-beverage
+      companies. | Benchmark uses the 2026 group: AB InBev added, Danone and Intel removed as stated in the proxy.'
+    split: tune
+  TSLA:
+    case: automaker valued as technology
+    ref_type: none
+    source_type: none found
+    document: Tesla, Inc. 2026 Proxy Statement (DEF 14A) and FY2025 Form 10-K
+    date: 2026-10-19 (DEF 14A); 2026-01-29 (10-K)
+    url: https://www.sec.gov/Archives/edgar/data/1318605/000110465926116700/tm267596-1_def14a.htm
+    excerpt: 'DEF 14A pay-vs-performance footnote (6): "The peer group used for this purpose is the group of all public companies
+      with SIC code 3711, ''Motor Vehicles and Passenger Car Bodies.''"
+
+      10-K Item 5 performance graph: "...a group of all public companies sharing the same SIC code as us, which is SIC code
+      3711, ''Motor Vehicles and Passenger Car Bodies'' (Motor Vehicles and Passenger Car Bodies Public Company Group)."
+
+      10-K Item 1 Competition names no company: "Competing products typically include internal combustion vehicles from more
+      established automobile manufacturers; however, many established and new automobile manufacturers have entered or have
+      announced plans to enter the market for electric and other alternative fuel vehicles."
+
+      '
+    verified: true
+    peers: []
+    notes: 'No compensation peer group (proxy has no named benchmark group). Peer index in proxy and 10-K graph is an unnamed
+      SIC 3711 group (no company list printed). 10-K Competition section (automotive, energy storage, energy generation, AI/robotics)
+      names no competitor companies (only generic categories: ICE automakers, utilities, solar companies). No investor-presentation
+      source checked beyond this; therefore no named peers could be cited. Do not fill from memory.
+
+      '
+    split: tune
+  BRK-B:
+    case: holding company / conglomerate
+    ref_type: none
+    source_type: none found (company explicitly states no peer group; 10-K segment competition text names a few competitors)
+    document: Berkshire Hathaway Inc. 2026 Proxy Statement (DEF 14A) and FY2025 Form 10-K
+    date: 2026-03-13 (DEF 14A); 2026-03-02 (10-K)
+    url: https://www.sec.gov/Archives/edgar/data/1067983/000119312526106253/d882687ddef14a.htm
+    excerpt: 'DEF 14A: "It is difficult to identify a Berkshire peer group. Berkshire uses the S&P 500 Property & Casualty
+      Index in preparing its performance graph as required by Item 201(e) of Regulation S-K."
+
+      10-K stock performance graph: "** It is difficult to develop a group of companies comparable to Berkshire. Berkshire
+      owns subsidiaries engaged in numerous diverse business activities of which an important component is the property and
+      casualty insurance business. Accordingly, Berkshire uses the Standard & Poor''s Property & Casualty Insurance Index
+      for comparative purposes."
+
+      10-K BNSF Competition: "BNSF Railway''s primary rail competitor in the Western region of the U.S. is Union Pacific Railroad
+      Company."
+
+      10-K GEICO: "GEICO competes for private passenger automobile insurance customers in the preferred, standard and non-standard
+      risk markets with other companies that sell directly to the customer and with companies that use agency sales forces,
+      including State Farm, Progressive, Allstate and USAA."
+
+      '
+    verified: true
+    peers: []
+    notes: 'Berkshire explicitly says it is difficult to identify a peer group; benchmark is an index (S&P 500 Property &
+      Casualty Insurance Index), constituents not named in the filings. Only segment-level competitors are named (BNSF ->
+      Union Pacific; GEICO -> State Farm, Progressive, Allstate, USAA). Lubrizol competition text also mentions a competitor
+      (Infineum International Ltd, a private JV) - not listed above because text was only partly read. Source supports no
+      valid company-level peer list.
+
+      '
+    split: tune
+  NKE:
+    case: consumer brand (apparel)
+    ref_type: pay
+    source_type: DEF 14A compensation peer group
+    document: NIKE, Inc. 2026 Proxy Statement (CD&A, 'Peer Group')
+    date: '2026-07-15'
+    url: https://www.sec.gov/Archives/edgar/data/320187/000032018726000089/nke-20260715.htm
+    excerpt: 'Based on the criteria, the following peer group was considered for purposes of setting fiscal 2026 executive
+      compensation: Best Buy Company, Inc. | Microsoft Corporation | Starbucks Corporation | Cisco Systems, Inc. | Mondelez
+      International, Inc. | Target Corporation | The Coca-Cola Company | Netflix, Inc. | TJX Companies | Kimberly-Clark Corporation
+      | Pepsico, Inc. | Walmart Inc. | Lowe''s Companies, Inc. | Procter & Gamble Company | The Walt Disney Company | McDonald''s
+      Corporation | Salesforce, Inc.'
+    verified: true
+    peers:
+    - name: Best Buy Company, Inc.
+      ticker: BBY
+      listed: true
+    - name: Microsoft Corporation
+      ticker: MSFT
+      listed: true
+    - name: Starbucks Corporation
+      ticker: SBUX
+      listed: true
+    - name: Cisco Systems, Inc.
+      ticker: CSCO
+      listed: true
+    - name: Mondelez International, Inc.
+      ticker: MDLZ
+      listed: true
+    - name: Target Corporation
+      ticker: TGT
+      listed: true
+    - name: The Coca-Cola Company
+      ticker: KO
+      listed: true
+    - name: Netflix, Inc.
+      ticker: NFLX
+      listed: true
+    - name: TJX Companies
+      ticker: TJX
+      listed: true
+    - name: Kimberly-Clark Corporation
+      ticker: KMB
+      listed: true
+    - name: PepsiCo, Inc.
+      ticker: PEP
+      listed: true
+    - name: Walmart Inc.
+      ticker: WMT
+      listed: true
+    - name: Lowe's Companies, Inc.
+      ticker: LOW
+      listed: true
+    - name: The Procter & Gamble Company
+      ticker: PG
+      listed: true
+    - name: The Walt Disney Company
+      ticker: DIS
+      listed: true
+    - name: McDonald's Corporation
+      ticker: MCD
+      listed: true
+    - name: Salesforce, Inc.
+      ticker: CRM
+      listed: true
+    notes: '17 companies, none are apparel/footwear peers (a pay-benchmark group of large US consumer/tech names). The same
+      proxy states: "In November 2025, the Compensation Committee further refined our peer group for purposes of setting fiscal
+      2027 executive compensation to remove Microsoft Corporation." So the FY2027 group is the 16 companies without MSFT.
+
+      '
+    split: tune
+  CAT:
+    case: machinery with captive finance
+    ref_type: pay
+    source_type: DEF 14A compensation peer group
+    document: Caterpillar Inc. 2026 Proxy Statement (CD&A, '2025 Compensation Peer Group')
+    date: '2026-04-30'
+    url: https://www.sec.gov/Archives/edgar/data/18230/000130817926000358/cat014496-def14a.htm
+    excerpt: '2025 Compensation Peer Group: 3M Company; GE Vernova Inc.(1); Archer-Daniels-Midland Company; General Electric
+      Company; The Boeing Company; General Motors Company; Cisco Systems, Inc.; Halliburton Company; Cummins Inc.; Honeywell
+      International Inc.; Deere & Company; Intel Corporation; Emerson Electric Co.; Johnson Controls International plc; FedEx
+      Corporation; PACCAR Inc.; Ford Motor Company; RTX Corporation. (1) In August 2024, the CHRC approved the addition of
+      GE Vernova to the Compensation Peer Group. Otherwise, the 2025 Compensation Peer Group remained unchanged from the previous
+      year.'
+    verified: true
+    peers:
+    - name: 3M Company
+      ticker: MMM
+      listed: true
+    - name: GE Vernova Inc.
+      ticker: GEV
+      listed: true
+    - name: Archer-Daniels-Midland Company
+      ticker: ADM
+      listed: true
+    - name: General Electric Company (GE Aerospace)
+      ticker: GE
+      listed: true
+    - name: The Boeing Company
+      ticker: BA
+      listed: true
+    - name: General Motors Company
+      ticker: GM
+      listed: true
+    - name: Cisco Systems, Inc.
+      ticker: CSCO
+      listed: true
+    - name: Halliburton Company
+      ticker: HAL
+      listed: true
+    - name: Cummins Inc.
+      ticker: CMI
+      listed: true
+    - name: Honeywell International Inc.
+      ticker: HON
+      listed: true
+    - name: Deere & Company
+      ticker: DE
+      listed: true
+    - name: Intel Corporation
+      ticker: INTC
+      listed: true
+    - name: Emerson Electric Co.
+      ticker: EMR
+      listed: true
+    - name: Johnson Controls International plc
+      ticker: JCI
+      listed: true
+    - name: FedEx Corporation
+      ticker: FDX
+      listed: true
+    - name: PACCAR Inc.
+      ticker: PCAR
+      listed: true
+    - name: Ford Motor Company
+      ticker: F
+      listed: true
+    - name: RTX Corporation
+      ticker: RTX
+      listed: true
+    notes: '18 companies. Criteria in the proxy: comparable size, competitors and industry segment, sources of top talent,
+      global presence, geographic footprint. Company table printed as two columns; read order is column-wise so the excerpt
+      order is interleaved. Proxy also uses "S&P Capital Goods peer group" for relative TSR (index, not named constituents).
+
+      '
+    split: tune
+  XOM:
+    case: integrated oil
+    ref_type: industry
+    source_type: DEF 14A, industry (integrated oil company) peers named in the proxy
+    document: Exxon Mobil Corporation 2026 Proxy Statement (Frequently Used Terms / Determining Compensation)
+    date: '2026-04-08'
+    url: https://www.sec.gov/Archives/edgar/data/34088/000119312526147614/d16317ddef14a.htm
+    excerpt: 'Integrated Oil Company (IOC) peers: BP, Chevron, Shell, and TotalEnergies.'
+    verified: true
+    peers:
+    - name: BP
+      ticker: BP.L
+      listed: true
+    - name: Chevron
+      ticker: CVX
+      listed: true
+    - name: Shell
+      ticker: SHEL.L
+      listed: true
+    - name: TotalEnergies
+      ticker: TTE.PA
+      listed: true
+    notes: 'Pay benchmark group (12 cross-industry companies, only Chevron in oil) not used. 12 companies; ExxonMobil states
+      benchmark companies are chosen for scale/complexity (not industry) and have been unchanged since 2017. Only Chevron
+      is an oil company. The same proxy separately names industry peers in a footnote: "Integrated Oil Company (IOC) peers:
+      BP, Chevron, Shell, and TotalEnergies." (BP -> BP.L / BP, Shell -> SHEL.L / SHEL, TotalEnergies -> TTE.PA / TTE; Chevron
+      CVX). This IOC set is arguably the better industry-comparable set for comps; it is a performance-comparison set, not
+      the pay benchmark.
+
+      '
+    split: tune
+  HON:
+    case: industrial conglomerate
+    ref_type: pay
+    source_type: DEF 14A compensation peer group
+    document: Honeywell International Inc. 2026 Proxy Statement (CD&A, 'Compensation Peer Group', 2025 group)
+    date: '2026-04-10'
+    url: https://www.sec.gov/Archives/edgar/data/773840/000077384026000029/hon-20260409.htm
+    excerpt: 'No changes were made to the Compensation Peer Group in 2025. The following table lists the Compensation Peer
+      Group companies for 2025: Aerospace & Defense: The Boeing Company, General Dynamics Corporation, General Electric Company,
+      Lockheed Martin Corporation, RTX Corporation; Machinery: Deere & Company, Caterpillar Inc., Illinois Tool Works Inc.;
+      Chemicals: DuPont de Nemours, Inc., Dow Inc.; Electrical Equipment: Eaton Corporation plc, Emerson Electric Co.; Oil
+      & Gas: Schlumberger Limited, Phillips 66; Industrial Conglomerates: 3M Company; Building Products: Johnson Controls
+      International plc; Technology/Communications Equip.: Cisco Systems, Inc.; Technology/Medical Equip.: Medtronic plc'
+    verified: true
+    peers:
+    - name: The Boeing Company
+      ticker: BA
+      listed: true
+    - name: General Dynamics Corporation
+      ticker: GD
+      listed: true
+    - name: General Electric Company (GE Aerospace)
+      ticker: GE
+      listed: true
+    - name: Lockheed Martin Corporation
+      ticker: LMT
+      listed: true
+    - name: RTX Corporation
+      ticker: RTX
+      listed: true
+    - name: Deere & Company
+      ticker: DE
+      listed: true
+    - name: Caterpillar Inc.
+      ticker: CAT
+      listed: true
+    - name: Illinois Tool Works Inc.
+      ticker: ITW
+      listed: true
+    - name: DuPont de Nemours, Inc.
+      ticker: DD
+      listed: true
+    - name: Dow Inc.
+      ticker: DOW
+      listed: true
+    - name: Eaton Corporation plc
+      ticker: ETN
+      listed: true
+    - name: Emerson Electric Co.
+      ticker: EMR
+      listed: true
+    - name: Schlumberger Limited (SLB)
+      ticker: SLB
+      listed: true
+    - name: Phillips 66
+      ticker: PSX
+      listed: true
+    - name: 3M Company
+      ticker: MMM
+      listed: true
+    - name: Johnson Controls International plc
+      ticker: JCI
+      listed: true
+    - name: Cisco Systems, Inc.
+      ticker: CSCO
+      listed: true
+    - name: Medtronic plc
+      ticker: MDT
+      listed: true
+    notes: '18 companies (proxy: "Of the 18 companies in the 2025 Compensation Peer Group, 17 also listed Honeywell as a compensation
+      peer group company"). Excerpt is a flattened version of the sector-grouped table (sector headings as printed). Honeywell
+      completed spin-offs/separations around 2025-26 (Solstice Advanced Materials spun Oct 2025); the proxy peer table is
+      as printed.
+
+      '
+    split: tune
+  UNP:
+    case: railroad
+    ref_type: pay
+    source_type: DEF 14A compensation peer group
+    document: Union Pacific Corporation 2026 Proxy Statement (CD&A, 'Peer Companies')
+    date: '2026-03-25'
+    url: https://www.sec.gov/Archives/edgar/data/100885/000010088526000098/unp-20260324.htm
+    excerpt: 'In May 2025, the Committee approved changes to the Peer Group. Based on its review, the Committee approved adding
+      Caterpillar, GE Aerospace, and United Airlines and removing Northrop Grumman and Southwest Airlines ... In determining
+      2026 target pay opportunities for NEOs, the Committee considered competitive market information gathered in 2025 from
+      the following Peer Group: Caterpillar | Canadian National | Canadian Pacific Kansas City | CSX | Deere & Co. | Delta
+      Airlines | Exelon | FedEx | GE Aerospace | Honeywell International | NextEra Energy | Norfolk Southern | RTX Corp. |
+      Southern Co. | United Airlines | UPS'
+    verified: true
+    peers:
+    - name: Caterpillar Inc.
+      ticker: CAT
+      listed: true
+    - name: Canadian National Railway
+      ticker: CNR.TO
+      listed: true
+    - name: Canadian Pacific Kansas City
+      ticker: CP
+      listed: true
+    - name: CSX Corporation
+      ticker: CSX
+      listed: true
+    - name: Deere & Company
+      ticker: DE
+      listed: true
+    - name: Delta Air Lines
+      ticker: DAL
+      listed: true
+    - name: Exelon Corporation
+      ticker: EXC
+      listed: true
+    - name: FedEx Corporation
+      ticker: FDX
+      listed: true
+    - name: GE Aerospace
+      ticker: GE
+      listed: true
+    - name: Honeywell International
+      ticker: HON
+      listed: true
+    - name: NextEra Energy
+      ticker: NEE
+      listed: true
+    - name: Norfolk Southern
+      ticker: NSC
+      listed: true
+    - name: RTX Corporation
+      ticker: RTX
+      listed: true
+    - name: Southern Company
+      ticker: SO
+      listed: true
+    - name: United Airlines Holdings
+      ticker: UAL
+      listed: true
+    - name: United Parcel Service
+      ticker: UPS
+      listed: true
+    notes: '16 companies (the 2026-pay group). Prior group (2025 pay, 15 cos): CN, CPKC, CSX, Deere, Delta, Exelon, FedEx,
+      Honeywell, NextEra, Norfolk Southern, Northrop Grumman, RTX, Southern, Southwest Airlines, UPS. Peer group is a cross-industry
+      large-cap pay benchmark, only 4 railroads. Norfolk Southern: a pending merger with Union Pacific was announced in 2025
+      (not verified from the documents read here); check current listing status. Proxy performance graph uses Dow Jones Transportation
+      Index (index, not named constituents).
+
+      '
+    split: tune
+  JNJ:
+    case: pharma + medtech
+    ref_type: industry
+    source_type: DEF 14A competitor composite peer group (relative TSR)
+    document: Johnson & Johnson 2026 Proxy Statement (CD&A, 'Peer groups for pay and performance')
+    date: '2026-03-11'
+    url: https://www.sec.gov/Archives/edgar/data/200406/000020040626000063/jnj-20260309.htm
+    excerpt: 'Executive peer group: "The following table lists the 2025 executive peer group companies ... 3M Company and
+      General Electric Company were removed from the group for 2025. No changes to the group were made for 2026." Table rows:
+      Abbott Laboratories (ABT); Abbvie Inc. (ABBV); Amgen Inc. (AMGN); AT&T Inc. (T); The Boeing Company (BA); Bristol Myers
+      Squibb Company (BMY); Cisco Systems, Inc. (CSCO); Eli Lilly and Company (LLY); Gilead Sciences, Inc. (GILD); Intel Corporation
+      (INTC); Intl Business Machines Corp. (IBM); Medtronic plc (MDT); Merck & Co., Inc. (MRK); Microsoft Corporation (MSFT);
+      Pfizer Inc. (PFE); The Procter & Gamble Company (PG); RTX Corporation (RTX).
+
+      Competitor composite peer group: "These companies compete with one or more of our business segments. ... The following
+      table lists the 2025 competitor composite peer group companies by business. Innovative Medicine: AbbVie Inc.; Amgen
+      Inc.; AstraZeneca plc; Bristol-Myers Squibb Company; Eli Lilly and Company; GlaxoSmithKline plc; Merck & Co., Inc.;
+      Novartis AG; Pfizer Inc.; Roche Holding Ltd* (*Pharm sales, SG&A, R&D and operating profit only); Sanofi. MedTech: Alcon,
+      Inc.; Bausch & Lomb Inc.; Boston Scientific Corporation; The Cooper Companies, Inc; Intuitive Surgical, Inc.; Medtronic
+      plc; Smith & Nephew plc; Stryker Corporation; Zimmer Biomet Holdings, Inc."
+
+      '
+    verified: true
+    peers:
+    - name: AbbVie Inc.
+      ticker: ABBV
+      listed: true
+    - name: Amgen Inc.
+      ticker: AMGN
+      listed: true
+    - name: AstraZeneca plc
+      ticker: AZN.L
+      listed: true
+    - name: Bristol-Myers Squibb Company
+      ticker: BMY
+      listed: true
+    - name: Eli Lilly and Company
+      ticker: LLY
+      listed: true
+    - name: GlaxoSmithKline plc (GSK)
+      ticker: GSK.L
+      listed: true
+    - name: Merck & Co., Inc.
+      ticker: MRK
+      listed: true
+    - name: Novartis AG
+      ticker: NOVN.SW
+      listed: true
+    - name: Pfizer Inc.
+      ticker: PFE
+      listed: true
+    - name: Roche Holding Ltd
+      ticker: ROG.SW
+      listed: true
+    - name: Sanofi
+      ticker: SAN.PA
+      listed: true
+    - name: Alcon, Inc.
+      ticker: ALC
+      listed: true
+    - name: Bausch & Lomb Inc.
+      ticker: BLCO
+      listed: true
+    - name: Boston Scientific Corporation
+      ticker: BSX
+      listed: true
+    - name: The Cooper Companies, Inc.
+      ticker: COO
+      listed: true
+    - name: Intuitive Surgical, Inc.
+      ticker: ISRG
+      listed: true
+    - name: Medtronic plc
+      ticker: MDT
+      listed: true
+    - name: Smith & Nephew plc
+      ticker: SN.L
+      listed: true
+    - name: Stryker Corporation
+      ticker: SYK
+      listed: true
+    - name: Zimmer Biomet Holdings, Inc.
+      ticker: ZBH
+      listed: true
+    notes: 'Executive pay peer group (17 cross-industry companies) not used. JNJ publishes two groups. The pay "executive
+      peer group" (listed under peers) is cross-industry large-cap, excludes non-US and oil & gas. The "competitor composite
+      peer group" (business-segment competitors; used for relative TSR) is the much better industry comp set and is given
+      separately. Which one the benchmark should treat as the reference is a judgment call; the task''s stated preference
+      order puts the compensation peer group first. Ticker choices for non-US names (AZN.L, GSK.L, NOVN.SW, ROG.SW, SAN.PA,
+      SN.L, ALC) are my Yahoo-format mapping and were not taken from the document; primary-listing choice for Alcon (NYSE
+      vs SIX) not verified.
+
+      '
+    split: tune
+  RACE.MI:
+    case: 'luxury carmaker (label: Automobiles)'
+    ref_type: industry
+    source_type: remuneration report TSR peer group
+    document: Ferrari N.V. 2025 Remuneration Report
+    date: '2026'
+    url: https://cdn.ferrari.com/cms/network/media/pdf/04_Ferrari%20N.V.%202025%20Remuneration%20Report.pdf
+    excerpt: 'Relative TSR (40%) ... Peer Group (11 companies: Ferrari, Aston Martin, Brunello Cucinelli, Burberry, Hermes,
+      Kering, LVMH, Moncler, Porsche AG, Prada and Richemont)'
+    verified: true
+    peers:
+    - name: Aston Martin Lagonda
+      ticker: AML.L
+      listed: true
+    - name: Brunello Cucinelli
+      ticker: BC.MI
+      listed: true
+    - name: Burberry
+      ticker: BRBY.L
+      listed: true
+    - name: Hermes
+      ticker: RMS.PA
+      listed: true
+    - name: Kering
+      ticker: KER.PA
+      listed: true
+    - name: LVMH
+      ticker: MC.PA
+      listed: true
+    - name: Moncler
+      ticker: MONC.MI
+      listed: true
+    - name: Porsche AG
+      ticker: P911.DE
+      listed: true
+    - name: Prada
+      ticker: 1913.HK
+      listed: true
+    - name: Richemont
+      ticker: CFR.SW
+      listed: true
+    notes: 'Verified against the PDF text: page 15, Equity Incentive Plan 2025-2027 (page 13 shows the older plan''s group
+      with Estee Lauder and Mercedes-Benz). The CEO pay ''Reference Panel'' on page 8 (16 companies incl. BMW, Mercedes, Harley-Davidson,
+      Pirelli, Brembo) is the pay benchmark and is not used. Prada primary listing 1913.HK.'
+    split: tune
+  P911.DE:
+    case: luxury/premium carmaker with captive finance
+    ref_type: pay
+    source_type: remuneration report pay-benchmarking peer group (Executive Board remuneration)
+    document: Porsche AG Remuneration Report 2025
+    date: '2026'
+    url: https://investorrelations.porsche.com/~/media/Files/P/porsche-ir/results-and-presentations/financial-reports-and-presentation/2025/q4/remuneration-report-2025-porsche-ag.pdf
+    excerpt: 'Since fiscal year 2024, the Supervisory Board has used a peer group of other companies (peer group supplemented
+      by the DAX) to assess how customary the Executive Board members'' specific target total remuneration is when measured
+      against other businesses. The peer group is regularly reviewed and adjusted, and currently comprises the following companies:
+      LVMH Moët Hennessy–Louis Vuitton SE, General Motors Company (GMC), Samsung Electronics Co., Tesla Inc., Ltd., Mitsubishi
+      Motors Corporation, BMW AG, Mercedes Benz AG, Volvo AB, Kering S.A., Ferrari N.V., Nissan Motor Corporation, Jaguar
+      Land Rover Ltd., Hermès International SCA, SAP SE.'
+    verified: true
+    peers:
+    - name: LVMH
+      ticker: MC.PA
+      listed: true
+    - name: General Motors
+      ticker: GM
+      listed: true
+    - name: Samsung Electronics
+      ticker: 005930.KS
+      listed: true
+    - name: Tesla
+      ticker: TSLA
+      listed: true
+    - name: Mitsubishi Motors
+      ticker: 7211.T
+      listed: true
+    - name: BMW
+      ticker: BMW.DE
+      listed: true
+    - name: Mercedes-Benz Group
+      ticker: MBG.DE
+      listed: true
+    - name: Volvo AB
+      ticker: VOLV-B.ST
+      listed: true
+    - name: Kering
+      ticker: KER.PA
+      listed: true
+    - name: Ferrari
+      ticker: RACE.MI
+      listed: true
+    - name: Nissan Motor
+      ticker: 7201.T
+      listed: true
+    - name: Jaguar Land Rover
+      ticker: null
+      listed: false
+    - name: Hermès
+      ticker: RMS.PA
+      listed: true
+    - name: SAP
+      ticker: SAP.DE
+      listed: true
+    notes: Text is as extracted from the PDF (garbled 'Tesla Inc., Ltd.' is the Samsung 'Co., Ltd.' split). Jaguar Land Rover
+      is a subsidiary of Tata Motors (not separately listed). This is a pay-benchmarking set, not a TSR set. Parent VW Group
+      has a different peer group; not used.
+    split: tune
+  MC.PA:
+    case: luxury conglomerate
+    ref_type: none
+    source_type: none found
+    document: LVMH 2025 Universal Registration Document (full text, 492 pages, text-searched) and 2025 Annual Report
+    date: '2026'
+    url: https://lvmh-com.cdn.prismic.io/lvmh-com/aczo-pGXnQHGZKQ5_UniversalRegistrationDocument2025.pdf
+    excerpt: Fashion and Leather Goods sector, the luxury market is highly fragmented, consisting of a handful of major international
+      groups plus an array of smaller independent brands. ... All these groups compete in various product categories and geographic
+      areas.
+    verified: true
+    peers: []
+    notes: Searched URD for peer, panel, benchmark, competitor, comparable, Hermès, Richemont, Kering, Prada, Burberry, CAC
+      40. No named competitors or remuneration peer group (compensation policy only cites 'compensation paid for performing
+      equivalent duties in comparable businesses'). Kering appears only as a partner on a models charter. Annual Report 2025
+      (light version) also has none. Investor presentations and earlier URDs not checked (Firecrawl credits ran out). Do not
+      use the generic excerpt as a peer source.
+    split: tune
+  NESN.SW:
+    case: packaged food
+    ref_type: pay
+    source_type: remuneration report pay-benchmarking peer group (STOXX Europe 50 ex-financials selection)
+    document: Nestlé Compensation Report 2025
+    date: '2026'
+    url: https://www.nestle.com/sites/default/files/2026-02/nestle-corporate-governance-compensation-report-2025-en.pdf
+    excerpt: '(**) Companies include: ABB, Air Liquide, Airbus, Anheuser-Busch, ASML Holding, AstraZeneca, BASF, BP, British
+      American Tobacco, Cie Financiere Richemont, Deutsche Telekom, Diageo, Enel, EssilorLuxottica, Glencore, GSK, Hermès
+      International, Iberdrola, L''Oréal, LVMH, Mercedes-Benz Group, National Grid, Novartis, Novo Nordisk, Prosus, Relx,
+      Rio Tinto, Roche, Safran, Sanofi, SAP, Schneider Electric, Shell, Siemens, TotalEnergies, Unilever and Vinci.'
+    verified: true
+    peers:
+    - name: ABB
+      ticker: ABBN.SW
+      listed: true
+    - name: Air Liquide
+      ticker: AI.PA
+      listed: true
+    - name: Airbus
+      ticker: AIR.PA
+      listed: true
+    - name: Anheuser-Busch (AB InBev)
+      ticker: ABI.BR
+      listed: true
+    - name: ASML Holding
+      ticker: ASML.AS
+      listed: true
+    - name: AstraZeneca
+      ticker: AZN.L
+      listed: true
+    - name: BASF
+      ticker: BAS.DE
+      listed: true
+    - name: BP
+      ticker: BP.L
+      listed: true
+    - name: British American Tobacco
+      ticker: BATS.L
+      listed: true
+    - name: Richemont
+      ticker: CFR.SW
+      listed: true
+    - name: Deutsche Telekom
+      ticker: DTE.DE
+      listed: true
+    - name: Diageo
+      ticker: DGE.L
+      listed: true
+    - name: Enel
+      ticker: ENEL.MI
+      listed: true
+    - name: EssilorLuxottica
+      ticker: EL.PA
+      listed: true
+    - name: Glencore
+      ticker: GLEN.L
+      listed: true
+    - name: GSK
+      ticker: GSK.L
+      listed: true
+    - name: Hermès
+      ticker: RMS.PA
+      listed: true
+    - name: Iberdrola
+      ticker: IBE.MC
+      listed: true
+    - name: L'Oréal
+      ticker: OR.PA
+      listed: true
+    - name: LVMH
+      ticker: MC.PA
+      listed: true
+    - name: Mercedes-Benz Group
+      ticker: MBG.DE
+      listed: true
+    - name: National Grid
+      ticker: NG.L
+      listed: true
+    - name: Novartis
+      ticker: NOVN.SW
+      listed: true
+    - name: Novo Nordisk
+      ticker: NOVO-B.CO
+      listed: true
+    - name: Prosus
+      ticker: PRX.AS
+      listed: true
+    - name: Relx
+      ticker: REL.L
+      listed: true
+    - name: Rio Tinto
+      ticker: RIO.L
+      listed: true
+    - name: Roche
+      ticker: ROG.SW
+      listed: true
+    - name: Safran
+      ticker: SAF.PA
+      listed: true
+    - name: Sanofi
+      ticker: SAN.PA
+      listed: true
+    - name: SAP
+      ticker: SAP.DE
+      listed: true
+    - name: Schneider Electric
+      ticker: SU.PA
+      listed: true
+    - name: Shell
+      ticker: SHEL.L
+      listed: true
+    - name: Siemens
+      ticker: SIE.DE
+      listed: true
+    - name: TotalEnergies
+      ticker: TTE.PA
+      listed: true
+    - name: Unilever
+      ticker: ULVR.L
+      listed: true
+    - name: Vinci
+      ticker: DG.PA
+      listed: true
+    notes: 37 companies. Cross-industry large-cap benchmark for Executive Board pay, described as 'STOXX Europe 50 index (excluding
+      financial services) as the primary benchmark', so it is NOT a business-peer set; mostly non-food companies. The relative-TSR
+      leg of the PSU plan is measured against the 'STOXX Global 1800 Food & Beverage Gross Return Index' (no named companies).
+      'Anheuser-Busch' mapped to AB InBev (ABI.BR) by my judgement. No FMCG-only peer list found in this document.
+    split: holdout
+  ULVR.L:
+    case: consumer staples
+    ref_type: industry
+    source_type: remuneration report TSR peer group
+    document: Unilever Directors' Remuneration Report 2025 (within Annual Report and Accounts 2025)
+    date: '2026'
+    url: https://www.unilever.com/files/unilever-directors-remuneration-report-2025.pdf
+    excerpt: 'The TSR peer group for 2025 consists of: Beiersdorf, Church & Dwight, Coca-Cola, Colgate-Palmolive, Danone,
+      Estée Lauder, General Mills, Haleon, Henkel, Kenvue, Kimberly-Clark, Kraft Heinz, L''Oréal, Mondelēz, Nestlé, PepsiCo,
+      Procter & Gamble, and Reckitt Benckiser.'
+    verified: false
+    peers:
+    - name: Beiersdorf
+      ticker: BEI.DE
+      listed: true
+    - name: Church & Dwight
+      ticker: CHD
+      listed: true
+    - name: Coca-Cola
+      ticker: KO
+      listed: true
+    - name: Colgate-Palmolive
+      ticker: CL
+      listed: true
+    - name: Danone
+      ticker: BN.PA
+      listed: true
+    - name: Estée Lauder
+      ticker: EL
+      listed: true
+    - name: General Mills
+      ticker: GIS
+      listed: true
+    - name: Haleon
+      ticker: HLN.L
+      listed: true
+    - name: Henkel
+      ticker: HEN3.DE
+      listed: true
+    - name: Kenvue
+      ticker: KVUE
+      listed: true
+    - name: Kimberly-Clark
+      ticker: KMB
+      listed: true
+    - name: Kraft Heinz
+      ticker: KHC
+      listed: true
+    - name: L'Oréal
+      ticker: OR.PA
+      listed: true
+    - name: Mondelez
+      ticker: MDLZ
+      listed: true
+    - name: Nestlé
+      ticker: NESN.SW
+      listed: true
+    - name: PepsiCo
+      ticker: PEP
+      listed: true
+    - name: Procter & Gamble
+      ticker: PG
+      listed: true
+    - name: Reckitt Benckiser
+      ticker: RKT.L
+      listed: true
+    notes: 'Excerpt taken from search-engine text of the company PDF; the PDF itself refuses automated downloads (Access Denied),
+      so it was not read in full. 18 companies, described by Unilever as ''international companies in the consumer goods/staples
+      sector with whom Unilever competes for market share''. Excerpt from search-result text of the PDF; same list in the
+      2024 report. Kenvue: Kimberly-Clark announced an acquisition of Kenvue (Nov 2025); its current listing status should
+      be verified. Unilever also has a separate global pay-benchmarking peer group (not listed in the text I read).'
+    split: tune
+  ASML.AS:
+    case: semiconductor equipment
+    ref_type: pay
+    source_type: remuneration report pay-benchmarking (labor market reference group) peer group
+    document: ASML Annual Report 2025, Remuneration Report (Board of Management remuneration, 'Reference group composition
+      (as defined for 2025)'); same list in Remuneration Policy for the Board of Management (version 2025), 'The companies
+      currently included in the 2025 labor market peer group are'
+    date: '2026'
+    url: https://ourbrand.asml.com/m/2aab148d7a4a5d62/original/asml-2025-remuneration-report.pdf
+    excerpt: 'Reference group composition (as defined for 2025): European companies with focus on long-term technology / industrial
+      engineering / R&D: ABB, Airbus, Dassault Systèmes, Medtronic, Novartis, Philips, Roche, Safran, SAP, Siemens, Schneider
+      Electric. Semiconductor manufacturing / design companies: Broadcom, Intel, Micron Technology, Qualcomm, STMicroelectronics,
+      Infineon Technologies, NXP Semiconductors. Semiconductor equipment: Applied Materials, KLA Corporation, Lam Research'
+    verified: true
+    peers:
+    - name: ABB Ltd
+      ticker: ABBN.SW
+      listed: true
+    - name: Airbus SE
+      ticker: AIR.PA
+      listed: true
+    - name: Dassault Systemes SE
+      ticker: DSY.PA
+      listed: true
+    - name: Medtronic plc
+      ticker: MDT
+      listed: true
+    - name: Novartis AG
+      ticker: NOVN.SW
+      listed: true
+    - name: Koninklijke Philips N.V.
+      ticker: PHIA.AS
+      listed: true
+    - name: Roche Holding AG
+      ticker: ROG.SW
+      listed: true
+    - name: Safran SA
+      ticker: SAF.PA
+      listed: true
+    - name: SAP SE
+      ticker: SAP.DE
+      listed: true
+    - name: Siemens AG
+      ticker: SIE.DE
+      listed: true
+    - name: Schneider Electric SE
+      ticker: SU.PA
+      listed: true
+    - name: Broadcom Inc.
+      ticker: AVGO
+      listed: true
+    - name: Intel Corp
+      ticker: INTC
+      listed: true
+    - name: Micron Technology
+      ticker: MU
+      listed: true
+    - name: Qualcomm Inc
+      ticker: QCOM
+      listed: true
+    - name: STMicroelectronics N.V.
+      ticker: STMPA.PA
+      listed: true
+    - name: Infineon Technologies AG
+      ticker: IFX.DE
+      listed: true
+    - name: NXP Semiconductors N.V.
+      ticker: NXPI
+      listed: true
+    - name: Applied Materials Inc
+      ticker: AMAT
+      listed: true
+    - name: KLA Corporation
+      ticker: KLAC
+      listed: true
+    - name: Lam Research Corp
+      ticker: LRCX
+      listed: true
+    notes: '21 peers, a labor-market pay benchmark (broad: mixes industrials, med-tech, pharma, software and semis; only 3
+      are equipment makers). Relative-TSR LTI peer set is the PHLX Semiconductor Index (SOX) constituents, not enumerated
+      in the report: ''relative to the TSRs of the other individual companies of the Philadelphia Semiconductor Index (PHLX
+      Semiconductor Index, total return index)''. STMicro Yahoo primary is STMPA.PA (Paris); also NYSE STM. ASML 20-F not
+      checked.'
+    split: tune
+  SAP.DE:
+    case: enterprise software
+    ref_type: pay
+    source_type: 'remuneration report pay-benchmarking peer group (partial: named US companies + DAX 40 index)'
+    document: SAP Compensation Report 2025 (Integrated Report 2025), Executive Board compensation, footnote 1
+    date: '2026'
+    url: https://www.sap.com/docs/download/investors/2025/sap-2025-compensation-report.pdf
+    excerpt: 'The annual benchmarking is based on the compensation data from the DAX 40 companies as well as selected U.S.-based
+      IT and other technology companies.[1] ... [1] The following U.S.-based companies were included: Adobe, Amazon.com, Apple,
+      Automatic Data Processing, Broadcom, Cisco Systems, Cognizant Technology Solutions, Dell Technologies, DXC Technology,
+      Meta Platforms, Hewlett Packard Enterprise, International Business Machines, Microsoft, Netflix, Oracle, Salesforce,
+      ServiceNow, Western Digital, and Workday.'
+    verified: true
+    peers:
+    - name: Adobe Inc.
+      ticker: ADBE
+      listed: true
+    - name: Amazon.com Inc.
+      ticker: AMZN
+      listed: true
+    - name: Apple Inc.
+      ticker: AAPL
+      listed: true
+    - name: Automatic Data Processing
+      ticker: ADP
+      listed: true
+    - name: Broadcom Inc.
+      ticker: AVGO
+      listed: true
+    - name: Cisco Systems
+      ticker: CSCO
+      listed: true
+    - name: Cognizant Technology Solutions
+      ticker: CTSH
+      listed: true
+    - name: Dell Technologies
+      ticker: DELL
+      listed: true
+    - name: DXC Technology
+      ticker: DXC
+      listed: true
+    - name: Meta Platforms
+      ticker: META
+      listed: true
+    - name: Hewlett Packard Enterprise
+      ticker: HPE
+      listed: true
+    - name: International Business Machines
+      ticker: IBM
+      listed: true
+    - name: Microsoft Corp
+      ticker: MSFT
+      listed: true
+    - name: Netflix Inc.
+      ticker: NFLX
+      listed: true
+    - name: Oracle Corp
+      ticker: ORCL
+      listed: true
+    - name: Salesforce Inc.
+      ticker: CRM
+      listed: true
+    - name: ServiceNow Inc.
+      ticker: NOW
+      listed: true
+    - name: Western Digital
+      ticker: WDC
+      listed: true
+    - name: Workday Inc.
+      ticker: WDAY
+      listed: true
+    notes: '19 named US companies; the other half of the benchmark (DAX 40) is an index, not enumerated, so omitted. Relative-TSR
+      LTI comparator is the NASDAQ-100 Index (index, constituents not listed): ''ranked in relation to the TSR performance
+      of the companies in the NASDAQ-100 Index''. Pay benchmark is broad big-tech, not a pure software-competitor set. Could
+      not read SAP 20-F Item 4 competition text (not found in session). The sap.com PDF was read via Firecrawl scrape.'
+    split: tune
+  SIE.DE:
+    case: industrial conglomerate
+    ref_type: none
+    source_type: none found
+    document: Siemens Compensation Report 2025; Siemens Annual Financial Report FY2025
+    date: '2025'
+    url: https://assets.new.siemens.com/siemens/assets/api/uuid:df6af4e2-d204-490c-a9e7-c9d9e71c5c5a/compensation-report-2025.pdf
+    excerpt: 'the following comparable markets, which are defined in the compensation system, are used: the DAX40 ... the
+      STOXX Europe 50 ...'
+    verified: true
+    peers: []
+    notes: 'Compensation Report 2025 uses only indices for pay benchmarking (DAX40, STOXX Europe 50) and for relative TSR
+      ''relative to MSCI World Industrials index (weighting: 80%)''; no named companies. Annual Financial Report FY2025 (https://assets.new.siemens.com/siemens/assets/api/uuid:6f0a40f1-9119-4007-b012-5b973b42574d/Annual-Financial-Report-FY2025.pdf)
+      only says ''Smart Infrastructure''s principal competitors consist mainly of large multinational companies'' and ''Mobility''s
+      principal competitors are multinational companies''; no names. Searches for a Siemens capital markets day / investor
+      deck with named peers returned nothing usable (Firecrawl credits ran out). An S&P Global rating snapshot hosted on siemens.com
+      names ABB, Schneider, Rockwell, Honeywell but is third-party, so not used. Note: Siemens is itself named as a peer in
+      ASML and Shell peer lists.'
+    split: tune
+  NOVO-B.CO:
+    case: pharma
+    ref_type: industry
+    source_type: annual report share-price comparison group (company's own competitor set)
+    document: Novo Nordisk Annual Report 2025, Financial performance, footnote 5
+    date: '2026'
+    url: https://annualreport.novonordisk.com/2025/strategic-aspirations/financial-performance.html
+    excerpt: AstraZeneca, Bristol-Meyers, Eli Lilly, GlaxoSmithKline, Lundbeck, Merck, Novartis, Pfizer, Roche and Sanofi.
+    verified: true
+    peers:
+    - name: AstraZeneca
+      ticker: AZN.L
+      listed: true
+    - name: Bristol-Myers Squibb
+      ticker: BMY
+      listed: true
+    - name: Eli Lilly
+      ticker: LLY
+      listed: true
+    - name: GSK
+      ticker: GSK.L
+      listed: true
+    - name: Lundbeck
+      ticker: HLUN-B.CO
+      listed: true
+    - name: Merck & Co.
+      ticker: MRK
+      listed: true
+    - name: Novartis
+      ticker: NOVN.SW
+      listed: true
+    - name: Pfizer
+      ticker: PFE
+      listed: true
+    - name: Roche
+      ticker: ROG.SW
+      listed: true
+    - name: Sanofi
+      ticker: SAN.PA
+      listed: true
+    notes: 'Remuneration report European pharma pay group (AstraZeneca, Bayer, GSK, Merck KGaA, Novartis, Roche, Sanofi, UCB)
+      not used: the annual-report competitor set includes Eli Lilly. Also published, same section: ''Nordic general industry
+      peer group - 14 large Nordic companies selected based on market capitalisation and/or revenue: A.P. Møller-Mærsk, Assa
+      Abloy, Atlas Copco, Carlsberg, Coloplast, Equinor, Telefonaktiebolaget LM Ericsson, Kone, Nokia, Novonesis, Sandvik,
+      UPM-Kymmene, Volvo and Ørsted.'' (pay-only, non-pharma; tickers MAERSK-B.CO, ASSA-B.ST, ATCO-A.ST, CARL-B.CO, COLO-B.CO,
+      EQNR.OL, ERIC-B.ST, KNEBV.HE, NOKIA.HE, NSIS-B.CO, SAND.ST, UPM.HE, VOLV-B.ST, ORSTED.CO). Supplementary, in Novo Nordisk
+      Annual Report 2025 ''Financial performance'' page (https://annualreport.novonordisk.com/2025/strategic-aspirations/financial-performance.html),
+      share-price comparison group footnote 5: ''AstraZeneca, Bristol-Meyers, Eli Lilly, GlaxoSmithKline, Lundbeck, Merck,
+      Novartis, Pfizer, Roche and Sanofi.'' (BMY, LLY, LUN.CO, MRK, PFE) - a better competitor set incl. Eli Lilly, which
+      the pay peer group lacks. Remuneration report text read from PDF.'
+    split: holdout
+  SHEL.L:
+    case: integrated oil
+    ref_type: industry
+    source_type: remuneration report relative performance (Performance Share Award) peer group
+    document: Shell Annual Report and Accounts 2025 (Form 20-F), Directors' Remuneration Report, p.~177-200
+    date: '2026'
+    url: https://www.sec.gov/Archives/edgar/data/1306965/000162828026017027/shellannualreportandacco.htm
+    excerpt: For the PSA relative measures, the peer group currently comprises four of the most comparable companies in our
+      industry, being bp, Chevron, ExxonMobil and TotalEnergies.
+    verified: true
+    peers:
+    - name: BP p.l.c.
+      ticker: BP.L
+      listed: true
+    - name: Chevron Corp
+      ticker: CVX
+      listed: true
+    - name: Exxon Mobil Corp
+      ticker: XOM
+      listed: true
+    - name: TotalEnergies SE
+      ticker: TTE.PA
+      listed: true
+    notes: 'Also published: new cross-sector pay-benchmarking peer group (''major global companies in systemically important
+      sectors''): ''Global peer group AstraZeneca ExxonMobil Pfizer BMW GE Aerospace Roche Boeing IBM Siemens bp Intel Stellantis
+      Chevron Mercedes-Benz TotalEnergies Cisco Systems Novartis Volkswagen'' - not suitable as trading comps. Report states
+      ''the performance benchmarking peer group used in the share award (bp, Chevron, ExxonMobil and TotalEnergies) remains
+      unchanged''. Shell''s own list excludes Equinor, Eni, ConocoPhillips etc.'
+    split: tune
+  BHP.AX:
+    case: diversified mining
+    ref_type: industry
+    source_type: annual report competitor / peer references (NOT remuneration; BHP rTSR comparators are MSCI indices with
+      no company names)
+    document: BHP Annual Report 2026 (FY ended 30 June 2026), Chair/CEO/CFO letters, Operating & Financial Review (footnotes)
+    date: '2026'
+    url: https://www.bhp.com/-/media/documents/investors/annual-reports/2026/260818_bhpannualreport2026.pdf
+    excerpt: '(1) "BHP underlying EBITDA margin (excluding third party products). Peer data compiled from publicly available
+      information (e.g. company reports). Peers include: Anglo American, Glencore (excl. Marketing), Rio Tinto, Vale." (2)
+      "...relative to competitor reported copper production data for CY2025 on a consolidated basis compiled from Wood Mackenzie
+      and publicly available information (company reports). Competitors include: Anglo American, Antofagasta, Codelco, Freeport,
+      Glencore, Rio Tinto, Southern Copper, Teck." (3) "WAIO remains the lowest-cost producer (over seven years) ... compared
+      to publicly available unit costs reported by major competitors (including Fortescue, Rio Tinto and Vale)..."'
+    verified: true
+    peers:
+    - name: Anglo American
+      ticker: AAL.L
+      listed: true
+    - name: Glencore
+      ticker: GLEN.L
+      listed: true
+    - name: Rio Tinto
+      ticker: RIO.L
+      listed: true
+    - name: Vale
+      ticker: VALE3.SA
+      listed: true
+    - name: Fortescue
+      ticker: FMG.AX
+      listed: true
+    - name: Antofagasta
+      ticker: ANTO.L
+      listed: true
+    - name: Codelco
+      ticker: null
+      listed: false
+    - name: Freeport-McMoRan
+      ticker: FCX
+      listed: true
+    - name: Southern Copper
+      ticker: SCCO
+      listed: true
+    - name: Teck Resources
+      ticker: TECK-B.TO
+      listed: true
+    notes: 'Union of the peer companies BHP names in its FY2026 Annual Report (EBITDA-margin peers, copper and iron-ore competitors);
+      rTSR comparators are MSCI indices with no names. Remuneration route checked and rejected: BHP Annual Report 2025 / 20-F
+      FY2025 and FY2026 say "From FY2023 BHP''s performance is assessed over the five-year period against the relative TSR
+      of two comparator groups - MSCI market indices, the MSCI World Metals and Mining Index (''Sector Group TSR'') and the
+      MSCI World Index (''World TSR'')"; pre-FY2023 used "a bespoke sector peer group" which is no longer named. So the best
+      qualifying list is the operating-peer references above. The tightest set (item 1, used for margin benchmarking) is Anglo
+      American, Glencore, Rio Tinto, Vale; the other names are commodity-specific. Same competitor wording (Fortescue, Rio
+      Tinto, Vale) also appears in the FY2025 Form 20-F (https://www.sec.gov/Archives/edgar/data/811809/000119312525185641/d941636d20f.htm).
+      Source read via Firecrawl PDF scrape (bhp.com blocks direct curl) and the SEC 20-F.'
+    split: tune
+  CBA.AX:
+    case: bank
+    ref_type: industry
+    source_type: remuneration report TSR comparator group (financial services peer group for LTVR relative TSR)
+    document: Commonwealth Bank 2026 Annual Report, Remuneration Report (LTVR relative TSR peer groups), p.169; FY25 version
+      in 2025 Annual Report p.206
+    date: '2026'
+    url: https://www.commbank.com.au/content/dam/commbank-assets/investors/2026/CBA-2026-Annual-Report.pdf
+    excerpt: '"TSR relative to a financial services peer group - The peer group comprises the seven most comparable financial
+      services companies listed on the ASX at the beginning of the performance period. - The financial services peer group
+      at the beginning of the performance period for the relative TSR performance measure comprised: AMP Limited; ANZ Group
+      Holdings Limited; Bank of Queensland Limited; Bendigo and Adelaide Bank Limited; Macquarie Group Limited; National Australia
+      Bank Limited; Westpac Banking Corporation. There is no reserve bench for this peer group."'
+    verified: true
+    peers:
+    - name: AMP Limited
+      ticker: AMP.AX
+      listed: true
+    - name: ANZ Group Holdings
+      ticker: ANZ.AX
+      listed: true
+    - name: Bank of Queensland
+      ticker: BOQ.AX
+      listed: true
+    - name: Bendigo and Adelaide Bank
+      ticker: BEN.AX
+      listed: true
+    - name: Macquarie Group
+      ticker: MQG.AX
+      listed: true
+    - name: National Australia Bank
+      ticker: NAB.AX
+      listed: true
+    - name: Westpac Banking Corporation
+      ticker: WBC.AX
+      listed: true
+    notes: 'The prior year (2025 Annual Report, https://www.commbank.com.au/content/dam/commbank-assets/investors/docs/results/fy25/2025-annual-report.pdf)
+      had eight names: the same seven plus Suncorp Group (SUN.AX); the 2025 report says "Suncorp has been removed from the
+      peer group for the 2026 financial year ... to reflect outperformance against our banking peers". The report also has
+      a general cross-industry ASX peer group (20 largest non-resource ASX companies: ANZ, Aristocrat, Brambles, Coles, CSL,
+      Goodman, Macquarie, NAB, Pro Medicus, QBE, REA, Sigma Healthcare, Suncorp, Telstra, Transurban, Wesfarmers, Westpac,
+      WiseTech, Woolworths, Xero) which is NOT an industry peer set and was deliberately excluded. FY25 report also shows
+      a supplementary offshore pay-benchmark group (Barclays, HSBC, Lloyds, NatWest, Standard Chartered), not used for TSR.'
+    split: holdout
+  7974.T:
+    case: gaming hardware + IP platform
+    ref_type: none
+    source_type: none found
+    document: Nintendo Annual Report 2026 (FY ended 31 Mar 2026) searched in full
+    date: '2026'
+    url: https://www.nintendo.co.jp/ir/pdf/2026/annual2603e.pdf
+    excerpt: 'Only generic wording: ''competition may intensify with large-scale companies doing business in the same industry
+      or in other segments of the entertainment industry.'' No company named. Remuneration section uses consolidated operating
+      profit as the benchmark, no peer group.'
+    verified: true
+    peers: []
+    notes: 'Searched: Annual Report (competitor/peer/benchmark/Sony/Microsoft terms). I did not locate a Japanese-language
+      Securities Report or investor Q&A naming competitors; a reviewer could check those if desired. The only named companies
+      in the report are shareholdings/ subsidiaries (Bandai Namco, Konami, Square Enix), which are investment holdings, not
+      peers.'
+    split: tune
+  6758.T:
+    case: electronics + entertainment conglomerate
+    ref_type: none
+    source_type: none found
+    document: Sony Group Form 20-F for FY ended 31 Mar 2026 (filed 2026-06-18), full text searched
+    date: '2026'
+    url: https://www.sec.gov/Archives/edgar/data/313838/000119312526274893/d28719d20f.htm
+    excerpt: 'Item 4 ''Competition'': ''In each of its principal product lines and services, Sony encounters intense competition
+      throughout the world. Sony believes, however, that in the aggregate it competes successfully and has a major position
+      in all of the principal product lines and services...'' No competitor named. Compensation: stock-based awards set ''based
+      on research conducted by a third party regarding stock-based compensation of both Japanese and non-Japanese companies''
+      with no peer list.'
+    verified: true
+    peers: []
+    notes: Searched the FY2026 20-F (no hits for Nintendo/Microsoft/peer group). Business segment meeting decks were not found
+      to name peers in search excerpts, but I did NOT read the decks themselves; they were not checked in full, so a deeper
+      check of Sony IR deck PDFs (G&NS segment meeting) is possible. Note Sony IS named as a pay-benchmark peer in Renesas'
+      disclosure (reverse direction only).
+    split: tune
+  0700.HK:
+    case: internet platform
+    ref_type: none
+    source_type: none found
+    document: Tencent Holdings Annual Report 2025, Remuneration Committee section and risk factors
+    date: '2025'
+    url: https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf
+    excerpt: '''reviewing and recommending to the Board in respect of the remuneration policies and structure of the Company
+      by benchmarking peer companies with a similar scale to ensure that the Company''s remuneration packages are competitive''
+      - peers not named. Risk factor refers only to ''traditional and cross-border competitors''.'
+    verified: true
+    peers: []
+    notes: Full PDF text searched for competitor/peer/comparable/benchmark. Only unnamed 'comparable companies' appear in
+      valuation notes for investments.
+    split: tune
+  6723.T:
+    case: semiconductors (Japan)
+    ref_type: pay
+    source_type: remuneration committee reference company groups (pay benchmarking peers, not business peers)
+    document: Renesas Electronics, Executive Compensation page, section (3) Reference Company Groups (for FY2025 Compensation
+      Decisions)
+    date: '2025'
+    url: https://www.renesas.com/en/about/sustainability/executive-compensation
+    excerpt: '"For the reference companies in the United States, the Compensation Committee selected 16 companies in the semiconductor
+      and IT sectors with a high degree of correlation with the Company as the primary reference group. ... For the reference
+      companies in Japan, the Compensation Committee selected 42 companies as the primary reference group from among the top
+      100 companies by market capitalization, excluding those in sectors with low correlation to the Company or those with
+      low overseas sales ratios." US list: Advanced Micro Devices, Analog Devices, Broadcom, Corning, Marvell Technology,
+      Microchip Technology, Micron Technology, Motorola Solutions, NetApp, ON Semiconductor, Qorvo, QUALCOMM, Roper Technologies,
+      Skyworks Solutions, Texas Instruments, Western Digital. Japan list: Toyota Motor, Sony Group, Tokyo Electron, Hitachi,
+      Recruit Holdings, Mitsubishi Corporation, Chugai, Mitsui & Co., Daiichi Sankyo, Honda, Daikin, DENSO, Takeda, HOYA,
+      Murata, Seven & i, Mitsubishi Electric, Fujitsu, Bridgestone, Fanuc, Disco, Sumitomo Corporation, Marubeni, Canon, Toyota
+      Industries, Advantest, Komatsu, Terumo, Panasonic Holdings, Astellas, Kyocera, Kao, Nippon Paint, TDK, Kubota, Olympus,
+      Nissan, Eisai, Shimano, Subaru, BANDAI NAMCO, Shiseido.'
+    verified: true
+    peers:
+    - name: Advanced Micro Devices
+      ticker: AMD
+      listed: true
+    - name: Analog Devices
+      ticker: ADI
+      listed: true
+    - name: Broadcom
+      ticker: AVGO
+      listed: true
+    - name: Corning
+      ticker: GLW
+      listed: true
+    - name: Marvell Technology
+      ticker: MRVL
+      listed: true
+    - name: Microchip Technology
+      ticker: MCHP
+      listed: true
+    - name: Micron Technology
+      ticker: MU
+      listed: true
+    - name: Motorola Solutions
+      ticker: MSI
+      listed: true
+    - name: NetApp
+      ticker: NTAP
+      listed: true
+    - name: ON Semiconductor
+      ticker: 'ON'
+      listed: true
+    - name: Qorvo
+      ticker: QRVO
+      listed: true
+    - name: QUALCOMM
+      ticker: QCOM
+      listed: true
+    - name: Roper Technologies
+      ticker: ROP
+      listed: true
+    - name: Skyworks Solutions
+      ticker: SWKS
+      listed: true
+    - name: Texas Instruments
+      ticker: TXN
+      listed: true
+    - name: Western Digital
+      ticker: WDC
+      listed: true
+    notes: Only the 16-company US semiconductor/IT reference group is used; the 42-company Japanese general-industry pay group
+      is not (same rule as Novo Nordisk's Nordic group and CBA's ASX-20 group). Raw page text read via curl. Page also mentions
+      unnamed secondary reference groups. These are pay-benchmark peers selected on market cap/overseas sales, so they are
+      weak business comps; only the US 16 are semiconductor/IT-correlated. Proposed as the single shared replacement for 7974.T
+      / 6758.T / 0700.HK because no better Japanese consumer-tech candidate was verified. Treat as a low-quality reference
+      set.
+    split: holdout

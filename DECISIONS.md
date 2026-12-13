@@ -468,3 +468,28 @@ EV multiples are shown but not used.
 **Why:** Empty columns and helper maths add noise without information. Named cells make the bridge
 formulas readable by someone checking them. `####` in a deliverable looks broken, and the risk is
 highest for currencies with large nominal values, so it is tested rather than eyeballed.
+
+## D-049 — Peer-selection benchmark: cited reference sets, fixed hold-out, three metrics   (Peer redesign Step 1, 2026-12-14)
+**Decision:**
+- 32 companies in `benchmark/reference_peers.yaml`, chosen to include hard cases (label misleads:
+  Ferrari, Tesla, Nintendo; conglomerates: Berkshire, Siemens, Sony; captive finance: CAT, Porsche).
+- Each reference peer set comes from a public document of the company itself, with URL, document name
+  and a quoted excerpt. Order of preference: (1) an industry peer group the company names (TSR group,
+  competitor list, share-price comparison); (2) the compensation peer group from the proxy / annual
+  report, sector sub-group when given; (3) none. With (3) the company is kept for the valuation-fit
+  metric only. No set is written from memory. Unlisted names (Codelco, JLR) are kept but marked unlisted.
+- Hold-out: a ticker is held out when `sha256(ticker) mod 3 == 0` (9 of 32). The rule is fixed in
+  advance so tuning in Step 2 cannot pick its own test set.
+- Metrics, at k = 10: precision = reference hits / peers returned; recall = hits / reference peers
+  that exist in our universe; valuation fit = ln(target multiple / peer median) for EV/EBITDA LTM,
+  EV/Revenue LTM and P/E NTM, summarised as median |ln| and share of tickers off by more than 2x.
+- Each missed reference peer gets one reason, the first funnel step that dropped it (not listed → not in
+  universe → different sector → tier not reached → no market data → outside size band → ranked below 10).
+
+**Why:** A redesign needs a yardstick that the person tuning it did not write. Company filings are the
+closest objective source. Pay groups are partly chosen by size and talent market rather than business
+model, so results are always reported separately by reference type. Valuation fit is measured for the
+reference sets too, so "the algorithm disagrees with the filing" is not automatically counted as an error.
+Limits: one source (Unilever TSR group) could not be re-read (site blocks downloads) and is marked
+`verified: false`; market data is a single Yahoo snapshot.
+**In short:** Peer quality is scored against each company's own filings, on a hold-out the tuning never sees.
