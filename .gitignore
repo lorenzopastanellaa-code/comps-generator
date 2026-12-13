@@ -17,3 +17,7 @@ cache/*
 # OS / editor
 .DS_Store
 .streamlit/secrets.toml
+
+# Coverage data
+.coverage
+htmlcov/

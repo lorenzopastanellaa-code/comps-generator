@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 import math
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -39,8 +41,15 @@ class Cache:
                 " key TEXT PRIMARY KEY, value TEXT NOT NULL, stored_at TEXT NOT NULL)"
             )
 
-    def _connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(self.path, timeout=30)
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        """Commit on success and ALWAYS close (sqlite3's own context manager does not close)."""
+        con = sqlite3.connect(self.path, timeout=30)
+        try:
+            with con:
+                yield con
+        finally:
+            con.close()
 
     def get(self, key: str, ttl: timedelta | None | object = _SENTINEL) -> Any | None:
         """Return the cached value, or None if missing or older than the TTL."""

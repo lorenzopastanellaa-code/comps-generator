@@ -105,3 +105,32 @@ def raw():
 @pytest.fixture
 def cache(tmp_path):
     return Cache(tmp_path / "test_cache.sqlite")
+
+
+# --------------------------------------------------------------------------------------------
+# Clean CompanyData factory for calc tests (round numbers, full units)
+# --------------------------------------------------------------------------------------------
+
+def make_company(ticker="PEER", **overrides):
+    from datetime import date, datetime, timezone
+
+    from comps.data.models import CompanyData
+
+    base = dict(
+        ticker=ticker, name=f"{ticker} Corp", country="United States", exchange="NYQ",
+        sector="Industrials", industry="Machinery",
+        price_currency="USD", financial_currency="USD", estimates_currency="USD",
+        price=10.0, shares_outstanding=100.0, market_cap=1000.0, provider_market_cap=1000.0,
+        balance_sheet_date=date(2026, 9, 30),
+        total_debt=300.0, lease_liabilities=50.0, cash_and_equivalents=80.0,
+        short_term_investments=20.0, cash=100.0, minority_interest=40.0, preferred_equity=10.0,
+        ltm_period_end=date(2026, 9, 30), ltm_basis="Sum of last 4 quarters",
+        revenue_ltm=1250.0, ebitda_ltm=250.0, ebit_ltm=125.0, d_and_a_ltm=125.0, net_income_ltm=80.0,
+        ntm_basis="test", revenue_ntm=1250.0 * 1.1, ebitda_ntm=None, ebit_ntm=None,
+        net_income_ntm=100.0, eps_ntm=1.0,
+        fiscal_year_end="December", last_fiscal_year_end=date(2025, 12, 31),
+        data_date=date(2026, 12, 11), fetched_at=datetime(2026, 12, 12, tzinfo=timezone.utc),
+        source="test", warnings=(),
+    )
+    base.update(overrides)
+    return CompanyData(**base)

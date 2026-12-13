@@ -4,7 +4,7 @@ Enter any listed ticker (AAPL, RACE.MI, NESN.SW, 7203.T, …). The tool finds co
 companies, pulls their financials, builds Enterprise Value step by step, computes trading multiples,
 and exports an Excel comps table in investment-banking format.
 
-> Status: **Phase 2** done: data layer + peer selection. Multiples and Excel come next.
+> Status: **Phase 3** done: data layer, peer selection, EV build-up and multiples. Excel export comes next.
 
 ## Features (planned)
 - Global peer screening by industry/sector, size band and region, ranked by a transparent similarity score
@@ -32,6 +32,10 @@ python -m comps.peers.select RACE.MI --top 15
 python -m comps.peers.select MSFT --band 0.1 10 --region "North America"
 python -m comps.peers.select RACE.MI --include RMS.PA CFR.SW --exclude F
 ```
+Step-by-step EV build-up and multiples for a company:
+```bash
+python -m comps.calc.multiples RACE.MI 7203.T            # add --currency EUR, --exclude-leases
+```
 Coming in later phases:
 ```bash
 python cli.py <TICKER>        # command line
@@ -43,6 +47,7 @@ streamlit run app.py          # web UI
 source .venv/bin/activate
 pytest            # offline unit tests (synthetic data, no network)
 pytest -m live    # live checks against Yahoo Finance
+pytest --cov=comps --cov-report=term-missing   # coverage
 ```
 
 ## Project structure
@@ -55,7 +60,7 @@ comps-generator/
 │   ├── data/fx.py           # FX conversion to the reporting currency
 │   ├── peers/universe.py    # global universe: one primary listing per company, filters
 │   ├── peers/select.py      # funnel + transparent 0-100 similarity score
-│   ├── calc/multiples.py    # EV build-up, multiples, NM handling, summary stats
+│   ├── calc/multiples.py    # EV build-up, multiples, NM, outliers, stats, implied valuation
 │   └── output/excel.py      # bank-formatted Excel export
 ├── app.py                   # Streamlit UI
 ├── cli.py                   # command line

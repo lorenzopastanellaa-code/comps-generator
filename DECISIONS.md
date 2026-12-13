@@ -225,3 +225,62 @@ is above 100% (IPO, M&A or a base effect: Anthropic, Micron).
 **Decision:** `include` adds any ticker regardless of filters (scored, marked manual, always kept);
 `exclude` removes a company (all its listings).
 **Why:** Peer selection is judgment. The model proposes and the banker decides.
+
+## D-025 — Lease liabilities included in debt by default   (Phase 3, 2026-12-13)
+**Decision:** EV uses total debt as reported, including lease liabilities (`include_leases=True`). The
+lease amount is shown on its own line; `include_leases=False` (CLI `--exclude-leases`) removes it.
+**Why:** For IFRS reporters (most non-US peers) lease costs are below EBITDA, so EBITDA is "pre-rent"
+and the lease liability must be in EV to match. For US GAAP companies the provider's total debt
+usually excludes operating leases already, so they are not double-counted. Not a perfect match
+across GAAPs, but the option and the separate line make the choice visible.
+**Interview line:** "EV and EBITDA must be consistent. If rent sits below EBITDA (IFRS 16), the lease
+liability belongs in EV; if rent sits inside EBITDA (US GAAP operating leases), it doesn't."
+
+## D-026 — NM rules   (Phase 3)
+**Decision:** A multiple is "NM" (not meaningful) when the denominator is missing, zero or negative, or
+when the numerator (EV or equity value) is zero or negative. The reason is stored and shown.
+**Why:** A negative multiple has no valuation meaning: a loss-maker at "−20x" is not cheaper than one at
+10x. NM rows are excluded from all summary statistics.
+**Interview line:** "Negative earnings make the multiple meaningless, not negative. I show NM and
+exclude it from the stats."
+
+## D-027 — Outliers flagged, shown, and excluded from summary statistics   (Phase 3)
+**Decision:** Caps: EV/Revenue 50x, EV/EBITDA 100x, EV/EBIT 100x, P/E 100x (configurable). A multiple
+above its cap is displayed with an asterisk and a flag, and excluded from Max/percentiles/Mean/Median/Min
+by default (`exclude_outliers_from_stats=False` keeps it).
+**Why:** One 250x multiple (e.g. a company with depressed EBITDA) drags the mean far from where the peer
+group trades. The median is robust but the mean and max are not. Showing the value keeps it transparent.
+
+## D-028 — Summary statistics = Excel PERCENTILE.INC   (Phase 3)
+**Decision:** Max, 75th percentile, Mean, Median, 25th percentile, Min over valid peer multiples (target
+excluded). Percentiles use linear interpolation, identical to Excel's PERCENTILE.INC/QUARTILE.INC.
+**Why:** The Excel output will recompute the stats with live formulas, and the Python numbers must
+tie out to the cent.
+
+## D-029 — P/E on equity value; NTM P/E = price / NTM EPS   (Phase 3)
+**Decision:** P/E numerator = market cap (equity value), never EV. NTM P/E = market cap / (NTM EPS ×
+shares), which equals price / NTM EPS.
+**Why:** Net income belongs to shareholders only (after interest to lenders and minorities), so it must
+be compared with the value of the equity. Mixing EV with net income is a classic interview trap.
+
+## D-030 — Implied valuation: 25th percentile – median – 75th percentile   (Phase 3)
+**Decision:** For each multiple, implied value = peer 25th pct / median / 75th pct × target metric.
+EV multiples give EV → minus (debt + preferred + minority − cash) → equity → ÷ shares → price.
+P/E gives equity first → plus the same bridge → EV. The price is also shown in the target's own
+trading currency for comparison with the quote. NM if the target metric is negative or missing.
+**Why:** The interquartile range is the standard "football field" bar: it ignores the extremes but
+reflects the spread of where peers trade.
+**Interview line:** "From EV to equity value you subtract net debt and the other non-equity claims, the
+same bridge in reverse."
+
+## D-031 — Currency guard   (Phase 3)
+**Decision:** The calc layer refuses (raises `CurrencyMismatchError`) any company whose price, financials
+and estimates are not in one currency, and any comps set mixing currencies.
+**Why:** Adding a GBP market cap to USD debt, or dividing a JPY EV by USD EBITDA, gives a silently
+wrong number. Failing loudly is safer than a plausible-looking error.
+
+## D-032 — Captive finance debt kept as reported, flagged   (Phase 3)
+**Decision:** No automatic adjustment; the Phase 1 flag (debt > market cap) carries into the comps flags.
+**Why:** Removing a finance arm needs segment balance sheets (debt and its receivables) that yfinance
+doesn't provide. Example: Toyota trades at 9.2x LTM P/E, but its EV/EBITDA is inflated to 10.7x by
+~$267bn of mostly financial-services debt. The analyst should exclude it or adjust it manually.
