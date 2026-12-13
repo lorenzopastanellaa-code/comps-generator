@@ -21,3 +21,9 @@ cache/*
 # Coverage data
 .coverage
 htmlcov/
+
+# Secrets (none are used today; keep it that way)
+.env
+.env.*
+*.pem
+*.key
