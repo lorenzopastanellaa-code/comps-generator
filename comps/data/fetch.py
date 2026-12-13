@@ -1,1 +1,670 @@
-"""data/fetch — implemented in a later phase."""
+"""Fetch and normalize company data for one ticker.
+
+Design (so the data source can be swapped for a paid provider later):
+
+    DataProvider.fetch(ticker) -> CompanyData        <- the only thing the rest of the app uses
+        YFinanceProvider: get_raw() (cached)  ->  normalize_yfinance()  ->  CompanyData
+
+``normalize_yfinance`` is a pure function (no network), so all finance logic is unit-tested
+offline with synthetic data.
+
+Run ``python -m comps.data.fetch AAPL RACE.MI 7203.T`` to print a readable summary.
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import numbers
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta, timezone
+from typing import Any, Protocol
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+
+from comps.data.cache import Cache, df_from_json, df_to_json
+from comps.data.fx import normalize_currency
+from comps.data.models import CompanyData
+
+
+class DataFetchError(Exception):
+    """Raised when a ticker cannot be fetched or has no usable data."""
+
+
+class DataProvider(Protocol):
+    name: str
+
+    def fetch(self, ticker: str, refresh: bool = False) -> CompanyData: ...
+
+
+# ============================================================================================
+# Raw provider payload (what we cache)
+# ============================================================================================
+
+STATEMENT_KEYS = ("q_income", "a_income", "q_cashflow", "a_cashflow", "q_balance", "a_balance")
+ESTIMATE_KEYS = ("revenue_estimate", "earnings_estimate")
+
+
+@dataclass
+class RawCompanyData:
+    ticker: str
+    info: dict[str, Any]
+    frames: dict[str, pd.DataFrame | None]
+    fetched_at: datetime
+
+    def to_json(self) -> dict:
+        return {
+            "ticker": self.ticker,
+            "info": self.info,
+            "frames": {k: df_to_json(v) for k, v in self.frames.items()},
+            "fetched_at": self.fetched_at.isoformat(),
+        }
+
+    @classmethod
+    def from_json(cls, obj: dict) -> "RawCompanyData":
+        frames = {
+            k: df_from_json(v, date_columns=k in STATEMENT_KEYS) for k, v in obj["frames"].items()
+        }
+        return cls(obj["ticker"], obj["info"], frames, datetime.fromisoformat(obj["fetched_at"]))
+
+
+# ============================================================================================
+# yfinance provider
+# ============================================================================================
+
+class YFinanceProvider:
+    """Yahoo Finance via the unofficial ``yfinance`` package. Raw responses cached for 24h."""
+
+    name = "yfinance"
+
+    def __init__(self, cache: Cache | None = None):
+        self.cache = cache if cache is not None else Cache()
+
+    def get_raw(self, ticker: str, refresh: bool = False) -> RawCompanyData:
+        ticker = ticker.strip().upper()
+        key = f"yf:raw:{ticker}"
+        if not refresh:
+            hit = self.cache.get(key)
+            if hit is not None:
+                return RawCompanyData.from_json(hit)
+        raw = self._download(ticker)
+        self.cache.set(key, raw.to_json())
+        return raw
+
+    def _download(self, ticker: str) -> RawCompanyData:
+        import yfinance as yf
+
+        tk = yf.Ticker(ticker)
+        try:
+            info = tk.info or {}
+        except Exception as exc:  # rate limit, network, unknown ticker
+            raise DataFetchError(f"{ticker}: could not download data from Yahoo Finance ({exc})") from exc
+        if not info or _first(info, "currentPrice", "regularMarketPrice", "previousClose") is None:
+            raise DataFetchError(f"{ticker}: ticker not found or no price available on Yahoo Finance")
+
+        def safe(attr: str) -> pd.DataFrame | None:
+            try:
+                df = getattr(tk, attr)
+                return df if isinstance(df, pd.DataFrame) and not df.empty else None
+            except Exception:
+                return None
+
+        frames = {
+            "q_income": safe("quarterly_income_stmt"),
+            "a_income": safe("income_stmt"),
+            "q_cashflow": safe("quarterly_cashflow"),
+            "a_cashflow": safe("cashflow"),
+            "q_balance": safe("quarterly_balance_sheet"),
+            "a_balance": safe("balance_sheet"),
+            "revenue_estimate": safe("revenue_estimate"),
+            "earnings_estimate": safe("earnings_estimate"),
+        }
+        return RawCompanyData(ticker, info, frames, datetime.now(timezone.utc))
+
+    def fetch(self, ticker: str, refresh: bool = False) -> CompanyData:
+        return normalize_yfinance(self.get_raw(ticker, refresh=refresh), source=self.name)
+
+
+def fetch_company(ticker: str, provider: DataProvider | None = None, refresh: bool = False) -> CompanyData:
+    """Public entry point: clean CompanyData for one ticker (native currencies)."""
+    return (provider or YFinanceProvider()).fetch(ticker, refresh=refresh)
+
+
+# ============================================================================================
+# Normalization (pure functions, unit-tested)
+# ============================================================================================
+
+# Row-name candidates in order of preference (Yahoo labels vary across versions / companies).
+REVENUE_ROWS = ("Total Revenue", "Operating Revenue", "Revenue")
+GROSS_PROFIT_ROWS = ("Gross Profit",)
+COST_OF_REVENUE_ROWS = ("Cost Of Revenue", "Reconciled Cost Of Revenue")
+OPERATING_INCOME_ROWS = ("Operating Income", "Total Operating Income As Reported")
+DA_CASHFLOW_ROWS = ("Depreciation And Amortization", "Depreciation Amortization Depletion")
+DA_INCOME_ROWS = ("Reconciled Depreciation",)
+NET_INCOME_ROWS = ("Net Income Common Stockholders", "Net Income")
+
+# Quarter ends are 3 months apart; allow for 52/53-week calendars and Yahoo's date rounding.
+QUARTER_GAP_DAYS = (80, 100)
+STALE_LTM_DAYS = 270  # warn if the latest financials are more than ~9 months old
+
+
+def _is_num(v: Any) -> bool:
+    """True for real numbers incl. numpy scalars; False for None, NaN, bools and strings."""
+    return isinstance(v, numbers.Real) and not isinstance(v, bool) and not math.isnan(float(v))
+
+
+def _first(d: dict, *keys: str) -> Any:
+    for k in keys:
+        v = d.get(k)
+        if v is not None and not (isinstance(v, float) and math.isnan(v)):
+            return v
+    return None
+
+
+def _row(df: pd.DataFrame | None, candidates: tuple[str, ...]) -> pd.Series | None:
+    """First candidate row that exists and has at least one value."""
+    if df is None:
+        return None
+    for name in candidates:
+        if name in df.index:
+            s = pd.to_numeric(df.loc[name], errors="coerce")
+            if isinstance(s, pd.DataFrame):  # duplicated row label
+                s = s.iloc[0]
+            if s.notna().any():
+                return s
+    return None
+
+
+def _value(series: pd.Series | None, col) -> float | None:
+    if series is None or col not in series.index:
+        return None
+    v = series[col]
+    return float(v) if _is_num(v) else None
+
+
+def _sorted_cols(df: pd.DataFrame | None) -> list[pd.Timestamp]:
+    return [] if df is None else sorted(df.columns, reverse=True)
+
+
+def _ts_to_date(ts: Any, tz: str | None = None) -> date | None:
+    if not _is_num(ts):
+        return None
+    zone = timezone.utc
+    if tz:
+        try:
+            zone = ZoneInfo(tz)
+        except Exception:
+            pass
+    return datetime.fromtimestamp(ts, zone).date()
+
+
+@dataclass
+class _Flows:
+    revenue: float | None = None
+    ebit: float | None = None
+    d_and_a: float | None = None
+    net_income: float | None = None
+    period_end: date | None = None
+    basis: str = "n/a"
+    warnings: list[str] = field(default_factory=list)
+
+    @property
+    def ebitda(self) -> float | None:
+        return self.ebit + self.d_and_a if _is_num(self.ebit) and _is_num(self.d_and_a) else None
+
+
+def revenue_row(df: pd.DataFrame | None) -> pd.Series | None:
+    """Total revenue per period.
+
+    Preference: 'Total Revenue' -> Gross Profit + Cost of Revenue -> 'Operating Revenue'.
+    Yahoo's 'Operating Revenue' can exclude revenue lines (Ferrari FY2025: 6,825m vs reported
+    net revenues of 7,146m = GP + COGS), so GP + COGS is preferred when both exist.
+    """
+    if df is None:
+        return None
+    if "Total Revenue" in df.index:
+        total = _row(df, ("Total Revenue",))
+        if total is not None:
+            return total
+    gp, cogs = _row(df, GROSS_PROFIT_ROWS), _row(df, COST_OF_REVENUE_ROWS)
+    if gp is not None and cogs is not None:
+        rebuilt = gp + cogs
+        if rebuilt.notna().any():
+            return rebuilt
+    return _row(df, REVENUE_ROWS)
+
+
+def _last_four_quarters(q_income: pd.DataFrame | None) -> list[pd.Timestamp] | None:
+    rev = revenue_row(q_income)
+    if rev is None:
+        return None
+    cols = [c for c in _sorted_cols(q_income) if _is_num(rev.get(c))][:4]
+    if len(cols) < 4:
+        return None
+    lo, hi = QUARTER_GAP_DAYS
+    for newer, older in zip(cols, cols[1:]):
+        if not lo <= (newer - older).days <= hi:
+            return None  # missing quarter or semi-annual reporting
+    return cols
+
+
+def build_ltm(q_income, q_cashflow, a_income, a_cashflow) -> _Flows:
+    """LTM = sum of the last 4 reported quarters; fallback = latest fiscal year."""
+    q_cols = _last_four_quarters(q_income)
+    a_rev = revenue_row(a_income)
+    a_cols = [c for c in _sorted_cols(a_income) if a_rev is not None and _is_num(a_rev.get(c))]
+
+    use_quarters = q_cols is not None and (not a_cols or q_cols[0] >= a_cols[0])
+    out = _Flows()
+
+    if use_quarters:
+        inc, cf, cols = q_income, q_cashflow, q_cols
+        out.basis = f"Sum of last 4 quarters ({cols[-1].date():%b-%Y} to {cols[0].date():%b-%Y})"
+    elif a_cols:
+        inc, cf, cols = a_income, a_cashflow, a_cols[:1]
+        out.basis = f"Latest fiscal year ending {cols[0].date()}"
+        out.warnings.append("LTM uses the latest fiscal year: 4 consecutive quarters were not available")
+    else:
+        out.warnings.append("No income statement data: LTM revenue/EBITDA/EBIT/net income unavailable")
+        return out
+
+    out.period_end = cols[0].date()
+
+    def total(series: pd.Series | None, label: str) -> float | None:
+        if series is None:
+            out.warnings.append(f"LTM {label} not reported")
+            return None
+        vals = [_value(series, c) for c in cols]
+        if any(v is None for v in vals):
+            out.warnings.append(f"LTM {label} missing for at least one period")
+            return None
+        return float(sum(vals))
+
+    out.revenue = total(revenue_row(inc), "revenue")
+    out.ebit = total(_row(inc, OPERATING_INCOME_ROWS), "operating income (EBIT)")
+    out.net_income = total(_row(inc, NET_INCOME_ROWS), "net income")
+
+    da_series = _row(cf, DA_CASHFLOW_ROWS)
+    if da_series is None or any(_value(da_series, c) is None for c in cols):
+        da_series = _row(inc, DA_INCOME_ROWS)
+    out.d_and_a = total(da_series, "D&A")
+    return out
+
+
+@dataclass
+class _Balance:
+    as_of: date | None = None
+    total_debt: float | None = None
+    lease_liabilities: float | None = None
+    cash_and_equivalents: float | None = None
+    short_term_investments: float | None = None
+    cash: float | None = None
+    minority_interest: float | None = None
+    preferred_equity: float | None = None
+    ordinary_shares: float | None = None
+    warnings: list[str] = field(default_factory=list)
+
+
+_BS_ANCHORS = ("Total Debt", "Cash And Cash Equivalents", "Cash Cash Equivalents And Short Term Investments")
+
+
+def _latest_bs_col(df: pd.DataFrame | None) -> pd.Timestamp | None:
+    if df is None:
+        return None
+    for c in _sorted_cols(df):
+        if any(_value(_row(df, (a,)), c) is not None for a in _BS_ANCHORS):
+            return c
+    return None
+
+
+def build_balance_sheet(q_balance, a_balance) -> _Balance:
+    """Most recent balance sheet (quarterly if available, else annual)."""
+    q_col, a_col = _latest_bs_col(q_balance), _latest_bs_col(a_balance)
+    if q_col is None and a_col is None:
+        b = _Balance()
+        b.warnings.append("No balance sheet data: debt, cash, minority interest set to 0")
+        b.total_debt = b.cash = b.minority_interest = b.preferred_equity = 0.0
+        return b
+    df, col = (q_balance, q_col) if q_col is not None and (a_col is None or q_col >= a_col) else (a_balance, a_col)
+
+    def get(*rows: str) -> float | None:
+        return _value(_row(df, rows), col)
+
+    b = _Balance(as_of=col.date())
+
+    b.total_debt = get("Total Debt")
+    if b.total_debt is None:
+        parts = [get("Current Debt And Capital Lease Obligation", "Current Debt"),
+                 get("Long Term Debt And Capital Lease Obligation", "Long Term Debt")]
+        if any(p is not None for p in parts):
+            b.total_debt = sum(p for p in parts if p is not None)
+        else:
+            b.total_debt = 0.0
+            b.warnings.append("Total debt not reported: assumed 0")
+
+    b.lease_liabilities = get("Capital Lease Obligations")
+    if b.lease_liabilities is None:
+        parts = [get("Current Capital Lease Obligation"), get("Long Term Capital Lease Obligation")]
+        if any(p is not None for p in parts):
+            b.lease_liabilities = sum(p for p in parts if p is not None)
+
+    b.cash_and_equivalents = get("Cash And Cash Equivalents")
+    b.short_term_investments = get("Other Short Term Investments")
+    b.cash = get("Cash Cash Equivalents And Short Term Investments")
+    if b.cash is None:
+        if b.cash_and_equivalents is not None or b.short_term_investments is not None:
+            b.cash = (b.cash_and_equivalents or 0.0) + (b.short_term_investments or 0.0)
+        else:
+            b.cash = 0.0
+            b.warnings.append("Cash not reported: assumed 0")
+    if b.short_term_investments is None and b.cash_and_equivalents is not None:
+        b.short_term_investments = b.cash - b.cash_and_equivalents
+
+    b.minority_interest = get("Minority Interest")
+    if b.minority_interest is None:
+        b.minority_interest = 0.0
+        b.warnings.append("Minority interest not reported: assumed 0")
+
+    b.preferred_equity = get("Preferred Stock", "Preferred Stock Equity")
+    if b.preferred_equity is None:
+        b.preferred_equity = 0.0  # very common; not worth a warning
+
+    b.ordinary_shares = get("Ordinary Shares Number", "Share Issued")
+    return b
+
+
+@dataclass
+class _Ntm:
+    revenue: float | None = None
+    eps: float | None = None
+    currency: str | None = None
+    basis: str = "Not available"
+    warnings: list[str] = field(default_factory=list)
+
+
+def _estimate(df: pd.DataFrame | None, period: str) -> tuple[float | None, int | None, str | None]:
+    if df is None or period not in df.index:
+        return None, None, None
+    row = df.loc[period]
+    avg = row.get("avg")
+    n = row.get("numberOfAnalysts")
+    ccy = row.get("currency") if "currency" in row.index else None
+    return (float(avg) if _is_num(avg) else None,
+            int(n) if _is_num(n) else None,
+            ccy if isinstance(ccy, str) else None)
+
+
+def ntm_weights(fy0_end: date, data_date: date) -> tuple[float, float]:
+    """Share of the next 12 months that falls in the current FY (w0) vs the next FY (w1).
+
+    Example: FY ends 31-Dec, data date 30-Sep -> 3 months left -> NTM = 25% FY0 + 75% FY1.
+    """
+    w0 = (fy0_end - data_date).days / 365.0
+    w0 = min(max(w0, 0.0), 1.0)
+    return w0, 1.0 - w0
+
+
+def build_ntm(revenue_est, earnings_est, fy0_end: date | None, data_date: date) -> _Ntm:
+    """NTM = time-weighted blend of current-FY and next-FY consensus (mean) estimates."""
+    out = _Ntm()
+    if fy0_end is None:
+        out.warnings.append("Fiscal year end unknown: NTM estimates not computed")
+        return out
+
+    w0, w1 = ntm_weights(fy0_end, data_date)
+    if fy0_end < data_date:
+        out.warnings.append(f"Current FY ({fy0_end}) already ended but estimates not rolled: NTM uses next FY only")
+
+    def blend(df) -> tuple[float | None, int | None, str | None]:
+        v0, n0, c0 = _estimate(df, "0y")
+        v1, n1, c1 = _estimate(df, "+1y")
+        if (w0 > 0 and v0 is None) or (w1 > 0 and v1 is None):
+            return None, None, c0 or c1
+        val = (w0 * v0 if w0 > 0 else 0.0) + (w1 * v1 if w1 > 0 else 0.0)
+        return val, min(n for n in (n0, n1) if n is not None) if (n0 or n1) else None, c0 or c1
+
+    rev, n_rev, ccy_rev = blend(revenue_est)
+    eps, n_eps, ccy_eps = blend(earnings_est)
+
+    out.currency = ccy_rev or ccy_eps
+    if eps is not None and ccy_eps and out.currency and ccy_eps != out.currency:
+        out.warnings.append(f"EPS estimates in {ccy_eps} but revenue estimates in {out.currency}: NTM EPS dropped")
+        eps = None
+    out.revenue, out.eps = rev, eps
+    if rev is None:
+        out.warnings.append("NTM revenue consensus not available")
+    if eps is None:
+        out.warnings.append("NTM EPS consensus not available")
+
+    fy1_end = fy0_end + timedelta(days=365)
+    n = min(x for x in (n_rev, n_eps) if x is not None) if (n_rev or n_eps) else None
+    out.basis = (
+        f"{w0:.0%} FY{fy0_end:%b-%Y}E + {w1:.0%} FY{fy1_end:%b-%Y}E consensus mean"
+        + (f" (min {n} analysts)" if n else "")
+    )
+    return out
+
+
+def normalize_yfinance(raw: RawCompanyData, source: str = "yfinance") -> CompanyData:
+    """Turn a raw yfinance payload into a clean CompanyData (native currencies, full units)."""
+    info = raw.info
+    f = raw.frames
+    warnings: list[str] = []
+
+    # --- Currencies (minor units like GBp -> GBP) -------------------------------------------
+    raw_price_ccy = info.get("currency")
+    if not raw_price_ccy:
+        raise DataFetchError(f"{raw.ticker}: trading currency unknown")
+    price_ccy, price_factor = normalize_currency(raw_price_ccy)
+    fin_ccy, fin_factor = normalize_currency(info.get("financialCurrency") or raw_price_ccy)
+    if fin_ccy != price_ccy:
+        warnings.append(f"Shares trade in {price_ccy} but financials are reported in {fin_ccy}")
+
+    # --- Price, shares, market cap ----------------------------------------------------------
+    price = _first(info, "currentPrice", "regularMarketPrice", "previousClose")
+    if price is None:
+        raise DataFetchError(f"{raw.ticker}: no share price")
+    price = float(price) * price_factor
+
+    bs = build_balance_sheet(f.get("q_balance"), f.get("a_balance"))
+    shares = _first(info, "sharesOutstanding", "impliedSharesOutstanding")
+    if shares is None:
+        shares = bs.ordinary_shares
+        warnings.append("Shares outstanding taken from latest balance sheet")
+    if shares is None:
+        raise DataFetchError(f"{raw.ticker}: shares outstanding unavailable")
+    shares = float(shares)
+    market_cap = price * shares
+
+    # Yahoo reports marketCap in the MAJOR unit even for pence-quoted shares (HSBA.L: GBP, not GBp).
+    provider_mcap = info.get("marketCap")
+    provider_mcap = float(provider_mcap) if _is_num(provider_mcap) else None
+    if provider_mcap and abs(market_cap / provider_mcap - 1) > 0.05:
+        warnings.append(
+            f"Computed market cap differs from provider's by {market_cap / provider_mcap - 1:+.0%} "
+            "(check share classes / ADR ratio)"
+        )
+
+    # --- Dates --------------------------------------------------------------------------------
+    data_date = _ts_to_date(info.get("regularMarketTime"), info.get("exchangeTimezoneName")) \
+        or raw.fetched_at.date()
+    last_fye = _ts_to_date(info.get("lastFiscalYearEnd"))
+    next_fye = _ts_to_date(info.get("nextFiscalYearEnd"))
+    if next_fye is None and last_fye is not None:
+        next_fye = last_fye + timedelta(days=365)
+    fy_ref = last_fye or next_fye
+    fiscal_year_end = fy_ref.strftime("%B") if fy_ref else None
+
+    # --- Financial statements -----------------------------------------------------------------
+    ltm = build_ltm(f.get("q_income"), f.get("q_cashflow"), f.get("a_income"), f.get("a_cashflow"))
+    warnings += bs.warnings + ltm.warnings
+    if ltm.period_end and (data_date - ltm.period_end).days > STALE_LTM_DAYS:
+        warnings.append(f"Latest financials are stale (period ending {ltm.period_end})")
+
+    def fin(v: float | None) -> float | None:
+        return None if v is None else v * fin_factor
+
+    # --- Estimates ------------------------------------------------------------------------------
+    ntm = build_ntm(f.get("revenue_estimate"), f.get("earnings_estimate"), next_fye, data_date)
+    warnings += ntm.warnings
+    est_ccy, est_factor = normalize_currency(ntm.currency) if ntm.currency else (fin_ccy, fin_factor)
+    if ntm.revenue is None and ntm.eps is None:
+        est_ccy = None
+    elif est_ccy != fin_ccy:
+        warnings.append(f"Consensus estimates are in {est_ccy}, financials in {fin_ccy}")
+    eps_ntm = ntm.eps * est_factor if ntm.eps is not None else None
+    revenue_ntm = ntm.revenue * est_factor if ntm.revenue is not None else None
+    net_income_ntm = eps_ntm * shares if eps_ntm is not None else None
+
+    # --- Sanity flags -----------------------------------------------------------------------------
+    debt = fin(bs.total_debt)
+    if debt and market_cap and fin_ccy == price_ccy and debt > market_cap:
+        warnings.append(
+            "Total debt exceeds market cap: check for captive finance / financial-services debt"
+        )
+
+    return CompanyData(
+        ticker=raw.ticker,
+        name=_first(info, "longName", "shortName") or raw.ticker,
+        country=info.get("country"),
+        exchange=info.get("exchange"),
+        sector=info.get("sector"),
+        industry=info.get("industry"),
+        price_currency=price_ccy,
+        financial_currency=fin_ccy,
+        estimates_currency=est_ccy,
+        price=price,
+        shares_outstanding=shares,
+        market_cap=market_cap,
+        provider_market_cap=provider_mcap,
+        balance_sheet_date=bs.as_of,
+        total_debt=debt,
+        lease_liabilities=fin(bs.lease_liabilities),
+        cash_and_equivalents=fin(bs.cash_and_equivalents),
+        short_term_investments=fin(bs.short_term_investments),
+        cash=fin(bs.cash),
+        minority_interest=fin(bs.minority_interest),
+        preferred_equity=fin(bs.preferred_equity),
+        ltm_period_end=ltm.period_end,
+        ltm_basis=ltm.basis,
+        revenue_ltm=fin(ltm.revenue),
+        ebitda_ltm=fin(ltm.ebitda),
+        ebit_ltm=fin(ltm.ebit),
+        d_and_a_ltm=fin(ltm.d_and_a),
+        net_income_ltm=fin(ltm.net_income),
+        ntm_basis=ntm.basis,
+        revenue_ntm=revenue_ntm,
+        ebitda_ntm=None,  # not available from yfinance (see DECISIONS.md)
+        ebit_ntm=None,
+        net_income_ntm=net_income_ntm,
+        eps_ntm=eps_ntm,
+        fiscal_year_end=fiscal_year_end,
+        last_fiscal_year_end=last_fye,
+        data_date=data_date,
+        fetched_at=raw.fetched_at,
+        source=source,
+        warnings=tuple(warnings),
+    )
+
+
+# ============================================================================================
+# Readable summary (for checking numbers against annual reports)
+# ============================================================================================
+
+def _m(v: float | None) -> str:
+    return "n/a" if v is None else f"{v / 1e6:,.1f}"
+
+
+def format_summary(native: CompanyData, converted: CompanyData | None = None) -> str:
+    c, r = native, converted
+    w = 92
+    lines = ["=" * w,
+             f"{c.name} ({c.ticker})  |  {c.country}  |  exchange {c.exchange}",
+             f"Sector / industry: {c.sector} / {c.industry}",
+             f"Price date: {c.data_date}   Fiscal year end: {c.fiscal_year_end} "
+             f"(last FY ended {c.last_fiscal_year_end})   Source: {c.source}",
+             f"Currencies: price {c.price_currency} | financials {c.financial_currency} | "
+             f"estimates {c.estimates_currency}"]
+    if r is not None and r.fx is not None:
+        fx = r.fx
+        lines.append(
+            f"FX to {fx.reporting_currency} as of {fx.fx_date} (rate dates {', '.join(map(str, fx.rate_dates))}): "
+            f"1 {fx.original_price_currency} = {fx.rate_price:.6g} {fx.reporting_currency}"
+            + (f"; 1 {fx.original_financial_currency} = {fx.rate_financials:.6g}"
+               if fx.original_financial_currency != fx.original_price_currency else "")
+        )
+    lines.append("-" * w)
+
+    rc = r.fx.reporting_currency if r is not None and r.fx else None
+    head_native = f"{c.financial_currency} m"
+    lines.append(f"{'':44}{head_native:>22}" + (f"{rc + ' m':>22}" if rc else ""))
+
+    def row(label: str, attr: str, fmt=_m, ccy_note: str = ""):
+        v1 = fmt(getattr(c, attr))
+        v2 = fmt(getattr(r, attr)) if r is not None else None
+        lines.append(f"  {label + ccy_note:<42}{v1:>22}" + (f"{v2:>22}" if v2 is not None else ""))
+
+    price_note = f" [{c.price_currency}]" if c.price_currency != c.financial_currency else ""
+    lines.append("MARKET")
+    row("Share price (per share)", "price", lambda v: "n/a" if v is None else f"{v:,.2f}", price_note)
+    lines.append(f"  {'Shares outstanding (m, basic)':<42}{c.shares_outstanding / 1e6:>22,.1f}")
+    row("Market cap = price x shares", "market_cap", ccy_note=price_note)
+    row("  (provider market cap, check only)", "provider_market_cap", ccy_note=price_note)
+
+    lines.append(f"BALANCE SHEET as of {c.balance_sheet_date}")
+    row("Total debt (as reported)", "total_debt")
+    row("  of which lease liabilities", "lease_liabilities")
+    row("Cash & cash equivalents", "cash_and_equivalents")
+    row("Short-term investments", "short_term_investments")
+    row("Cash + short-term investments", "cash")
+    row("Minority interest", "minority_interest")
+    row("Preferred equity", "preferred_equity")
+
+    lines.append(f"LTM: {c.ltm_basis}")
+    row("Revenue", "revenue_ltm")
+    row("EBITDA (= EBIT + D&A)", "ebitda_ltm")
+    row("EBIT (= reported operating income)", "ebit_ltm")
+    row("D&A", "d_and_a_ltm")
+    row("Net income to common shareholders", "net_income_ltm")
+
+    est_note = f" [{c.estimates_currency}]" if c.estimates_currency and c.estimates_currency != c.financial_currency else ""
+    lines.append(f"NTM: {c.ntm_basis}")
+    row("Revenue", "revenue_ntm", ccy_note=est_note)
+    row("Net income (= NTM EPS x shares)", "net_income_ntm", ccy_note=est_note)
+    row("EPS (per share)", "eps_ntm", lambda v: "n/a" if v is None else f"{v:,.2f}", est_note)
+    lines.append(f"  {'EBITDA / EBIT':<42}{'n/a (not in yfinance)':>22}")
+
+    if c.warnings:
+        lines.append("WARNINGS")
+        lines += [f"  ! {x}" for x in c.warnings]
+    lines.append("=" * w)
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> None:
+    from comps.data.fx import DEFAULT_REPORTING_CURRENCY, FxError, convert_company
+
+    p = argparse.ArgumentParser(description="Fetch and print normalized company data.")
+    p.add_argument("tickers", nargs="+", help="e.g. AAPL RACE.MI 7203.T")
+    p.add_argument("--currency", default=DEFAULT_REPORTING_CURRENCY, help="reporting currency (default USD)")
+    p.add_argument("--refresh", action="store_true", help="ignore the cache and re-download")
+    args = p.parse_args(argv)
+
+    provider = YFinanceProvider()
+    for t in args.tickers:
+        try:
+            company = provider.fetch(t, refresh=args.refresh)
+        except DataFetchError as exc:
+            print(f"ERROR {exc}")
+            continue
+        try:
+            converted = convert_company(company, args.currency)
+        except FxError as exc:
+            print(f"FX ERROR {exc}")
+            converted = None
+        print(format_summary(company, converted))
+
+
+if __name__ == "__main__":
+    main()

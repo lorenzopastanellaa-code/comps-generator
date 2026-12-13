@@ -4,7 +4,7 @@ Enter any listed ticker (AAPL, RACE.MI, NESN.SW, 7203.T, …). The tool finds co
 companies, pulls their financials, builds Enterprise Value step by step, computes trading multiples,
 and exports an Excel comps table in investment-banking format.
 
-> Status: **Phase 0** (project skeleton). No business logic yet.
+> Status: **Phase 1** done: data layer (fetch, FX, cache). Peers, multiples and Excel come next.
 
 ## Features (planned)
 - Global peer screening by industry/sector, size band and region, ranked by a transparent similarity score
@@ -22,7 +22,11 @@ pip install -r requirements.txt
 ```
 
 ## Usage
-_Coming in later phases._
+Check the normalized data for any tickers (values in native currency and USD):
+```bash
+python -m comps.data.fetch AAPL RACE.MI 7203.T            # add --currency EUR, --refresh
+```
+Coming in later phases:
 ```bash
 python cli.py <TICKER>        # command line
 streamlit run app.py          # web UI
@@ -31,14 +35,17 @@ streamlit run app.py          # web UI
 ## Tests
 ```bash
 source .venv/bin/activate
-pytest
+pytest            # offline unit tests (synthetic data, no network)
+pytest -m live    # live checks against Yahoo Finance
 ```
 
 ## Project structure
 ```
 comps-generator/
 ├── comps/
+│   ├── data/models.py       # CompanyData: the provider-independent record
 │   ├── data/fetch.py        # fetch & normalize company data for one ticker
+│   ├── data/cache.py        # SQLite cache (24h for company data, permanent for past FX)
 │   ├── data/fx.py           # FX conversion to the reporting currency
 │   ├── peers/universe.py    # load & filter the global equity universe
 │   ├── peers/select.py      # score and rank peer candidates
@@ -60,4 +67,8 @@ See [DECISIONS.md](DECISIONS.md).
 - **Data source:** yfinance is an unofficial Yahoo Finance wrapper. Data can be incomplete, delayed,
   or rate-limited. The data layer is isolated behind one module so it can be swapped for a paid
   provider (FactSet, Capital IQ, Bloomberg, Refinitiv) without touching the calculations or the output.
-- _More to be documented as phases are built._
+- **LTM for semi-annual reporters** (many European companies) falls back to the last fiscal year, since yfinance has no half-year statements. Flagged as stale.
+- **No NTM EBITDA/EBIT consensus** in yfinance: NTM EV/EBITDA and EV/EBIT will be NM.
+- **Basic shares**, not fully diluted (no option/RSU data for the treasury stock method).
+- **Reported, not adjusted** EBIT/EBITDA (one-offs not normalised).
+- **Captive finance debt** (e.g. Toyota Financial Services) is included in total debt and flagged.

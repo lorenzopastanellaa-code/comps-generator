@@ -1,0 +1,245 @@
+"""Normalization of raw provider data into CompanyData (offline, synthetic data)."""
+
+from datetime import date
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from comps.data.fetch import (
+    DataFetchError,
+    RawCompanyData,
+    YFinanceProvider,
+    build_ntm,
+    normalize_yfinance,
+    ntm_weights,
+)
+from tests.conftest import QUARTERS, estimates, frame, make_raw
+
+
+# --- LTM ------------------------------------------------------------------------------------
+
+def test_ltm_is_sum_of_last_four_quarters(raw):
+    c = normalize_yfinance(raw)
+    assert c.revenue_ltm == 130 + 120 + 110 + 100          # oldest (2025-09) quarter excluded
+    assert c.ebit_ltm == 30 + 25 + 20 + 15
+    assert c.net_income_ltm == 20 + 18 + 16 + 14
+    assert c.ltm_period_end == date(2026, 9, 30)
+    assert "4 quarters" in c.ltm_basis
+
+
+def test_revenue_prefers_gross_profit_plus_cogs_over_operating_revenue(raw):
+    # Operating Revenue (125+115+105+95=440) understates; GP + COGS = 460.
+    assert normalize_yfinance(raw).revenue_ltm == 460
+
+
+def test_revenue_uses_total_revenue_row_when_present():
+    q = make_raw().frames["q_income"].copy()
+    q.loc["Total Revenue"] = [1, 1, 1, 1, 1]
+    c = normalize_yfinance(make_raw(frames={"q_income": q}))
+    assert c.revenue_ltm == 4
+
+
+def test_ebit_is_operating_income_not_provider_ebit(raw):
+    assert normalize_yfinance(raw).ebit_ltm == 90  # provider "EBIT" row (99 x 4) ignored
+
+
+def test_ebitda_is_ebit_plus_cash_flow_d_and_a(raw):
+    c = normalize_yfinance(raw)
+    assert c.d_and_a_ltm == 24                      # cash-flow D&A (6 x 4), not income-stmt (5 x 4)
+    assert c.ebitda_ltm == 90 + 24
+
+
+def test_d_and_a_falls_back_to_income_statement():
+    c = normalize_yfinance(make_raw(frames={"q_cashflow": None}))
+    assert c.d_and_a_ltm == 20
+    assert c.ebitda_ltm == 110
+
+
+def test_ltm_falls_back_to_annual_when_a_quarter_is_missing():
+    q = make_raw().frames["q_income"].drop(columns=[QUARTERS[1]])   # gap between Sep-26 and Mar-26
+    c = normalize_yfinance(make_raw(frames={"q_income": q}))
+    assert c.revenue_ltm == 400
+    assert c.ebit_ltm == 60
+    assert c.ebitda_ltm == 80
+    assert c.ltm_period_end == date(2025, 12, 31)
+    assert any("latest fiscal year" in w for w in c.warnings)
+    assert any("stale" in w for w in c.warnings)               # Dec-25 data vs Dec-26 price date
+
+
+def test_ltm_item_missing_in_one_quarter_is_none_not_partial_sum():
+    q = make_raw().frames["q_income"].copy()
+    q.loc["Net Income Common Stockholders", QUARTERS[2]] = np.nan
+    c = normalize_yfinance(make_raw(frames={"q_income": q}))
+    assert c.net_income_ltm is None
+    assert c.revenue_ltm == 460
+    assert any("net income missing" in w for w in c.warnings)
+
+
+def test_no_income_statement_gives_none_and_warning():
+    c = normalize_yfinance(make_raw(frames={"q_income": None, "a_income": None}))
+    assert c.revenue_ltm is None and c.ebitda_ltm is None and c.ebit_ltm is None
+    assert any("No income statement" in w for w in c.warnings)
+
+
+# --- Balance sheet ------------------------------------------------------------------------------
+
+def test_balance_sheet_uses_latest_quarter(raw):
+    c = normalize_yfinance(raw)
+    assert c.balance_sheet_date == date(2026, 9, 30)
+    assert c.total_debt == 500
+    assert c.lease_liabilities == 50
+    assert c.cash_and_equivalents == 200
+    assert c.short_term_investments == 30
+    assert c.cash == 230
+    assert c.minority_interest == 15
+    assert c.preferred_equity == 0
+
+
+def test_cash_rebuilt_from_components_when_total_missing():
+    b = make_raw().frames["q_balance"].drop(index=["Cash Cash Equivalents And Short Term Investments"])
+    c = normalize_yfinance(make_raw(frames={"q_balance": b}))
+    assert c.cash == 230
+
+
+def test_missing_minority_interest_is_zero_with_warning():
+    b = make_raw().frames["q_balance"].drop(index=["Minority Interest"])
+    c = normalize_yfinance(make_raw(frames={"q_balance": b}))
+    assert c.minority_interest == 0
+    assert any("Minority interest not reported" in w for w in c.warnings)
+
+
+def test_debt_rebuilt_from_current_plus_long_term_when_total_missing():
+    b = make_raw().frames["q_balance"].drop(index=["Total Debt"])
+    b.loc["Current Debt And Capital Lease Obligation"] = [100] * 5
+    b.loc["Long Term Debt And Capital Lease Obligation"] = [300] * 5
+    c = normalize_yfinance(make_raw(frames={"q_balance": b}))
+    assert c.total_debt == 400
+
+
+def test_debt_above_market_cap_is_flagged():
+    b = make_raw().frames["q_balance"].copy()
+    b.loc["Total Debt"] = [5000] * 5
+    c = normalize_yfinance(make_raw(frames={"q_balance": b}))
+    assert any("captive finance" in w for w in c.warnings)
+
+
+# --- Market data ------------------------------------------------------------------------------
+
+def test_market_cap_is_price_times_shares(raw):
+    c = normalize_yfinance(raw)
+    assert c.market_cap == 20.0 * 100.0
+    assert c.provider_market_cap == 2000.0
+    assert not any("market cap differs" in w for w in c.warnings)
+
+
+def test_market_cap_mismatch_vs_provider_is_flagged():
+    c = normalize_yfinance(make_raw(info={"marketCap": 4000.0}))
+    assert any("market cap differs" in w for w in c.warnings)
+
+
+def test_pence_quoted_price_converted_to_pounds():
+    c = normalize_yfinance(make_raw(info={"currency": "GBp", "financialCurrency": "USD",
+                                          "currentPrice": 1250.0, "marketCap": 1250.0}))
+    assert c.price_currency == "GBP"
+    assert c.price == pytest.approx(12.50)
+    assert c.market_cap == pytest.approx(1250.0)       # 12.50 GBP x 100 shares
+    assert c.financial_currency == "USD"
+    assert any("financials are reported in USD" in w for w in c.warnings)
+
+
+def test_shares_fall_back_to_balance_sheet():
+    raw = make_raw()
+    raw.info.pop("sharesOutstanding")
+    raw.frames["q_balance"].loc["Ordinary Shares Number"] = [90] * 5
+    c = normalize_yfinance(raw)
+    assert c.shares_outstanding == 90
+    assert any("balance sheet" in w for w in c.warnings)
+
+
+def test_missing_price_raises():
+    raw = make_raw()
+    raw.info.pop("currentPrice")
+    with pytest.raises(DataFetchError):
+        normalize_yfinance(raw)
+
+
+# --- Dates --------------------------------------------------------------------------------------
+
+def test_dates_and_fiscal_year_end(raw):
+    c = normalize_yfinance(raw)
+    assert c.data_date == date(2026, 12, 11)
+    assert c.fiscal_year_end == "December"
+    assert c.last_fiscal_year_end == date(2025, 12, 31)
+
+
+# --- NTM ----------------------------------------------------------------------------------------
+
+def test_ntm_weights():
+    assert ntm_weights(date(2026, 12, 31), date(2026, 12, 31)) == (0.0, 1.0)
+    w0, w1 = ntm_weights(date(2027, 3, 31), date(2026, 9, 30))   # 182 days left in FY0
+    assert w0 == pytest.approx(182 / 365)
+    assert w0 + w1 == pytest.approx(1.0)
+    assert ntm_weights(date(2028, 1, 1), date(2026, 1, 1)) == (1.0, 0.0)   # clamped
+
+
+def test_ntm_is_time_weighted_blend():
+    # FY0 ends 2027-03-31; data date 2026-12-31 -> 90 days left -> w0 = 90/365
+    n = build_ntm(estimates(500, 600), estimates(2.0, 3.0), date(2027, 3, 31), date(2026, 12, 31))
+    w0 = 90 / 365
+    assert n.revenue == pytest.approx(w0 * 500 + (1 - w0) * 600)
+    assert n.eps == pytest.approx(w0 * 2.0 + (1 - w0) * 3.0)
+    assert n.currency == "EUR"
+
+
+def test_ntm_handles_numpy_integers():
+    # Yahoo returns revenue estimates as numpy int64: must not be treated as missing
+    n = build_ntm(estimates(np.int64(500), np.int64(600)), None, date(2027, 6, 30), date(2026, 12, 31))
+    assert n.revenue is not None
+
+
+def test_ntm_missing_next_year_gives_none():
+    est = pd.DataFrame({"avg": [500.0], "numberOfAnalysts": [5], "currency": ["EUR"]}, index=["0y"])
+    n = build_ntm(est, None, date(2027, 6, 30), date(2026, 12, 31))
+    assert n.revenue is None
+    assert any("revenue consensus not available" in w for w in n.warnings)
+
+
+def test_ntm_in_company_data(raw):
+    c = normalize_yfinance(raw)
+    w0 = 20 / 365   # 2026-12-11 -> 2026-12-31
+    assert c.revenue_ntm == pytest.approx(w0 * 500 + (1 - w0) * 600)
+    assert c.eps_ntm == pytest.approx(w0 * 2 + (1 - w0) * 3)
+    assert c.net_income_ntm == pytest.approx(c.eps_ntm * 100)
+    assert c.ebitda_ntm is None and c.ebit_ntm is None
+    assert c.estimates_currency == "EUR"
+
+
+def test_no_estimates():
+    c = normalize_yfinance(make_raw(frames={"revenue_estimate": None, "earnings_estimate": None}))
+    assert c.revenue_ntm is None and c.eps_ntm is None and c.net_income_ntm is None
+    assert c.estimates_currency is None
+
+
+# --- Provider + cache ---------------------------------------------------------------------------
+
+def test_raw_round_trips_through_json(raw):
+    back = RawCompanyData.from_json(raw.to_json())
+    assert normalize_yfinance(back) == normalize_yfinance(raw)
+
+
+def test_provider_uses_cache_and_does_not_download_twice(cache, raw, monkeypatch):
+    calls = []
+
+    def fake_download(self, ticker):
+        calls.append(ticker)
+        return raw
+
+    monkeypatch.setattr(YFinanceProvider, "_download", fake_download)
+    p = YFinanceProvider(cache=cache)
+    first = p.fetch("test.mi")
+    second = p.fetch("TEST.MI")
+    assert calls == ["TEST.MI"]
+    assert first == second
+    p.fetch("TEST.MI", refresh=True)
+    assert len(calls) == 2
