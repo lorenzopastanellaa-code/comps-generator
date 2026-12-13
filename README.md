@@ -230,6 +230,22 @@ snapshots/
 - **Run it by hand:** on GitHub, open **Actions → daily-refresh → Run workflow**. Locally:
   `python -m comps.refresh`.
 
+## Keeping the live app awake
+
+Streamlit Community Cloud puts a free app to sleep when nobody has visited it for a while, and the
+next visitor then sees a "This app has gone to sleep" screen. A second workflow
+([`keep-awake.yml`](.github/workflows/keep-awake.yml)) prevents that:
+
+- Every 4 hours it opens the live app in headless Chromium (Playwright), using
+  [`scripts/keep_awake.py`](scripts/keep_awake.py). A plain HTTP ping is not enough, because only a
+  real browser session counts as a visit.
+- If the sleep screen is showing, it presses **"Yes, get this app back up!"**, then waits for the
+  *Global Trading Comps* heading.
+- If the app has not loaded within 3 minutes the job fails, and GitHub's failure email is the alert.
+  A screenshot is kept for 7 days only in that case.
+- Run it by hand: **Actions → keep-awake → Run workflow**, or locally
+  `python scripts/keep_awake.py` (needs `pip install playwright && playwright install chromium`).
+
 ## Architecture
 
 ```

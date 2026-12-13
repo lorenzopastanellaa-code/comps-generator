@@ -493,3 +493,18 @@ reference sets too, so "the algorithm disagrees with the filing" is not automati
 Limits: one source (Unilever TSR group) could not be re-read (site blocks downloads) and is marked
 `verified: false`; market data is a single Yahoo snapshot.
 **In short:** Peer quality is scored against each company's own filings, on a hold-out the tuning never sees.
+
+## D-050 — Keep the Streamlit app awake with a scheduled real-browser visit   (2026-12-14)
+**Decision:** a GitHub Actions workflow (`keep-awake.yml`, every 4 hours plus manual runs) opens the
+live app in headless Chromium, presses the wake-up button if the sleep screen shows, and fails if the
+app heading does not appear within 3 minutes. Stay on Streamlit Community Cloud rather than a separate
+API host (the Phase 9B plan in `docs/ARCHITECTURE.md` is kept as a record, not pursued).
+
+**Why:** Community Cloud is free and a single deploy, but it sleeps apps without traffic, and waking
+one takes about a minute that a first-time visitor should never have to sit through. Only a browser
+session counts as traffic, so a `curl` ping would not work. Every 4 hours is comfortably inside the
+inactivity window while using about 6 short runner jobs a day. The job fails loudly instead of
+silently, so an outage (or a change to the sleep screen's wording) reaches the owner by email.
+Limits: GitHub may delay scheduled runs at busy times; the check relies on the sleep button's label
+and the app's title, both constants at the top of `scripts/keep_awake.py`.
+**In short:** a robot visitor every 4 hours, so real visitors never meet the sleep screen.

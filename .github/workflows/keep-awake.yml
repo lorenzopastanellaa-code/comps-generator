@@ -1,0 +1,45 @@
+name: keep-awake
+
+# Streamlit Community Cloud puts an app to sleep after a period with no visitors, and only a real
+# browser visit counts. This job visits the live app with headless Chromium every 4 hours, presses
+# the wake-up button if needed, and fails (so GitHub emails the owner) if the app does not load.
+on:
+  schedule:
+    - cron: "17 */4 * * *"       # every 4 hours, at :17 to avoid the top-of-hour scheduler rush
+  workflow_dispatch:              # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: true
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts   # only the visit script is needed
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install Playwright and Chromium
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Visit the app (wake it if asleep)
+        run: python scripts/keep_awake.py --timeout 180 --screenshot keep-awake-failure.png
+
+      - name: Upload screenshot (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: keep-awake-failure
+          path: keep-awake-failure.png
+          retention-days: 7
