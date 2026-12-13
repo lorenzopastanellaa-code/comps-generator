@@ -9,6 +9,8 @@ from comps.calc.multiples import MULTIPLE_SPECS, build_comps
 from comps.ui.view import (
     CANDIDATE_COLUMNS,
     N_LABEL,
+    PREMIUM_LABEL,
+    DISCOUNT_FILL_CSS,
     STAT_INDEX,
     candidates_frame,
     chosen_from_editor,
@@ -89,7 +91,7 @@ def test_chosen_from_editor_after_untick():
 
 def test_multiples_frame_layout(result):
     df = multiples_frame(result)
-    assert list(df.index) == ["A", "B", "NEG", "OUT"] + STAT_INDEX + ["TGT (target)"]
+    assert list(df.index) == ["A", "B", "NEG", "OUT"] + STAT_INDEX + ["TGT (target)", PREMIUM_LABEL]
     assert df.index.is_unique
     col = "EV / LTM EBITDA"
     assert df.loc["A", col] == "5.0x" and df.loc["B", col] == "10.0x"
@@ -198,3 +200,6 @@ def test_web_colours_match_excel_meaning(result):
         v = imp.at[idx, up]
         assert icss.at[idx, up] == (NM_CSS if v.startswith("NM") else PREMIUM_CSS if v.startswith("-")
                                     else DISCOUNT_CSS)
+    # premium row: 6.25x vs 7.5x median = (16.7%) discount, green fill
+    assert multiples_frame(result).at[PREMIUM_LABEL, col] == "(16.7%)"
+    assert css.at[PREMIUM_LABEL, col] == DISCOUNT_FILL_CSS

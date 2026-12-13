@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import math
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -66,12 +67,16 @@ F_HEAD = Font(name=FONT_NAME, size=10, bold=True, color=S.WHITE)
 F_SECTION = Font(name=FONT_NAME, size=11, bold=True, color=S.NAVY)
 F_HELPER = Font(name=FONT_NAME, size=8, italic=True, color=S.NM_GREY)
 F_NOTE = Font(name=FONT_NAME, size=8, color=S.NOTE_GREY)
+F_NOTE_9 = Font(name=FONT_NAME, size=9, color=S.NOTE_GREY)
+F_LABEL_IT = Font(name=FONT_NAME, size=10, italic=True)
 
 FILL_HEAD = PatternFill("solid", fgColor=S.NAVY)
 FILL_TARGET = PatternFill("solid", fgColor=S.TARGET_FILL)
 FILL_STATS = PatternFill("solid", fgColor=S.STATS_FILL)
 FILL_OUTLIER = PatternFill("solid", fgColor=S.OUTLIER, bgColor=S.OUTLIER)
 FILL_LEVER = PatternFill("solid", fgColor=S.LEVER_FILL)
+FILL_DISCOUNT = PatternFill("solid", fgColor=S.POSITIVE_FILL, bgColor=S.POSITIVE_FILL)
+FILL_PREMIUM = PatternFill("solid", fgColor=S.NEGATIVE_FILL, bgColor=S.NEGATIVE_FILL)
 
 GRID = Side(style="thin", color=S.GRID)
 RULE = Side(style="thin", color=S.RULE)
@@ -204,6 +209,28 @@ def _put(ws: Worksheet, ref: str, value, font: Font = F_BASE, fmt: str | None = 
     return cell
 
 
+def _wrap(ws: Worksheet, first: str, last: str, row: int, text: str, font: Font = F_NOTE,
+          last_row: int | None = None, horizontal: str = "left") -> None:
+    """Text that wraps inside first..last (merged), with the row tall enough to show every line.
+
+    Excel does not auto-fit the height of merged cells, so it is estimated from the column widths.
+    Call after the column widths are set.
+    """
+    last_row = last_row or row
+    if (first, row) != (last, last_row):
+        ws.merge_cells(f"{first}{row}:{last}{last_row}")
+    _put(ws, f"{first}{row}", text, font,
+         alignment=Alignment(wrap_text=True, vertical="top", horizontal=horizontal))
+    if last_row != row:
+        return
+    width = sum(ws.column_dimensions[get_column_letter(c)].width or 8.43
+                for c in range(_col_idx(first), _col_idx(last) + 1))
+    size = font.sz or 10
+    per_line = max(8.0, width * 1.1 * 10 / size)
+    lines = sum(max(1, math.ceil(len(part) / per_line)) for part in str(text).split("\n"))
+    ws.row_dimensions[row].height = max(ws.row_dimensions[row].height or 0, lines * size * 1.3 + 3)
+
+
 def _header_cells(ws: Worksheet, row: int, labels: list[str], start_col: int = 1, height: float = 30):
     for i, label in enumerate(labels):
         _put(ws, f"{get_column_letter(start_col + i)}{row}", label, F_HEAD, fill=FILL_HEAD,
@@ -233,11 +260,15 @@ def _row_style(ws: Worksheet, row: int, first: int, last: int, fill: PatternFill
             cell.fill = fill
 
 
-def _title_block(ws: Worksheet, title: str, lines: list[str]):
+def _title_block(ws: Worksheet, title: str, lines: list[str], last_col: str,
+                 widths: dict[str, float] | None = None):
+    """Title in A1, each subtitle line wrapped across A..last_col (column widths set first)."""
+    for col, w in (widths or {}).items():
+        ws.column_dimensions[col].width = w
     _put(ws, "A1", title, F_TITLE)
-    for i, line in enumerate(lines):
-        _put(ws, f"A{2 + i}", line, F_SUB)
     ws.row_dimensions[1].height = 22
+    for i, line in enumerate(lines):
+        _wrap(ws, "A", last_col, 2 + i, line, F_SUB)
 
 
 def _page_setup(ws: Worksheet, title_rows: str | None, area: str | None):
@@ -312,20 +343,26 @@ def _in(key: str, row: int) -> str:
 
 def _write_company_data(ws: Worksheet, result: CompsResult, as_of: date) -> tuple[dict[str, int], dict[str, int]]:
     ccy = result.currency
-    _title_block(ws, "Company Data", [
-        f"Blue = hardcoded input in the company's ORIGINAL currency (millions unless stated): edit it and every "
-        f"sheet recalculates. Black = formula. Source: Yahoo Finance via yfinance, as of {as_of:%d-%b-%Y}.",
-    ])
+    for i, (_, _, width) in enumerate(IN_COLS):
+        ws.column_dimensions[get_column_letter(i + 1)].width = width
+    _put(ws, "A1", "Company Data", F_TITLE)
+    ws.row_dimensions[1].height = 22
+    _put(ws, "A2", "Blue = input, original currency (millions)", F_NOTE_9)
+    _put(ws, "A3", f"Black = formula · Yahoo Finance, {as_of:%d-%b-%Y}", F_NOTE_9)
 
     # ---- Assumptions (levers) -------------------------------------------------------------------
     _put(ws, "A4", "Assumptions", F_SECTION)
-    _put(ws, "A5", "Include lease liabilities in total debt (1 = yes, 0 = no)")
+    _put(ws, "A5", "Leases in debt (1 = yes, 0 = no)")
     _put(ws, "C5", 1 if result.config.include_leases else 0, F_INPUT, NUM_INT, fill=FILL_LEVER, alignment=RIGHT)
     for fam, r in CAP_ROWS.items():
-        _put(ws, f"A{r}", f"Outlier cap {fam}: above it (or below 0) a multiple is flagged and left out of "
-                          f"the peer statistics")
+        _put(ws, f"A{r}", f"Outlier cap: {fam.replace('/', ' / ')}")
         _put(ws, f"C{r}", result.config.outlier_caps.get(fam, 1e9), F_INPUT, NUM_MULT, fill=FILL_LEVER,
              alignment=RIGHT)
+    _wrap(ws, "D", "K", 5, "1 = lease liabilities count as debt in EV (IFRS 16 / ASC 842 view); 0 = excluded.")
+    _wrap(ws, "D", "K", 6, "Multiples above the cap (or below 0) are shaded amber, marked * on 'Comps' and left "
+                           "out of the peer statistics. Change a cap and everything updates.", last_row=9)
+    for r in range(2, 4):
+        ws.row_dimensions[r].height = 13
 
     # ---- Raw inputs ----------------------------------------------------------------------------------
     _put(ws, f"A{IN_SECTION_ROW}", "Inputs (original currency)", F_SECTION)
@@ -342,12 +379,17 @@ def _write_company_data(ws: Worksheet, result: CompsResult, as_of: date) -> tupl
             elif isinstance(val, (int, float)) and not isinstance(val, bool):
                 _put(ws, ref, val, F_INPUT, NUMERIC_INPUTS.get(key, NUM_M), alignment=RIGHT)
             else:
-                _put(ws, ref, val, F_BOLD if (key == "name" and is_target) else F_BASE)
+                wrap = key in ("ltm_basis", "ntm_basis")
+                _put(ws, ref, val, F_BOLD if (key == "name" and is_target) else (F_NOTE if wrap else F_BASE),
+                     alignment=Alignment(wrap_text=True, vertical="top") if wrap else LEFT)
+        lines = max(math.ceil(len(str(_input_values(cc, "")[k] or "")) / (w * 1.3)) or 1
+                    for k, _, w in IN_COLS if k in ("ltm_basis", "ntm_basis"))
+        ws.row_dimensions[r].height = max(14, lines * 11 + 3)
         _row_style(ws, r, 1, len(IN_COLS), FILL_TARGET if is_target else None)
 
     # ---- FX conversion + EV build-up -------------------------------------------------------------
     sec = IN_FIRST_ROW + len(order) + 2
-    _put(ws, f"A{sec}", f"Converted to {ccy} (millions) and Enterprise Value build-up", F_SECTION)
+    _put(ws, f"A{sec}", f"EV build-up ({ccy} millions)", F_SECTION)
     _header_cells(ws, sec + 1, ["Company", "Ticker"] + [
         f"{label} ({ccy})" if key in ("price",) else label for key, label in EVB_COLS], height=32)
     evb_rows: dict[str, int] = {}
@@ -382,8 +424,6 @@ def _write_company_data(ws: Worksheet, result: CompsResult, as_of: date) -> tupl
     ws.conditional_formatting.add(rng, CellIsRule(operator="equal", formula=['"n/a"'],
                                                   font=Font(color=S.NM_GREY, italic=True)))
 
-    for i, (_, _, width) in enumerate(IN_COLS):
-        ws.column_dimensions[get_column_letter(i + 1)].width = width
     ws.column_dimensions["C"].width = max(ws.column_dimensions["C"].width, 9)
     ws.freeze_panes = "C1"
     _page_setup(ws, None, None)
@@ -407,7 +447,10 @@ def _comps_row(ws: Worksheet, row: int, cc: CompanyComps, ir: int, er: int, is_t
     font = F_BOLD if is_target else F_BASE
     c = CP
     fx = cc.company.fx
-    _put(ws, f"{c['name']}{row}", cc.company.name + (f" {marker}" if marker else ""), font, alignment=LEFT)
+    name = cc.company.name + (f" {marker}" if marker else "")
+    _put(ws, f"{c['name']}{row}", name, font, alignment=Alignment(wrap_text=True, vertical="center"))
+    if len(name) > 36:                                   # column A is 34 wide: give long names two lines
+        ws.row_dimensions[row].height = 26
     _put(ws, f"{c['ticker']}{row}", cc.ticker, font, alignment=LEFT)
     _put(ws, f"{c['ccy']}{row}", fx.original_price_currency if fx else cc.company.price_currency, alignment=CENTER)
     _put(ws, f"{c['price']}{row}", f"={_in('price', ir)}", fmt=NUM_PRICE, alignment=RIGHT)
@@ -440,43 +483,56 @@ def _helper_row(ws: Worksheet, row: int):
 
 
 def _legend(ws: Worksheet, row: int) -> int:
+    """Colour key: a sample cell in column B, its meaning wrapped across C:S."""
     _put(ws, f"A{row}", "Legend", F_BOLD)
-    row += 1
     entries = [
-        ("1,234.5", Font(name=FONT_NAME, size=9, color=S.INPUT_BLUE), None, NUM_M,
-         "Blue: hardcoded input (on 'Company Data'). Change it and every sheet recalculates."),
-        ("1,234.5", Font(name=FONT_NAME, size=9), None, None, "Black: formula."),
-        ("8.4x", Font(name=FONT_NAME, size=9, bold=True, color=S.POSITIVE), FILL_TARGET, None,
-         "Green target multiple: below the peer median (trades at a discount)."),
-        ("23.2x", Font(name=FONT_NAME, size=9, bold=True, color=S.NEGATIVE), FILL_TARGET, None,
-         "Red target multiple: above the peer median (trades at a premium)."),
-        ("12.5%", Font(name=FONT_NAME, size=9, color=S.POSITIVE), None, None,
-         "Green / red growth or margin: positive / negative."),
-        ("(4.5%)", Font(name=FONT_NAME, size=9, color=S.NEGATIVE), None, None, ""),
-        ("128.9x*", Font(name=FONT_NAME, size=9), FILL_OUTLIER, None,
-         "Amber with *: outlier above the cap on 'Company Data' (or negative). Shown, but excluded from the "
+        ("1,234.5", Font(name=FONT_NAME, size=9, color=S.INPUT_BLUE), None,
+         "Blue font: hardcoded input (on 'Company Data'). Change it and every sheet recalculates."),
+        ("1,234.5", Font(name=FONT_NAME, size=9), None, "Black font: formula."),
+        ("(12.0%)", Font(name=FONT_NAME, size=9, bold=True, color=S.POSITIVE), FILL_DISCOUNT,
+         "Green: the target trades at a DISCOUNT to the peer median (cheaper than peers, potentially "
+         "undervalued). Applies to the target's multiples and the premium / (discount) row."),
+        ("15.0%", Font(name=FONT_NAME, size=9, bold=True, color=S.NEGATIVE), FILL_PREMIUM,
+         "Red: the target trades at a PREMIUM to the peer median (more expensive than peers, potentially "
+         "overvalued)."),
+        ("12.5%", Font(name=FONT_NAME, size=9, color=S.POSITIVE), None,
+         "Growth and margins: green font = positive, red font = negative."),
+        ("128.9x*", Font(name=FONT_NAME, size=9), FILL_OUTLIER,
+         "Amber with *: outlier above its cap on 'Company Data' (or negative). Shown, but excluded from the "
          "statistics."),
-        ("NM", Font(name=FONT_NAME, size=9, italic=True, color=S.NM_GREY), None, None,
+        ("NM", Font(name=FONT_NAME, size=9, italic=True, color=S.NM_GREY), None,
          "Not meaningful: negative, zero or missing denominator. n/a = not available."),
-        ("Median", Font(name=FONT_NAME, size=9, bold=True), FILL_STATS, None,
+        ("Median", Font(name=FONT_NAME, size=9, bold=True), FILL_STATS,
          "Grey rows: peer statistics (exclude the target, NM and outliers)."),
-        ("Target", Font(name=FONT_NAME, size=9, bold=True), FILL_TARGET, None, "Blue row: target company."),
+        ("Target", Font(name=FONT_NAME, size=9, bold=True), FILL_TARGET, "Light blue row: the target company."),
     ]
-    for sample, font, fill, _fmt, text in entries:
-        cell = _put(ws, f"B{row}", sample, font, alignment=RIGHT)
+    for sample, font, fill, text in entries:
+        row += 1
+        cell = _put(ws, f"B{row}", sample, font, alignment=Alignment(horizontal="right", vertical="top"))
         if fill is not None:
             cell.fill = fill
-        _put(ws, f"C{row}", text, F_NOTE)
-        row += 1
-    return row
+        _wrap(ws, CP["ccy"], LAST_COL, row, text, F_NOTE_9)
+    return row + 1
 
 
 def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], evb_rows: dict[str, int],
                  selection: PeerSelection | None, as_of: date, fx_date: date, failures: dict[str, str]) -> _Layout:
     t, ccy, peers = result.target, result.currency, list(result.peers)
+    for i, (_, _, w, _) in enumerate(COMPS_COLS):
+        ws.column_dimensions[get_column_letter(i + 1)].width = w
+    ws.column_dimensions[HELPER_GAP].width = 3
+    for hcol in HELPER_COLS:
+        ws.column_dimensions[hcol].width = 8
+
+    # Everything in A:B stays inside A:B (that block is frozen), so nothing is cut when scrolling right.
     title = f"{t.company.name} ({t.ticker})" if t else "Peer group"
-    lines = [f"Trading Comparables  |  Market data as of {as_of:%d-%b-%Y}  |  Reporting currency: {ccy}  |  "
-             f"{ccy} in millions, except per-share data (local currency) and multiples"]
+    ws.merge_cells("A1:B1")
+    _put(ws, "A1", title, F_TITLE, alignment=Alignment(wrap_text=True, vertical="center"))
+    ws.row_dimensions[1].height = 22 if len(title) <= 34 else 38
+    _put(ws, "A2", "Trading comparables", F_BOLD)
+    _put(ws, "A3", f"Market data as of {as_of:%d-%b-%Y}", F_SUB)
+    _put(ws, "A4", f"Reporting currency: {ccy} (in millions)", F_SUB)
+    lines = [f"Per-share data in the local trading currency; multiples in x. FX: spot rates of {fx_date:%d-%b-%Y}."]
     if selection is not None:
         cfg, cand = selection.config, selection.candidates
         manual = [p.ticker for p in peers if p.ticker in cand.index and bool(cand.loc[p.ticker, "manual"])]
@@ -488,8 +544,10 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
                          f"{cfg.size_band[0]:g}x–{cfg.size_band[1]:g}x of target; region {cfg.region})")
         if manual:
             parts.append(f"{len(manual)} added manually ({', '.join(manual)})")
-        lines.append("Peers: " + " + ".join(parts) + ". Scores on 'Peer Selection'; definitions on 'Notes'.")
-    _title_block(ws, title, lines)
+        lines.insert(0, "Peers: " + " + ".join(parts) + ". Scores on 'Peer Selection'; definitions on 'Notes'.")
+    _wrap(ws, CP["ccy"], LAST_COL, 2, "\n".join(lines), F_NOTE_9, last_row=4)
+    for r in (2, 3, 4):
+        ws.row_dimensions[r].height = 14
 
     # ---- Headers: merged groups + column headers ----------------------------------------------------
     _group_header(ws, GROUP_ROW, "", CP["name"], CP["ticker"])
@@ -549,6 +607,14 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
         rows[t.ticker] = row
         target_row = row
         row += 1
+        _put(ws, f"A{row}", "Premium / (discount) to peer median", F_LABEL_IT, alignment=LEFT)
+        for col in MULT_COLS:
+            tc, med = f"{col}{target_row}", f"{col}${stats['Median']}"
+            _put(ws, f"{col}{row}", f'=IF(AND(ISNUMBER({tc}),ISNUMBER({med})),{tc}/{med}-1,"NM")', F_BOLD, NUM_PCT,
+                 alignment=RIGHT)
+        _row_style(ws, row, 1, width, None, Border(bottom=RULE))
+        premium_row = row
+        row += 1
     end_row = row - 1
 
     # ---- Conditional formatting (live) -------------------------------------------------------------------
@@ -572,13 +638,17 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
             both = f"ISNUMBER({tc}),ISNUMBER({med})"
             cf.add(tc, FormulaRule(formula=[f"AND({both},{tc}<{med})"], font=Font(color=S.POSITIVE, bold=True)))
             cf.add(tc, FormulaRule(formula=[f"AND({both},{tc}>{med})"], font=Font(color=S.NEGATIVE, bold=True)))
+            pc = f"{col}{premium_row}"
+            cf.add(pc, FormulaRule(formula=[f"AND(ISNUMBER({pc}),{pc}<0)"], fill=FILL_DISCOUNT,
+                                   font=Font(color=S.POSITIVE, bold=True)))
+            cf.add(pc, FormulaRule(formula=[f"AND(ISNUMBER({pc}),{pc}>0)"], fill=FILL_PREMIUM,
+                                   font=Font(color=S.NEGATIVE, bold=True)))
 
     # ---- Legend & notes -------------------------------------------------------------------------------------
     row += 1
     row = _legend(ws, row)
     row += 1
     _put(ws, f"A{row}", "Notes", F_BOLD)
-    row += 1
     general = [
         f"EV = market cap + total debt (incl. leases if switched on) + preferred + minority interest – cash & "
         f"ST investments; all figures converted to {ccy} at spot FX of {fx_date:%d-%b-%Y}. Build-up on 'Company Data'.",
@@ -587,23 +657,16 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
         "Statistics exclude the target, NM and outliers; percentiles = PERCENTILE (inclusive). Full sources and "
         "definitions on 'Notes'.",
     ]
-    for i, line in enumerate(general, 1):
-        _put(ws, f"A{row}", f"{i}. {line}", F_NOTE)
-        row += 1
-    for line in note_lines:
-        _put(ws, f"A{row}", line, F_NOTE)
-        row += 1
+    items = [(f"{i}.", line) for i, line in enumerate(general, 1)]
+    items += [(line.split(" ", 1)[0], line.split(" ", 1)[1]) for line in note_lines]
     if failures:
-        _put(ws, f"A{row}", "Peers dropped (no usable data): " + "; ".join(f"{k}: {v}" for k, v in failures.items()),
-             F_NOTE)
+        items.append(("", "Peers dropped (no usable data): " + "; ".join(f"{k}: {v}" for k, v in failures.items())))
+    for mark, text in items:
+        _put(ws, f"B{row}", mark, F_NOTE_9, alignment=Alignment(horizontal="right", vertical="top"))
+        _wrap(ws, CP["ccy"], LAST_COL, row, text, F_NOTE_9)
         row += 1
 
     # ---- Sheet setup ------------------------------------------------------------------------------------------
-    for i, (_, _, w, _) in enumerate(COMPS_COLS):
-        ws.column_dimensions[get_column_letter(i + 1)].width = w
-    ws.column_dimensions[HELPER_GAP].width = 3
-    for hcol in HELPER_COLS:
-        ws.column_dimensions[hcol].width = 8
     ws.freeze_panes = f"C{FIRST_ROW}"
     _page_setup(ws, f"{GROUP_ROW}:{HEAD_ROW}", f"A1:{LAST_COL}{row}")
     return _Layout(in_rows, evb_rows, rows, stats, count_row, first, last)
@@ -616,12 +679,13 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
 def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date) -> dict[str, int]:
     t, ccy = result.target, result.currency
     local = t.company.fx.original_price_currency if t.company.fx else t.company.price_currency
+    widths = {get_column_letter(c): 10.5 for c in range(1, 14)} | {"A": 18, "B": 13, "L": 12, "M": 13, "N": 3}
     _title_block(ws, f"{t.company.name} ({t.ticker})", [
         f"Implied Valuation  |  Market data as of {as_of:%d-%b-%Y}  |  {ccy} in millions; share prices in "
         f"{local} (trading currency)",
         "Implied EV = peer multiple × target metric (P/E: implied equity value). Implied price = (EV – debt – "
         "preferred – minority interest + cash) ÷ shares. Multiples from the peer statistics on 'Comps'.",
-    ])
+    ], "M", widths)
     ir, er = lay.cd_input[t.ticker], lay.cd_evb[t.ticker]
     _group_header(ws, IV_GROUP_ROW, "", "A", "B")
     _group_header(ws, IV_GROUP_ROW, "Peer multiple", "C", "E")
@@ -689,15 +753,10 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
         chart = _football_field(ws, chart_rows, cur, len(shown), local, t.company.name)
         ws.add_chart(chart, f"A{last + 3}")
 
-    widths = {"A": 18, "B": 13, "L": 12, "M": 13}
-    for c in range(1, 14):
-        letter = get_column_letter(c)
-        ws.column_dimensions[letter].width = widths.get(letter, 10.5)
-    ws.column_dimensions["N"].width = 3
     for c in IV_CHART_COLS:
         ws.column_dimensions[c].width = 11
     ws.column_dimensions[lab].width = 18
-    ws.freeze_panes = f"B{IV_FIRST_ROW}"
+    ws.freeze_panes = f"A{IV_FIRST_ROW}"
     chart_bottom = last + 3 + 2 * len(shown) + 8
     _page_setup(ws, f"{IV_GROUP_ROW}:{IV_HEAD_ROW}", f"A1:M{chart_bottom}")
     return rows
@@ -771,7 +830,8 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
                  failures: dict[str, str]):
     ccy = result.currency
     _title_block(ws, "Notes, Sources and Definitions", [f"Reporting currency {ccy}; market data as of "
-                                                         f"{as_of:%d-%b-%Y}; FX as of {fx_date:%d-%b-%Y}."])
+                                                         f"{as_of:%d-%b-%Y}; FX as of {fx_date:%d-%b-%Y}."],
+                 "I", dict(zip("ABCDEFGHI", [30, 12, 14, 13, 11, 14, 34, 44, 10])))
     row = 4
 
     def section(title: str):
@@ -784,9 +844,7 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
         nonlocal row
         for i, text in enumerate(lines, 1):
             _put(ws, f"A{row}", f"{i}.", F_BASE, alignment=Alignment(horizontal="right", vertical="top"))
-            _put(ws, f"B{row}", text, F_BASE, alignment=Alignment(wrap_text=True, vertical="top"))
-            ws.merge_cells(f"B{row}:I{row}")
-            ws.row_dimensions[row].height = 13 * (1 + len(text) // 125)
+            _wrap(ws, "B", "I", row, text, F_BASE)
             row += 1
 
     section("Sources")
@@ -857,7 +915,8 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
         for col, key in (("C", "price_date"), ("D", "bs_date"), ("E", "ltm_end")):
             _put(ws, f"{col}{row}", f'=IF({_in(key, ir)}="","n/a",{_in(key, ir)})', fmt="dd-mmm-yy", alignment=RIGHT)
         for col, key in (("F", "fye"), ("G", "ltm_basis"), ("H", "ntm_basis")):
-            _put(ws, f"{col}{row}", f'=IF({_in(key, ir)}="","n/a",{_in(key, ir)})', F_NOTE if col != "F" else F_BASE)
+            _put(ws, f"{col}{row}", f'=IF({_in(key, ir)}="","n/a",{_in(key, ir)})', F_NOTE if col != "F" else F_BASE,
+                 alignment=Alignment(wrap_text=True, vertical="top"))
         _row_style(ws, row, 1, 8, FILL_TARGET if is_target else None)
         row += 1
 
@@ -866,15 +925,12 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
     if note_lines or failures:
         section("Company-specific data flags")
         for line in note_lines:
-            _put(ws, f"A{row}", line, F_NOTE)
+            _wrap(ws, "A", "I", row, line, F_NOTE_9)
             row += 1
         if failures:
-            _put(ws, f"A{row}", "Peers dropped (no usable data): " + "; ".join(f"{k}: {v}" for k, v in failures.items()),
-                 F_NOTE)
+            _wrap(ws, "A", "I", row, "Peers dropped (no usable data): " +
+                  "; ".join(f"{k}: {v}" for k, v in failures.items()), F_NOTE_9)
             row += 1
-
-    for col, w in zip("ABCDEFGHI", [30, 12, 14, 13, 11, 14, 34, 44, 10]):
-        ws.column_dimensions[col].width = w
     _page_setup(ws, None, f"A1:I{row}")
 
 
@@ -884,10 +940,11 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
 
 def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str]):
     t = sel.target
+    widths = dict(zip("ABCDEFGHIJKLMNOP", [12, 30, 14, 14, 26, 11, 9, 9, 9, 8, 8, 8, 8, 8, 8, 70]))
     _title_block(ws, f"Peer Selection: {t.name} ({t.ticker})", [
         f"{t.sector} > {t.industry_group} > {t.industry}  |  market cap ${t.market_cap_usd / 1e9:,.1f}bn  |  "
         f"size band {sel.config.size_band[0]:g}x–{sel.config.size_band[1]:g}x  |  region {sel.config.region}  |  "
-        f"screened {sel.as_of:%d-%b-%Y}. Values are model outputs pasted as hardcodes (blue)."])
+        f"screened {sel.as_of:%d-%b-%Y}. Values are model outputs pasted as hardcodes (blue)."], "P", widths)
     _put(ws, "A4", "Funnel", F_SECTION)
     _header_cells(ws, 5, ["Tier", "Classification", "In class", "In size buckets", "With market data",
                           "In size band (cumulative)"])
@@ -900,8 +957,8 @@ def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str]):
         _row_style(ws, r, 1, 6)
         r += 1
     r += 1
-    _put(ws, f"A{r}", "Score: industry 40 / industry group 25 / sector 10 + size 20 + revenue growth 20 + "
-                      "EBITDA margin 20 = 100. Missing data scores 0.", F_SUB)
+    _wrap(ws, "A", "P", r, "Score: industry 40 / industry group 25 / sector 10 + size 20 + revenue growth 20 + "
+                           "EBITDA margin 20 = 100. Missing data scores 0.", F_SUB)
     r += 1
     heads = ["Ticker", "Company", "Country", "Match", "Industry", "Market cap ($bn)", "Size vs target",
              "Revenue growth", "EBITDA margin", "Industry pts", "Size pts", "Growth pts", "Margin pts", "Score",
@@ -920,12 +977,11 @@ def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str]):
             _put(ws, f"{get_column_letter(i + 1)}{r}", v, F_INPUT if num else F_BASE, fmt,
                  alignment=RIGHT if num else LEFT)
         _put(ws, f"O{r}", "Yes" if sym in chosen else "", F_BOLD, alignment=CENTER)
-        _put(ws, f"P{r}", row["rationale"] + (f" | FLAG: {row['flags']}" if row["flags"] else ""), F_NOTE)
+        note = row["rationale"] + (f" | FLAG: {row['flags']}" if row["flags"] else "")
+        _put(ws, f"P{r}", note, F_NOTE, alignment=Alignment(wrap_text=True, vertical="top"))
+        ws.row_dimensions[r].height = max(14, math.ceil(len(note) / (70 * 1.3)) * 11 + 3)
         _row_style(ws, r, 1, 16)
         r += 1
-    for col, w in zip("ABCDEFGHIJKLMNOP", [12, 30, 14, 14, 26, 11, 9, 9, 9, 8, 8, 8, 8, 8, 8, 90]):
-        ws.column_dimensions[col].width = w
-    ws.freeze_panes = "C1"
     _page_setup(ws, None, None)
 
 

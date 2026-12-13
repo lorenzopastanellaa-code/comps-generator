@@ -20,6 +20,7 @@ STAT_DISPLAY = [("max", "Max"), ("p75", "75th percentile"), ("mean", "Mean"), ("
                 ("p25", "25th percentile"), ("min", "Min")]
 MULT_LABELS = {s.key: s.label for s in MULTIPLE_SPECS}
 N_LABEL = "Peers in statistics"
+PREMIUM_LABEL = "Premium / (discount) to median"
 STAT_INDEX = [label for _, label in STAT_DISPLAY] + [N_LABEL]
 
 # Same meaning-only colours as the Excel (comps/style.py)
@@ -27,6 +28,20 @@ NM_CSS = f"color: {S.css(S.NM_GREY)}; font-style: italic"
 OUTLIER_CSS = f"background-color: {S.css(S.OUTLIER)}"
 DISCOUNT_CSS = f"color: {S.css(S.POSITIVE)}"
 PREMIUM_CSS = f"color: {S.css(S.NEGATIVE)}"
+DISCOUNT_FILL_CSS = f"color: {S.css(S.POSITIVE)}; background-color: {S.css(S.POSITIVE_FILL)}; font-weight: bold"
+PREMIUM_FILL_CSS = f"color: {S.css(S.NEGATIVE)}; background-color: {S.css(S.NEGATIVE_FILL)}; font-weight: bold"
+
+
+def premium_to_median(result: CompsResult, key: str) -> float | None:
+    """Target multiple vs the peer median: -0.20 = 20% discount (cheaper than peers), +0.20 = premium."""
+    if result.target is None:
+        return None
+    m, med = result.target.multiples[key].value, result.stats[key].median
+    return None if m is None or not med else m / med - 1
+
+
+def fmt_premium(v: float | None) -> str:
+    return NM if v is None else (f"({abs(v) * 100:.1f}%)" if v < 0 else f"{v * 100:.1f}%")
 
 
 # ----------------------------------------------------------------------------------- inputs
@@ -137,6 +152,8 @@ def multiples_frame(result: CompsResult) -> pd.DataFrame:
     if result.target:
         rows.append(company_row(result.target))
         index.append(f"{result.target.ticker} (target)")
+        rows.append(["", "", "", ""] + [fmt_premium(premium_to_median(result, s.key)) for s in MULTIPLE_SPECS])
+        index.append(PREMIUM_LABEL)
     cols = ["Company", "Country", f"Mkt cap ({result.currency}m)", f"EV ({result.currency}m)"]
     df = pd.DataFrame(rows, columns=cols + [MULT_LABELS[s.key] for s in MULTIPLE_SPECS], index=index)
     df.index.name = "Ticker"
@@ -161,6 +178,10 @@ def multiples_css(result: CompsResult, df: pd.DataFrame) -> pd.DataFrame:
             if m.value is None or med is None or m.value == med:
                 continue
             css.at[t_idx, MULT_LABELS[s.key]] = DISCOUNT_CSS if m.value < med else PREMIUM_CSS
+        for s in MULTIPLE_SPECS:
+            p = premium_to_median(result, s.key)
+            if p:
+                css.at[PREMIUM_LABEL, MULT_LABELS[s.key]] = DISCOUNT_FILL_CSS if p < 0 else PREMIUM_FILL_CSS
     return css
 
 

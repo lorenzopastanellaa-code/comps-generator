@@ -23,6 +23,8 @@ TARGET_FILL = "DDEBF7"
 LEVER_FILL = "FFF2CC"
 GRID = "D9D9D9"
 RULE = "808080"          # top border of the summary block
+POSITIVE_FILL = "E2EFDA"   # light green behind a discount to the peer median
+NEGATIVE_FILL = "FCE4D6"   # light red behind a premium to the peer median
 
 
 def css(hex_colour: str) -> str:

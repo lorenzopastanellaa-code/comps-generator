@@ -128,10 +128,24 @@ def test_sheets_and_header_block(built):
     res, book = built
     assert book.wb.sheetnames == ["Comps", "Implied Valuation", "Company Data", "Notes"]
     ws = book.wb["Comps"]
-    assert ws["A1"].value == "TGT Corp (TGT)"
-    sub = ws["A2"].value
-    for part in ("Market data as of 11-Dec-2026", "Reporting currency: USD", "in millions"):
-        assert part in sub
+    assert ws["A1"].value == "TGT Corp (TGT)" and "A1:B1" in {str(r) for r in ws.merged_cells.ranges}
+    assert ws["A3"].value == "Market data as of 11-Dec-2026"
+    assert ws["A4"].value == "Reporting currency: USD (in millions)"
+
+
+def test_no_text_spills_across_the_frozen_columns(built):
+    """Text left of the freeze line must fit in A:B, or it gets cut when scrolling right."""
+    _, book = built
+    ws = book.wb["Comps"]
+    merged = {r.min_row for r in ws.merged_cells.ranges if r.min_col == 1}
+    for r in range(1, ws.max_row + 1):
+        v = ws[f"A{r}"].value
+        if isinstance(v, str) and not v.startswith("=") and ws[f"B{r}"].value is None and r not in merged:
+            assert len(v) <= 45, (r, v)
+    for r in range(1, ws.max_row + 1):                    # long text lives in wrapped cells
+        v = ws[f"C{r}"].value
+        if isinstance(v, str) and len(v) > 40:
+            assert ws[f"C{r}"].alignment.wrap_text, (r, v)
 
 
 def test_group_headers_merged_and_styled(built):
@@ -207,8 +221,8 @@ def test_stats_and_target_rows(built):
 def test_legend_and_notes(built):
     _, book = built
     text = all_text(book.wb["Comps"])
-    for phrase in ("Legend", "Blue: hardcoded input", "below the peer median", "Amber with *", "Not meaningful",
-                   "captive finance"):
+    for phrase in ("Legend", "Blue font: hardcoded input", "DISCOUNT to the peer median", "PREMIUM to the peer",
+                   "Amber with *", "Not meaningful", "captive finance"):
         assert phrase in text
     notes = all_text(book.wb["Notes"])
     for phrase in ("Sources", "Yahoo Finance", "Enterprise value (EV) =", "FX rates used", "Data dates"):
@@ -231,6 +245,24 @@ def test_conditional_formatting_rules(built):
                for r in outlier)
     nm = [r for v in rules.values() for r in v if r.formula == ['"NM"']]
     assert nm and nm[0].dxf.font.i and nm[0].dxf.font.color.rgb.endswith(S.NM_GREY)
+
+
+def test_premium_discount_row(built):
+    res, book = built
+    ws = book.wb["Comps"]
+    t, p, med = comps_row(book, "TGT"), label_row(book, "Premium / (discount) to peer median"), label_row(book, "Median")
+    assert p == t + 1
+    for spec, col in zip(MULTIPLE_SPECS, MULT_COLS):
+        tv, mv, got = (book.value("Comps", f"{col}{r}") for r in (t, med, p))
+        if isinstance(tv, str) or isinstance(mv, str):
+            assert got == "NM"
+        else:
+            assert close(got, tv / mv - 1)
+    rules = {str(rng.sqref): list(rng.rules) for rng in ws.conditional_formatting}
+    for col in MULT_COLS:
+        rs = rules[f"{col}{p}"]
+        fills = {r.dxf.fill.fgColor.rgb[-6:] for r in rs}
+        assert fills == {S.POSITIVE_FILL, S.NEGATIVE_FILL}
 
 
 def test_football_field_chart(built):
