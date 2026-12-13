@@ -33,6 +33,7 @@ import pandas as pd
 from comps.data.fetch import DataProvider, YFinanceProvider
 from comps.data.fx import FxError, FxProvider, YFinanceFxProvider, get_fx_rate
 from comps.data.models import ScreeningData
+from comps.reference import CuratedPeers
 from comps.peers.universe import (
     SUFFIX_RANK,
     MARKET_CAP_ORDER,
@@ -108,11 +109,19 @@ class PeerSelection:
     config: PeerConfig
     as_of: date
     warnings: list[str] = field(default_factory=list)
+    curated: CuratedPeers | None = None   # set when the curated peer set is in use (D-045)
 
     def top(self, n: int | None = None) -> pd.DataFrame:
-        """Manual inclusions first (always kept), then the best scores up to n rows."""
+        """Manual inclusions first (always kept), then the best scores up to n rows.
+
+        With a curated peer set, the default list is the curated peers (plus manual additions),
+        whatever n is: the curation is the judgment, the score only ranks the extra candidates.
+        """
         n = n or self.config.top_n
         manual = self.candidates[self.candidates["manual"]]
+        if self.curated is not None:
+            curated = self.candidates[self.candidates["curated"] & ~self.candidates["manual"]]
+            return pd.concat([manual, curated])
         auto = self.candidates[~self.candidates["manual"]]
         return pd.concat([manual, auto.head(max(n - len(manual), 0))])
 
@@ -282,7 +291,12 @@ def select_peers(
     provider: DataProvider | None = None,
     fx_provider: FxProvider | None = None,
     as_of: date | None = None,
+    curated: CuratedPeers | None = None,
 ) -> PeerSelection:
+    """Screen and score peers. With `curated`, the curated tickers are added, marked and ranked first.
+
+    The automatic screen still runs, so its candidates stay available as optional extras.
+    """
     config = config or PeerConfig()
     universe = universe or load_universe()
     provider = provider or YFinanceProvider()
@@ -355,7 +369,8 @@ def select_peers(
     rows = []
     comp = universe.companies
 
-    def add_row(sym: str, scr: ScreeningData, mcap_usd: float, manual: bool, info: pd.Series | dict):
+    def add_row(sym: str, scr: ScreeningData, mcap_usd: float, manual: bool, info: pd.Series | dict,
+                is_curated: bool = False):
         level = match_level(info, t)
         ratio = mcap_usd / t.market_cap_usd
         s = score_candidate(level, ratio, scr.revenue_growth, scr.ebitda_margin,
@@ -364,16 +379,32 @@ def select_peers(
             "ticker": sym, "name": info.get("name") or scr.name, "country": info.get("country"),
             "sector": info.get("sector"), "industry_group": info.get("industry_group"),
             "industry": info.get("industry"),
-            "match": "Manual" if manual and level is None else LEVEL_LABEL[level],
+            "match": ("Curated" if is_curated else "Manual" if manual and level is None else LEVEL_LABEL[level]),
             "market_cap_usd": mcap_usd, "size_x": ratio,
             "revenue_growth": scr.revenue_growth, "ebitda_margin": scr.ebitda_margin,
-            **s, "manual": manual, "flags": "; ".join(scr.flags),
-            "rationale": ("manually added; " if manual else "") + rationale(level, ratio, scr.revenue_growth,
-                                                                          scr.ebitda_margin, t, info),
+            **s, "manual": manual, "curated": is_curated, "flags": "; ".join(scr.flags),
+            "rationale": (f"curated ({curated.label}); " if is_curated else "manually added; " if manual else "")
+            + rationale(level, ratio, scr.revenue_growth, scr.ebitda_margin, t, info),
         })
 
     for sym, (scr, mcap_usd) in passing.items():
         add_row(sym, scr, mcap_usd, False, comp.loc[sym])
+
+    if curated is not None:
+        for x in curated.peers:
+            row = universe.find(x)
+            sym = row.name if row is not None else x
+            if sym == t.ticker or (row is not None and row.get("company_key") == t.company_key):
+                continue
+            scr = provider.screen(sym)
+            mcap_usd = usd(scr.market_cap, scr.currency) if scr else None
+            if scr is None or mcap_usd is None:
+                warnings.append(f"Curated peer {x}: no market data, left out")
+                continue
+            rows = [r for r in rows if r["ticker"] != sym]
+            add_row(sym, scr, mcap_usd, False, row if row is not None else {"name": scr.name}, is_curated=True)
+        warnings.insert(0, f"Using the curated peer set '{curated.label}' (peers_overrides.yaml): "
+                           f"{curated.rationale}")
 
     for x in include:
         row = universe.find(x)
@@ -389,13 +420,14 @@ def select_peers(
 
     cols = ["ticker", "name", "country", "sector", "industry_group", "industry", "match", "market_cap_usd",
             "size_x", "revenue_growth", "ebitda_margin", "pts_industry", "pts_size", "pts_growth",
-            "pts_margin", "score", "manual", "flags", "rationale"]
+            "pts_margin", "score", "manual", "curated", "flags", "rationale"]
     df = pd.DataFrame(rows, columns=cols)
     if not df.empty:
         df["_dist"] = df["size_x"].map(lambda r: abs(math.log(r)))
-        df = df.sort_values(["score", "_dist"], ascending=[False, True]).drop(columns="_dist")
+        df = df.sort_values(["curated", "score", "_dist"], ascending=[False, False, True]).drop(columns="_dist")
+    df["curated"] = df["curated"].astype(bool)
     df = df.set_index("ticker")
-    return PeerSelection(t, df, funnel, levels_used, config, as_of, warnings)
+    return PeerSelection(t, df, funnel, levels_used, config, as_of, warnings, curated)
 
 
 # ============================================================================================
@@ -433,7 +465,12 @@ def format_selection(sel: PeerSelection, n: int | None = None) -> str:
     for sym, r in sel.top(n).iterrows():
         if r["flags"]:
             out.append(f"  (!) {sym}: {r['flags']}")
-    out.append(f"  ({len(sel.candidates)} candidates passed all filters; showing top {min(len(sel.candidates), n or cfg.top_n)})")
+    shown = len(sel.top(n))
+    if sel.curated is not None:
+        out.append(f"  (curated set '{sel.curated.label}': {shown} peers; {len(sel.candidates) - shown} automatic "
+                   f"candidates available with --peer-set auto or --include)")
+    else:
+        out.append(f"  ({len(sel.candidates)} candidates passed all filters; showing top {shown})")
     for x in sel.warnings:
         out.append(f"  ! {x}")
     out.append("=" * w)

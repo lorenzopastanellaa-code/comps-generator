@@ -9,7 +9,7 @@ Format for each entry:
 **Decision:** what we chose
 **Why:** the reasoning, in plain language
 **Alternatives considered:** what we rejected and why
-**Interview line:** one or two sentences to defend it
+**In short:** the decision in one or two sentences
 ```
 
 ---
@@ -21,8 +21,8 @@ function. FX sits behind its own `FxProvider` interface.
 **Why:** yfinance is an unofficial Yahoo wrapper: free, but can be incomplete, wrong or rate-limited.
 Isolating it means a FactSet / Capital IQ / Bloomberg feed can replace it without touching the
 multiples or the Excel output.
-**Interview line:** "The calc and output layers never see yfinance. They see a standard company
-record, so swapping in a paid provider is one new class."
+**In short:** The calculation and output layers never see yfinance, only a standard company record,
+so adding a paid provider means writing one new class.
 
 ## D-002 — LTM = sum of the last four reported quarters   (Phase 1)
 **Decision:** LTM revenue, EBIT, D&A and net income = sum of the 4 most recent quarters, which must be
@@ -36,16 +36,16 @@ year ends (Apple Sep, Toyota Mar, Ferrari Dec) on the same time basis. The textb
 mixes different periods across peers.
 **Limitation:** yfinance does not provide half-year statements, so semi-annual reporters fall back to
 the last fiscal year (flagged "stale" if more than 9 months old).
-**Interview line:** "LTM = last annual + current YTD − prior YTD, equivalent to summing the last four
-quarters. It aligns peers with different fiscal year ends."
+**In short:** LTM = last annual + current YTD − prior YTD, equivalent to summing the last four
+quarters. It aligns peers with different fiscal year ends.
 
 ## D-003 — Revenue = Gross profit + Cost of revenue when "Total Revenue" is missing   (Phase 1)
 **Decision:** Revenue preference: provider "Total Revenue" → Gross Profit + Cost of Revenue →
 "Operating Revenue".
 **Why:** Yahoo's "Operating Revenue" line can leave out revenue streams. Ferrari FY2025: Operating
 Revenue €6,825m vs reported net revenues €7,146m (= GP + COGS, which ties to the annual report).
-**Interview line:** "I reconciled the provider's revenue to the annual report and found it dropped
-revenue lines, so I rebuild it from gross profit plus cost of sales."
+**In short:** Reconciling the provider's revenue to the annual report showed missing revenue lines,
+so revenue is rebuilt from gross profit plus cost of sales.
 
 ## D-004 — EBIT = reported operating income (not the provider's "EBIT")   (Phase 1)
 **Decision:** EBIT = Operating Income as reported.
@@ -55,8 +55,8 @@ in FY Mar-26. EV is the value of the operating business, so the denominator must
 profit.
 **Limitation:** Not adjusted for one-offs (restructuring, impairments). A banker would normalise these
 from the filings; we flag this as a known limitation.
-**Interview line:** "EV belongs to all capital providers and reflects the core operations, so I pair it
-with operating income, not a figure that includes non-operating gains."
+**In short:** EV belongs to all capital providers and reflects the core operations, so it is paired
+with operating income, not a figure that includes non-operating gains.
 
 ## D-005 — EBITDA = EBIT + D&A from the cash-flow statement   (Phase 1)
 **Decision:** We build EBITDA ourselves: operating income + depreciation & amortisation from the
@@ -64,15 +64,15 @@ cash-flow statement (fallback: income-statement "Reconciled Depreciation").
 **Why:** D&A is often not a separate line on the income statement (it is embedded in COGS/SG&A), but
 it is always added back in the cash-flow statement. The provider's own "Normalized EBITDA" is a
 black box and differs from our build (e.g. Ferrari).
-**Interview line:** "EBITDA isn't a GAAP line, so I build it transparently: operating income plus D&A
-from the cash flow statement."
+**In short:** EBITDA is not a GAAP line, so it is built transparently: operating income plus D&A from
+the cash flow statement.
 
 ## D-006 — Net income = attributable to common shareholders   (Phase 1)
 **Decision:** Use "Net Income Common Stockholders" (after minority interest and preferred dividends).
 **Why:** P/E compares the market cap of common equity to the earnings that belong to common
 shareholders. Using group net income including minorities would overstate earnings and understate P/E.
-**Interview line:** "P/E is an equity multiple, so both numerator and denominator must belong only to
-common shareholders."
+**In short:** P/E is an equity multiple, so both numerator and denominator must belong only to common
+shareholders.
 
 ## D-007 — Market cap computed as price × basic shares outstanding   (Phase 1)
 **Decision:** Market cap = latest price × basic shares outstanding. The provider's market cap is kept
@@ -82,16 +82,16 @@ ratio issues.
 **Limitation:** Basic, not diluted shares. A full model uses the treasury stock method on options/RSUs
 and converts in-the-money convertibles; yfinance does not provide that detail. For large caps the
 difference is usually 0–2%.
-**Interview line:** "Banks use fully diluted shares via the treasury stock method. My data source
-lacks option tables, so I use basic shares and disclose it."
+**In short:** Market practice is fully diluted shares via the treasury stock method. The data source has
+no option tables, so the tool uses basic shares and discloses it.
 
 ## D-008 — Balance sheet = most recent reported, price = latest close   (Phase 1)
 **Decision:** Debt, cash, minority interest and preferred come from the latest balance sheet (quarterly
 if available); the share price is the latest close. Both dates are recorded.
 **Why:** Standard practice: the market value of equity is today's price, while net debt can only be
 known as of the last reporting date.
-**Interview line:** "Equity value is live; net debt comes from the latest filing. That timing mismatch
-is accepted market practice."
+**In short:** Equity value is live; net debt comes from the latest filing. That timing mismatch is
+accepted market practice.
 
 ## D-009 — Cash = cash & equivalents + short-term investments   (Phase 1)
 **Decision:** The "cash" deducted in the EV bridge = cash & equivalents + short-term investments. Both
@@ -99,8 +99,8 @@ parts are stored separately. Long-term investments are NOT deducted.
 **Why:** Short-term investments (treasury bills, deposits under 12 months) are near-cash and could repay
 debt tomorrow. Long-term securities are less liquid and their deduction is judgement-based (Apple
 holds ~$80bn+ of long-term marketable securities that we do not deduct, which is conservative).
-**Interview line:** "I subtract liquid, non-operating cash. Long-term investments are debatable, so I
-leave them out and disclose it."
+**In short:** Only liquid, non-operating cash is subtracted. Long-term investments are debatable, so
+they are left out and the choice is disclosed.
 
 ## D-010 — Debt and lease liabilities stored separately   (Phase 1) — treatment decided in Phase 3
 **Decision:** We store the provider's total debt (which can include lease liabilities) and the lease part
@@ -136,8 +136,8 @@ Pence-quoted shares (GBp, also ZAc, ILA) are converted to the main unit (÷100) 
 **Why:** Some companies trade in one currency and report in another. HSBC trades in GBp on the LSE
 but reports in USD. Ignoring this mixes units and gives multiples that are off by 100x or by the
 FX rate.
-**Interview line:** "Before any multiple, I make sure the numerator and denominator are in the same
-currency. A London listing quoted in pence is a classic trap."
+**In short:** Before any multiple, numerator and denominator are put in the same currency. A London
+listing quoted in pence is a classic trap.
 
 ## D-015 — FX: spot rate at a single valuation date for all figures   (Phase 1)
 **Decision:** Every amount is converted at the closing spot rate of one date (default: the price date).
@@ -148,9 +148,9 @@ financials share a currency, EV and earnings are converted at the same rate, so 
 unaffected by FX. Only the displayed sizes change.
 **Alternatives:** Average-period rate for P&L items (more precise for flows over a year). Rejected for
 simplicity and spec consistency; it matters only for mixed-currency companies.
-**Interview line:** "Multiples are currency-neutral if numerator and denominator are converted at the
-same rate. FX only matters for presenting sizes in one currency, or when a firm reports in a
-different currency than it trades."
+**In short:** Multiples are currency-neutral if numerator and denominator are converted at the same
+rate. FX only matters for presenting sizes in one currency, or when a firm reports in a different
+currency than it trades.
 
 ## D-016 — Local cache   (Phase 1)
 **Decision:** Raw provider responses cached in SQLite (`./cache/comps_cache.sqlite`) for 24h; historical
@@ -172,8 +172,8 @@ own ISIN). A second pass removes duplicates using the provider's current name (D
 is today's Mercedes-Benz, MBG.DE).
 **Why:** Ferrari has 8 listings and Toyota 17. Counting the same company twice would distort the
 peer mean and median. The home listing has the deepest liquidity and the reference price.
-**Interview line:** "A comps set is a set of companies, not tickers: I de-duplicate cross-listings and
-ADRs and always value off the primary listing."
+**In short:** A comps set is a set of companies, not tickers: cross-listings and ADRs are
+de-duplicated and every company is valued off its primary listing.
 
 ## D-019 — Classification: same industry first, widen only if needed   (Phase 2)
 **Decision:** GICS-style hierarchy from financedatabase. Start with the target's industry; if fewer
@@ -202,8 +202,8 @@ tolerances are configurable; every component is shown.
 score with visible components makes the ranking explainable ("BYD ranks above Toyota because it is
 closer in size"). Log scale for size because 2x bigger and 2x smaller should be equally far.
 Missing data earns nothing because we don't reward what we can't verify.
-**Interview line:** "The score is a starting point for judgment, not a substitute: industry carries 40%
-because business model matters most, and I can override any pick."
+**In short:** The score is a starting point for judgment, not a substitute: industry carries 40%
+because business model matters most, and the user can override any pick.
 
 ## D-022 — Screening uses the provider's summary ratios   (Phase 2)
 **Decision:** For ranking we use one provider call per candidate: market cap, most recent quarter
@@ -233,16 +233,16 @@ lease amount is shown on its own line; `include_leases=False` (CLI `--exclude-le
 and the lease liability must be in EV to match. For US GAAP companies the provider's total debt
 usually excludes operating leases already, so they are not double-counted. Not a perfect match
 across GAAPs, but the option and the separate line make the choice visible.
-**Interview line:** "EV and EBITDA must be consistent. If rent sits below EBITDA (IFRS 16), the lease
-liability belongs in EV; if rent sits inside EBITDA (US GAAP operating leases), it doesn't."
+**In short:** EV and EBITDA must be consistent. If rent sits below EBITDA (IFRS 16), the lease
+liability belongs in EV; if rent sits inside EBITDA (US GAAP operating leases), it does not.
 
 ## D-026 — NM rules   (Phase 3)
 **Decision:** A multiple is "NM" (not meaningful) when the denominator is missing, zero or negative, or
 when the numerator (EV or equity value) is zero or negative. The reason is stored and shown.
 **Why:** A negative multiple has no valuation meaning: a loss-maker at "−20x" is not cheaper than one at
 10x. NM rows are excluded from all summary statistics.
-**Interview line:** "Negative earnings make the multiple meaningless, not negative. I show NM and
-exclude it from the stats."
+**In short:** Negative earnings make the multiple meaningless, not negative: it is shown as NM and
+excluded from the statistics.
 
 ## D-027 — Outliers flagged, shown, and excluded from summary statistics   (Phase 3)
 **Decision:** Caps: EV/Revenue 50x, EV/EBITDA 100x, EV/EBIT 100x, P/E 100x (configurable). A multiple
@@ -261,7 +261,7 @@ tie out to the cent.
 **Decision:** P/E numerator = market cap (equity value), never EV. NTM P/E = market cap / (NTM EPS ×
 shares), which equals price / NTM EPS.
 **Why:** Net income belongs to shareholders only (after interest to lenders and minorities), so it must
-be compared with the value of the equity. Mixing EV with net income is a classic interview trap.
+be compared with the value of the equity. Mixing EV with net income is a classic error.
 
 ## D-030 — Implied valuation: 25th percentile – median – 75th percentile   (Phase 3)
 **Decision:** For each multiple, implied value = peer 25th pct / median / 75th pct × target metric.
@@ -270,8 +270,8 @@ P/E gives equity first → plus the same bridge → EV. The price is also shown 
 trading currency for comparison with the quote. NM if the target metric is negative or missing.
 **Why:** The interquartile range is the standard "football field" bar: it ignores the extremes but
 reflects the spread of where peers trade.
-**Interview line:** "From EV to equity value you subtract net debt and the other non-equity claims, the
-same bridge in reverse."
+**In short:** From EV to equity value, subtract net debt and the other non-equity claims: the same
+bridge in reverse.
 
 ## D-031 — Currency guard   (Phase 3)
 **Decision:** The calc layer refuses (raises `CurrencyMismatchError`) any company whose price, financials
@@ -394,3 +394,77 @@ The trade-off: genuine high-growth names can be flagged, which is why the cap is
 trail (inputs, bridge, sources) sits behind it. Colour that means nothing makes the meaningful colours
 harder to see. A stacked-bar football field cannot place a vertical price line without a secondary-axis
 hack that breaks when the range changes.
+
+## D-045 — Curated peer sets override the algorithm for known misclassifications   (Phase 9A, 2026-12-13)
+**Decision:**
+- `peers_overrides.yaml` maps a target ticker (plus aliases, e.g. `RACE` → `RACE.MI`) to a hand-picked
+  peer list with a label and a written rationale. When one exists it is the default peer set; the
+  screening algorithm stays available as the alternative ("Auto-selected" in the app,
+  `--peer-set auto` on the CLI) and as the fallback for every ticker without an entry.
+- Curated peers still go through the market-data check and the same score, so their fit is visible.
+  A curated peer with no data is dropped with a warning rather than silently.
+- Curated peers are marked "Curated" in the app and "‡" in Excel, and the rationale is printed in the
+  Comps header and the Peer Selection sheet.
+- First entry: Ferrari → Hermès, LVMH, Richemont, Moncler, Kering, Brunello Cucinelli, Porsche.
+
+**Why:** Standard classifications put Ferrari with volume automakers, which no analyst would use. An
+algorithm cannot learn "luxury" from industry codes, so the judgment is written down, sourced and
+switchable rather than buried. Keeping the auto set one click away lets the reader see how much the
+answer depends on the peer choice (EV/EBITDA median 12.0x curated vs 17.6x on only 2 automakers once
+captive-finance names are excluded, D-047).
+**In short:** The algorithm proposes, a written rationale overrides, and both stay visible.
+
+## D-046 — Sanity check: warn when the peer set implies a price far from the market   (Phase 9A, 2026-12-13)
+**Decision:**
+- Central implied price = the median, across all multiples with a valid result, of the share price
+  implied by the peer *median* multiple. Gap = central price / market price − 1.
+- If |gap| > 50% a warning appears in the app, the CLI and as a red banner on the Implied Valuation
+  sheet. The threshold is an editable input (Company Data C10); the banner is a live formula.
+- Tested on liquid large caps with clean peer sets (ASML, Union Pacific, Procter & Gamble: gaps of
+  −6% to −8%) against misfits (Ferrari on automakers −75%, Visa screened against banks −59%).
+
+**Why:** A comps range that sits 50% away from where the stock trades is more likely to say something
+about the peers than about the company. Using the median across multiples stops one odd multiple
+(e.g. a P/E distorted by a tax item) from triggering it. 50% is wide on purpose: premium names such as
+Ferrari legitimately trade well above good peers (−45% on the luxury set), and the banner should flag
+a broken peer set, not a premium.
+**In short:** A warning, not a correction: it tells the reader to check the peers before using the range.
+
+## D-047 — Captive finance: flag and exclude EV multiples, keep P/E   (Phase 9A, 2026-12-13)
+**Decision:**
+- `captive_finance.yaml` lists companies with large consolidated lending arms (GM Financial, Ford
+  Credit, Toyota Financial Services, BMW, Mercedes, Volkswagen, Porsche, Hyundai Capital, Deere, CAT,
+  CNH, PACCAR, Daimler Truck, Volvo, Harley-Davidson, Mahindra and others).
+- For these, EV/Revenue, EV/EBITDA and EV/EBIT are still shown but marked "†" (amber) and excluded from
+  the peer statistics. P/E is kept: equity value and net income already include the finance arm on
+  both sides.
+- The exclusion is a live 0/1 input per company on the Company Data sheet, so a user who disagrees can
+  switch it off and the statistics update.
+
+**Why:** Consolidated debt includes the finance arm's borrowings (often more than half of group debt),
+but EBITDA counts its interest income above the line, so EV/EBITDA is overstated, sometimes 2–3x.
+Bankers fix this by valuing the industrial business alone (industrial net debt, industrial EBITDA).
+Yahoo Finance gives only consolidated balance sheets, with no segment split (checked for GM and Ford),
+so the industrial EV cannot be built from this source. Leaving the multiples in would be wrong;
+silently deleting them would hide the problem. Flag + exclude is the defensible middle.
+Limits: the list is maintained by hand; companies with small finance arms (e.g. Ferrari Financial
+Services) are not listed because the effect is immaterial.
+**In short:** Consolidated EV for an automaker includes a bank; when the bank can't be stripped out, the
+EV multiples are shown but not used.
+
+## D-048 — Excel polish: hide what is empty, name what is referenced, fit every column   (Phase 9A, 2026-12-13)
+**Decision:**
+- Multiple columns that are NM for every company (NTM EV/EBITDA and EV/EBIT, no consensus in the source)
+  are hidden on the Comps sheet and their rows hidden on Implied Valuation, with a note naming them.
+- Helper columns (statistics basis and the captive flag) are grouped and hidden; the outline "+" unhides them.
+- The target equity bridge on Implied Valuation uses named cells `NetDebt`, `SharesOut` and `FX`, so
+  implied price formulas read `=(EV-NetDebt)/SharesOut/FX`.
+- Column widths are computed from the widest *formatted* value each cell will show (including KRW, JPY
+  and IDR figures in the billions), with a test that recalculates the workbook and fails if any column
+  is narrower than its content (no `####`).
+- Real-Excel check (Excel for Mac): 0 error cells; editing the sanity threshold and an outlier cap
+  updated the medians, implied prices, chart and banner as expected.
+
+**Why:** Empty columns and helper maths add noise without information. Named cells make the bridge
+formulas readable by someone checking them. `####` in a deliverable looks broken, and the risk is
+highest for currencies with large nominal values, so it is tested rather than eyeballed.

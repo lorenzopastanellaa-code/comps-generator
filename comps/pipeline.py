@@ -17,6 +17,9 @@ from comps.data.fx import DEFAULT_REPORTING_CURRENCY, FxError, FxProvider, YFina
 from comps.data.models import CompanyData
 from comps.peers.select import PeerConfig, PeerSelection, select_peers
 from comps.peers.universe import Universe, load_universe
+from comps.reference import CuratedPeers, curated_peers_for
+
+PEER_SETS = ("default", "auto", "curated")
 
 
 @dataclass
@@ -43,6 +46,23 @@ class Services:
 
 def default_services() -> Services:
     return Services(YFinanceProvider(), YFinanceFxProvider())
+
+
+def resolve_curated(ticker: str, peer_set: str = "default") -> CuratedPeers | None:
+    """Which peer set to use (D-045).
+
+    default -> the curated set if peers_overrides.yaml has one for this ticker, else the automatic screen
+    auto    -> always the automatic screen
+    curated -> the curated set (error if there is none)
+    """
+    if peer_set not in PEER_SETS:
+        raise ValueError(f"peer_set must be one of {PEER_SETS}")
+    if peer_set == "auto":
+        return None
+    cur = curated_peers_for(ticker)
+    if peer_set == "curated" and cur is None:
+        raise ValueError(f"No curated peer set for {ticker} in peers_overrides.yaml")
+    return cur
 
 
 def peer_config_for(n_peers: int, size_band: tuple[float, float] = (0.25, 4.0), region: str = "Global") -> PeerConfig:
@@ -108,13 +128,15 @@ def run_comps(
     fx_provider: FxProvider | None = None,
     refresh: bool = False,
     universe: Universe | None = None,
+    peer_set: str = "default",
 ) -> CompsRun:
     provider = provider or YFinanceProvider()
     fx_provider = fx_provider or YFinanceFxProvider()
     peer_config = peer_config or PeerConfig(top_n=max_peers)
 
     selection = select_peers(ticker, peer_config, include=include, exclude=exclude, universe=universe,
-                             provider=provider, fx_provider=fx_provider)
+                             provider=provider, fx_provider=fx_provider,
+                             curated=resolve_curated(ticker, peer_set))
     peer_tickers = list(selection.top(max_peers).index)
     run = build_from_tickers(ticker, peer_tickers, reporting_currency, comps_config, provider, fx_provider, refresh)
     run.selection = selection

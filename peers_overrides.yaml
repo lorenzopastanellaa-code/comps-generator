@@ -1,0 +1,20 @@
+# Curated peer sets for companies that standard industry classifications put in the wrong group.
+#
+# The automatic screen (industry -> industry group -> sector, size band, similarity score) stays the
+# default for every other ticker and is still available for these ones ("Auto-selected" peer set).
+# Every entry must say WHY the classification fails and why these peers fit (DECISIONS.md D-045).
+#
+#   <primary ticker>:
+#     aliases: [other listings of the same company]
+#     label: short name of the peer set, shown in the app toggle and in Excel
+#     rationale: one or two sentences a reviewer can challenge
+#     peers: [tickers in Yahoo format]
+
+RACE.MI:
+  aliases: [RACE]
+  label: Luxury peers
+  rationale: >-
+    Ferrari is classified as an automaker, but it sells about 14,000 cars a year on waiting lists, with
+    luxury-goods margins and pricing power. The market values it against luxury houses and Porsche, not
+    volume carmakers.
+  peers: [RMS.PA, MC.PA, CFR.SW, MONC.MI, KER.PA, BC.MI, P911.DE]

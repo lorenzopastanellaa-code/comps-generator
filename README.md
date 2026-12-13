@@ -8,7 +8,7 @@ public companies, pulls their financials, builds Enterprise Value step by step, 
 one currency at one date, computes trading multiples and exports a **bank-formatted Excel comps table
 with live formulas**.
 
-Web app (Streamlit) · command line · Excel output · 200+ tests, with every exported workbook
+Web app (Streamlit) · command line · Excel output · 240+ tests, with every exported workbook
 recalculated in tests and checked against the Python engine.
 
 ![Comps table](docs/screenshots/comps-table.png)
@@ -20,7 +20,7 @@ recalculated in tests and checked against the Python engine.
 | Step | What happens | You see |
 |---|---|---|
 | **1. Screen peers** | Same industry first, widening to industry group, then sector, only if needed. Size band 0.25x–4x of the target's market cap, optional region filter. | Ranked candidates with a 0–100 similarity score and the reason for each pick |
-| **2. Edit the list** | Untick peers, add your own tickers (scored the same way) | The peer set you'd defend in a meeting |
+| **2. Edit the list** | Untick peers, add your own tickers (scored the same way), or switch between a curated set and the automatic screen where one exists | The peer set you'd defend in a meeting |
 | **3. Build comps** | Fetch financials → LTM/NTM → FX at one date → EV bridge → multiples → statistics → implied valuation | Multiples, EV build-up, implied share price range, data flags |
 | **4. Export** | One-click Excel download | Formatted workbook: blue inputs, black formulas, live statistics |
 
@@ -32,18 +32,35 @@ recalculated in tests and checked against the Python engine.
 
 ## Example: Ferrari (RACE.MI), data as of 11 Dec 2026
 
-Automatic screening puts Ferrari with automakers, because standard classifications have no "luxury
-cars" industry. Swapping in luxury peers with one click shows why peer selection is the key judgment
-in comps:
+Standard classifications put Ferrari with automakers, because there is no "luxury cars" industry.
+Ferrari sells about 14,000 cars a year on waiting lists, with luxury-goods margins, so the tool uses a
+**curated luxury peer set** for it (`peers_overrides.yaml`, with the rationale written down) and keeps
+the automatic screen one click away. The two sets give very different answers, which is why peer
+selection is the key judgment in comps:
 
-| EV / LTM EBITDA | Ferrari | Peer 25th pct | Peer median | Peer 75th pct | Implied price (25th–75th) | Share price |
-|---|---|---|---|---|---|---|
-| Automakers (auto-selected: GM, Toyota, BYD, Mercedes, Hyundai, …) | 23.2x | 7.4x | 10.7x | 12.9x | €116 – €207 | €380 |
-| Luxury (Hermès, LVMH, Richemont, Kering, Moncler, Cucinelli, Prada) | 23.2x | 8.3x | 8.4x | 15.7x | €130 – €254 | €380 |
+| Peer set | Ferrari | Peer 25th pct | Peer median | Peer 75th pct | Peers in stats | Implied price (25th–75th) | Share price |
+|---|---|---|---|---|---|---|---|
+| **EV / LTM EBITDA** | | | | | | | |
+| Luxury, curated (Hermès, LVMH, Richemont, Kering, Moncler, Cucinelli; Porsche shown but excluded †) | 23.2x | 8.4x | 12.0x | 15.8x | 6 | €132 – €255 | €380 |
+| Automakers, auto-selected (GM, Toyota, Ford, Mercedes, Hyundai, Honda, Kia, Eicher, …) | 23.2x | 9.4x | 17.6x | 25.9x | 2 | €149 – €424 | €380 |
+| **P / E NTM** | | | | | | | |
+| Luxury, curated | 34.4x | 18.2x | 21.7x | 26.4x | 7 | €201 – €293 | €380 |
+| Automakers, auto-selected | 34.4x | 6.4x | 7.5x | 9.9x | 10 | €70 – €110 | €380 |
 
-Ferrari trades above both peer groups. The market prices its scarcity model and brand above
-mass-market automakers *and* diversified luxury houses. A comps table frames that premium; it does
-not explain it away.
+How to read it:
+- **Luxury median of 12.0x looks low for luxury, and it is correct.** The sector de-rated sharply in
+  2026 (LVMH is down about 38% over 52 weeks). LVMH at 8.4x and Kering at 8.3x match second sources
+  (Morningstar 8.9x for LVMH on S&P's EBITDA). The set is split: Hermès, Richemont and Cucinelli at
+  15.6–16.8x, the diversified and turnaround names at 8–8.4x.
+- **Six of the ten automakers have captive finance arms** (GM Financial, Ford Credit, Toyota Financial
+  Services, …). Their consolidated EV includes a lending book, so their EV multiples are shown with
+  "†" but left out of the statistics (DECISIONS D-047). That is why only 2 automakers count for
+  EV/EBITDA. P/E is unaffected and gives the cleaner automaker read: 7.5x against Ferrari's 34.4x.
+- On the automaker set the median implied price is 75% below the market price, so the app and the
+  Excel file show a **"peer set may not be comparable" warning** (threshold 50%, editable). On the
+  luxury set the gap is 45%: Ferrari still trades at a premium, but within a range the peers can frame.
+
+A comps table frames Ferrari's premium; it does not explain it away.
 
 ![Implied valuation](docs/screenshots/implied-valuation.png)
 
@@ -51,21 +68,22 @@ Command-line output for the same run (trimmed):
 
 ```text
 $ python cli.py RACE.MI --currency EUR
-TRADING MULTIPLES  (* = above outlier cap, excluded from statistics)
-Ticker            Company                      Mkt cap (EURm)  EV (EURm)  EV / LTM EBITDA  EV / LTM EBIT  P / E NTM
-GM                General Motors Company             65,943.3  161,325.7             9.4x          40.0x       5.7x
-7203.T            Toyota Motor Corporation          226,977.4  398,485.4            10.7x          17.5x       9.8x
-MBG.DE            Mercedes-Benz Group AG             34,855.8   92,061.8             6.6x          13.9x       6.6x
+TRADING MULTIPLES  (* = above outlier cap, † = captive finance; both excluded from statistics)
+Ticker            Company                          Mkt cap (EURm)  EV (EURm)  EV / LTM EBITDA  P / E NTM
+P911.DE           Dr. Ing. h.c. F. Porsche AG (a)        40,903.9   45,552.9            6.7x†      26.7x
+CFR.SW            Compagnie Financière Richemont SA     107,599.7  104,833.7            16.8x      21.7x
+RMS.PA            Hermès International                  128,661.7  118,637.7            15.6x      26.2x
 ...
-Median                                                                              10.7x          16.8x       7.5x
-RACE.MI (target)  Ferrari N.V.                       66,564.7   67,955.9            23.2x          30.6x      34.4x
-
-Saved output/RACE.MI_comps_2026-12-11.xlsx
+Median                                                                                  12.0x      21.7x
+RACE.MI (target)  Ferrari N.V.                           66,564.7   67,955.9            23.2x      34.4x
+Premium / (discount) to median                                                          93.6%      58.7%
+  (a) Dr. Ing. h.c. F. Porsche AG: captive finance (Porsche Financial Services): EV includes the
+      finance arm's debt, so EV multiples are overstated (†); excluded from the statistics.
 ```
 
 ## Methodology
 
-Every choice is logged with its reasoning in [DECISIONS.md](DECISIONS.md) (42 entries). The key ones:
+Every choice is logged with its reasoning in [DECISIONS.md](DECISIONS.md) (48 entries). The key ones:
 
 **Enterprise Value**, built from components, never the provider's EV:
 
@@ -116,11 +134,12 @@ Missing data scores 0, so a company is never rewarded for gaps.
 ## Excel output (IB conventions)
 
 - **Comps:** header block (target, data date, currency, units), merged column groups (Market Data | Financials | EV/Revenue | EV/EBITDA | EV/EBIT | P/E), peers, Max / 75th / Mean / Median / 25th / Min, and the target below in light blue. Gridlines off, frozen panes, landscape print fitted to one page wide, a colour legend and footnotes.
-- **Implied Valuation:** target share price at the peer 25th percentile / median / 75th percentile multiples, plus a football-field chart with the current share price as a vertical line.
+- **Implied Valuation:** target share price at the peer 25th percentile / median / 75th percentile multiples, plus a football-field chart with the current share price as a vertical line. The equity bridge uses named cells (`=(EV-NetDebt)/SharesOut/FX`), and a live banner warns when the median implied price is more than 50% (editable) from the market price.
 - **Company Data:** every hardcoded number in blue, in the company's *original* currency, so any figure can be checked against the annual report; then the FX conversion and EV build-up as formulas.
 - **Notes:** sources, definitions, FX rates used and data dates. **Peer Selection:** the screening funnel and score breakdown.
-- **Colour means something:** blue = input, black = formula; target multiples green below / red above the peer median (conditional formatting, so it updates live); growth and margins green / red; amber + `*` = outlier excluded from the statistics; grey italic = NM. The web app uses the same palette.
-- **Levers:** a lease switch and outlier caps on the Company Data sheet. Change one and every multiple and statistic updates.
+- **Colour means something:** blue = input, black = formula; target multiples green below / red above the peer median (conditional formatting, so it updates live); growth and margins green / red; amber + `*` = outlier and amber + `†` = captive finance, both excluded from the statistics; `‡` = curated peer; grey italic = NM. The web app uses the same palette.
+- **Levers:** a lease switch, outlier caps, a per-company captive-finance switch and the sanity threshold on the Company Data sheet. Change one and every multiple, statistic, implied price and the chart update.
+- **Clean by default:** columns that are NM for every company are hidden (with a note), helper columns are grouped and hidden, and every column is wide enough for its widest value, KRW and IDR included (tested, no `####`).
 - **Formatting:** millions to 1 decimal, multiples `0.0x`, "NM", footnotes with sources, definitions and per-company data flags.
 
 ## Validation
@@ -135,11 +154,13 @@ Missing data scores 0, so a company is never rewarded for gaps.
 | 0700.HK Tencent | Greater China | 10, widened to sector | 8.8x vs 7.9x | HK$278 – HK$436 | HK$347.20 | 0 errors, 0 mismatches |
 | BHP.AX BHP | Australia | 10, same industry | 6.4x vs 8.0x | A$55.67 – A$97.16 | A$56.10 | 0 errors, 0 mismatches |
 
+The table above predates the curated peer sets and the captive-finance exclusion (Phase 9A), which change the Ferrari and Toyota numbers; see the Ferrari example for current figures.
+
 "Workbook check": the exported file is recalculated with an independent Excel engine and every EV,
 multiple and statistic must equal the Python calculation (690 cells, tolerance 1e-9).
 
 **Automated tests**
-- 220 offline tests: synthetic data, no network, about 6 seconds. 88% coverage, 95% on the valuation maths.
+- 245 offline tests: synthetic data, no network, about 6 seconds. 91% coverage.
 - They cover the EV bridge, NM and outlier rules, FX (including cross rates and minor units), LTM/NTM construction, peer scoring, the Excel formulas (recalculated and tied to Python, including "change an input → stats update"), the CLI, and the Streamlit app driven headlessly.
 - 8 live tests against Yahoo Finance, including the five-region run above.
 - CI runs the offline suite on Python 3.12 and 3.13 on every push.
@@ -162,12 +183,13 @@ pytest -m live                             # live tests (network)
 ```bash
 python cli.py RACE.MI                                       # 10 peers, USD, saves ./output/...xlsx
 python cli.py RACE.MI --peers 8 --region Europe --band 0.2 5 --currency EUR
-python cli.py RACE.MI --include RMS.PA MC.PA --exclude F --exclude-leases
+python cli.py RACE.MI --peer-set auto                       # automatic screen instead of the curated luxury set
+python cli.py 7203.T --include 7267.T --exclude F --exclude-leases
 python cli.py NESN.SW --peers-only                          # only the ranked candidates
 ```
 
 **Shareable links:** the app's URL always reproduces the current view, e.g.
-`?ticker=RACE.MI&peers=8&region=Europe&ccy=EUR&build=1`.
+`?ticker=RACE.MI&peers=8&region=Europe&ccy=EUR&build=1` (add `&set=auto` for the automatic peer screen).
 
 <details>
 <summary>Module-level tools (for debugging the data)</summary>
@@ -241,8 +263,8 @@ calculations, Excel output and UI stay unchanged.
 - **No NTM EBITDA/EBIT consensus** in yfinance, so NTM EV/EBITDA and EV/EBIT are NM. NTM revenue and P/E are available.
 - **Basic shares**, not fully diluted (no option or RSU data for the treasury stock method).
 - **Reported, not adjusted** EBIT/EBITDA: one-offs are not normalised.
-- **Captive finance debt** (Toyota, GM, Ford) is included in debt and flagged. A banker would usually strip it out.
-- **Standard classifications** can't tell luxury from mass-market cars. Peer edits exist for exactly these judgment calls.
+- **Captive finance** (Toyota, GM, Ford, BMW, Deere, …): yfinance has only consolidated balance sheets, so the industrial-only EV a banker would build is not possible. These companies are listed in `captive_finance.yaml`; their EV multiples are shown with † and excluded from the statistics, P/E still counts. The list is maintained by hand.
+- **Standard classifications** can't tell luxury from mass-market cars. Curated peer sets (`peers_overrides.yaml`, currently Ferrari) and manual peer edits exist for exactly these judgment calls.
 - **Mega caps and small industries** run out of peers inside the size band. The funnel then widens to the sector (Toyota above) or returns fewer peers (Apple). A wider size band fixes this, and the app says so.
 - **financedatabase is a static snapshot.** Stale tickers are cleaned by the live market-data check, but very recent IPOs may be missing.
 

@@ -14,6 +14,10 @@ Rules (see DECISIONS.md):
   * negative EV or equity value -> "NM"
   * multiple above its outlier cap (e.g. EV/EBITDA > 50x) -> shown but flagged, and excluded
     from the summary statistics by default
+  * captive-finance companies (captive_finance.yaml): EV multiples shown but flagged and excluded
+    from the statistics, because consolidated EV includes the finance arm's debt (D-047)
+  * sanity check: if the implied price at the peer median is more than 50% away from the market
+    price, the peer set may not be comparable (D-046)
   * summary stats (Max, 75th pct, Mean, Median, 25th pct, Min) exclude NM; percentiles use linear
     interpolation = Excel PERCENTILE.INC, so the Excel output reproduces them exactly
 
@@ -72,6 +76,14 @@ class CompsConfig:
     include_leases: bool = True                 # lease liabilities count as debt (D-025)
     outlier_caps: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_OUTLIER_CAPS))
     exclude_outliers_from_stats: bool = True    # D-027
+    # ticker -> captive finance arm; their EV multiples are excluded from the statistics (D-047)
+    ev_stats_exclusions: dict[str, str] = field(default_factory=lambda: _default_captive_finance())
+    sanity_threshold: float = 0.50              # D-046: flag implied vs market price gaps above 50%
+
+
+def _default_captive_finance() -> dict[str, str]:
+    from comps.reference import captive_finance
+    return dict(captive_finance())
 
 
 # ============================================================================================
@@ -159,15 +171,20 @@ class Multiple:
     value: float | None
     nm_reason: str | None = None
     outlier: bool = False
+    excluded: str | None = None     # other reason the value is left out of the statistics (captive finance)
 
     @property
     def is_nm(self) -> bool:
         return self.value is None
 
+    @property
+    def in_stats(self) -> bool:
+        return self.value is not None and not self.outlier and self.excluded is None
+
     def display(self) -> str:
         if self.value is None:
             return NM
-        return f"{self.value:.1f}x" + ("*" if self.outlier else "")
+        return f"{self.value:.1f}x" + ("*" if self.outlier else "") + ("†" if self.excluded else "")
 
 
 def compute_multiple(numerator: float | None, denominator: float | None, *,
@@ -204,10 +221,16 @@ def compute_company(c: CompanyData, config: CompsConfig | None = None) -> Compan
     bridge = build_ev(c, config)
     numerators = {"ev": (bridge.enterprise_value, "EV"), "equity": (bridge.market_cap, "equity value")}
     multiples, flags = {}, list(c.warnings) + list(bridge.flags)
+    captive = config.ev_stats_exclusions.get(c.ticker.upper())
+    if captive:
+        flags.append(f"Captive finance ({captive}): consolidated EV includes the finance arm's debt, so EV "
+                     f"multiples are overstated and excluded from the peer statistics; P/E still counts")
     for s in MULTIPLE_SPECS:
         num, num_label = numerators[s.numerator]
         m = compute_multiple(num, getattr(c, s.metric), metric_label=s.metric_label,
                              numerator_label=num_label, outlier_cap=config.outlier_caps.get(s.family))
+        if captive and s.numerator == "ev" and m.value is not None:
+            m = Multiple(m.value, None, m.outlier, f"captive finance ({captive})")
         multiples[s.key] = m
         if m.outlier:
             flags.append(f"{s.label} of {m.value:.1f}x above {config.outlier_caps[s.family]:.0f}x outlier cap")
@@ -255,6 +278,8 @@ def peer_stats(peers: list[CompanyComps], key: str, config: CompsConfig) -> Summ
         m = p.multiples[key]
         if m.is_nm:
             excluded.append(f"{p.ticker} (NM: {m.nm_reason})")
+        elif m.excluded:
+            excluded.append(f"{p.ticker} ({m.excluded})")
         elif m.outlier and config.exclude_outliers_from_stats:
             excluded.append(f"{p.ticker} (outlier {m.value:.1f}x)")
         else:
@@ -312,6 +337,46 @@ def implied_valuation(target: CompanyComps, stats: SummaryStats, key: str) -> Im
     return ImpliedValuation(key, metric, at(stats.p25), at(stats.median), at(stats.p75))
 
 
+@dataclass(frozen=True)
+class SanityCheck:
+    """Is the peer-implied value in the same ballpark as the market price? (D-046)
+
+    central_price = median, across every multiple with a valid result, of the implied share price at
+    the peer MEDIAN multiple (target's trading currency). One number that no single multiple drives.
+    """
+    central_price: float | None
+    market_price: float | None
+    gap: float | None               # central / market - 1
+    threshold: float
+    n_multiples: int
+
+    @property
+    def triggered(self) -> bool:
+        return self.gap is not None and abs(self.gap) > self.threshold
+
+    def message(self) -> str:
+        if not self.triggered:
+            return ""
+        direction = "above" if self.gap > 0 else "below"
+        return (f"Peer set may not be comparable: the median implied share price ({self.central_price:,.2f}) is "
+                f"{abs(self.gap):.0%} {direction} the market price ({self.market_price:,.2f}). Check that the "
+                f"peers share the target's business model, growth and margins before relying on this range.")
+
+
+def sanity_check(target: CompanyComps | None, implied: dict[str, ImpliedValuation],
+                 threshold: float = 0.50) -> SanityCheck:
+    if target is None:
+        return SanityCheck(None, None, None, threshold, 0)
+    c = target.company
+    market = c.price / c.fx.rate_price if c.fx and c.fx.rate_price else c.price
+    prices = [iv.mid.share_price_local for iv in implied.values()
+              if iv.mid is not None and iv.mid.share_price_local is not None]
+    if not prices or not market:
+        return SanityCheck(None, market, None, threshold, len(prices))
+    central = float(np.median(prices))
+    return SanityCheck(central, market, central / market - 1, threshold, len(prices))
+
+
 # ============================================================================================
 # Comps table
 # ============================================================================================
@@ -324,6 +389,10 @@ class CompsResult:
     stats: dict[str, SummaryStats]
     implied: dict[str, ImpliedValuation]
     config: CompsConfig
+
+    @property
+    def sanity(self) -> SanityCheck:
+        return sanity_check(self.target, self.implied, self.config.sanity_threshold)
 
     def to_frame(self, include_target: bool = True) -> pd.DataFrame:
         """One row per company: EV bridge, metrics and multiples (NaN where NM)."""

@@ -22,6 +22,7 @@ from comps.calc.multiples import CompsConfig
 from comps.output.excel import default_filename, workbook_bytes
 from comps.peers.select import select_peers
 from comps.peers.universe import REGION_CHOICES
+from comps.reference import curated_peers_for
 from comps.ui.view import (
     STAT_INDEX,
     candidates_frame,
@@ -35,6 +36,7 @@ from comps.ui.view import (
     multiples_frame,
     parse_link,
     parse_tickers,
+    table_footnotes,
     target_line,
 )
 
@@ -69,13 +71,17 @@ def show_error(prefix: str, exc: Exception) -> None:
     st.error(f"{prefix}: {msg}")
 
 
-def run_selection(ticker: str, params: dict, include: list[str], chosen: list[str] | None) -> None:
+def run_selection(ticker: str, params: dict, include: list[str], chosen: list[str] | None,
+                  peer_set: str = "default") -> None:
+    """Screen peers. peer_set: default (curated set if peers_overrides.yaml has one) | auto | curated."""
     svc = services()
     cfg = pipeline.peer_config_for(params["n_peers"], params["band"], params["region"])
+    curated = pipeline.resolve_curated(ticker, peer_set if curated_peers_for(ticker) else "auto")
     with st.spinner(f"Screening peers for {ticker}… (first run for a sector can take a minute or two)"):
         sel = select_peers(ticker, cfg, include=include, universe=svc.universe, provider=svc.provider,
-                           fx_provider=svc.fx_provider)
+                           fx_provider=svc.fx_provider, curated=curated)
     ss.selection, ss.ticker, ss.params, ss.include = sel, ticker, params, include
+    ss.peer_set = "curated" if curated else "auto"
     ss.base_chosen = chosen
     ss.editor_version = ss.get("editor_version", 0) + 1    # fresh editor for the new candidate list
     ss.pop("run", None)
@@ -96,7 +102,8 @@ def run_build(chosen: list[str]) -> None:
 def _update_link(build: bool) -> None:
     p = ss.params
     st.query_params.from_dict(link_query(ss.ticker, p["n_peers"], p["band"], p["region"],
-                                         ss.get("currency", "USD"), ss.get("include_leases", True), build))
+                                         ss.get("currency", "USD"), ss.get("include_leases", True), build,
+                                         ss.get("peer_set", "default") if curated_peers_for(ss.ticker) else "default"))
 
 
 def render_daily_comps() -> None:
@@ -186,7 +193,7 @@ elif open_from_link:
     # Opened from a shareable link: run the same steps a user would click through.
     try:
         run_selection(link["ticker"], {"n_peers": link["n_peers"], "band": link["band"], "region": link["region"]},
-                      include=[], chosen=None)
+                      include=[], chosen=None, peer_set=link["set"])
         if link["build"]:
             run_build(list(ss.selection.top(link["n_peers"]).index))
     except Exception as exc:
@@ -216,6 +223,22 @@ for w in sel.warnings:
     st.warning(w)
 if sel.target.screening.flags:
     st.warning("Target data flags: " + "; ".join(sel.target.screening.flags))
+
+curated_set = curated_peers_for(ss.ticker)
+if curated_set:
+    # Show the peer-selection judgment, not just the automatic result (D-045).
+    options = {curated_set.label: "curated", "Auto-selected": "auto"}
+    current = curated_set.label if ss.get("peer_set") == "curated" else "Auto-selected"
+    picked = st.segmented_control(
+        "Peer set", list(options), default=current, key=f"peer_set_{ss.editor_version}",
+        help="The industry classification puts this company in the wrong group, so a curated peer set "
+             "(peers_overrides.yaml) is the default. Switch to see what the automatic screen picks.")
+    if picked and options[picked] != ss.get("peer_set"):
+        try:
+            run_selection(ss.ticker, params, include=ss.include, chosen=None, peer_set=options[picked])
+            st.rerun()
+        except Exception as exc:
+            show_error("Could not switch the peer set", exc)
 
 with st.expander("Selection funnel and scoring method"):
     st.dataframe(pd.DataFrame(sel.funnel).rename(columns={
@@ -270,7 +293,7 @@ if c2.button("Add peers", width="stretch"):
 
 missing = [t for t in ss.include if t not in sel.candidates.index]
 st.caption(f"**{len(chosen)} peers selected.** Untick a row to remove a peer. Manually added peers are scored "
-           "the same way and marked 'manually added'."
+           "the same way and marked 'manually added'; curated peers are marked 'Curated'."
            + (f" Not found (no market data): {', '.join(missing)}." if missing else ""))
 
 build = st.button("Build comps", type="primary", disabled=not chosen)
@@ -295,8 +318,10 @@ if ss.run_peers != chosen or ss.run_settings != (ss.currency, ss.include_leases)
 fx_date = max(cc.company.fx.fx_date for cc in [res.target, *res.peers] if cc.company.fx)
 st.caption(f"{res.currency} millions except per-share data and multiples · all figures converted at FX rates of "
            f"{fx_date:%d %b %Y} · leases {'included in' if res.config.include_leases else 'excluded from'} debt · "
-           "NM = not meaningful (negative or missing denominator) · * = above outlier cap, excluded from "
-           "statistics")
+           "NM = not meaningful (negative or missing denominator) · amber = excluded from the statistics "
+           "(* above the outlier cap, † captive finance; see the footnotes under the table)")
+if res.sanity.triggered:
+    st.warning(res.sanity.message(), icon=":material/warning:")
 
 mult = multiples_frame(res)
 
@@ -341,6 +366,9 @@ def bank_table(df: pd.DataFrame, highlight: bool = False, css: pd.DataFrame | No
 tab_mult, tab_ev, tab_imp, tab_notes = st.tabs(["Multiples", "EV build-up", "Implied valuation", "Notes & flags"])
 with tab_mult:
     bank_table(mult, highlight=True, css=multiples_css(res, mult))
+    _, notes_lines = table_footnotes(res)
+    if notes_lines:
+        st.caption("  \n".join(notes_lines))
 with tab_ev:
     st.markdown("**EV = Market cap + Total debt + Preferred + Minority interest − Cash.** Each component is "
                 "converted from the company's reporting currency at the FX rate shown.")

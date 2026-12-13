@@ -343,3 +343,41 @@ def test_walkthrough_text():
         "EURCO", price_currency="EUR", financial_currency="EUR", estimates_currency="EUR"))))
     assert "ENTERPRISE VALUE" in txt and "STEP 1" in txt and "1 EUR = 1.1 USD" in txt
     assert "NM (NTM EBITDA not available)" in txt
+
+
+# --- captive finance (D-047) and the sanity check (D-046) -------------------------------------------------
+
+def test_captive_finance_excludes_ev_multiples_but_keeps_pe():
+    from comps.calc.multiples import CompsConfig, build_comps
+
+    peers = [make_company("A"), make_company("B", ebitda_ltm=125.0), make_company("CAP", ebitda_ltm=50.0)]
+    cfg = CompsConfig(ev_stats_exclusions={"CAP": "Cap Finance"})
+    res = build_comps(peers, make_company("TGT"), cfg)
+    cap = res.peers[2]
+    m = cap.multiples["ev_ebitda_ltm"]
+    assert m.value == pytest.approx(1250 / 50) and m.excluded and not m.in_stats
+    assert m.display().endswith("x†")
+    assert cap.multiples["pe_ltm"].excluded is None                  # equity multiple still counts
+    assert res.stats["ev_ebitda_ltm"].n == 2 and res.stats["pe_ltm"].n == 3
+    assert any("CAP (captive finance" in e for e in res.stats["ev_ebitda_ltm"].excluded)
+    assert any("Captive finance (Cap Finance)" in f for f in cap.flags)
+
+
+def test_default_config_reads_captive_finance_yaml():
+    from comps.calc.multiples import CompsConfig
+
+    assert CompsConfig().ev_stats_exclusions["GM"] == "GM Financial"
+
+
+def test_sanity_check_triggers_beyond_threshold():
+    from comps.calc.multiples import build_comps
+
+    peers = [make_company("A"), make_company("B")]
+    ok = build_comps(peers, make_company("TGT"))
+    assert ok.sanity.gap == pytest.approx(0.0, abs=1e-9) and not ok.sanity.triggered and ok.sanity.message() == ""
+    # Same fundamentals, share price x3: every implied price is a third of the market price -> -67%
+    dear = build_comps(peers, make_company("TGT", price=30.0, market_cap=3000.0))
+    s = dear.sanity
+    assert s.triggered and s.gap == pytest.approx(10.0 / 30.0 - 1, rel=1e-6)
+    assert "may not be comparable" in s.message() and "67% below" in s.message()
+    assert s.central_price == pytest.approx(10.0)

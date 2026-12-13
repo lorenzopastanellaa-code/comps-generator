@@ -253,3 +253,39 @@ def test_screening_pence_and_bank_margin():
     assert s.currency == "GBP" and s.market_cap == 208e9
     assert s.ebitda_margin is None                 # 0.0 with no EBITDA = not meaningful
     assert s.flags == ()                           # 12.184 GBP x 17.07bn ~ 208bn: consistent
+
+
+# --- curated peer sets (D-045) -----------------------------------------------------------------------
+
+def test_curated_peers_ranked_first_marked_and_used_by_default():
+    from comps.reference import CuratedPeers
+
+    cur = CuratedPeers("TGT", "Luxury peers", "Classified as an automaker but priced as luxury.", ("LUX1", "FOOD"))
+    sel = run(curated=cur)
+    c = sel.candidates
+    assert set(c.index[:2]) == {"LUX1", "FOOD"}                        # curated first (by score within)
+    assert c.loc["LUX1", "curated"] and c.loc["LUX1", "match"] == "Curated"
+    assert not c.loc["AUT1", "curated"]                                 # automatic candidates still listed
+    assert set(sel.top(10).index) == {"LUX1", "FOOD"}                   # default list = curated set only
+    assert "curated" in c.loc["LUX1", "rationale"]
+    assert any("Luxury peers" in w for w in sel.warnings)
+
+
+def test_curated_peer_without_data_is_left_out_with_warning():
+    from comps.reference import CuratedPeers
+
+    sel = run(curated=CuratedPeers("TGT", "Set", "why", ("LUX1", "NOPE")))
+    assert "NOPE" not in sel.candidates.index
+    assert any("NOPE" in w for w in sel.warnings)
+
+
+def test_manual_additions_kept_on_top_of_curated_set():
+    from comps.reference import CuratedPeers
+
+    sel = run(curated=CuratedPeers("TGT", "Set", "why", ("LUX1",)), include=["AUT2"])
+    assert list(sel.top(10).index) == ["AUT2", "LUX1"]
+
+
+def test_auto_selection_has_no_curated_rows():
+    sel = run()
+    assert not sel.candidates["curated"].any() and sel.curated is None

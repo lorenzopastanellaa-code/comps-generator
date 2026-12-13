@@ -26,7 +26,7 @@ import argparse
 import io
 import math
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -43,11 +43,12 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.styles.differential import DifferentialStyle
 from openpyxl.styles.numbers import NumberFormat
 from openpyxl.utils import get_column_letter
+from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.workbook.properties import CalcProperties
 from openpyxl.worksheet.worksheet import Worksheet
 
 from comps import style as S
-from comps.calc.multiples import MULTIPLE_SPECS, CompanyComps, CompsResult
+from comps.calc.multiples import MULTIPLE_SPECS, SPECS_BY_KEY, CompanyComps, CompsResult
 from comps.data.cache import PROJECT_ROOT
 from comps.peers.select import PeerSelection
 
@@ -88,6 +89,7 @@ NUM_M = '#,##0.0_);(#,##0.0);"–"_)'          # millions, 1 decimal, negatives 
 NUM_PRICE = '#,##0.00_);(#,##0.00);"–"_)'
 NUM_MULT = '0.0"x"_);(0.0"x");"–"_)'
 NUM_MULT_OUTLIER = '0.0"x*"_);(0.0"x*");"–"_)'
+NUM_MULT_CAPTIVE = '0.0"x†"_);(0.0"x†");"–"_)'
 NUM_PCT = '0.0%_);(0.0%);"–"_)'
 NUM_FX = '0.0000'
 NUM_INT = '0'
@@ -107,9 +109,12 @@ CD = "'Company Data'!"
 LEASE_CELL = f"{CD}$C$5"
 CAP_ROWS = {"EV/Revenue": 6, "EV/EBITDA": 7, "EV/EBIT": 8, "P/E": 9}
 CAP_CELLS = {fam: f"{CD}$C${r}" for fam, r in CAP_ROWS.items()}
+SANITY_ROW = 10
+SANITY_CELL = f"{CD}$C${SANITY_ROW}"
 
 IN_COLS = [
-    ("name", "Company", 30), ("ticker", "Ticker", 11), ("role", "Role", 7), ("country", "Country", 13),
+    ("name", "Company", 30), ("ticker", "Ticker", 11), ("role", "Role", 7),
+    ("captive", "Captive finance (1 = EV multiples out of stats)", 12), ("country", "Country", 13),
     ("price_ccy", "Price ccy", 7), ("price", "Share price (price ccy)", 11),
     ("fx_price", "FX price ccy → reporting", 11), ("shares", "Shares (m, basic, all classes)", 11),
     ("fin_ccy", "Financials ccy", 8), ("fx_fin", "FX fin. ccy → reporting", 11),
@@ -162,9 +167,12 @@ GROUPS = [("Market Data", "ccy", "ev"), ("Financials", "revenue", "margin"),
           ("EV / EBIT", "ev_ebit_ltm", "ev_ebit_ntm"), ("P / E", "pe_ltm", "pe_ntm")]
 HELPER_GAP = get_column_letter(len(COMPS_COLS) + 1)                                  # T (empty)
 HELPER_COLS = [get_column_letter(len(COMPS_COLS) + 2 + i) for i in range(len(MULTIPLE_SPECS))]   # U..AB
+HELPER_FLAG = get_column_letter(len(COMPS_COLS) + 2 + len(MULTIPLE_SPECS))           # AC: captive flag
 STAT_ROWS = [("Max", "MAX({r})"), ("75th percentile", "PERCENTILE({r},0.75)"), ("Mean", "AVERAGE({r})"),
              ("Median", "MEDIAN({r})"), ("25th percentile", "PERCENTILE({r},0.25)"), ("Min", "MIN({r})")]
 N_LABEL = "Peers in statistics"
+STAT_ATTR = {"Max": "max", "75th percentile": "p75", "Mean": "mean", "Median": "median",
+             "25th percentile": "p25", "Min": "min"}
 
 # --------------------------------------------------------------------------------------------
 # Implied Valuation layout
@@ -185,6 +193,7 @@ class _Layout:
     count_row: int = 0
     first_peer: int = FIRST_ROW
     last_peer: int = FIRST_ROW
+    hidden: tuple[str, ...] = ()   # multiple keys hidden because every peer is NM
 
 
 def _m(v: float | None) -> float | None:
@@ -229,6 +238,51 @@ def _wrap(ws: Worksheet, first: str, last: str, row: int, text: str, font: Font 
     per_line = max(8.0, width * 1.1 * 10 / size)
     lines = sum(max(1, math.ceil(len(part) / per_line)) for part in str(text).split("\n"))
     ws.row_dimensions[row].height = max(ws.row_dimensions[row].height or 0, lines * size * 1.3 + 3)
+
+
+# ---- Column widths from the widest value each column will display (no "####" in any currency) -------------
+
+_FIT: dict[int, dict[str, int]] = {}
+
+
+def shown_length(value, fmt: str | None) -> int:
+    """Characters Excel shows for value in this number format (incl. bracket / alignment padding)."""
+    if value is None:
+        return 0
+    if isinstance(value, str):
+        return len(value)
+    if isinstance(value, (date, datetime)):
+        return 9                                             # dd-mmm-yy
+    x = float(value)
+    if fmt == NUM_PRICE:
+        text = f"{abs(x):,.2f}"
+    elif fmt in (NUM_MULT, NUM_MULT_OUTLIER, NUM_MULT_CAPTIVE):
+        text = f"{abs(x):,.1f}x*"
+    elif fmt == NUM_PCT:
+        text = f"{abs(x) * 100:,.1f}%"
+    elif fmt == NUM_FX:
+        text = f"{x:.4f}"
+    elif fmt == NUM_INT:
+        text = f"{x:.0f}"
+    else:                                                    # NUM_M and anything else
+        text = f"{abs(x):,.1f}"
+    return len(text) + 2                                     # "(" ... ")" or the "_)" alignment space
+
+
+def _hint(ws: Worksheet, ref: str, value, fmt: str | None = None, bold: bool = False) -> None:
+    """Record what a cell will show, so _fit can widen its column (formulas carry the Python value)."""
+    n = shown_length(value, fmt) + (1 if bold else 0)
+    if n:
+        col = "".join(ch for ch in ref if ch.isalpha())
+        widths = _FIT.setdefault(id(ws), {})
+        widths[col] = max(widths.get(col, 0), n)
+
+
+def _fit(ws: Worksheet) -> None:
+    for col, n in _FIT.pop(id(ws), {}).items():
+        current = ws.column_dimensions[col].width or 8.43
+        if n + 1.5 > current:
+            ws.column_dimensions[col].width = round(n + 1.5, 1)
 
 
 def _header_cells(ws: Worksheet, row: int, labels: list[str], start_col: int = 1, height: float = 30):
@@ -307,7 +361,7 @@ def _notes_for(result: CompsResult) -> tuple[dict[str, str], list[str]]:
 # Company Data: assumptions, raw inputs (blue), FX conversion + EV build-up (formulas)
 # ============================================================================================
 
-def _input_values(cc: CompanyComps, role: str) -> dict:
+def _input_values(cc: CompanyComps, role: str, captive: bool = False) -> dict:
     c = cc.company
     fx = c.fx
     rp = fx.rate_price if fx else 1.0
@@ -316,7 +370,7 @@ def _input_values(cc: CompanyComps, role: str) -> dict:
     fin = lambda v: _m(_orig(v, rf))  # noqa: E731
     est = lambda v: _m(_orig(v, re))  # noqa: E731
     return {
-        "ticker": c.ticker, "name": c.name, "role": role, "country": c.country,
+        "ticker": c.ticker, "name": c.name, "role": role, "captive": 1 if captive else 0, "country": c.country,
         "price_ccy": fx.original_price_currency if fx else c.price_currency,
         "price": _orig(c.price, rp), "fx_price": rp, "shares": c.shares_outstanding / 1e6,
         "fin_ccy": fx.original_financial_currency if fx else c.financial_currency, "fx_fin": rf,
@@ -333,7 +387,8 @@ def _input_values(cc: CompanyComps, role: str) -> dict:
     }
 
 
-NUMERIC_INPUTS = {"price": NUM_PRICE, "fx_price": NUM_FX, "shares": NUM_M, "fx_fin": NUM_FX, "fx_est": NUM_FX}
+NUMERIC_INPUTS = {"price": NUM_PRICE, "fx_price": NUM_FX, "shares": NUM_M, "fx_fin": NUM_FX, "fx_est": NUM_FX,
+                  "captive": NUM_INT}
 DATE_INPUTS = {"ltm_end", "bs_date", "price_date"}
 
 
@@ -361,6 +416,10 @@ def _write_company_data(ws: Worksheet, result: CompsResult, as_of: date) -> tupl
     _wrap(ws, "D", "K", 5, "1 = lease liabilities count as debt in EV (IFRS 16 / ASC 842 view); 0 = excluded.")
     _wrap(ws, "D", "K", 6, "Multiples above the cap (or below 0) are shaded amber, marked * on 'Comps' and left "
                            "out of the peer statistics. Change a cap and everything updates.", last_row=9)
+    _put(ws, f"A{SANITY_ROW}", "Sanity check: max gap to market")
+    _put(ws, f"C{SANITY_ROW}", result.config.sanity_threshold, F_INPUT, NUM_PCT, fill=FILL_LEVER, alignment=RIGHT)
+    _wrap(ws, "D", "K", SANITY_ROW, "If the median implied share price is further than this from the market "
+                                    "price, 'Implied Valuation' warns that the peers may not be comparable.")
     for r in range(2, 4):
         ws.row_dimensions[r].height = 13
 
@@ -372,14 +431,20 @@ def _write_company_data(ws: Worksheet, result: CompsResult, as_of: date) -> tupl
     for offset, (cc, is_target) in enumerate(order):
         r = IN_FIRST_ROW + offset
         in_rows[cc.ticker] = r
-        for key, val in _input_values(cc, "Target" if is_target else "Peer").items():
+        captive = cc.ticker.upper() in result.config.ev_stats_exclusions
+        for key, val in _input_values(cc, "Target" if is_target else "Peer", captive).items():
             ref = f"{IN[key]}{r}"
             if key in DATE_INPUTS:
                 _put(ws, ref, val, F_INPUT, "dd-mmm-yy", alignment=RIGHT)
+                _hint(ws, ref, val)
             elif isinstance(val, (int, float)) and not isinstance(val, bool):
-                _put(ws, ref, val, F_INPUT, NUMERIC_INPUTS.get(key, NUM_M), alignment=RIGHT)
+                fmt = NUMERIC_INPUTS.get(key, NUM_M)
+                _put(ws, ref, val, F_INPUT, fmt, alignment=CENTER if key == "captive" else RIGHT)
+                _hint(ws, ref, val, fmt)
             else:
                 wrap = key in ("ltm_basis", "ntm_basis")
+                if not wrap:
+                    _hint(ws, ref, val, bold=key == "name" and is_target)
                 _put(ws, ref, val, F_BOLD if (key == "name" and is_target) else (F_NOTE if wrap else F_BASE),
                      alignment=Alignment(wrap_text=True, vertical="top") if wrap else LEFT)
         lines = max(math.ceil(len(str(_input_values(cc, "")[k] or "")) / (w * 1.3)) or 1
@@ -418,6 +483,15 @@ def _write_company_data(ws: Worksheet, result: CompsResult, as_of: date) -> tupl
             src = f"{IN[f'{METRIC_INPUT[base]}_{period}']}{ir}"
             fx = f"{IN['fx_fin' if period == 'ltm' else 'fx_est']}{ir}"
             _put(ws, f"{e[spec_metric]}{r}", f'=IF(ISNUMBER({src}),{src}*{fx},"n/a")', fmt=NUM_M, alignment=RIGHT)
+        c, b = cc.company, cc.bridge
+        for key, val in {"price": c.price, "fx": c.fx.rate_financials if c.fx else 1.0, **{
+                k: _m(v) for k, v in {"shares": c.shares_outstanding, "mcap": b.market_cap, "debt": b.total_debt,
+                                      "pref": b.preferred_equity, "mi": b.minority_interest, "cash": b.cash,
+                                      "ev": b.enterprise_value}.items()},
+                **{m: _m(getattr(c, m)) for m in ("revenue_ltm", "revenue_ntm", "ebitda_ltm", "ebitda_ntm",
+                                                  "ebit_ltm", "ebit_ntm", "net_income_ltm", "net_income_ntm")}}.items():
+            fmt = NUM_PRICE if key == "price" else NUM_FX if key == "fx" else NUM_M
+            _hint(ws, f"{e[key]}{r}", val, fmt, bold=key == "ev")
         _row_style(ws, r, 1, 2 + len(EVB_COLS), FILL_TARGET if is_target else None)
     last = sec + 1 + len(order)
     rng = f"C{sec + 2}:{EVB['net_income_ntm']}{last}"
@@ -425,6 +499,7 @@ def _write_company_data(ws: Worksheet, result: CompsResult, as_of: date) -> tupl
                                                   font=Font(color=S.NM_GREY, italic=True)))
 
     ws.column_dimensions["C"].width = max(ws.column_dimensions["C"].width, 9)
+    _fit(ws)
     ws.freeze_panes = "C1"
     _page_setup(ws, None, None)
     return in_rows, evb_rows
@@ -472,14 +547,32 @@ def _comps_row(ws: Worksheet, row: int, cc: CompanyComps, ir: int, er: int, is_t
         num = f"{c['ev']}{row}" if spec.numerator == "ev" else f"{c['equity']}{row}"
         den = visible.get(spec.metric, _evb(spec.metric, er))
         _put(ws, f"{c[spec.key]}{row}", _multiple_formula(num, den), font, NUM_MULT, alignment=RIGHT)
+        _hint(ws, f"{c[spec.key]}{row}", cc.multiples[spec.key].value, NUM_MULT, is_target)
+    co, b = cc.company, cc.bridge
+    rev, ntm, ebitda = co.revenue_ltm, co.revenue_ntm, co.ebitda_ltm
+    local_price = co.price / fx.rate_price if fx and fx.rate_price else co.price
+    for key, val, fmt in (("ticker", cc.ticker, None), ("price", local_price, NUM_PRICE),
+                          ("equity", _m(b.market_cap), NUM_M), ("ev", _m(b.enterprise_value), NUM_M),
+                          ("revenue", _m(rev), NUM_M), ("ebitda", _m(ebitda), NUM_M),
+                          ("net_income", _m(co.net_income_ltm), NUM_M),
+                          ("growth", ntm / rev - 1 if ntm and rev and rev > 0 else None, NUM_PCT),
+                          ("margin", ebitda / rev if ebitda is not None and rev and rev > 0 else None, NUM_PCT)):
+        _hint(ws, f"{c[key]}{row}", val, fmt, is_target)
 
 
-def _helper_row(ws: Worksheet, row: int):
+def _helper_row(ws: Worksheet, row: int, ir: int):
+    """Statistics basis (hidden): the multiple if it counts, else blank. Live, so caps and flags can change.
+
+    A multiple counts if it is a number, between 0 and its cap, and (for EV multiples) the company is not
+    flagged as captive finance on 'Company Data' (D-047).
+    """
+    _put(ws, f"{HELPER_FLAG}{row}", f"={_in('captive', ir)}", F_HELPER, NUM_INT, alignment=RIGHT)
     for spec, hcol in zip(MULTIPLE_SPECS, HELPER_COLS):
         col, cap = CP[spec.key], CAP_CELLS[spec.family]
-        _put(ws, f"{hcol}{row}",
-             f'=IF(ISNUMBER({col}{row}),IF(AND({col}{row}>=0,{col}{row}<={cap}),{col}{row},""),"")',
-             F_HELPER, NUM_MULT, alignment=RIGHT)
+        valid = f'IF(ISNUMBER({col}{row}),IF(AND({col}{row}>=0,{col}{row}<={cap}),{col}{row},""),"")'
+        if spec.numerator == "ev":
+            valid = f'IF(${HELPER_FLAG}{row}=1,"",{valid})'
+        _put(ws, f"{hcol}{row}", f"={valid}", F_HELPER, NUM_MULT, alignment=RIGHT)
 
 
 def _legend(ws: Worksheet, row: int) -> int:
@@ -500,6 +593,12 @@ def _legend(ws: Worksheet, row: int) -> int:
         ("128.9x*", Font(name=FONT_NAME, size=9), FILL_OUTLIER,
          "Amber with *: outlier above its cap on 'Company Data' (or negative). Shown, but excluded from the "
          "statistics."),
+        ("24.9x†", Font(name=FONT_NAME, size=9), FILL_OUTLIER,
+         "Amber with †: captive finance. Consolidated EV includes the finance arm's debt, so EV multiples are "
+         "overstated and excluded from the statistics; P/E still counts. Flag set on 'Company Data'."),
+        ("Name ‡", Font(name=FONT_NAME, size=9), None,
+         "‡ Curated peer: chosen by judgment (peers_overrides.yaml) because the industry classification puts the "
+         "target in the wrong group. See 'Peer Selection'."),
         ("NM", Font(name=FONT_NAME, size=9, italic=True, color=S.NM_GREY), None,
          "Not meaningful: negative, zero or missing denominator. n/a = not available."),
         ("Median", Font(name=FONT_NAME, size=9, bold=True), FILL_STATS,
@@ -536,8 +635,13 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
     if selection is not None:
         cfg, cand = selection.config, selection.candidates
         manual = [p.ticker for p in peers if p.ticker in cand.index and bool(cand.loc[p.ticker, "manual"])]
-        n_auto = len(peers) - len(manual)
+        curated = [p.ticker for p in peers if p.ticker in cand.index and bool(cand.get("curated", {}).get(p.ticker))
+                   and p.ticker not in manual]
+        n_auto = len(peers) - len(manual) - len(curated)
         parts = []
+        if curated and selection.curated is not None:
+            parts.append(f"{len(curated)} curated ‡ ('{selection.curated.label}', peers_overrides.yaml: "
+                         f"{selection.curated.rationale})")
         if n_auto:
             lv = " → ".join(f["tier"] for f in selection.funnel)
             parts.append(f"{n_auto} screened ({lv}: {selection.target.industry}; market cap "
@@ -566,13 +670,19 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
 
     letters, note_lines = _notes_for(result)
     width = len(COMPS_COLS)
+    curated = set()
+    if selection is not None and "curated" in selection.candidates:
+        curated = set(selection.candidates.index[selection.candidates["curated"].astype(bool)])
+    markers = {p.ticker: " ".join(x for x in ("‡" if p.ticker in curated else "", letters.get(p.ticker, "")) if x)
+               for p in peers}
+    all_nm = tuple(s.key for s in MULTIPLE_SPECS if all(p.multiples[s.key].is_nm for p in peers))
 
     # ---- Peers -----------------------------------------------------------------------------------------
     rows: dict[str, int] = {}
     row = FIRST_ROW
     for cc in peers:
-        _comps_row(ws, row, cc, in_rows[cc.ticker], evb_rows[cc.ticker], False, letters.get(cc.ticker, ""))
-        _helper_row(ws, row)
+        _comps_row(ws, row, cc, in_rows[cc.ticker], evb_rows[cc.ticker], False, markers[cc.ticker])
+        _helper_row(ws, row, in_rows[cc.ticker])
         _row_style(ws, row, 1, width)
         rows[cc.ticker] = row
         row += 1
@@ -587,10 +697,11 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
             r = f"{CP[key]}${first}:{CP[key]}${last}"
             _put(ws, f"{CP[key]}{row}", f'=IF(COUNT({r})=0,"n/a",{template.format(r=r)})', F_BOLD, NUM_PCT,
                  alignment=RIGHT)
-        for col, hcol in zip(MULT_COLS, HELPER_COLS):
+        for spec, col, hcol in zip(MULTIPLE_SPECS, MULT_COLS, HELPER_COLS):
             r = f"{hcol}${first}:{hcol}${last}"
             _put(ws, f"{col}{row}", f'=IF(COUNT({r})=0,"NM",{template.format(r=r)})', F_BOLD, NUM_MULT,
                  alignment=RIGHT)
+            _hint(ws, f"{col}{row}", result.stats[spec.key].get(STAT_ATTR[label]), NUM_MULT, bold=True)
         _row_style(ws, row, 1, width, FILL_STATS, border)
         stats[label] = row
         row += 1
@@ -628,9 +739,14 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
         cf.add(rng, FormulaRule(formula=[f"AND(ISNUMBER({tl}),{tl}<0)"], font=Font(color=S.NEGATIVE)))
     outlier_dxf = DifferentialStyle(fill=FILL_OUTLIER,
                                     numFmt=NumberFormat(numFmtId=300, formatCode=NUM_MULT_OUTLIER))
+    captive_dxf = DifferentialStyle(fill=FILL_OUTLIER,
+                                    numFmt=NumberFormat(numFmtId=301, formatCode=NUM_MULT_CAPTIVE))
     for spec in MULTIPLE_SPECS:
         col, cap = CP[spec.key], CAP_CELLS[spec.family]
         tl = f"{col}{first}"
+        if spec.numerator == "ev":                      # captive finance: listed first, so it wins
+            cf.add(f"{col}{first}:{col}{last}",
+                   Rule(type="expression", dxf=captive_dxf, formula=[f"AND(ISNUMBER({tl}),${HELPER_FLAG}{first}=1)"]))
         cf.add(f"{col}{first}:{col}{last}",
                Rule(type="expression", dxf=outlier_dxf, formula=[f"AND(ISNUMBER({tl}),OR({tl}>{cap},{tl}<0))"]))
         if t:
@@ -657,6 +773,12 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
         "Statistics exclude the target, NM and outliers; percentiles = PERCENTILE (inclusive). Full sources and "
         "definitions on 'Notes'.",
     ]
+    if all_nm:
+        names = ", ".join(SPECS_BY_KEY[k].label for k in all_nm)
+        cols = ", ".join(CP[k] for k in all_nm)
+        general.append(f"{names}: NM for every peer (the data source has no consensus for these), so the "
+                       f"column{'s are' if len(all_nm) > 1 else ' is'} hidden (column{'s' if len(all_nm) > 1 else ''} "
+                       f"{cols}; unhide to show).")
     items = [(f"{i}.", line) for i, line in enumerate(general, 1)]
     items += [(line.split(" ", 1)[0], line.split(" ", 1)[1]) for line in note_lines]
     if failures:
@@ -667,24 +789,33 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
         row += 1
 
     # ---- Sheet setup ------------------------------------------------------------------------------------------
+    _fit(ws)
+    for k in all_nm:
+        ws.column_dimensions[CP[k]].hidden = True
+    # Statistics basis + captive flag: working columns, grouped and hidden (click "+" above column T to show)
+    ws.column_dimensions.group(HELPER_COLS[0], HELPER_FLAG, hidden=True, outline_level=1)
     ws.freeze_panes = f"C{FIRST_ROW}"
     _page_setup(ws, f"{GROUP_ROW}:{HEAD_ROW}", f"A1:{LAST_COL}{row}")
-    return _Layout(in_rows, evb_rows, rows, stats, count_row, first, last)
+    return _Layout(in_rows, evb_rows, rows, stats, count_row, first, last, all_nm)
 
 
 # ============================================================================================
 # Implied Valuation + football field
 # ============================================================================================
 
+IV_BANNER_ROW = 3
+NAMED_CELLS = ("NetDebt", "SharesOut", "FX")
+
+
 def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date) -> dict[str, int]:
+    """Implied share price at the peer 25th / median / 75th percentile multiples, the target's equity
+    bridge in named cells (NetDebt, SharesOut, FX), a live sanity check and the football field."""
     t, ccy = result.target, result.currency
     local = t.company.fx.original_price_currency if t.company.fx else t.company.price_currency
     widths = {get_column_letter(c): 10.5 for c in range(1, 14)} | {"A": 18, "B": 13, "L": 12, "M": 13, "N": 3}
     _title_block(ws, f"{t.company.name} ({t.ticker})", [
         f"Implied Valuation  |  Market data as of {as_of:%d-%b-%Y}  |  {ccy} in millions; share prices in "
         f"{local} (trading currency)",
-        "Implied EV = peer multiple × target metric (P/E: implied equity value). Implied price = (EV – debt – "
-        "preferred – minority interest + cash) ÷ shares. Multiples from the peer statistics on 'Comps'.",
     ], "M", widths)
     ir, er = lay.cd_input[t.ticker], lay.cd_evb[t.ticker]
     _group_header(ws, IV_GROUP_ROW, "", "A", "B")
@@ -695,25 +826,36 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
     _header_cells(ws, IV_HEAD_ROW, ["Multiple", f"Target metric ({ccy}m)", "25th pct", "Median", "75th pct",
                                     "@ 25th", "@ median", "@ 75th", "@ 25th", "@ median", "@ 75th",
                                     f"Current price ({local})", "Upside / (downside) @ median"], height=32)
-    bridge = f"({_evb('debt', er)}+{_evb('pref', er)}+{_evb('mi', er)}-{_evb('cash', er)})"
-    shares, fx_price = _evb("shares", er), _in("fx_price", ir)
     rows: dict[str, int] = {}
     row = IV_FIRST_ROW
+    c = t.company
+    market_local = c.price / c.fx.rate_price if c.fx and c.fx.rate_price else c.price
     for spec in MULTIPLE_SPECS:
         col = CP[spec.key]
+        iv = result.implied[spec.key]
         _put(ws, f"A{row}", spec.label, F_BOLD, alignment=LEFT)
         _put(ws, f"B{row}", f"={_evb(spec.metric, er)}", fmt=NUM_M, alignment=RIGHT)
+        _hint(ws, f"B{row}", _m(iv.metric_value), NUM_M)
         for src, dst in (("25th percentile", "C"), ("Median", "D"), ("75th percentile", "E")):
             _put(ws, f"{dst}{row}", f"=Comps!${col}${lay.stats[src]}", fmt=NUM_MULT, alignment=RIGHT)
-        for mcol, evcol, pcol in (("C", "F", "I"), ("D", "G", "J"), ("E", "H", "K")):
-            plus_bridge = f"+{bridge}" if spec.numerator == "equity" else ""
+        for (mcol, evcol, pcol), point in zip((("C", "F", "I"), ("D", "G", "J"), ("E", "H", "K")),
+                                              (iv.low, iv.mid, iv.high)):
+            # EV multiples give EV; P/E gives equity value, so add the bridge back to show EV.
+            plus_bridge = "+NetDebt" if spec.numerator == "equity" else ""
             _put(ws, f"{evcol}{row}", f'=IF(AND(ISNUMBER({mcol}{row}),ISNUMBER($B{row})),IF($B{row}>0,'
                                       f'{mcol}{row}*$B{row}{plus_bridge},"NM"),"NM")', fmt=NUM_M, alignment=RIGHT)
-            _put(ws, f"{pcol}{row}", f'=IF(ISNUMBER({evcol}{row}),({evcol}{row}-{bridge})/{shares}/{fx_price},"NM")',
+            # Implied price = (EV - net debt and other claims) / shares, in the trading currency
+            _put(ws, f"{pcol}{row}", f'=IF(ISNUMBER({evcol}{row}),({evcol}{row}-NetDebt)/SharesOut/FX,"NM")',
                  F_BOLD if pcol == "J" else F_BASE, NUM_PRICE, alignment=RIGHT)
+            if point is not None:
+                _hint(ws, f"{evcol}{row}", _m(point.enterprise_value), NUM_M)
+                _hint(ws, f"{pcol}{row}", point.share_price_local, NUM_PRICE, pcol == "J")
         _put(ws, f"L{row}", f"={_in('price', ir)}", fmt=NUM_PRICE, alignment=RIGHT)
+        _hint(ws, f"L{row}", market_local, NUM_PRICE)
         _put(ws, f"M{row}", f'=IF(ISNUMBER(J{row}),J{row}/L{row}-1,"NM")', fmt=NUM_PCT, alignment=RIGHT)
         _row_style(ws, row, 1, 13)
+        if spec.key in lay.hidden:
+            ws.row_dimensions[row].hidden = True          # NM for every peer: hidden, like on 'Comps'
         rows[spec.key] = row
         row += 1
     last = row - 1
@@ -726,12 +868,77 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
     cf.add(f"M{IV_FIRST_ROW}:M{last}", FormulaRule(formula=[f"AND(ISNUMBER(M{IV_FIRST_ROW}),M{IV_FIRST_ROW}<0)"],
                                                    font=Font(color=S.NEGATIVE)))
 
+    # ---- Target equity bridge: named cells used by every implied-price formula above --------------------------
+    row = last + 2
+    _put(ws, f"A{row}", f"Target equity bridge ({ccy} millions)", F_SECTION)
+    b = t.bridge
+    bridge_rows = [
+        ("Total debt (incl. leases if switched on)", f"={_evb('debt', er)}", _m(b.total_debt), NUM_M, None),
+        ("+ Preferred equity", f"={_evb('pref', er)}", _m(b.preferred_equity), NUM_M, None),
+        ("+ Minority interest", f"={_evb('mi', er)}", _m(b.minority_interest), NUM_M, None),
+        ("– Cash & short-term investments", f"={_evb('cash', er)}", _m(b.cash), NUM_M, None),
+        ("Net debt and other claims", "={d}+{p}+{m}-{c}", _m(b.equity_to_ev_bridge), NUM_M, "NetDebt"),
+        ("Shares outstanding (m, basic)", f"={_evb('shares', er)}", _m(c.shares_outstanding), NUM_M, "SharesOut"),
+        (f"FX: {ccy} per 1 {local}", f"={_in('fx_price', ir)}", c.fx.rate_price if c.fx else 1.0, NUM_FX, "FX"),
+    ]
+    first_bridge = row + 1
+    refs = {}
+    for i, (label, formula, value, fmt, name) in enumerate(bridge_rows):
+        r = first_bridge + i
+        refs[i] = f"D{r}"
+        if "{d}" in formula:
+            formula = formula.format(d=refs[0], p=refs[1], m=refs[2], c=refs[3])
+        bold = name == "NetDebt"
+        _put(ws, f"A{r}", label, F_BOLD if bold else F_BASE, alignment=LEFT)
+        _put(ws, f"D{r}", formula, F_BOLD if bold else F_BASE, fmt, alignment=RIGHT)
+        _hint(ws, f"D{r}", value, fmt, bold)
+        if name:
+            _put(ws, f"E{r}", name, F_HELPER, alignment=LEFT)
+            ws.parent.defined_names[name] = DefinedName(name, attr_text=f"'{IV_SHEET}'!$D${r}")
+        _row_style(ws, r, 1, 4, None, Border(top=RULE, bottom=GRID) if bold else B_ROW)
+    row = first_bridge + len(bridge_rows) + 1
+
+    # ---- Sanity check (D-046): is the peer-implied value in the same ballpark as the market? ------------------
+    _put(ws, f"A{row}", "Sanity check", F_SECTION)
+    san = result.sanity
+    first_san = row + 1
+    sanity_rows = [
+        (f"Median of the implied prices at the peer median ({local})",
+         f'=IF(COUNT(J{IV_FIRST_ROW}:J{last})=0,"NM",MEDIAN(J{IV_FIRST_ROW}:J{last}))', san.central_price, NUM_PRICE),
+        (f"Market share price ({local})", f"=L{IV_FIRST_ROW}", san.market_price, NUM_PRICE),
+        ("Gap: median implied vs market", f'=IF(ISNUMBER(D{first_san}),D{first_san}/D{first_san + 1}-1,"NM")',
+         san.gap, NUM_PCT),
+        ("Warning threshold (set on 'Company Data')", f"={SANITY_CELL}", san.threshold, NUM_PCT),
+    ]
+    for i, (label, formula, value, fmt) in enumerate(sanity_rows):
+        r = first_san + i
+        _put(ws, f"A{r}", label, alignment=LEFT)
+        _put(ws, f"D{r}", formula, fmt=fmt, alignment=RIGHT)
+        _hint(ws, f"D{r}", value, fmt)
+        _row_style(ws, r, 1, 4)
+    gap, thr = f"$D${first_san + 2}", f"$D${first_san + 3}"
+    ws.merge_cells(f"A{IV_BANNER_ROW}:M{IV_BANNER_ROW}")
+    _put(ws, f"A{IV_BANNER_ROW}",
+         f'=IF(AND(ISNUMBER({gap}),ABS({gap})>{thr}),"WARNING: peer set may not be comparable. The median implied '
+         f'share price is "&TEXT(ABS({gap}),"0%")&IF({gap}>0," above"," below")&" the market price (threshold "'
+         f'&TEXT({thr},"0%")&"). Check that the peers share the target\'s business model, growth and margins.","")',
+         Font(name=FONT_NAME, size=10, bold=True, color=S.NEGATIVE),
+         alignment=Alignment(wrap_text=True, vertical="center", horizontal="left"))
+    ws.row_dimensions[IV_BANNER_ROW].height = 30
+    cf.add(f"A{IV_BANNER_ROW}:M{IV_BANNER_ROW}",
+           FormulaRule(formula=[f"LEN($A${IV_BANNER_ROW})>0"], fill=FILL_PREMIUM))
+    row = first_san + len(sanity_rows) + 1
+    _wrap(ws, "A", "M", row, "Implied EV = peer multiple × target metric (P/E: implied equity value, plus NetDebt "
+                             "to show EV). Implied price = (implied EV – NetDebt) ÷ SharesOut ÷ FX. Multiples are "
+                             "the peer statistics on 'Comps'; the bridge comes from 'Company Data'.")
+    chart_anchor = row + 2
+
     # ---- Football field data (live; #N/A hides a bar if a multiple becomes NM) ----------------------------
     shown = [s for s in MULTIPLE_SPECS if result.implied[s.key].mid is not None]
     lab, xlo, xhi, y1, y2 = IV_CHART_COLS
     _put(ws, f"{lab}{IV_GROUP_ROW}", "Football field data (feeds the chart)", F_HELPER)
-    for c, h in zip(IV_CHART_COLS, ["Multiple", "Low (25th)", "High (75th)", "y", "y"]):
-        _put(ws, f"{c}{IV_HEAD_ROW}", h, F_HELPER, alignment=CENTER)
+    for col_, h in zip(IV_CHART_COLS, ["Multiple", "Low (25th)", "High (75th)", "y", "y"]):
+        _put(ws, f"{col_}{IV_HEAD_ROW}", h, F_HELPER, alignment=CENTER)
     chart_rows = []
     for i, spec in enumerate(shown):
         r, src = IV_FIRST_ROW + i, rows[spec.key]
@@ -739,6 +946,8 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
         _put(ws, f"{lab}{r}", f"=A{src}", F_HELPER)
         _put(ws, f"{xlo}{r}", f"=IF(ISNUMBER(I{src}),I{src},NA())", F_HELPER, NUM_PRICE)
         _put(ws, f"{xhi}{r}", f"=IF(ISNUMBER(K{src}),K{src},NA())", F_HELPER, NUM_PRICE)
+        _hint(ws, f"{xlo}{r}", result.implied[spec.key].low.share_price_local, NUM_PRICE)
+        _hint(ws, f"{xhi}{r}", result.implied[spec.key].high.share_price_local, NUM_PRICE)
         _put(ws, f"{y1}{r}", y, F_HELPER)
         _put(ws, f"{y2}{r}", y, F_HELPER)
         chart_rows.append(r)
@@ -751,13 +960,14 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
 
     if shown:
         chart = _football_field(ws, chart_rows, cur, len(shown), local, t.company.name)
-        ws.add_chart(chart, f"A{last + 3}")
+        ws.add_chart(chart, f"A{chart_anchor}")
 
-    for c in IV_CHART_COLS:
-        ws.column_dimensions[c].width = 11
-    ws.column_dimensions[lab].width = 18
+    for col_ in IV_CHART_COLS:
+        ws.column_dimensions[col_].width = 11
+    ws.column_dimensions[lab].width = 20
+    _fit(ws)
     ws.freeze_panes = f"A{IV_FIRST_ROW}"
-    chart_bottom = last + 3 + 2 * len(shown) + 8
+    chart_bottom = chart_anchor + 2 * len(shown) + 8
     _page_setup(ws, f"{IV_GROUP_ROW}:{IV_HEAD_ROW}", f"A1:M{chart_bottom}")
     return rows
 
@@ -874,7 +1084,35 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
         "interpolation), as Excel PERCENTILE.INC.",
         "Implied valuation: peer 25th percentile / median / 75th percentile multiple × target metric = implied EV "
         "(P/E: implied equity value); implied price = (EV – debt – preferred – minority interest + cash) ÷ shares, "
-        "converted to the target's trading currency.",
+        "converted to the target's trading currency. The bridge sits in named cells NetDebt, SharesOut and FX "
+        "on 'Implied Valuation'.",
+        f"Sanity check: if the median of the implied share prices at the peer median multiples is more than "
+        f"{result.config.sanity_threshold:.0%} away from the market price (threshold editable on 'Company Data'), "
+        f"'Implied Valuation' warns that the peer set may not be comparable. A large gap usually means the peers "
+        f"differ in business model, growth or margins, not that the stock is mispriced.",
+    ])
+    section("Peer selection judgment")
+    para([
+        "Peers are screened automatically: same industry first (widening to industry group, then sector), within "
+        "the market-cap size band and region, ranked by a 0–100 similarity score (see 'Peer Selection').",
+        "Where a standard classification puts a company in the wrong group (Ferrari is classed as an automaker), "
+        "a curated peer set from peers_overrides.yaml is used instead and its peers are marked ‡ on 'Comps'. "
+        "Each curated set records its rationale, and the automatic set remains available.",
+    ])
+    section("Captive finance (automakers and equipment makers)")
+    para([
+        "Companies such as GM (GM Financial), Ford (Ford Credit), Toyota, BMW, Mercedes-Benz and Deere own finance "
+        "arms that lend to customers and dealers. Consolidated debt includes that lending book, which funds "
+        "receivables rather than the industrial business, so consolidated EV and every EV multiple are overstated.",
+        "Preferred method: industrial EV (exclude the finance arm's debt and cash, and value the finance arm "
+        "separately at book or P/B). The data source only publishes consolidated totals with no segment split, so "
+        "that adjustment is not possible here.",
+        "Method used: companies listed in captive_finance.yaml are flagged (1 in the 'Captive finance' column on "
+        "'Company Data'), shown with an amber cell and † on 'Comps', and their EV multiples are excluded from the "
+        "peer statistics. P/E is unaffected (equity value and net income are both after the finance arm) and "
+        "still counts. Set the flag to 0 to include a company, or 1 to exclude another one.",
+        "Limits: the list is curated and covers material finance arms only; a company that is not listed is "
+        "treated as industrial. A heuristic warning (total debt above market cap) flags other possible cases.",
     ])
 
     # ---- FX rates (formulas: follow the inputs on Company Data) -------------------------------------------
@@ -898,6 +1136,7 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
         _put(ws, f"A{row}", code)
         _put(ws, f"B{row}", f"={CD}{ref}", fmt=NUM_FX, alignment=RIGHT)
         _put(ws, f"C{row}", ", ".join(uses))
+        _hint(ws, f"C{row}", ", ".join(uses))
         _put(ws, f"D{row}", f"Company Data!{ref}", F_NOTE)
         _row_style(ws, row, 1, 4)
         row += 1
@@ -912,6 +1151,8 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
         font = F_BOLD if is_target else F_BASE
         _put(ws, f"A{row}", f"={_in('name', ir)}", font)
         _put(ws, f"B{row}", f"={_in('ticker', ir)}", font)
+        _hint(ws, f"A{row}", cc.company.name, bold=is_target)
+        _hint(ws, f"B{row}", cc.ticker, bold=is_target)
         for col, key in (("C", "price_date"), ("D", "bs_date"), ("E", "ltm_end")):
             _put(ws, f"{col}{row}", f'=IF({_in(key, ir)}="","n/a",{_in(key, ir)})', fmt="dd-mmm-yy", alignment=RIGHT)
         for col, key in (("F", "fye"), ("G", "ltm_basis"), ("H", "ntm_basis")):
@@ -931,6 +1172,7 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
             _wrap(ws, "A", "I", row, "Peers dropped (no usable data): " +
                   "; ".join(f"{k}: {v}" for k, v in failures.items()), F_NOTE_9)
             row += 1
+    _fit(ws)
     _page_setup(ws, None, f"A1:I{row}")
 
 
@@ -976,12 +1218,14 @@ def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str]):
             num = isinstance(v, (int, float)) and not isinstance(v, bool)
             _put(ws, f"{get_column_letter(i + 1)}{r}", v, F_INPUT if num else F_BASE, fmt,
                  alignment=RIGHT if num else LEFT)
+            _hint(ws, f"{get_column_letter(i + 1)}{r}", v, fmt)
         _put(ws, f"O{r}", "Yes" if sym in chosen else "", F_BOLD, alignment=CENTER)
         note = row["rationale"] + (f" | FLAG: {row['flags']}" if row["flags"] else "")
         _put(ws, f"P{r}", note, F_NOTE, alignment=Alignment(wrap_text=True, vertical="top"))
         ws.row_dimensions[r].height = max(14, math.ceil(len(note) / (70 * 1.3)) * 11 + 3)
         _row_style(ws, r, 1, 16)
         r += 1
+    _fit(ws)
     _page_setup(ws, None, None)
 
 

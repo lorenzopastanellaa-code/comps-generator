@@ -388,3 +388,127 @@ def test_default_path_in_output_folder(tmp_path, monkeypatch):
     monkeypatch.setattr(xl, "OUTPUT_DIR", tmp_path)
     path = export_comps(sample_result())
     assert path.parent == tmp_path and path.name == "TGT_comps_2026-12-11.xlsx"
+
+
+# --- Phase 9A: hidden helpers, all-NM columns, named cells, sanity banner, captive finance, widths -----------
+
+def _hidden_columns(ws):
+    from openpyxl.utils import get_column_letter as gl
+    out = set()
+    for dim in ws.column_dimensions.values():
+        if dim.hidden and dim.min and dim.max:
+            out |= {gl(i) for i in range(dim.min, dim.max + 1)}
+    return out
+
+
+def test_helper_and_all_nm_columns_hidden(built):
+    from comps.output.excel import HELPER_COLS, HELPER_FLAG
+
+    _, book = built
+    ws = book.wb["Comps"]
+    hidden = _hidden_columns(ws)
+    assert set(HELPER_COLS) | {HELPER_FLAG} <= hidden                     # statistics basis grouped + hidden
+    assert ws.column_dimensions[HELPER_COLS[0]].outline_level == 1
+    # no peer has NTM EBITDA / EBIT consensus -> both columns hidden, with a note
+    assert {CP["ev_ebitda_ntm"], CP["ev_ebit_ntm"]} <= hidden
+    assert CP["ev_ebitda_ltm"] not in hidden
+    assert "NM for every peer" in all_text(ws)
+    iv = book.wb[IV]
+    assert iv.row_dimensions[label_row(book, "EV / NTM EBIT", IV)].hidden
+
+
+def test_named_bridge_cells(built):
+    res, book = built
+    names = book.wb.defined_names
+    assert {"NetDebt", "SharesOut", "FX"} <= set(names)
+    ref = names["NetDebt"].attr_text
+    assert ref.startswith("'Implied Valuation'!$D$")
+    cell = ref.split("!")[1].replace("$", "")
+    assert close(book.value(IV, cell), res.target.bridge.equity_to_ev_bridge / 1e6)
+    r = label_row(book, "EV / LTM EBITDA", IV)
+    assert "NetDebt" in book.wb[IV][f"J{r}"].value and "SharesOut" in book.wb[IV][f"J{r}"].value
+
+
+def test_sanity_banner_is_live(built):
+    res, book = built
+    assert book.value(IV, "A3") in ("", None) or "WARNING" in book.value(IV, "A3")
+    assert ("WARNING" in str(book.value(IV, "A3"))) == res.sanity.triggered
+    # Raise the target's share price x5 on Company Data: implied value is now far below the market price
+    ir = input_row(book, "TGT")
+    price = book.wb[CD][f"{IN['price']}{ir}"].value
+    sol = book.recalc({(CD, f"{IN['price']}{ir}"): price * 5})
+    assert "WARNING: peer set may not be comparable" in book.value(IV, "A3", sol)
+    assert "below the market price" in book.value(IV, "A3", sol)
+
+
+def test_captive_flag_is_a_live_input(tmp_path):
+    cfg = CompsConfig(ev_stats_exclusions={"BBB": "BBB Finance"})
+    res = sample_result(cfg)
+    book = Book(export_comps(res, tmp_path / "cap.xlsx", as_of=date(2026, 12, 11)))
+    ir = input_row(book, "BBB")
+    assert book.wb[CD][f"{IN['captive']}{ir}"].value == 1
+    n_row = label_row(book, "Peers in statistics")
+    col = CP["ev_ebitda_ltm"]
+    assert book.value("Comps", f"{col}{n_row}") == 3 == res.stats["ev_ebitda_ltm"].n   # BBB out
+    assert book.value("Comps", f"{CP['pe_ntm']}{n_row}") == res.stats["pe_ntm"].n       # P/E unaffected
+    for label, attr in (("Median", "median"), ("Mean", "mean")):
+        assert close(book.value("Comps", f"{col}{label_row(book, label)}"), res.stats["ev_ebitda_ltm"].get(attr))
+    sol = book.recalc({(CD, f"{IN['captive']}{ir}"): 0})                               # switch it back on
+    assert book.value("Comps", f"{col}{n_row}", sol) == 4
+    assert "(a)" in book.wb["Comps"][f"A{comps_row(book, 'BBB')}"].value or "†" in all_text(book.wb["Comps"])
+
+
+# Companies quoted in currencies with large nominal values: KRW, JPY and IDR.
+class WideFx:
+    name = "stub"
+
+    def rate(self, base, quote, as_of):
+        return FxQuote(base, quote, {"KRW": 0.00072, "JPY": 0.0065, "IDR": 0.000062}.get(base, 1.0), as_of, "stub")
+
+
+def _big(ticker, ccy, price, shares, scale):
+    m = price * shares
+    return convert_company(make_company(
+        ticker, name=f"{ticker} Heavy Industries Holdings Co., Ltd.", price_currency=ccy, financial_currency=ccy,
+        estimates_currency=ccy, price=price, shares_outstanding=shares, market_cap=m, provider_market_cap=m,
+        total_debt=0.3 * m, lease_liabilities=0.01 * m, cash=0.1 * m, minority_interest=0.02 * m,
+        preferred_equity=0.0, revenue_ltm=scale, ebitda_ltm=0.15 * scale, ebit_ltm=0.1 * scale,
+        net_income_ltm=0.06 * scale, revenue_ntm=1.05 * scale, net_income_ntm=0.065 * scale, eps_ntm=1.0),
+        "USD", date(2026, 12, 11), WideFx())
+
+
+def test_no_column_narrower_than_its_widest_value(tmp_path):
+    """Recalculate the workbook and check every visible, unwrapped cell fits its column (no '####')."""
+    from comps.calc.multiples import build_comps
+    from comps.output.excel import shown_length
+
+    peers = [_big("005930.KS", "KRW", 254_000.0, 6.0e9, 3.1e14), _big("7203.T", "JPY", 3_250.0, 1.5e10, 4.8e13),
+             _big("BBCA.JK", "IDR", 9_875.0, 1.2e11, 1.1e14), _big("VERYLONGTICKER.NS", "USD", 12.5, 2e9, 3e10)]
+    res = build_comps(peers, _big("000660.KS", "KRW", 228_500.0, 7.3e8, 6.6e13))
+    book = Book(export_comps(res, tmp_path / "wide.xlsx", as_of=date(2026, 12, 11)))
+    problems = []
+    for ws in book.wb.worksheets:
+        hidden = _hidden_columns(ws)
+        merged = {c for rng in ws.merged_cells.ranges for row in ws[rng.coord] for c in [x.coordinate for x in row]}
+        for row in ws.iter_rows():
+            for cell in row:
+                if not hasattr(cell, "column_letter"):
+                    continue                           # inside a merged range
+                col = cell.column_letter
+                if (cell.value is None or col in hidden or cell.coordinate in merged
+                        or (cell.alignment and cell.alignment.wrap_text) or ws.row_dimensions[cell.row].hidden):
+                    continue
+                value = book.value(ws.title, cell.coordinate)
+                if isinstance(value, str):
+                    right = ws.cell(row=cell.row, column=cell.column + 1).value
+                    if right is None or value.startswith("="):
+                        continue                       # text may overflow into an empty neighbour
+                    need = len(value)
+                elif isinstance(value, (int, float)):
+                    need = shown_length(value, cell.number_format)
+                else:
+                    continue
+                width = ws.column_dimensions[col].width or 8.43
+                if width < need:
+                    problems.append(f"{ws.title}!{cell.coordinate}: needs {need}, width {width} ({value!r})")
+    assert not problems, "\n".join(problems)

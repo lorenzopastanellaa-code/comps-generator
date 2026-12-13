@@ -129,15 +129,42 @@ def _stat_cells(stats: dict[str, SummaryStats], attr: str) -> list[str]:
     return [fmt_x(stats[s.key].get(attr)) for s in MULTIPLE_SPECS]
 
 
+def table_footnotes(result: CompsResult) -> tuple[dict[str, str], list[str]]:
+    """Footnote letter per company with a multiple left out of the statistics, and the footnote text.
+
+    Shown inline in the comps table (letter next to the name, amber cell), like the Excel.
+    """
+    letters: dict[str, str] = {}
+    lines: list[str] = []
+    for cc in list(result.peers) + ([result.target] if result.target else []):
+        reasons = []
+        outliers = [f"{s.label} {cc.multiples[s.key].value:.1f}x" for s in MULTIPLE_SPECS
+                    if cc.multiples[s.key].outlier]
+        if outliers:
+            reasons.append("above the outlier cap (" + ", ".join(outliers) + ")")
+        captive = next((m.excluded for m in cc.multiples.values() if m.excluded), None)
+        if captive:
+            reasons.append(f"{captive}: EV includes the finance arm's debt, so EV multiples are overstated (†)")
+        if not reasons:
+            continue
+        letter = f"({chr(ord('a') + len(letters))})"
+        letters[cc.ticker] = letter
+        in_stats = "" if cc is result.target else "; excluded from the statistics"
+        lines.append(f"{letter} {cc.company.name}: " + "; ".join(reasons) + in_stats + ".")
+    return letters, lines
+
+
 def multiples_frame(result: CompsResult) -> pd.DataFrame:
     """Peers, then Max / 75th / Mean / Median / 25th / Min / N, then the target (like the Excel).
 
     Index: peer tickers, stat labels (STAT_INDEX), "<TICKER> (target)". Unique, so it can be styled.
     """
     rows, index = [], []
+    letters, _ = table_footnotes(result)
 
     def company_row(cc: CompanyComps) -> list[str]:
-        cells = [cc.company.name or cc.ticker, cc.company.country or "", fmt_m(cc.bridge.market_cap),
+        name = (cc.company.name or cc.ticker) + (f" {letters[cc.ticker]}" if cc.ticker in letters else "")
+        cells = [name, cc.company.country or "", fmt_m(cc.bridge.market_cap),
                  fmt_m(cc.bridge.enterprise_value)]
         return cells + [m.display() for m in (cc.multiples[s.key] for s in MULTIPLE_SPECS)]
 
@@ -169,7 +196,7 @@ def multiples_css(result: CompsResult, df: pd.DataFrame) -> pd.DataFrame:
                 css.at[idx, col] = NM_CSS
     for cc in result.peers:
         for s in MULTIPLE_SPECS:
-            if cc.multiples[s.key].outlier:
+            if cc.multiples[s.key].outlier or cc.multiples[s.key].excluded:
                 css.at[cc.ticker, MULT_LABELS[s.key]] = OUTLIER_CSS
     if result.target:
         t_idx = f"{result.target.ticker} (target)"
@@ -260,7 +287,7 @@ def flags_list(result: CompsResult, failures: dict[str, str] | None = None) -> l
 # ----------------------------------------------------------------------------------- shareable links
 
 LINK_DEFAULTS = {"ticker": None, "n_peers": 10, "band": (0.25, 4.0), "region": "Global", "currency": "USD",
-                 "leases": True, "build": False}
+                 "leases": True, "build": False, "set": "default"}
 
 
 def parse_link(query: dict, regions: tuple[str, ...], currencies: list[str]) -> dict:
@@ -294,11 +321,14 @@ def parse_link(query: dict, regions: tuple[str, ...], currencies: list[str]) -> 
         out["currency"] = ccy
     out["leases"] = str(first("leases") or "1") not in ("0", "false", "no")
     out["build"] = str(first("build") or "0") in ("1", "true", "yes")
+    peer_set = str(first("set") or "").lower()
+    if peer_set in ("auto", "curated"):
+        out["set"] = peer_set
     return out
 
 
 def link_query(ticker: str, n_peers: int, band: tuple[float, float], region: str, currency: str,
-               leases: bool, build: bool) -> dict[str, str]:
+               leases: bool, build: bool, peer_set: str = "default") -> dict[str, str]:
     """Inverse of parse_link: the query string that reproduces the current view."""
     q = {"ticker": ticker, "peers": str(n_peers), "band": f"{band[0]:g},{band[1]:g}", "region": region,
          "ccy": currency}
@@ -306,4 +336,6 @@ def link_query(ticker: str, n_peers: int, band: tuple[float, float], region: str
         q["leases"] = "0"
     if build:
         q["build"] = "1"
+    if peer_set in ("auto", "curated"):
+        q["set"] = peer_set
     return q

@@ -21,8 +21,8 @@ from comps.data.fx import FxError
 from comps.output.excel import export_comps
 from comps.peers.select import PeerSelectionError, format_selection, select_peers
 from comps.peers.universe import REGION_CHOICES
-from comps.pipeline import Services, build_from_tickers, default_services, peer_config_for
-from comps.ui.view import ev_bridge_frame, flags_list, implied_frame, multiples_frame
+from comps.pipeline import PEER_SETS, Services, build_from_tickers, default_services, peer_config_for, resolve_curated
+from comps.ui.view import ev_bridge_frame, flags_list, implied_frame, multiples_frame, table_footnotes
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -38,6 +38,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--currency", default="USD", help="reporting currency (default USD)")
     p.add_argument("--include", nargs="*", default=[], metavar="TICKER", help="peers to add manually")
     p.add_argument("--exclude", nargs="*", default=[], metavar="TICKER", help="peers to remove")
+    p.add_argument("--peer-set", default="default", choices=PEER_SETS,
+                   help="default = curated set from peers_overrides.yaml when one exists, else the automatic "
+                        "screen; auto = always the automatic screen; curated = require the curated set")
     p.add_argument("--exclude-leases", action="store_true", help="leave lease liabilities out of debt")
     p.add_argument("--refresh", action="store_true", help="ignore the 24h cache and re-download")
     p.add_argument("--peers-only", action="store_true", help="show the ranked candidates and stop")
@@ -66,10 +69,11 @@ def main(argv: list[str] | None = None, services: Services | None = None) -> int
     services = services or default_services()
 
     try:
+        curated = resolve_curated(ticker, args.peer_set)
         sel = select_peers(ticker, cfg, include=[t.upper() for t in args.include],
                            exclude=[t.upper() for t in args.exclude], universe=services.universe,
-                           provider=services.provider, fx_provider=services.fx_provider)
-    except (PeerSelectionError, DataFetchError, FxError) as exc:
+                           provider=services.provider, fx_provider=services.fx_provider, curated=curated)
+    except (PeerSelectionError, DataFetchError, FxError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     print(format_selection(sel, args.peers))
@@ -91,8 +95,14 @@ def main(argv: list[str] | None = None, services: Services | None = None) -> int
     res = run.result
 
     _print_table(f"EV BUILD-UP ({res.currency} millions)", ev_bridge_frame(res))
-    _print_table("TRADING MULTIPLES  (* = above outlier cap, excluded from statistics)", multiples_frame(res))
+    _print_table("TRADING MULTIPLES  (* = above outlier cap, † = captive finance; both excluded from statistics)",
+                 multiples_frame(res))
+    _, footnotes = table_footnotes(res)
+    for line in footnotes:
+        print(f"  {line}")
     _print_table("IMPLIED VALUATION OF THE TARGET", implied_frame(res))
+    if res.sanity.triggered:
+        print(f"\nWARNING: {res.sanity.message()}")
     notes = flags_list(res, run.failures)
     if notes:
         print("\nNOTES")

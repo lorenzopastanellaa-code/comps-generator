@@ -1,0 +1,34 @@
+# Companies whose consolidated debt includes a captive finance arm (customer and dealer lending).
+#
+# That debt funds a loan book, not the industrial business, so it inflates EV and every EV multiple
+# (GM's EV includes GM Financial's ~$100bn+ of debt). The proper fix is "industrial EV" (exclude the
+# finance arm's debt and cash), but Yahoo Finance only publishes consolidated totals with no segment
+# split. So these companies are FLAGGED and their EV multiples are EXCLUDED from the peer statistics.
+# P/E is unaffected (an equity multiple) and still counts. See DECISIONS.md D-047.
+#
+# Listed only where the finance arm is material relative to EV. ticker: name of the finance arm
+
+GM: GM Financial
+F: Ford Credit
+TM: Toyota Financial Services
+7203.T: Toyota Financial Services
+HMC: American Honda Finance
+7267.T: American Honda Finance
+7201.T: Nissan Motor Acceptance
+BMW.DE: BMW Financial Services
+BMW3.DE: BMW Financial Services
+MBG.DE: Mercedes-Benz Mobility
+VOW.DE: Volkswagen Financial Services
+VOW3.DE: Volkswagen Financial Services
+P911.DE: Porsche Financial Services
+RNO.PA: Mobilize Financial Services (RCI Bank)
+005380.KS: Hyundai Capital
+8TRA.DE: Traton Financial Services
+DTG.DE: Daimler Truck Financial Services
+VOLV-B.ST: Volvo Financial Services
+PCAR: PACCAR Financial
+DE: John Deere Financial
+CAT: Cat Financial
+CNH: CNH Capital
+HOG: Harley-Davidson Financial Services
+M&M.NS: Mahindra & Mahindra Financial Services

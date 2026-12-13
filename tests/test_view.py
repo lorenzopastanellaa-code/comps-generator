@@ -164,7 +164,8 @@ def test_parse_link_full():
     q = {"ticker": "race.mi", "peers": "8", "band": "0.2,5", "region": "europe", "ccy": "eur",
          "leases": "0", "build": "1"}
     assert parse_link(q, REGIONS, CCYS) == {"ticker": "RACE.MI", "n_peers": 8, "band": (0.2, 5.0),
-                                            "region": "Europe", "currency": "EUR", "leases": False, "build": True}
+                                            "region": "Europe", "currency": "EUR", "leases": False, "build": True,
+                                            "set": "default"}
 
 
 def test_parse_link_bad_values_fall_back_to_defaults():
