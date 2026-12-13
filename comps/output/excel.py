@@ -20,6 +20,7 @@ Run ``python -m comps.output.excel RACE.MI`` to build ./output/RACE.MI_comps_<da
 from __future__ import annotations
 
 import argparse
+import io
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -579,18 +580,20 @@ def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str]):
 # Public API
 # ============================================================================================
 
-def export_comps(result: CompsResult, path: Path | str | None = None, selection: PeerSelection | None = None,
-                 failures: dict[str, str] | None = None, as_of: date | None = None) -> Path:
-    """Write the comps workbook and return its path."""
+def default_filename(result: CompsResult, as_of: date | None = None) -> str:
+    everyone = list(result.peers) + ([result.target] if result.target else [])
+    as_of = as_of or max(cc.company.data_date for cc in everyone)
+    stem = result.target.ticker if result.target else "peers"
+    return f"{stem}_comps_{as_of:%Y-%m-%d}.xlsx"
+
+
+def build_workbook(result: CompsResult, selection: PeerSelection | None = None,
+                   failures: dict[str, str] | None = None, as_of: date | None = None) -> Workbook:
+    """Build the comps workbook in memory (Comps, Inputs, optional Peer Selection)."""
     everyone = list(result.peers) + ([result.target] if result.target else [])
     as_of = as_of or max(cc.company.data_date for cc in everyone)
     fx_dates = [cc.company.fx.fx_date for cc in everyone if cc.company.fx]
     fx_date = max(fx_dates) if fx_dates else as_of
-    if path is None:
-        stem = result.target.ticker if result.target else "peers"
-        path = OUTPUT_DIR / f"{stem}_comps_{as_of:%Y-%m-%d}.xlsx"
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
 
     wb = Workbook()
     comps_ws = wb.active
@@ -601,7 +604,23 @@ def export_comps(result: CompsResult, path: Path | str | None = None, selection:
     if selection is not None:
         _write_selection(wb.create_sheet("Peer Selection"), selection, [p.ticker for p in result.peers])
     wb.calculation = CalcProperties(fullCalcOnLoad=True)   # Excel computes every formula on open
-    wb.save(path)
+    return wb
+
+
+def workbook_bytes(result: CompsResult, selection: PeerSelection | None = None,
+                   failures: dict[str, str] | None = None, as_of: date | None = None) -> bytes:
+    """The .xlsx file as bytes (for a download button), identical to what export_comps saves."""
+    buf = io.BytesIO()
+    build_workbook(result, selection, failures, as_of).save(buf)
+    return buf.getvalue()
+
+
+def export_comps(result: CompsResult, path: Path | str | None = None, selection: PeerSelection | None = None,
+                 failures: dict[str, str] | None = None, as_of: date | None = None) -> Path:
+    """Write the comps workbook and return its path."""
+    path = Path(path) if path is not None else OUTPUT_DIR / default_filename(result, as_of)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    build_workbook(result, selection, failures, as_of).save(path)
     return path
 
 

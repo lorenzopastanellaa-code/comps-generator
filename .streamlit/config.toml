@@ -1,0 +1,12 @@
+# Local-only: the app is served on this machine, not on the network.
+[server]
+address = "localhost"
+port = 8501
+headless = false
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#1F3864"
+font = "sans serif"

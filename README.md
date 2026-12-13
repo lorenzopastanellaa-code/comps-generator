@@ -4,9 +4,10 @@ Enter any listed ticker (AAPL, RACE.MI, NESN.SW, 7203.T, …). The tool finds co
 companies, pulls their financials, builds Enterprise Value step by step, computes trading multiples,
 and exports an Excel comps table in investment-banking format.
 
-> Status: **Phase 4** done: data layer, peer selection, multiples and the live-formula Excel export.
+> Status: **Phase 5** done: data layer, peer selection, multiples, live-formula Excel export,
+> Streamlit web app and command line.
 
-## Features (planned)
+## Features
 - Global peer screening by industry/sector, size band and region, ranked by a transparent similarity score
 - EV build-up: Market Cap + Debt + Preferred + Minority Interest − Cash
 - EV/Revenue, EV/EBITDA, EV/EBIT, P/E, LTM and NTM, with "NM" handling and outlier flags
@@ -21,7 +22,28 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Usage
+## Quick start
+**Web app** (opens http://localhost:8501 in your browser; Ctrl+C in the terminal to stop):
+```bash
+source .venv/bin/activate
+streamlit run app.py
+```
+1. Sidebar: ticker, peer region, size band, number of peers, then **Find peers**.
+2. Review the ranked candidates (score breakdown and rationale for each). Untick to remove a peer;
+   type tickers in *Add peers manually* to add your own.
+3. Pick the reporting currency and lease treatment, then **Build comps**: multiples with summary stats,
+   EV build-up, implied valuation and data flags, plus **Download Excel**.
+
+**Command line** (same engine, same Excel file):
+```bash
+python cli.py RACE.MI                                       # 10 peers, USD, saves ./output/...xlsx
+python cli.py RACE.MI --peers 8 --region Europe --band 0.2 5 --currency EUR
+python cli.py RACE.MI --include RMS.PA MC.PA --exclude STLAM.MI --exclude-leases
+python cli.py NESN.SW --peers-only                          # just the ranked candidates
+python cli.py --help
+```
+
+## Module-level tools
 Check the normalized data for any tickers (values in native currency and USD):
 ```bash
 python -m comps.data.fetch AAPL RACE.MI 7203.T            # add --currency EUR, --refresh
@@ -46,12 +68,6 @@ open output/RACE.MI_comps_*.xlsx                           # macOS: opens in Exc
 The workbook: **Comps** (formulas), **Inputs** (blue hardcodes in original currency), **Peer Selection**.
 Change any blue cell and everything recalculates.
 
-Coming in later phases:
-```bash
-python cli.py <TICKER>        # command line
-streamlit run app.py          # web UI
-```
-
 ## Tests
 ```bash
 source .venv/bin/activate
@@ -72,8 +88,9 @@ comps-generator/
 │   ├── peers/select.py      # funnel + transparent 0-100 similarity score
 │   ├── calc/multiples.py    # EV build-up, multiples, NM, outliers, stats, implied valuation
 │   ├── output/excel.py      # bank-formatted Excel export with live formulas
+│   ├── ui/view.py           # display tables shared by the app and the CLI
 │   └── pipeline.py          # ticker -> peers -> data -> FX -> comps (shared by Excel/CLI/UI)
-├── app.py                   # Streamlit UI
+├── app.py                   # Streamlit UI (config in .streamlit/config.toml: localhost only)
 ├── cli.py                   # command line
 ├── tests/
 ├── output/                  # generated Excel files (git-ignored)

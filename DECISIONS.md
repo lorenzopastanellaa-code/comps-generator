@@ -325,3 +325,26 @@ require every EV, multiple, statistic and implied price to equal the Python calc
 formula errors, and that changing an input / lever flows through to the stats.
 **Why:** A formula can evaluate without errors and still point at the wrong row. Two independent
 implementations (Python and Excel) agreeing is the strongest check available.
+
+## D-038 — "Number of peers" also sets how far the classification widens   (Phase 5, 2026-12-13)
+**Decision:** In the app and CLI, choosing N peers sets both the list length and the funnel's minimum
+(`min_peers = N`): stay at industry level if N peers pass the size band there, widen to industry group
+and then sector only if needed.
+**Why:** A banker asking for 6 peers wants the 6 closest, not 6 picked from a sector-wide pool. Asking
+for 20 should widen the search rather than return a short list. The funnel table shows where it stopped.
+
+## D-039 — Two-step flow: screen peers, then value them   (Phase 5)
+**Decision:** The UI and CLI separate (1) peer screening, which uses region, size band and number of
+peers, from (2) the valuation build, which uses reporting currency and lease treatment. The user edits
+the peer list in between: unticked peers are dropped, and added tickers go through the same screen and
+score (labelled "manually added"), so their fit is visible. Valuation settings can change without
+re-screening; the app flags when the table on screen is out of date.
+**Why:** It matches how comps are built in practice: agree the peer set, then spread the numbers.
+Judgment calls (e.g. Ferrari vs luxury) stay with the user and remain visible in the Peer Selection
+sheet. Screening is the slow step, so it only runs when its inputs change.
+
+## D-040 — One engine, three front ends   (Phase 5)
+**Decision:** The app, CLI and Excel export all call `comps.pipeline` and the display helpers in
+`comps/ui/view.py`. Nothing is recalculated in the UI layer.
+**Why:** The number on screen, in the terminal and in Excel must be the same number. Tests check that
+the downloaded workbook is identical to the saved one.

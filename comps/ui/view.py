@@ -1,0 +1,195 @@
+"""Turn selection / comps results into display tables.
+
+Pure pandas, no Streamlit, so the CLI and the app show exactly the same numbers and every helper is
+unit-tested. Display strings follow the Excel conventions: millions to 1 decimal, multiples 0.0x,
+"NM" for not meaningful, "*" for an outlier above its cap (excluded from the statistics).
+"""
+
+from __future__ import annotations
+
+import math
+import re
+
+import pandas as pd
+
+from comps.calc.multiples import MULTIPLE_SPECS, NM, SPECS_BY_KEY, CompanyComps, CompsResult, SummaryStats
+from comps.peers.select import PeerSelection
+
+STAT_DISPLAY = [("max", "Max"), ("p75", "75th percentile"), ("mean", "Mean"), ("median", "Median"),
+                ("p25", "25th percentile"), ("min", "Min")]
+MULT_LABELS = {s.key: s.label for s in MULTIPLE_SPECS}
+N_LABEL = "Peers in statistics"
+STAT_INDEX = [label for _, label in STAT_DISPLAY] + [N_LABEL]
+
+
+# ----------------------------------------------------------------------------------- inputs
+
+def parse_tickers(text: str | None) -> list[str]:
+    """'mc.pa, RMS.PA  cfr.sw;KER.PA' -> ['MC.PA', 'RMS.PA', 'CFR.SW', 'KER.PA'] (deduped, order kept)."""
+    if not text:
+        return []
+    parts = [p.strip().upper() for p in re.split(r"[,;\s]+", text)]
+    return list(dict.fromkeys(p for p in parts if p))
+
+
+# ----------------------------------------------------------------------------------- formatting
+
+def _missing(v) -> bool:
+    return v is None or (isinstance(v, float) and math.isnan(v))
+
+
+def fmt_m(v: float | None) -> str:
+    """Absolute amount -> millions, 1 decimal, negatives in brackets."""
+    if _missing(v):
+        return "n/a"
+    x = v / 1e6
+    return f"({abs(x):,.1f})" if x < 0 else f"{x:,.1f}"
+
+
+def fmt_x(v: float | None) -> str:
+    return NM if _missing(v) else f"{v:.1f}x"
+
+
+def fmt_pct(v: float | None) -> str:
+    return "n/a" if _missing(v) else f"{v * 100:.1f}%"
+
+
+def fmt_price(v: float | None) -> str:
+    return "n/a" if _missing(v) else f"{v:,.2f}"
+
+
+# ----------------------------------------------------------------------------------- peer selection
+
+def target_line(sel: PeerSelection) -> str:
+    t, cfg = sel.target, sel.config
+    return (f"{t.name} ({t.ticker}) | {t.country} | {t.sector} > {t.industry_group} > {t.industry} | "
+            f"market cap ${t.market_cap_usd / 1e9:,.1f}bn | size band {cfg.size_band[0]:g}x–{cfg.size_band[1]:g}x "
+            f"(${t.market_cap_usd * cfg.size_band[0] / 1e9:,.1f}bn–${t.market_cap_usd * cfg.size_band[1] / 1e9:,.1f}bn) | "
+            f"region {cfg.region}")
+
+
+CANDIDATE_COLUMNS = ["Use", "Ticker", "Company", "Country", "Match", "Industry", "Mkt cap ($bn)", "Size vs target",
+                     "Rev. growth", "EBITDA margin", "Industry pts", "Size pts", "Growth pts", "Margin pts",
+                     "Score", "Why / flags"]
+
+
+def candidates_frame(sel: PeerSelection, n: int, chosen: list[str] | None = None) -> pd.DataFrame:
+    """Every candidate that passed the filters, with a 'Use' tick box.
+
+    By default the top n (manual additions first) are ticked; pass `chosen` to keep the user's ticks.
+    Ticked rows come first, then the rest by score. Numbers stay numeric (the UI formats them).
+    """
+    cands = sel.candidates
+    use = list(sel.top(n).index) if chosen is None else [t for t in chosen if t in cands.index]
+    order = use + [t for t in cands.index if t not in use]
+    rows = []
+    for sym in order:
+        r = cands.loc[sym]
+        why = r["rationale"] + (f" | FLAG: {r['flags']}" if r["flags"] else "")
+        rows.append([sym in use, sym, r["name"], r["country"], r["match"], r["industry"],
+                     r["market_cap_usd"] / 1e9, r["size_x"],
+                     None if _missing(r["revenue_growth"]) else r["revenue_growth"] * 100,
+                     None if _missing(r["ebitda_margin"]) else r["ebitda_margin"] * 100,
+                     r["pts_industry"], r["pts_size"], r["pts_growth"], r["pts_margin"], r["score"], why])
+    return pd.DataFrame(rows, columns=CANDIDATE_COLUMNS)
+
+
+def chosen_from_editor(df: pd.DataFrame) -> list[str]:
+    """Tickers ticked in the (edited) candidates table, in display order."""
+    if df is None or df.empty:
+        return []
+    return [str(t) for t in df.loc[df["Use"].fillna(False).astype(bool), "Ticker"]]
+
+
+# ----------------------------------------------------------------------------------- comps tables
+
+def _stat_cells(stats: dict[str, SummaryStats], attr: str) -> list[str]:
+    return [fmt_x(stats[s.key].get(attr)) for s in MULTIPLE_SPECS]
+
+
+def multiples_frame(result: CompsResult) -> pd.DataFrame:
+    """Peers, then Max / 75th / Mean / Median / 25th / Min / N, then the target (like the Excel).
+
+    Index: peer tickers, stat labels (STAT_INDEX), "<TICKER> (target)". Unique, so it can be styled.
+    """
+    rows, index = [], []
+
+    def company_row(cc: CompanyComps) -> list[str]:
+        cells = [cc.company.name or cc.ticker, cc.company.country or "", fmt_m(cc.bridge.market_cap),
+                 fmt_m(cc.bridge.enterprise_value)]
+        return cells + [m.display() for m in (cc.multiples[s.key] for s in MULTIPLE_SPECS)]
+
+    for cc in result.peers:
+        rows.append(company_row(cc))
+        index.append(cc.ticker)
+    for attr, label in STAT_DISPLAY:
+        rows.append(["", "", "", ""] + _stat_cells(result.stats, attr))
+        index.append(label)
+    rows.append(["", "", "", ""] + [str(result.stats[s.key].n) for s in MULTIPLE_SPECS])
+    index.append(N_LABEL)
+    if result.target:
+        rows.append(company_row(result.target))
+        index.append(f"{result.target.ticker} (target)")
+    cols = ["Company", "Country", f"Mkt cap ({result.currency}m)", f"EV ({result.currency}m)"]
+    df = pd.DataFrame(rows, columns=cols + [MULT_LABELS[s.key] for s in MULTIPLE_SPECS], index=index)
+    df.index.name = "Ticker"
+    return df
+
+
+def ev_bridge_frame(result: CompsResult) -> pd.DataFrame:
+    """Market cap + debt + preferred + minority interest - cash = EV, every component (reporting ccy, m)."""
+    rows, index = [], []
+    for cc in list(result.peers) + ([result.target] if result.target else []):
+        c, b = cc.company, cc.bridge
+        fx = c.fx
+        rows.append([
+            c.name or c.ticker,
+            fx.original_financial_currency if fx else c.financial_currency,
+            f"{fx.rate_financials:.4f}" if fx else "1.0000",
+            fmt_m(b.market_cap), fmt_m(b.total_debt), fmt_m(b.lease_liabilities), fmt_m(b.preferred_equity),
+            fmt_m(b.minority_interest), fmt_m(b.cash), fmt_m(b.enterprise_value),
+            c.data_date.isoformat(), c.fiscal_year_end or "n/a",
+        ])
+        index.append(cc.ticker + (" (target)" if cc is result.target else ""))
+    ccy = result.currency
+    cols = ["Company", "Orig. ccy", f"FX to {ccy}", "Market cap", "+ Total debt", "  of which leases",
+            "+ Preferred", "+ Minority int.", "- Cash", "= EV", "Data date", "FYE"]
+    df = pd.DataFrame(rows, columns=cols, index=index)
+    df.index.name = "Ticker"
+    return df
+
+
+def implied_frame(result: CompsResult) -> pd.DataFrame:
+    """Target's implied share price at the peers' 25th percentile / median / 75th percentile multiples."""
+    t = result.target
+    if t is None:
+        return pd.DataFrame()
+    c = t.company
+    local = c.fx.original_price_currency if c.fx else c.price_currency
+    current = c.price / c.fx.rate_price if c.fx and c.fx.rate_price else c.price
+    rows = []
+    for key, iv in result.implied.items():
+        spec = SPECS_BY_KEY[key]
+        st = result.stats[key]
+        if iv.mid is None:
+            rows.append([spec.label, fmt_m(iv.metric_value), fmt_x(st.p25), fmt_x(st.median), fmt_x(st.p75),
+                         NM, NM, NM, fmt_price(current), f"NM ({iv.nm_reason})"])
+            continue
+        mid_local = iv.mid.share_price_local
+        upside = (mid_local / current - 1) if mid_local is not None and current else None
+        rows.append([spec.label, fmt_m(iv.metric_value), fmt_x(iv.low.multiple), fmt_x(iv.mid.multiple),
+                     fmt_x(iv.high.multiple), fmt_price(iv.low.share_price_local),
+                     fmt_price(iv.mid.share_price_local), fmt_price(iv.high.share_price_local),
+                     fmt_price(current), fmt_pct(upside)])
+    cols = ["Multiple", f"Target metric ({result.currency}m)", "25th pct", "Median", "75th pct",
+            f"Price @ 25th ({local})", f"Price @ median ({local})", f"Price @ 75th ({local})",
+            f"Current price ({local})", "Upside / (downside) @ median"]
+    return pd.DataFrame(rows, columns=cols).set_index("Multiple")
+
+
+def flags_list(result: CompsResult, failures: dict[str, str] | None = None) -> list[str]:
+    """Per-company data flags and dropped peers, for footnotes."""
+    out = [f"{cc.ticker}: {f}" for cc in list(result.peers) + ([result.target] if result.target else [])
+           for f in cc.flags]
+    out += [f"{t}: dropped ({why})" for t, why in (failures or {}).items()]
+    return out

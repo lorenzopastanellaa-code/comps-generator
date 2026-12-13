@@ -1,4 +1,10 @@
-"""End-to-end run: ticker -> peers -> data -> FX -> multiples. Shared by the Excel export, CLI and UI."""
+"""End-to-end run: ticker -> peers -> data -> FX -> multiples. Shared by the Excel export, CLI and UI.
+
+Two steps, so a user can edit the peer list in between (Phase 5):
+    select_peers(...)                -> ranked candidates (comps.peers.select)
+    build_from_tickers(target, list) -> fetched, FX-converted, CompsResult
+run_comps() chains both with the automatic top-N list.
+"""
 
 from __future__ import annotations
 
@@ -10,7 +16,7 @@ from comps.data.fetch import DataFetchError, DataProvider, YFinanceProvider
 from comps.data.fx import DEFAULT_REPORTING_CURRENCY, FxError, FxProvider, YFinanceFxProvider, convert_company
 from comps.data.models import CompanyData
 from comps.peers.select import PeerConfig, PeerSelection, select_peers
-from comps.peers.universe import Universe
+from comps.peers.universe import Universe, load_universe
 
 
 @dataclass
@@ -20,26 +26,45 @@ class CompsRun:
     failures: dict[str, str] = field(default_factory=dict)   # ticker -> reason it was dropped
 
 
-def run_comps(
+@dataclass
+class Services:
+    """The swappable data layer in one place (D-001): replace these to use a paid provider."""
+
+    provider: DataProvider
+    fx_provider: FxProvider
+    _universe: Universe | None = None
+
+    @property
+    def universe(self) -> Universe:
+        if self._universe is None:
+            self._universe = load_universe()
+        return self._universe
+
+
+def default_services() -> Services:
+    return Services(YFinanceProvider(), YFinanceFxProvider())
+
+
+def peer_config_for(n_peers: int, size_band: tuple[float, float] = (0.25, 4.0), region: str = "Global") -> PeerConfig:
+    """Widen industry -> group -> sector until at least n_peers pass the filters (D-038)."""
+    return PeerConfig(size_band=tuple(size_band), region=region, min_peers=n_peers, top_n=n_peers)
+
+
+def build_from_tickers(
     ticker: str,
-    max_peers: int = 10,
+    peer_tickers: list[str] | tuple[str, ...],
     reporting_currency: str = DEFAULT_REPORTING_CURRENCY,
-    peer_config: PeerConfig | None = None,
     comps_config: CompsConfig | None = None,
-    include: list[str] | tuple[str, ...] = (),
-    exclude: list[str] | tuple[str, ...] = (),
     provider: DataProvider | None = None,
     fx_provider: FxProvider | None = None,
     refresh: bool = False,
-    universe: Universe | None = None,
 ) -> CompsRun:
+    """Fetch the target and an explicit peer list, convert at ONE FX date and build the comps."""
     provider = provider or YFinanceProvider()
     fx_provider = fx_provider or YFinanceFxProvider()
-    peer_config = peer_config or PeerConfig(top_n=max_peers)
-
-    selection = select_peers(ticker, peer_config, include=include, exclude=exclude, universe=universe,
-                             provider=provider, fx_provider=fx_provider)
-    peer_tickers = list(selection.top(max_peers).index)
+    peer_tickers = list(dict.fromkeys(t for t in peer_tickers if t != ticker))   # dedupe, keep order
+    if not peer_tickers:
+        raise ValueError("Select at least one peer")
 
     failures: dict[str, str] = {}
 
@@ -68,5 +93,29 @@ def run_comps(
     peers_ccy = [p for p in map(convert, peers) if p is not None]
     if not peers_ccy:
         raise DataFetchError(f"{ticker}: no peer could be fetched ({failures})")
-    result = build_comps(peers_ccy, target_ccy, comps_config)
-    return CompsRun(result, selection, failures)
+    return CompsRun(build_comps(peers_ccy, target_ccy, comps_config), None, failures)
+
+
+def run_comps(
+    ticker: str,
+    max_peers: int = 10,
+    reporting_currency: str = DEFAULT_REPORTING_CURRENCY,
+    peer_config: PeerConfig | None = None,
+    comps_config: CompsConfig | None = None,
+    include: list[str] | tuple[str, ...] = (),
+    exclude: list[str] | tuple[str, ...] = (),
+    provider: DataProvider | None = None,
+    fx_provider: FxProvider | None = None,
+    refresh: bool = False,
+    universe: Universe | None = None,
+) -> CompsRun:
+    provider = provider or YFinanceProvider()
+    fx_provider = fx_provider or YFinanceFxProvider()
+    peer_config = peer_config or PeerConfig(top_n=max_peers)
+
+    selection = select_peers(ticker, peer_config, include=include, exclude=exclude, universe=universe,
+                             provider=provider, fx_provider=fx_provider)
+    peer_tickers = list(selection.top(max_peers).index)
+    run = build_from_tickers(ticker, peer_tickers, reporting_currency, comps_config, provider, fx_provider, refresh)
+    run.selection = selection
+    return run
