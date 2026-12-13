@@ -270,5 +270,5 @@ calculations, Excel output and UI stay unchanged.
 
 ---
 
-*Educational project, not investment advice. Market data © its respective providers, retrieved via
+*MIT licensed. Educational project, not investment advice. Market data © its respective providers, retrieved via
 yfinance; no data is redistributed in this repository.*
