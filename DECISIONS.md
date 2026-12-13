@@ -284,3 +284,44 @@ wrong number. Failing loudly is safer than a plausible-looking error.
 **Why:** Removing a finance arm needs segment balance sheets (debt and its receivables) that yfinance
 doesn't provide. Example: Toyota trades at 9.2x LTM P/E, but its EV/EBITDA is inflated to 10.7x by
 ~$267bn of mostly financial-services debt. The analyst should exclude it or adjust it manually.
+
+## D-033 — Market cap uses ALL share classes (supersedes part of D-007)   (Phase 4, 2026-12-13)
+**Decision:** If Yahoo's total share count across classes (`impliedSharesOutstanding`) exceeds the listed
+line's count by more than 5%, market cap = price × total shares, and the company is flagged.
+**Why:** Found while checking the Excel output: Yahoo's `sharesOutstanding` covers only the listed class.
+BYD (H shares 3.7bn of 9.1bn total) showed a market cap of $26bn instead of $65bn; Alphabet would be
+halved. Market cap must capture all equity, or EV and P/E are understated.
+**Limitation:** Unlisted or other-class shares are valued at the listed line's price (A/H share
+premiums, Korean preferred discounts, Lindt's 10:1 participation certificates). Flagged for review.
+
+## D-034 — Balance sheet = latest COMPLETE period   (Phase 4)
+**Decision:** Use the latest period where debt and cash are both reported; never combine figures from
+different dates. If a newer, incomplete period exists, flag it.
+**Why:** Yahoo published Honda's Sep-26 quarter with cash but no debt, so debt silently became 0 and EV
+collapsed. Mixing Sep-26 cash with Mar-26 debt would be inconsistent; a slightly older but complete
+balance sheet is the lesser evil.
+
+## D-035 — One missing quarter of D&A is estimated   (Phase 4)
+**Decision:** D&A per quarter = cash-flow statement, else income statement. If exactly one quarter is
+still missing, it is set to the average of the other three (flagged). Two or more missing → EBITDA NM.
+**Why:** The cash-flow statement often lags a quarter (GM), which dropped GM from EV/EBITDA, the key
+multiple. D&A is stable quarter to quarter, so the estimation error is small, and it's disclosed.
+
+## D-036 — Excel design: one input sheet, one formula chain   (Phase 4)
+**Decision:** 'Inputs' holds every hardcoded number in ORIGINAL currency (blue) with its FX rate.
+'Comps' is formulas only (black): FX conversion → market cap → EV bridge → multiples → statistics →
+implied valuation. Assumption levers on 'Comps' (blue, yellow fill): lease switch and outlier caps.
+Summary stats read a visible "statistics basis" block (multiple if valid and ≤ cap, else blank) with
+plain MAX / PERCENTILE / AVERAGE / MEDIAN / MIN. Outliers shaded by conditional formatting tied to the
+cap cells. 'Peer Selection' documents the screen (model outputs pasted as values).
+**Why:** Keeping the original currency on the input sheet means a banker can check any number against
+the company's own report, and FX is visibly applied. One-directional flow makes the model auditable.
+The helper block avoids array formulas, which recalculate unreliably outside Excel and are hard to
+audit, while keeping NM/outlier exclusion fully live.
+
+## D-037 — Workbook verified by recalculation, not by inspection   (Phase 4)
+**Decision:** Tests recalculate the exported workbook with a pure-Python Excel engine (`formulas`) and
+require every EV, multiple, statistic and implied price to equal the Python calc to 1e-9, with zero
+formula errors, and that changing an input / lever flows through to the stats.
+**Why:** A formula can evaluate without errors and still point at the wrong row. Two independent
+implementations (Python and Excel) agreeing is the strongest check available.

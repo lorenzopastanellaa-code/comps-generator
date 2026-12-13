@@ -243,3 +243,66 @@ def test_provider_uses_cache_and_does_not_download_twice(cache, raw, monkeypatch
     assert first == second
     p.fetch("TEST.MI", refresh=True)
     assert len(calls) == 2
+
+
+# --- Phase 4 data fixes ------------------------------------------------------------------------
+
+def test_incomplete_latest_balance_sheet_is_skipped():
+    # Honda-style: latest quarter has cash but no debt -> use the latest period with both
+    b = make_raw().frames["q_balance"].copy()
+    b.loc["Total Debt", QUARTERS[0]] = np.nan
+    c = normalize_yfinance(make_raw(frames={"q_balance": b}))
+    assert c.balance_sheet_date == date(2026, 6, 30)
+    assert c.total_debt == 510 and c.cash == 220            # both from Jun-26, never mixed
+    assert any("incomplete" in w for w in c.warnings)
+
+
+def test_debt_free_company_still_uses_latest_balance_sheet():
+    b = make_raw().frames["q_balance"].drop(index=["Total Debt"])
+    c = normalize_yfinance(make_raw(frames={"q_balance": b}))
+    assert c.balance_sheet_date == date(2026, 9, 30)
+    assert c.total_debt == 0
+    assert any("Total debt not reported" in w for w in c.warnings)
+
+
+def test_one_missing_quarter_of_d_and_a_is_estimated():
+    # GM-style: cash flow statement lags one quarter, income statement has no D&A for it either
+    cf = make_raw().frames["q_cashflow"].copy()
+    cf.loc["Depreciation And Amortization", QUARTERS[0]] = np.nan
+    q = make_raw().frames["q_income"].copy()
+    q.loc["Reconciled Depreciation", QUARTERS[0]] = np.nan
+    c = normalize_yfinance(make_raw(frames={"q_cashflow": cf, "q_income": q}))
+    assert c.d_and_a_ltm == pytest.approx(6 * 3 + 6)         # 3 known quarters + their average
+    assert c.ebitda_ltm == pytest.approx(90 + 24)
+    assert any("estimated as the average" in w for w in c.warnings)
+
+
+def test_d_and_a_merged_per_quarter_from_both_statements():
+    cf = make_raw().frames["q_cashflow"].copy()
+    cf.loc["Depreciation And Amortization", QUARTERS[0]] = np.nan   # income statement has 5 for it
+    c = normalize_yfinance(make_raw(frames={"q_cashflow": cf}))
+    assert c.d_and_a_ltm == 6 * 3 + 5
+    assert not any("estimated" in w for w in c.warnings)
+
+
+def test_two_missing_quarters_of_d_and_a_gives_no_ebitda():
+    cf = make_raw().frames["q_cashflow"].copy()
+    cf.loc["Depreciation And Amortization", [QUARTERS[0], QUARTERS[1]]] = np.nan
+    q = make_raw().frames["q_income"].drop(index=["Reconciled Depreciation"])
+    c = normalize_yfinance(make_raw(frames={"q_cashflow": cf, "q_income": q}))
+    assert c.ebitda_ltm is None
+
+
+def test_multi_class_company_uses_total_shares():
+    # Alphabet-style: listed class 100, all classes 210; provider market cap reflects all classes
+    c = normalize_yfinance(make_raw(info={"sharesOutstanding": 100.0, "impliedSharesOutstanding": 210.0,
+                                          "marketCap": 4200.0}))
+    assert c.shares_outstanding == 210
+    assert c.market_cap == 20.0 * 210
+    assert any("Multiple share classes" in w for w in c.warnings)
+    assert not any("market cap differs" in w for w in c.warnings)
+
+
+def test_single_class_company_ignores_tiny_share_count_differences():
+    c = normalize_yfinance(make_raw(info={"sharesOutstanding": 100.0, "impliedSharesOutstanding": 102.0}))
+    assert c.shares_outstanding == 100

@@ -177,6 +177,7 @@ NET_INCOME_ROWS = ("Net Income Common Stockholders", "Net Income")
 # Quarter ends are 3 months apart; allow for 52/53-week calendars and Yahoo's date rounding.
 QUARTER_GAP_DAYS = (80, 100)
 STALE_LTM_DAYS = 270  # warn if the latest financials are more than ~9 months old
+MULTI_CLASS_TOLERANCE = 0.05
 
 
 def _is_num(v: Any) -> bool:
@@ -315,11 +316,30 @@ def build_ltm(q_income, q_cashflow, a_income, a_cashflow) -> _Flows:
     out.ebit = total(_row(inc, OPERATING_INCOME_ROWS), "operating income (EBIT)")
     out.net_income = total(_row(inc, NET_INCOME_ROWS), "net income")
 
-    da_series = _row(cf, DA_CASHFLOW_ROWS)
-    if da_series is None or any(_value(da_series, c) is None for c in cols):
-        da_series = _row(inc, DA_INCOME_ROWS)
-    out.d_and_a = total(da_series, "D&A")
+    out.d_and_a = _d_and_a(cf, inc, cols, use_quarters, out.warnings)
     return out
+
+
+def _d_and_a(cf, inc, cols, quarterly: bool, warnings: list[str]) -> float | None:
+    """D&A per period from the cash flow statement, else the income statement.
+
+    If exactly ONE quarter is missing (the cash flow statement often lags a quarter, e.g. GM), it is
+    estimated as the average of the other three: D&A is stable quarter to quarter, and dropping
+    EBITDA entirely would lose the company from the most important multiple. Flagged.
+    """
+    cf_s, is_s = _row(cf, DA_CASHFLOW_ROWS), _row(inc, DA_INCOME_ROWS)
+    vals = [_value(cf_s, c) if _value(cf_s, c) is not None else _value(is_s, c) for c in cols]
+    missing = [c for c, v in zip(cols, vals) if v is None]
+    if not missing:
+        return float(sum(vals))
+    if quarterly and len(missing) == 1:
+        known = [v for v in vals if v is not None]
+        est = sum(known) / len(known)
+        warnings.append(f"D&A for quarter ending {missing[0].date()} not reported: estimated as the "
+                        f"average of the other three quarters")
+        return float(sum(known) + est)
+    warnings.append("LTM D&A missing for at least one period")
+    return None
 
 
 @dataclass
@@ -339,29 +359,51 @@ class _Balance:
 _BS_ANCHORS = ("Total Debt", "Cash And Cash Equivalents", "Cash Cash Equivalents And Short Term Investments")
 
 
-def _latest_bs_col(df: pd.DataFrame | None) -> pd.Timestamp | None:
+_DEBT_ROWS = ("Total Debt", "Current Debt And Capital Lease Obligation", "Current Debt",
+              "Long Term Debt And Capital Lease Obligation", "Long Term Debt")
+_CASH_ROWS = ("Cash And Cash Equivalents", "Cash Cash Equivalents And Short Term Investments")
+
+
+def _has(df: pd.DataFrame, col, rows: tuple[str, ...]) -> bool:
+    return any(_value(_row(df, (r,)), col) is not None for r in rows)
+
+
+def _latest_bs_col(df: pd.DataFrame | None, complete: bool) -> pd.Timestamp | None:
+    """Latest period with data. complete=True: debt AND cash both reported in that period."""
     if df is None:
         return None
     for c in _sorted_cols(df):
-        if any(_value(_row(df, (a,)), c) is not None for a in _BS_ANCHORS):
+        if complete and _has(df, c, _DEBT_ROWS) and _has(df, c, _CASH_ROWS):
+            return c
+        if not complete and _has(df, c, _BS_ANCHORS):
             return c
     return None
 
 
 def build_balance_sheet(q_balance, a_balance) -> _Balance:
-    """Most recent balance sheet (quarterly if available, else annual)."""
-    q_col, a_col = _latest_bs_col(q_balance), _latest_bs_col(a_balance)
-    if q_col is None and a_col is None:
+    """Most recent COMPLETE balance sheet (debt and cash in the same period), quarterly or annual.
+
+    Yahoo sometimes publishes a half-filled latest quarter (Honda Sep-26: cash but no debt). Taking
+    it would set debt to 0; instead we use the latest period with both, and flag the older date.
+    """
+    candidates = [(c, df) for df in (q_balance, a_balance) if (c := _latest_bs_col(df, complete=True)) is not None]
+    latest_any = [c for df in (q_balance, a_balance) if (c := _latest_bs_col(df, complete=False)) is not None]
+    if not candidates:  # no period with both: fall back to the latest period with anything (debt-free firms)
+        candidates = [(c, df) for df in (q_balance, a_balance) if (c := _latest_bs_col(df, complete=False)) is not None]
+    if not candidates:
         b = _Balance()
         b.warnings.append("No balance sheet data: debt, cash, minority interest set to 0")
         b.total_debt = b.cash = b.minority_interest = b.preferred_equity = 0.0
         return b
-    df, col = (q_balance, q_col) if q_col is not None and (a_col is None or q_col >= a_col) else (a_balance, a_col)
+    col, df = max(candidates, key=lambda x: x[0])
 
     def get(*rows: str) -> float | None:
         return _value(_row(df, rows), col)
 
     b = _Balance(as_of=col.date())
+    if latest_any and max(latest_any) > col:
+        b.warnings.append(f"Latest balance sheet ({max(latest_any).date()}) incomplete in data source: "
+                          f"using {col.date()}")
 
     b.total_debt = get("Total Debt")
     if b.total_debt is None:
@@ -498,7 +540,17 @@ def normalize_yfinance(raw: RawCompanyData, source: str = "yfinance") -> Company
     price = float(price) * price_factor
 
     bs = build_balance_sheet(f.get("q_balance"), f.get("a_balance"))
-    shares = _first(info, "sharesOutstanding", "impliedSharesOutstanding")
+    # Yahoo's sharesOutstanding covers only the LISTED share class (Alphabet class A, BYD H shares);
+    # impliedSharesOutstanding is the total across classes. Market cap must cover all equity (D-007).
+    listed, total_shares = info.get("sharesOutstanding"), info.get("impliedSharesOutstanding")
+    if _is_num(listed) and _is_num(total_shares) and total_shares > listed * (1 + MULTI_CLASS_TOLERANCE):
+        shares = total_shares
+        warnings.append(
+            f"Multiple share classes: market cap uses {total_shares / 1e6:,.0f}m shares across all classes "
+            f"(listed line {listed / 1e6:,.0f}m) valued at this line's price; check class price differences"
+        )
+    else:
+        shares = _first(info, "sharesOutstanding", "impliedSharesOutstanding")
     if shares is None:
         shares = bs.ordinary_shares
         warnings.append("Shares outstanding taken from latest balance sheet")

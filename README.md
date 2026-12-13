@@ -4,7 +4,7 @@ Enter any listed ticker (AAPL, RACE.MI, NESN.SW, 7203.T, …). The tool finds co
 companies, pulls their financials, builds Enterprise Value step by step, computes trading multiples,
 and exports an Excel comps table in investment-banking format.
 
-> Status: **Phase 3** done: data layer, peer selection, EV build-up and multiples. Excel export comes next.
+> Status: **Phase 4** done: data layer, peer selection, multiples and the live-formula Excel export.
 
 ## Features (planned)
 - Global peer screening by industry/sector, size band and region, ranked by a transparent similarity score
@@ -36,6 +36,16 @@ Step-by-step EV build-up and multiples for a company:
 ```bash
 python -m comps.calc.multiples RACE.MI 7203.T            # add --currency EUR, --exclude-leases
 ```
+Build the Excel comps table (saved in ./output/, git-ignored) and open it:
+```bash
+python -m comps.output.excel RACE.MI                       # 10 auto-selected peers
+python -m comps.output.excel RACE.MI --peers 7 --include RMS.PA MC.PA CFR.SW KER.PA MONC.MI BC.MI 1913.HK \
+    --out output/RACE.MI_comps_luxury.xlsx                 # your own peer set
+open output/RACE.MI_comps_*.xlsx                           # macOS: opens in Excel
+```
+The workbook: **Comps** (formulas), **Inputs** (blue hardcodes in original currency), **Peer Selection**.
+Change any blue cell and everything recalculates.
+
 Coming in later phases:
 ```bash
 python cli.py <TICKER>        # command line
@@ -61,7 +71,8 @@ comps-generator/
 │   ├── peers/universe.py    # global universe: one primary listing per company, filters
 │   ├── peers/select.py      # funnel + transparent 0-100 similarity score
 │   ├── calc/multiples.py    # EV build-up, multiples, NM, outliers, stats, implied valuation
-│   └── output/excel.py      # bank-formatted Excel export
+│   ├── output/excel.py      # bank-formatted Excel export with live formulas
+│   └── pipeline.py          # ticker -> peers -> data -> FX -> comps (shared by Excel/CLI/UI)
 ├── app.py                   # Streamlit UI
 ├── cli.py                   # command line
 ├── tests/
