@@ -372,3 +372,25 @@ would hide new listings, delistings and companies moving in or out of the size b
 two snapshots differ through market moves *and* peer changes, so each file carries its own Peer
 Selection sheet for traceability. Showing yesterday's file clearly labelled beats showing nothing when
 Yahoo rate-limits one request. 30 days bounds the working tree; git history still keeps everything.
+
+## D-043 — EV/EBITDA outlier cap lowered from 100x to 50x   (Phase 8A, 2026-12-13)
+**Decision:** The default outlier cap for EV/EBITDA is 50x (EV/Revenue 50x, EV/EBIT and P/E 100x are
+unchanged). The cap stays editable on the Company Data sheet; Python and Excel share the same default.
+**Why:** Above ~50x EBITDA a multiple usually reflects depressed or near-zero EBITDA rather than how the
+market values the business, and one such peer can drag the mean. 50x is a common desk convention.
+The trade-off: genuine high-growth names can be flagged, which is why the cap is a visible lever.
+
+## D-044 — Excel layout: four sheets, colour only where it carries meaning   (Phase 8A, 2026-12-13)
+**Decision:**
+- Sheets: Comps (the table), Implied Valuation (with football field), Company Data (all inputs plus
+  the FX conversion and EV build-up), Notes (sources, definitions, FX rates, data dates).
+- Colour rules: blue = input and black = formula; target green below / red above the peer median;
+  growth and margins green / red; amber + `*` = outlier; grey italic = NM. All of these are conditional
+  formatting, so they update when an input changes. The web app uses the same palette (`comps/style.py`).
+- The football field is a scatter chart with horizontal line segments (25th to 75th percentile price)
+  rather than a stacked bar chart, so the current share price can be a true vertical line on the same axis.
+
+**Why:** It mirrors how banks lay out a comps book: the main page stays clean and printable; the audit
+trail (inputs, bridge, sources) sits behind it. Colour that means nothing makes the meaningful colours
+harder to see. A stacked-bar football field cannot place a vertical price line without a secondary-axis
+hack that breaks when the range changes.

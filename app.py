@@ -17,6 +17,7 @@ import streamlit as st
 
 import comps.pipeline as pipeline
 import comps.refresh as refresh
+from comps import style as S
 from comps.calc.multiples import CompsConfig
 from comps.output.excel import default_filename, workbook_bytes
 from comps.peers.select import select_peers
@@ -27,8 +28,10 @@ from comps.ui.view import (
     chosen_from_editor,
     ev_bridge_frame,
     flags_list,
+    implied_css,
     implied_frame,
     link_query,
+    multiples_css,
     multiples_frame,
     parse_link,
     parse_tickers,
@@ -36,7 +39,8 @@ from comps.ui.view import (
 )
 
 CURRENCIES = ["USD", "EUR", "GBP", "CHF", "JPY", "CNY", "HKD", "CAD", "AUD", "SEK", "NOK", "DKK", "INR", "KRW", "BRL"]
-TARGET_FILL, STATS_FILL = "background-color: #DDEBF7", "background-color: #F2F2F2"
+TARGET_FILL = f"background-color: {S.css(S.TARGET_FILL)}"
+STATS_FILL = f"background-color: {S.css(S.STATS_FILL)}"
 
 st.set_page_config(page_title="Global Trading Comps", page_icon="📊", layout="wide")
 ss = st.session_state
@@ -308,8 +312,8 @@ def _style_rows(row: pd.Series) -> list[str]:
 TEXT_COLS = {"Company", "Country", "Orig. ccy", "Data date", "FYE"}
 TABLE_CSS = """<style>
 .bank {border-collapse: collapse; font-size: 0.82rem; width: 100%; font-variant-numeric: tabular-nums;}
-.bank th, .bank td {padding: 4px 8px; border-bottom: 1px solid #E5E5E5; white-space: nowrap;}
-.bank thead th {background: #1F3864; color: #FFFFFF; font-weight: 600; text-align: right; vertical-align: bottom;}
+.bank th, .bank td {padding: 4px 8px; border-bottom: 1px solid #""" + S.GRID + """; white-space: nowrap;}
+.bank thead th {background: #""" + S.NAVY + """; color: #FFFFFF; font-weight: 600; text-align: right; vertical-align: bottom;}
 .bank thead th.txt, .bank tbody th {text-align: left;}
 .bank tbody th {font-weight: 500; color: #404040;}
 .bank td {text-align: right;}
@@ -318,11 +322,13 @@ TABLE_CSS = """<style>
 </style>"""
 
 
-def bank_table(df: pd.DataFrame, highlight: bool = False) -> None:
+def bank_table(df: pd.DataFrame, highlight: bool = False, css: pd.DataFrame | None = None) -> None:
     """HTML table in the Excel house style: navy header, numbers right-aligned, stats grey, target blue."""
     sty = df.style.hide(axis="index", names=True)       # one header row, like the Excel
     if highlight:
         sty = sty.apply(_style_rows, axis=1)
+    if css is not None:                                  # meaning-only cell colours (same palette as Excel)
+        sty = sty.apply(lambda _: css, axis=None)
     text = [c for c in df.columns if c in TEXT_COLS]
     sty = sty.set_table_attributes('class="bank"').set_td_classes(
         pd.DataFrame([["txt" if c in TEXT_COLS else "" for c in df.columns]] * len(df),
@@ -334,7 +340,7 @@ def bank_table(df: pd.DataFrame, highlight: bool = False) -> None:
 
 tab_mult, tab_ev, tab_imp, tab_notes = st.tabs(["Multiples", "EV build-up", "Implied valuation", "Notes & flags"])
 with tab_mult:
-    bank_table(mult, highlight=True)
+    bank_table(mult, highlight=True, css=multiples_css(res, mult))
 with tab_ev:
     st.markdown("**EV = Market cap + Total debt + Preferred + Minority interest − Cash.** Each component is "
                 "converted from the company's reporting currency at the FX rate shown.")
@@ -343,7 +349,8 @@ with tab_imp:
     st.markdown("Target value implied by the peers' 25th percentile, median and 75th percentile multiples. "
                 "Implied equity = implied EV − (debt + preferred + minority interest − cash); "
                 "price = equity ÷ shares, shown in the target's trading currency.")
-    bank_table(implied_frame(res))
+    imp = implied_frame(res)
+    bank_table(imp, css=implied_css(imp))
 with tab_notes:
     notes = flags_list(res, run.failures)
     st.markdown("\n".join(f"- {n}" for n in notes) if notes else "No data flags.")

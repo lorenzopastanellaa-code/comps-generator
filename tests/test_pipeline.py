@@ -34,7 +34,7 @@ def test_run_comps_end_to_end(tmp_path):
     assert eur.company.fx.rate_financials == 1.10
     path = export_comps(res, tmp_path / "e2e.xlsx", run.selection, run.failures)
     wb = load_workbook(path)
-    assert wb.sheetnames == ["Comps", "Inputs", "Peer Selection"]
+    assert wb.sheetnames == ["Comps", "Implied Valuation", "Company Data", "Notes", "Peer Selection"]
     text = " ".join(str(c.value) for row in wb["Comps"].iter_rows() for c in row if c.value)
     assert "Peers dropped" in text and "AUT3" in text
 
@@ -91,7 +91,7 @@ def test_workbook_bytes_matches_export(tmp_path):
                     provider=FullStub(DATA), fx_provider=StubFx(), universe=make_universe())
     data = workbook_bytes(run.result, run.selection, run.failures)
     wb = load_workbook(io.BytesIO(data))
-    assert wb.sheetnames == ["Comps", "Inputs", "Peer Selection"]
+    assert wb.sheetnames == ["Comps", "Implied Valuation", "Company Data", "Notes", "Peer Selection"]
     on_disk = load_workbook(export_comps(run.result, tmp_path / "x.xlsx", run.selection, run.failures))
     cells = lambda w: [(c.coordinate, c.value) for c in w["Comps"].iter_rows() for c in c if c.value is not None]  # noqa: E731
     assert cells(wb) == cells(on_disk)

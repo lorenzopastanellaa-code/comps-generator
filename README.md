@@ -91,7 +91,7 @@ EV = Market cap + Total debt (incl. lease liabilities) + Preferred equity + Mino
 **Multiples & statistics**
 - EV/Revenue, EV/EBITDA, EV/EBIT and P/E, LTM and NTM.
 - Negative or missing denominator → **NM**, never a number.
-- Outliers above a cap (e.g. EV/EBITDA > 100x) are shown with `*` and excluded from the statistics. The caps are editable in Excel.
+- Outliers above a cap (e.g. EV/EBITDA > 50x) are shown with `*` and excluded from the statistics. The caps are editable in Excel.
 - Max / 75th percentile / Mean / Median / 25th percentile / Min, matching Excel `PERCENTILE.INC`.
 - **Implied valuation:** the peer 25th percentile, median and 75th percentile multiples × the target's metric → implied EV → less net debt and other claims → implied price per share in the trading currency.
 
@@ -115,10 +115,12 @@ Missing data scores 0, so a company is never rewarded for gaps.
 
 ## Excel output (IB conventions)
 
-- **Comps sheet:** formulas only. FX conversion → market cap → EV bridge → multiples → statistics → implied valuation, with the target shown below the peer set.
-- **Inputs sheet:** every hardcoded number in blue, in the company's *original* currency, so any figure can be checked against the annual report.
-- **Peer Selection sheet:** the screening funnel and score breakdown.
-- **Levers:** a lease switch and outlier caps on the Comps sheet. Change one and every multiple and statistic updates.
+- **Comps:** header block (target, data date, currency, units), merged column groups (Market Data | Financials | EV/Revenue | EV/EBITDA | EV/EBIT | P/E), peers, Max / 75th / Mean / Median / 25th / Min, and the target below in light blue. Gridlines off, frozen panes, landscape print fitted to one page wide, a colour legend and footnotes.
+- **Implied Valuation:** target share price at the peer 25th percentile / median / 75th percentile multiples, plus a football-field chart with the current share price as a vertical line.
+- **Company Data:** every hardcoded number in blue, in the company's *original* currency, so any figure can be checked against the annual report; then the FX conversion and EV build-up as formulas.
+- **Notes:** sources, definitions, FX rates used and data dates. **Peer Selection:** the screening funnel and score breakdown.
+- **Colour means something:** blue = input, black = formula; target multiples green below / red above the peer median (conditional formatting, so it updates live); growth and margins green / red; amber + `*` = outlier excluded from the statistics; grey italic = NM. The web app uses the same palette.
+- **Levers:** a lease switch and outlier caps on the Company Data sheet. Change one and every multiple and statistic updates.
 - **Formatting:** millions to 1 decimal, multiples `0.0x`, "NM", footnotes with sources, definitions and per-company data flags.
 
 ## Validation

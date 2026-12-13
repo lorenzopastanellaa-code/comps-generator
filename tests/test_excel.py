@@ -13,7 +13,8 @@ from openpyxl import load_workbook
 
 from comps.calc.multiples import MULTIPLE_SPECS, CompsConfig, build_comps
 from comps.data.fx import FxQuote, convert_company
-from comps.output.excel import IN, MULT_COLS, export_comps
+from comps import style as S
+from comps.output.excel import CP, EVB, IN, MULT_COLS, export_comps
 from tests.conftest import make_company
 
 formulas = pytest.importorskip("formulas")
@@ -94,52 +95,151 @@ def close(a, b):
     return isinstance(a, (int, float)) and math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9)
 
 
+# --- helpers ----------------------------------------------------------------------------------------
+
+CD = "Company Data"
+IV = "Implied Valuation"
+
+
+def comps_row(book, ticker):
+    return book.rows("Comps", "B")[ticker][0]
+
+
+def input_row(book, ticker):
+    return book.rows(CD, "B")[ticker][0]
+
+
+def evb_row(book, ticker):
+    ir = input_row(book, ticker)
+    return book.rows(CD, "B")[f"={IN['ticker']}{ir}"][0]
+
+
+def label_row(book, label, sheet="Comps"):
+    return book.rows(sheet, "A")[label][0]
+
+
+def all_text(ws):
+    return " ".join(str(c.value) for row in ws.iter_rows() for c in row if c.value)
+
+
 # --- structure & conventions ----------------------------------------------------------------------
 
-def test_sheets_and_header(built):
+def test_sheets_and_header_block(built):
     res, book = built
-    assert book.wb.sheetnames == ["Comps", "Inputs"]
+    assert book.wb.sheetnames == ["Comps", "Implied Valuation", "Company Data", "Notes"]
     ws = book.wb["Comps"]
-    assert "TGT Corp (TGT)" in ws["A1"].value and "Trading Comparables" in ws["A1"].value
-    assert "USD in millions" in ws["A2"].value and "11-Dec-2026" in ws["A2"].value
+    assert ws["A1"].value == "TGT Corp (TGT)"
+    sub = ws["A2"].value
+    for part in ("Market data as of 11-Dec-2026", "Reporting currency: USD", "in millions"):
+        assert part in sub
+
+
+def test_group_headers_merged_and_styled(built):
+    _, book = built
+    ws = book.wb["Comps"]
+    merged = {str(r) for r in ws.merged_cells.ranges}
+    for label, rng in [("Market Data", "C5:F5"), ("Financials", "G5:K5"), ("EV / Revenue", "L5:M5"),
+                       ("EV / EBITDA", "N5:O5"), ("EV / EBIT", "P5:Q5"), ("P / E", "R5:S5")]:
+        assert rng in merged
+        assert ws[rng.split(":")[0]].value == label
+    head = ws["L6"]
+    assert head.fill.fgColor.rgb.endswith(S.NAVY) and head.font.bold and head.font.color.rgb.endswith(S.WHITE)
+
+
+def test_sheet_setup(built):
+    _, book = built
+    ws = book.wb["Comps"]
+    assert ws.sheet_view.showGridLines is False
+    assert ws.freeze_panes == "C7"
+    assert ws.page_setup.orientation == "landscape"
+    assert ws.page_setup.fitToWidth == 1 and ws.page_setup.fitToHeight == 0
+    assert ws.print_title_rows == "$5:$6"
+    assert ws["A7"].font.name == "Arial" and ws["A7"].font.sz == 10
+    for name in book.wb.sheetnames:
+        assert book.wb[name].sheet_view.showGridLines is False
 
 
 def test_blue_inputs_black_formulas(built):
     _, book = built
-    inputs = book.wb["Inputs"]
-    r = book.rows("Inputs", "A")["AAA"][0]
-    assert inputs[f"{IN['price']}{r}"].font.color.rgb.endswith("0000FF")
-    assert inputs[f"{IN['debt']}{r}"].font.color.rgb.endswith("0000FF")
-    comps = book.wb["Comps"]
-    for row in range(1, comps.max_row + 1):
-        for cell in comps[row]:
-            if isinstance(cell.value, str) and cell.value.startswith("="):
-                color = cell.font.color.rgb if cell.font.color is not None else "FF000000"
-                assert not str(color).endswith("0000FF"), f"formula in blue at {cell.coordinate}"
-    assert comps["C5"].font.color.rgb.endswith("0000FF")     # lease switch is an input
+    cd = book.wb[CD]
+    r = input_row(book, "AAA")
+    for key in ("price", "debt", "rev_ltm", "fx_fin"):
+        assert cd[f"{IN[key]}{r}"].font.color.rgb.endswith(S.INPUT_BLUE)
+    assert cd["C5"].font.color.rgb.endswith(S.INPUT_BLUE)          # lease switch
+    assert cd["C7"].font.color.rgb.endswith(S.INPUT_BLUE)          # EV/EBITDA cap
+    for ws in book.wb.worksheets:
+        for row in ws.iter_rows():
+            for cell in row:
+                if isinstance(cell.value, str) and cell.value.startswith("="):
+                    color = cell.font.color.rgb if cell.font.color is not None else "FF000000"
+                    assert not str(color).endswith(S.INPUT_BLUE), f"formula in blue at {ws.title}!{cell.coordinate}"
 
 
-def test_multiples_are_formulas_not_values(built):
+def test_multiples_are_formulas(built):
     _, book = built
     ws = book.wb["Comps"]
-    r = book.rows()["AAA"][2]
+    r = comps_row(book, "AAA")
     for col in MULT_COLS:
         assert str(ws[f"{col}{r}"].value).startswith("=IF(")
         assert ws[f"{col}{r}"].number_format.startswith('0.0"x"')
-    a_row = book.rows()["AAA"][0]
-    assert ws[f"M{a_row}"].value == f"=H{a_row}+I{a_row}+J{a_row}+K{a_row}-L{a_row}"
-    assert ws[f"M{a_row}"].number_format.startswith("#,##0.0")
+        assert ws[f"{col}{r}"].alignment.horizontal == "right"
+    e = evb_row(book, "AAA")
+    ev = EVB["ev"]
+    assert book.wb[CD][f"{ev}{e}"].value == (f"={EVB['mcap']}{e}+{EVB['debt']}{e}+{EVB['pref']}{e}"
+                                             f"+{EVB['mi']}{e}-{EVB['cash']}{e}")
+    assert "(#,##0.0)" in ws[f"{CP['ev']}{r}"].number_format                # negatives in brackets
 
 
-def test_target_below_peers_and_footnotes(built):
+def test_stats_and_target_rows(built):
     _, book = built
-    rows = book.rows()
-    for block in range(3):
-        assert rows["TGT"][block] > max(rows[p][block] for p in ("AAA", "FFF"))
-    text = " ".join(str(c.value) for row in book.wb["Comps"].iter_rows() for c in row if c.value)
-    assert "Enterprise value = market capitalisation" in text
-    assert "Source: Yahoo Finance" in text
-    assert "captive finance" in text                         # company-specific note
+    ws = book.wb["Comps"]
+    peer_last = max(comps_row(book, t) for t in ("AAA", "BBB", "CCC", "DDD", "EEE", "FFF"))
+    max_row, med_row, min_row = (label_row(book, x) for x in ("Max", "Median", "Min"))
+    assert max_row == peer_last + 1 and min_row == max_row + 5
+    for r in (max_row, med_row, min_row):
+        assert ws[f"A{r}"].font.bold and ws[f"L{r}"].fill.fgColor.rgb.endswith(S.STATS_FILL)
+    assert ws[f"L{max_row}"].border.top.style == "thin"
+    t = comps_row(book, "TGT")
+    assert t > min_row + 1                                                   # separated below
+    assert ws[f"L{t}"].fill.fgColor.rgb.endswith(S.TARGET_FILL)
+
+
+def test_legend_and_notes(built):
+    _, book = built
+    text = all_text(book.wb["Comps"])
+    for phrase in ("Legend", "Blue: hardcoded input", "below the peer median", "Amber with *", "Not meaningful",
+                   "captive finance"):
+        assert phrase in text
+    notes = all_text(book.wb["Notes"])
+    for phrase in ("Sources", "Yahoo Finance", "Enterprise value (EV) =", "FX rates used", "Data dates"):
+        assert phrase in notes
+
+
+def test_conditional_formatting_rules(built):
+    _, book = built
+    ws = book.wb["Comps"]
+    t = comps_row(book, "TGT")
+    rules = {str(rng.sqref): [r for r in rng.rules] for rng in ws.conditional_formatting}
+    # target vs median: two rules (discount green / premium red) on every multiple of the target row
+    for col in MULT_COLS:
+        rs = rules[f"{col}{t}"]
+        assert len(rs) == 2 and any("<" in r.formula[0] for r in rs) and any(">" in r.formula[0] for r in rs)
+    # outlier rule references the editable cap on Company Data and adds the "*" marker
+    n = CP["ev_ebitda_ltm"]
+    outlier = [r for k, v in rules.items() if k.startswith(n) and ":" in k for r in v]
+    assert any("'Company Data'!$C$7" in r.formula[0] and r.dxf.numFmt.formatCode.startswith('0.0"x*"')
+               for r in outlier)
+    nm = [r for v in rules.values() for r in v if r.formula == ['"NM"']]
+    assert nm and nm[0].dxf.font.i and nm[0].dxf.font.color.rgb.endswith(S.NM_GREY)
+
+
+def test_football_field_chart(built):
+    res, book = built
+    ws = book.wb[IV]
+    assert len(ws._charts) == 1
+    ch = ws._charts[0]
+    # one bar per multiple with a valid implied value + the current-price line
+    assert len(ch.series) == sum(1 for s in MULTIPLE_SPECS if res.implied[s.key].mid is not None) + 1
 
 
 # --- numbers tie out to the Python calc ---------------------------------------------------------
@@ -156,39 +256,46 @@ def test_no_formula_errors(built):
 
 def test_ev_and_multiples_match_python(built):
     res, book = built
-    rows = book.rows()
     for cc in list(res.peers) + [res.target]:
-        a, _, c = rows[cc.ticker][:3]
-        assert close(book.value("Comps", f"M{a}"), cc.bridge.enterprise_value / 1e6), cc.ticker
+        r = comps_row(book, cc.ticker)
+        assert close(book.value("Comps", f"{CP['ev']}{r}"), cc.bridge.enterprise_value / 1e6), cc.ticker
+        assert close(book.value("Comps", f"{CP['equity']}{r}"), cc.bridge.market_cap / 1e6), cc.ticker
         for spec, col in zip(MULTIPLE_SPECS, MULT_COLS):
-            got, m = book.value("Comps", f"{col}{c}"), cc.multiples[spec.key]
+            got, m = book.value("Comps", f"{col}{r}"), cc.multiples[spec.key]
             assert (got == "NM") if m.is_nm else close(got, m.value), (cc.ticker, spec.key, got, m)
+
+
+def test_growth_and_margin(built):
+    res, book = built
+    for cc in res.peers:
+        c, r = cc.company, comps_row(book, cc.ticker)
+        g, m = book.value("Comps", f"{CP['growth']}{r}"), book.value("Comps", f"{CP['margin']}{r}")
+        assert close(g, c.revenue_ntm / c.revenue_ltm - 1)
+        assert close(m, c.ebitda_ltm / c.revenue_ltm)
 
 
 def test_stats_match_python_and_exclude_nm_and_outliers(built):
     res, book = built
-    labels = book.rows("Comps", "A")
     for label, attr in [("Max", "max"), ("75th percentile", "p75"), ("Mean", "mean"), ("Median", "median"),
                         ("25th percentile", "p25"), ("Min", "min")]:
-        r = labels[label][0]
+        r = label_row(book, label)
         for spec, col in zip(MULTIPLE_SPECS, MULT_COLS):
             exp = res.stats[spec.key].get(attr)
             got = book.value("Comps", f"{col}{r}")
             assert (got == "NM") if exp is None else close(got, exp), (label, spec.key, got, exp)
     # EV/EBITDA LTM: AAA 5x, BBB 10x, CCC, FFF valid; DDD NM; EEE 250x outlier -> 4 in stats
-    n_row = labels["Number of peers in statistics"][0]
-    assert book.value("Comps", f"E{n_row}") == 4 == res.stats["ev_ebitda_ltm"].n
+    n_row = label_row(book, "Peers in statistics")
+    assert book.value("Comps", f"{CP['ev_ebitda_ltm']}{n_row}") == 4 == res.stats["ev_ebitda_ltm"].n
 
 
 def test_implied_prices_match_python(built):
     res, book = built
-    labels = book.rows("Comps", "A")
     for spec in MULTIPLE_SPECS:
-        r = labels[spec.label][-1]                             # implied block = last occurrence
+        r = label_row(book, spec.label, IV)
         iv = res.implied[spec.key]
         for col, attr in (("I", "low"), ("J", "mid"), ("K", "high")):
             exp = getattr(iv, attr)
-            got = book.value("Comps", f"{col}{r}")
+            got = book.value(IV, f"{col}{r}")
             assert (got == "NM") if exp is None else close(got, exp.share_price_local), (spec.key, attr)
 
 
@@ -196,53 +303,52 @@ def test_implied_prices_match_python(built):
 
 def test_changing_an_input_flows_through(built):
     res, book = built
-    rows, labels = book.rows(), book.rows("Comps", "A")
-    in_row = book.rows("Inputs", "A")["AAA"][0]
-    a, _, c = rows["AAA"][:3]
-    median_row = labels["Median"][0]
-    before_ev = book.value("Comps", f"M{a}")
-    before_median = book.value("Comps", f"E{median_row}")
-    # Double AAA's share price on the Inputs sheet
-    price = book.wb["Inputs"][f"{IN['price']}{in_row}"].value
-    sol = book.recalc({("Inputs", f"{IN['price']}{in_row}"): price * 2})
-    assert close(book.value("Comps", f"M{a}", sol), before_ev + 1000 / 1e6)          # market cap +1,000
-    assert close(book.value("Comps", f"E{c}", sol), (before_ev + 1000 / 1e6) / (250 / 1e6))
-    assert book.value("Comps", f"E{median_row}", sol) != before_median                # stats move
+    r, ir = comps_row(book, "AAA"), input_row(book, "AAA")
+    med = label_row(book, "Median")
+    ev_col, mult_col = CP["ev"], CP["ev_ebitda_ltm"]
+    before_ev = book.value("Comps", f"{ev_col}{r}")
+    before_median = book.value("Comps", f"{mult_col}{med}")
+    price = book.wb[CD][f"{IN['price']}{ir}"].value
+    sol = book.recalc({(CD, f"{IN['price']}{ir}"): price * 2})                       # double AAA's price
+    assert close(book.value("Comps", f"{ev_col}{r}", sol), before_ev + 1000 / 1e6)    # market cap +1,000
+    assert close(book.value("Comps", f"{mult_col}{r}", sol), (before_ev + 1000 / 1e6) / (250 / 1e6))
+    assert book.value("Comps", f"{mult_col}{med}", sol) != before_median              # stats move
+    t = label_row(book, "EV / LTM EBITDA", IV)
+    assert book.value(IV, f"D{t}", sol) == book.value("Comps", f"{mult_col}{med}", sol)  # implied follows
 
 
 def test_lease_switch_and_outlier_cap_are_live(built):
     res, book = built
-    rows, labels = book.rows(), book.rows("Comps", "A")
-    a = rows["AAA"][0]
-    sol = book.recalc({("Comps", "C5"): 0})                                           # exclude leases
-    assert close(book.value("Comps", f"M{a}", sol), (1250 - 50) / 1e6)
-    n_row = labels["Number of peers in statistics"][0]
-    sol = book.recalc({("Comps", "C7"): 1000})                                        # raise EV/EBITDA cap
-    assert book.value("Comps", f"E{n_row}", sol) == 5                                 # 250x peer now counted
+    r = comps_row(book, "AAA")
+    sol = book.recalc({(CD, "C5"): 0})                                                # exclude leases
+    assert close(book.value("Comps", f"{CP['ev']}{r}", sol), (1250 - 50) / 1e6)
+    n_row = label_row(book, "Peers in statistics")
+    sol = book.recalc({(CD, "C7"): 1000})                                             # raise EV/EBITDA cap
+    assert book.value("Comps", f"{CP['ev_ebitda_ltm']}{n_row}", sol) == 5             # 250x peer now counted
 
 
 def test_negative_ebitda_shows_nm_and_missing_debt_counts_as_zero(built):
-    res, book = built
-    rows = book.rows()
-    assert book.value("Comps", f"E{rows['DDD'][2]}") == "NM"
-    assert book.value("Comps", f"I{rows['BBB'][2]}") == "NM"                          # negative net income
-    assert book.value("Comps", f"I{rows['CCC'][0]}") == 0                             # debt missing -> 0
+    _, book = built
+    assert book.value("Comps", f"{CP['ev_ebitda_ltm']}{comps_row(book, 'DDD')}") == "NM"
+    assert book.value("Comps", f"{CP['pe_ltm']}{comps_row(book, 'BBB')}") == "NM"     # negative net income
+    assert book.value(CD, f"{EVB['debt']}{evb_row(book, 'CCC')}") == 0                # debt missing -> 0
 
 
 def test_currency_columns_and_fx(built):
     _, book = built
-    rows = book.rows()
     ws = book.wb["Comps"]
-    assert ws[f"D{rows['CCC'][0]}"].value == "EUR"
-    assert close(book.value("Comps", f"E{rows['CCC'][0]}"), 1.10)
-    assert close(book.value("Comps", f"E{rows['FFF'][0]}"), 0.0065)
+    assert ws[f"{CP['ccy']}{comps_row(book, 'CCC')}"].value == "EUR"
+    assert close(book.value(CD, f"{EVB['fx']}{evb_row(book, 'CCC')}"), 1.10)
+    assert close(book.value(CD, f"{EVB['fx']}{evb_row(book, 'FFF')}"), 0.0065)
     # JPY company: EV in USD m = (150,000 + 30,000 - 10,000) x 0.0065 / 1e6
-    assert close(book.value("Comps", f"M{rows['FFF'][0]}"), 170000 * 0.0065 / 1e6)
+    assert close(book.value("Comps", f"{CP['ev']}{comps_row(book, 'FFF')}"), 170000 * 0.0065 / 1e6)
+    # share price shown in local currency
+    assert close(book.value("Comps", f"{CP['price']}{comps_row(book, 'FFF')}"), 1500.0)
 
 
 def test_exclude_leases_config_sets_switch(tmp_path):
     path = export_comps(sample_result(CompsConfig(include_leases=False)), tmp_path / "x.xlsx")
-    assert load_workbook(path)["Comps"]["C5"].value == 0
+    assert load_workbook(path)[CD]["C5"].value == 0
 
 
 def test_default_path_in_output_folder(tmp_path, monkeypatch):

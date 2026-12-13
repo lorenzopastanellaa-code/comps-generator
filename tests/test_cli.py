@@ -24,7 +24,7 @@ def test_cli_full_run(svc, tmp_path, capsys):
         assert heading in text
     assert "AUT3: dropped" in text                      # failed peer reported
     wb = load_workbook(out)
-    assert wb.sheetnames == ["Comps", "Inputs", "Peer Selection"]
+    assert wb.sheetnames == ["Comps", "Implied Valuation", "Company Data", "Notes", "Peer Selection"]
 
 
 def test_cli_peers_only_writes_nothing(svc, tmp_path, capsys):

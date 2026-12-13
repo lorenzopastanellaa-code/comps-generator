@@ -17,7 +17,13 @@ from comps.ui.view import (
     fmt_m,
     fmt_pct,
     fmt_x,
+    DISCOUNT_CSS,
+    NM_CSS,
+    OUTLIER_CSS,
+    PREMIUM_CSS,
+    implied_css,
     implied_frame,
+    multiples_css,
     multiples_frame,
     parse_tickers,
 )
@@ -31,7 +37,7 @@ def result():
         make_company("A"),                                    # EV 1,250 / EBITDA 250 = 5.0x
         make_company("B", ebitda_ltm=125.0),                  # 10.0x
         make_company("NEG", ebitda_ltm=-50.0),                # NM (negative EBITDA)
-        make_company("OUT", ebitda_ltm=10.0),                 # 125x > 100x cap -> outlier
+        make_company("OUT", ebitda_ltm=10.0),                 # 125x > 50x cap -> outlier
     ]
     return build_comps(peers, make_company("TGT", ebitda_ltm=200.0))
 
@@ -174,3 +180,21 @@ def test_link_round_trip():
     back = parse_link(q, REGIONS, ["CHF"])
     assert (back["ticker"], back["n_peers"], back["band"], back["region"], back["currency"], back["leases"],
             back["build"]) == ("NESN.SW", 6, (0.25, 4.0), "Europe", "CHF", False, True)
+
+
+def test_web_colours_match_excel_meaning(result):
+    df = multiples_frame(result)
+    css = multiples_css(result, df)
+    col = "EV / LTM EBITDA"
+    assert css.at["NEG", col] == NM_CSS                       # NM grey italic
+    assert css.at["OUT", col] == OUTLIER_CSS                  # 125x above cap: amber
+    assert css.at["A", col] == ""
+    # target 1,250 / 200 = 6.25x vs peer median 7.5x -> discount (green)
+    assert css.at["TGT (target)", col] == DISCOUNT_CSS
+    imp = implied_frame(result)
+    icss = implied_css(imp)
+    up = [c for c in imp.columns if c.startswith("Upside")][0]
+    for idx in imp.index:
+        v = imp.at[idx, up]
+        assert icss.at[idx, up] == (NM_CSS if v.startswith("NM") else PREMIUM_CSS if v.startswith("-")
+                                    else DISCOUNT_CSS)

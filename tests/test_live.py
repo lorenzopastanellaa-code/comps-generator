@@ -30,7 +30,7 @@ def test_live_fetch_and_convert(ticker, ccy):
 import math  # noqa: E402
 
 from comps.calc.multiples import MULTIPLE_SPECS  # noqa: E402
-from comps.output.excel import MULT_COLS, export_comps  # noqa: E402
+from comps.output.excel import CP, MULT_COLS, export_comps  # noqa: E402
 from comps.pipeline import run_comps  # noqa: E402
 from tests.test_excel import Book  # noqa: E402
 
@@ -57,10 +57,10 @@ def test_live_end_to_end(ticker, local_ccy, tmp_path):
     errors = [k for k, c in book.sol.items()
               if hasattr(c, "value") and any(str(e).startswith("#") for e in getattr(c.value, "flat", [c.value]))]
     assert errors == []
-    rows = book.rows()
+    rows = book.rows("Comps", "B")
     for cc in [*res.peers, res.target]:
-        a_row, _, c_row = rows[cc.ticker][:3]
-        assert math.isclose(book.value("Comps", f"M{a_row}"), cc.bridge.enterprise_value / 1e6, rel_tol=1e-9)
+        r = rows[cc.ticker][0]
+        assert math.isclose(book.value("Comps", f"{CP['ev']}{r}"), cc.bridge.enterprise_value / 1e6, rel_tol=1e-9)
         for spec, col in zip(MULTIPLE_SPECS, MULT_COLS):
-            m, got = cc.multiples[spec.key], book.value("Comps", f"{col}{c_row}")
+            m, got = cc.multiples[spec.key], book.value("Comps", f"{col}{r}")
             assert got == "NM" if m.value is None else math.isclose(got, m.value, rel_tol=1e-9)

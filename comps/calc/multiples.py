@@ -12,7 +12,7 @@ same currency: convert them first with ``comps.data.fx.convert_company``.
 Rules (see DECISIONS.md):
   * missing, zero or negative denominator -> "NM", never a number
   * negative EV or equity value -> "NM"
-  * multiple above its outlier cap (e.g. EV/EBITDA > 100x) -> shown but flagged, and excluded
+  * multiple above its outlier cap (e.g. EV/EBITDA > 50x) -> shown but flagged, and excluded
     from the summary statistics by default
   * summary stats (Max, 75th pct, Mean, Median, 25th pct, Min) exclude NM; percentiles use linear
     interpolation = Excel PERCENTILE.INC, so the Excel output reproduces them exactly
@@ -64,7 +64,7 @@ MULTIPLE_SPECS: tuple[MultipleSpec, ...] = (
 )
 SPECS_BY_KEY = {s.key: s for s in MULTIPLE_SPECS}
 
-DEFAULT_OUTLIER_CAPS = {"EV/Revenue": 50.0, "EV/EBITDA": 100.0, "EV/EBIT": 100.0, "P/E": 100.0}
+DEFAULT_OUTLIER_CAPS = {"EV/Revenue": 50.0, "EV/EBITDA": 50.0, "EV/EBIT": 100.0, "P/E": 100.0}
 
 
 @dataclass(frozen=True)

@@ -12,6 +12,7 @@ import re
 
 import pandas as pd
 
+from comps import style as S
 from comps.calc.multiples import MULTIPLE_SPECS, NM, SPECS_BY_KEY, CompanyComps, CompsResult, SummaryStats
 from comps.peers.select import PeerSelection
 
@@ -20,6 +21,12 @@ STAT_DISPLAY = [("max", "Max"), ("p75", "75th percentile"), ("mean", "Mean"), ("
 MULT_LABELS = {s.key: s.label for s in MULTIPLE_SPECS}
 N_LABEL = "Peers in statistics"
 STAT_INDEX = [label for _, label in STAT_DISPLAY] + [N_LABEL]
+
+# Same meaning-only colours as the Excel (comps/style.py)
+NM_CSS = f"color: {S.css(S.NM_GREY)}; font-style: italic"
+OUTLIER_CSS = f"background-color: {S.css(S.OUTLIER)}"
+DISCOUNT_CSS = f"color: {S.css(S.POSITIVE)}"
+PREMIUM_CSS = f"color: {S.css(S.NEGATIVE)}"
 
 
 # ----------------------------------------------------------------------------------- inputs
@@ -134,6 +141,40 @@ def multiples_frame(result: CompsResult) -> pd.DataFrame:
     df = pd.DataFrame(rows, columns=cols + [MULT_LABELS[s.key] for s in MULTIPLE_SPECS], index=index)
     df.index.name = "Ticker"
     return df
+
+
+def multiples_css(result: CompsResult, df: pd.DataFrame) -> pd.DataFrame:
+    """Cell CSS for multiples_frame: NM grey italic, outliers amber, target green / red vs the peer median."""
+    css = pd.DataFrame("", index=df.index, columns=df.columns)
+    for idx in df.index:
+        for col in (MULT_LABELS[s.key] for s in MULTIPLE_SPECS):
+            if str(df.at[idx, col]).startswith(NM):
+                css.at[idx, col] = NM_CSS
+    for cc in result.peers:
+        for s in MULTIPLE_SPECS:
+            if cc.multiples[s.key].outlier:
+                css.at[cc.ticker, MULT_LABELS[s.key]] = OUTLIER_CSS
+    if result.target:
+        t_idx = f"{result.target.ticker} (target)"
+        for s in MULTIPLE_SPECS:
+            m, med = result.target.multiples[s.key], result.stats[s.key].median
+            if m.value is None or med is None or m.value == med:
+                continue
+            css.at[t_idx, MULT_LABELS[s.key]] = DISCOUNT_CSS if m.value < med else PREMIUM_CSS
+    return css
+
+
+def implied_css(df: pd.DataFrame) -> pd.DataFrame:
+    """Cell CSS for implied_frame: NM grey italic, upside green / downside red."""
+    css = pd.DataFrame("", index=df.index, columns=df.columns)
+    for idx in df.index:
+        for col in df.columns:
+            v = str(df.at[idx, col])
+            if v.startswith(NM) or v == "n/a":
+                css.at[idx, col] = NM_CSS
+            elif col.startswith("Upside"):
+                css.at[idx, col] = PREMIUM_CSS if v.startswith("-") else DISCOUNT_CSS
+    return css
 
 
 def ev_bridge_frame(result: CompsResult) -> pd.DataFrame:
