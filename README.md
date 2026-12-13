@@ -271,4 +271,5 @@ calculations, Excel output and UI stay unchanged.
 ---
 
 *MIT licensed. Educational project, not investment advice. Market data © its respective providers, retrieved via
-yfinance; no data is redistributed in this repository.*
+yfinance. The workbooks in `snapshots/` and attached to releases contain figures derived from that data,
+for illustration only.*
