@@ -59,3 +59,25 @@ def test_cli_help(capsys):
         cli.main(["--help"])
     assert e.value.code == 0
     assert "--region" in capsys.readouterr().out
+
+
+# --- company name instead of a ticker (D-056) ---------------------------------------------------------
+
+def test_cli_resolves_a_company_name(svc, capsys):
+    assert cli.main(["target", "motors", "--peers", "3", "--peers-only"], services=svc) == 0
+    text = capsys.readouterr().out
+    assert "'target motors' -> Target Motors — TGT" in text and "TARGET Target Motors (TGT)" in text
+
+
+def test_cli_lists_matches_when_the_name_is_ambiguous(svc, capsys):
+    # "auto" starts the name of several companies of the same size: nothing is run
+    assert cli.main(["auto", "--peers-only"], services=svc) == 3
+    text = capsys.readouterr().out
+    assert "Several companies match 'auto'" in text and "Auto One — AUT1" in text and "SCORE" not in text
+
+
+def test_cli_suggests_on_a_typo_and_reports_no_match(svc, capsys):
+    assert cli.main(["luxurry", "one", "--peers-only"], services=svc) == 3
+    assert "Luxury One — LUX1" in capsys.readouterr().out
+    assert cli.main(["nothing", "like", "this"], services=svc) == 1
+    assert "No company or ticker matches" in capsys.readouterr().err

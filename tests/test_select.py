@@ -317,12 +317,112 @@ def test_live_name_dedupe():
 
 # --- screening data flags -------------------------------------------------------------------------
 
-def test_screening_flags_multi_class_and_extreme_growth():
-    info = {"currency": "CHF", "marketCap": 93.7e9, "currentPrice": 86300.0, "sharesOutstanding": 133905,
-            "revenueGrowth": 1.5, "ebitda": 1e9, "ebitdaMargins": 0.2, "longName": "Lindt"}
+def test_screening_flags_share_classes_and_extreme_growth():
+    # Lindt: registered shares + participation certificates. The provider's market cap covers both.
+    info = {"currency": "CHF", "marketCap": 23.3e9, "currentPrice": 86300.0, "sharesOutstanding": 133905,
+            "impliedSharesOutstanding": 270000, "revenueGrowth": 1.5, "ebitda": 1e9, "ebitdaMargins": 0.2,
+            "longName": "Lindt"}
     s = screening_from_info("LISN.SW", info)
-    assert any("multi-class" in f for f in s.flags)
+    assert any("covers all share classes" in f for f in s.flags)
+    assert s.market_cap == pytest.approx(86300.0 * 270000) and not s.size_unreliable
     assert any("extreme revenue growth" in f for f in s.flags)
+
+
+@pytest.mark.parametrize("provider, price, listed, total, expected, flag, unreliable", [
+    (1000.0, 10.0, 100.0, None, 1000.0, None, False),             # consistent: provider figure, no flag
+    (1200.0, 10.0, 100.0, 100.0, 1200.0, None, False),            # within 25%: no flag
+    (10340.0, 10.0, 100.0, 1034.0, 10340.0, "all share classes", False),   # tracking stock: 10.3x, explained
+    (1290.0, 10.0, 100.0, 129.0, 1290.0, "all share classes", False),      # preferred shares: 1.3x, explained
+    (1500.0, 10.0, 100.0, 100.0, 1000.0, "price x shares used", False),    # 1.5x unexplained: our own figure
+    (1500.0, 10.0, 100.0, None, 1000.0, "price x shares used", False),
+    (5000.0, 10.0, 100.0, 120.0, 5000.0, "not reliable", True),            # 5x unexplained: not scored
+    (300.0, 10.0, 100.0, None, 300.0, "not reliable", True),               # 0.3x unexplained
+    (1000.0, None, 100.0, None, 1000.0, None, False),             # nothing to check against
+    (None, 10.0, 100.0, None, None, None, False),
+])
+def test_reconcile_market_cap(provider, price, listed, total, expected, flag, unreliable):
+    from comps.data.fetch import reconcile_market_cap
+
+    mcap, note, bad = reconcile_market_cap(provider, price, listed, total)
+    assert mcap == (pytest.approx(expected) if expected is not None else None)
+    assert (flag in note) if flag else note is None
+    assert bad is unreliable
+
+
+def test_unreliable_market_cap_is_listed_but_not_scored():
+    provider = StubProvider(DATA)
+    orig = provider.screen
+
+    def screen(t, refresh=False):
+        s = orig(t)
+        if s and t == "AUT1":
+            return ScreeningData(t, t, s.currency, s.market_cap, s.revenue_growth, s.ebitda_margin, "stub",
+                                 ("market cap not reliable: provider figure is 5.0x price x shares",), True)
+        return s
+
+    provider.screen = screen
+    sel = run(provider=provider, descriptions=DESC)
+    assert "AUT1" not in sel.candidates.index and sel.unreliable == ("AUT1",)
+    step = next(f for f in sel.funnel if f["step"] == "Market cap reliable")
+    assert "AUT1" in step["detail"]
+    assert any("not reliable" in w and "AUT1" in w for w in sel.warnings)
+    # an explicit manual addition is still honoured, with its flag visible
+    sel = run(provider=provider, descriptions=DESC, include=["AUT1"])
+    assert sel.candidates.loc["AUT1", "manual"] and "not reliable" in sel.candidates.loc["AUT1", "flags"]
+
+
+# --- absolute size floor for the largest companies (D-055) -------------------------------------------
+
+MEGA = dict(DATA, TGT=(3000e9, 0.10, 0.20), HUGE=(1000e9, 0.10, 0.20))
+
+
+def mega_universe() -> Universe:
+    rows = {
+        "TGT": row("Target Motors", CD, AUTO_G, AUTOS, "United States", cap="Mega Cap"),
+        "HUGE": row("Huge Auto", CD, AUTO_G, AUTOS, "United States", cap="Mega Cap"),
+        "AUT1": row("Auto One", CD, AUTO_G, AUTOS, "United States"),
+        "AUT2": row("Auto Two", CD, AUTO_G, AUTOS, "United States"),
+        "PART1": row("Parts One", CD, AUTO_G, "Auto Parts", "United States"),
+        "TINY": row("Tiny Auto", CD, AUTO_G, AUTOS, "United States", cap="Mid Cap"),
+    }
+    return Universe.from_raw(pd.DataFrame.from_dict(rows, orient="index", columns=COLS))
+
+
+def run_mega(**kw):
+    cfg = kw.pop("config", PeerConfig(min_peers=3))
+    data = dict(MEGA, TINY=(20e9, 0.10, 0.20))
+    return select_peers("TGT", cfg, universe=mega_universe(), provider=StubProvider(data), fx_provider=StubFx(),
+                        as_of=date(2026, 12, 11), **kw)
+
+
+def test_size_floor_gives_mega_caps_a_peer_pool():
+    sel = run_mega()
+    # 0.1x of $3tn is $300bn: only HUGE would pass. The $50bn floor lets the $50bn-$300bn companies in.
+    assert set(sel.candidates.index) == {"HUGE", "AUT1", "AUT2", "PART1"}        # TINY ($20bn) stays out
+    assert sel.size_floor_applied and sel.band_usd == (50e9, 30000e9)
+    assert sel.band_x[0] == pytest.approx(50 / 3000)
+    step = next(f for f in sel.funnel if f["step"] == "In size band")
+    assert "size floor applied: lower edge $50bn instead of $300bn" in step["detail"]
+    assert "size floor applied" in sel.size_floor_note
+
+
+def test_size_points_use_the_applied_band():
+    c = run_mega().candidates
+    # 0 at the applied lower edge ($50bn), more for the larger companies inside the widened zone
+    assert c.loc["AUT2", "pts_size"] == pytest.approx(0.0, abs=1e-6)             # exactly $50bn
+    assert 0 < c.loc["PART1", "pts_size"] < c.loc["AUT1", "pts_size"] < c.loc["HUGE", "pts_size"]
+    expected = 21 * (1 - math.log(3000 / 100) / math.log(3000 / 50))
+    assert c.loc["AUT1", "pts_size"] == pytest.approx(expected)
+
+
+def test_no_size_floor_below_the_threshold_or_with_a_tighter_band():
+    sel = run()                                                 # $100bn target: 0.1x = $10bn, under the floor
+    assert not sel.size_floor_applied and sel.size_floor_note == ""
+    assert sel.band_usd == (10e9, 1000e9)
+    sel = run_mega(config=PeerConfig(min_peers=3, size_band=(0.25, 4.0)))        # the user tightened the band
+    assert not sel.size_floor_applied and set(sel.candidates.index) == {"HUGE"}
+    sel = run_mega(config=PeerConfig(min_peers=3, size_floor_usd=250e9))         # the floor is a setting
+    assert set(sel.candidates.index) == {"HUGE"} and sel.band_usd[0] == 250e9
 
 
 def test_screening_pence_and_bank_margin():

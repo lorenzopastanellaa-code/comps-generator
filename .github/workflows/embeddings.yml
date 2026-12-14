@@ -45,8 +45,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: |
-            cache/universe.parquet
-            cache/universe_aliases.parquet
+            cache/universe_v2.parquet
+            cache/universe_aliases_v2.parquet
             cache/hf
           key: embeddings-${{ steps.week.outputs.key }}
           restore-keys: embeddings-

@@ -3,7 +3,7 @@
 import pytest
 
 from comps.pipeline import resolve_curated
-from comps.reference import captive_finance, curated_peers_for, parse_overrides
+from comps.reference import captive_finance, case_studies, curated_peers_for, parse_overrides
 
 
 def test_ferrari_has_a_curated_luxury_set_under_both_listings():
@@ -41,3 +41,11 @@ def test_captive_finance_list_covers_the_big_automakers():
         assert t in cf, t
     assert cf["GM"] == "GM Financial"
     assert "RMS.PA" not in cf
+
+
+def test_case_studies_come_from_the_yaml_file():
+    cases = case_studies()
+    assert [c.ticker for c in cases] == ["RACE.MI"]                    # listed once, not per alias
+    assert cases[0].case_study == "Ferrari — auto vs luxury peers"
+    out = parse_overrides({"X": {"label": "L", "rationale": "r", "peers": ["A"]}})
+    assert out["X"].case_study is None                                  # optional

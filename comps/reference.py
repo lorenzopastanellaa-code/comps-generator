@@ -23,6 +23,7 @@ class CuratedPeers:
     label: str                   # e.g. "Luxury peers"
     rationale: str
     peers: tuple[str, ...]
+    case_study: str | None = None   # optional title of a one-click example in the app (D-057)
 
 
 def _load_yaml(path: Path) -> dict:
@@ -43,7 +44,8 @@ def parse_overrides(data: dict) -> dict[str, CuratedPeers]:
             raise ValueError(f"peers_overrides.yaml: {ticker} is missing {', '.join(missing)}")
         primary = str(ticker).upper()
         peers = tuple(dict.fromkeys(str(p).upper() for p in entry["peers"] if str(p).upper() != primary))
-        cur = CuratedPeers(primary, str(entry["label"]), " ".join(str(entry["rationale"]).split()), peers)
+        cur = CuratedPeers(primary, str(entry["label"]), " ".join(str(entry["rationale"]).split()), peers,
+                           str(entry["case_study"]).strip() if entry.get("case_study") else None)
         for key in [primary, *(str(a).upper() for a in entry.get("aliases", []))]:
             out[key] = cur
     return out
@@ -56,6 +58,15 @@ def peer_overrides() -> dict[str, CuratedPeers]:
 
 def curated_peers_for(ticker: str | None) -> CuratedPeers | None:
     return peer_overrides().get((ticker or "").strip().upper())
+
+
+def case_studies() -> list[CuratedPeers]:
+    """Curated sets offered as one-click examples ('case_study' title in peers_overrides.yaml)."""
+    seen: dict[str, CuratedPeers] = {}
+    for cur in peer_overrides().values():
+        if cur.case_study:
+            seen.setdefault(cur.ticker, cur)
+    return list(seen.values())
 
 
 @lru_cache(maxsize=1)

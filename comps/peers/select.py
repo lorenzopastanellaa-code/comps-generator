@@ -15,7 +15,10 @@ Stage 1, candidate pool (no market-data calls, so it can look widely):
      The pool is capped at ``max_screen`` by a pre-score (description + classification).
 
 Stage 2, screen and score (one market-data call per pool member):
-  4. Live market cap in USD, relaxed size band (default 0.1x-10x the target).
+  4. Live market cap in USD, relaxed size band (default 0.1x-10x the target). For the largest
+     companies the lower edge is capped at an absolute floor (``size_floor_usd``): 0.1x a $3tn
+     company is $300bn, which only a handful of companies clear (D-055). A candidate whose market
+     cap cannot be reconciled with price x shares is listed in the funnel but not scored (D-054).
   5. Similarity score (0-100), shown component by component (SCORE_COMPONENTS):
         business     description similarity, scaled per target (1 = as close as its nearest
                      neighbour, 0 = the median company in scope)
@@ -111,9 +114,14 @@ class ScoreWeights:
         return self.business + self.classification + self.margin + self.growth + self.size
 
 
+DEFAULT_SIZE_BAND = (0.1, 10.0)
+
+
 @dataclass(frozen=True)
 class PeerConfig:
-    size_band: tuple[float, float] = (0.1, 10.0)   # peer market cap / target market cap
+    size_band: tuple[float, float] = DEFAULT_SIZE_BAND   # peer market cap / target market cap
+    size_floor_usd: float = 50e9                   # with the default band, the lower edge in USD is
+                                                   # never above this, so mega caps have peers (D-055)
     region: str = "Global"
     min_peers: int = 10                            # warn when fewer candidates than this pass
     top_n: int = 15
@@ -163,6 +171,25 @@ class PeerSelection:
     uses_descriptions: bool = False
     pool: "Pool | None" = None            # stage-1 pool (diagnostics: benchmark, tuning)
     prefiltered: frozenset = frozenset()  # symbols that passed the region and size pre-filter
+    band_usd: tuple[float, float] = (0.0, 0.0)   # size band actually applied, in USD
+    size_floor_applied: bool = False      # True when size_floor_usd replaced the lower edge (D-055)
+    unreliable: tuple[str, ...] = ()      # in band, but market cap not reliable: not scored (D-054)
+
+    @property
+    def band_x(self) -> tuple[float, float]:
+        """The applied size band as multiples of the target's market cap."""
+        m = self.target.market_cap_usd
+        return (self.band_usd[0] / m, self.band_usd[1] / m) if m else self.config.size_band
+
+    @property
+    def size_floor_note(self) -> str:
+        """'size floor applied: ...' when the absolute floor replaced the lower band edge, else ''."""
+        if not self.size_floor_applied:
+            return ""
+        lo_x = self.config.size_band[0]
+        return (f"size floor applied: lower edge ${self.band_usd[0] / 1e9:,.0f}bn instead of "
+                f"${self.target.market_cap_usd * lo_x / 1e9:,.0f}bn ({lo_x:g}x the target), so that the "
+                "largest companies still have a peer pool")
 
     def top(self, n: int | None = None) -> pd.DataFrame:
         """Manual inclusions first (always kept), then the best scores up to n rows.
@@ -237,7 +264,10 @@ def score_candidate(
     target_growth: float | None,
     target_margin: float | None,
     config: PeerConfig,
+    band: tuple[float, float] | None = None,
 ) -> dict[str, float]:
+    """Points per component. `band` = the size band actually applied (it differs from
+    config.size_band when the absolute size floor widened the lower edge, D-055)."""
     w = config.weights
     g = gap_closeness(growth, target_growth, config.growth_tolerance)
     m = gap_closeness(margin, target_margin, config.margin_tolerance)
@@ -246,7 +276,7 @@ def score_candidate(
         "pts_class": w.classification * CLASS_CREDIT.get(level, 0.0),
         "pts_margin": 0.0 if m is None else w.margin * m,
         "pts_growth": 0.0 if g is None else w.growth * g,
-        "pts_size": w.size * size_closeness(size_ratio, config.size_band),
+        "pts_size": w.size * size_closeness(size_ratio, band or config.size_band),
     }
     pts["score"] = sum(pts.values())
     return pts
@@ -462,6 +492,16 @@ def select_peers(
     t = build_target(target, universe, provider, usd)
     lo_x, hi_x = config.size_band
     lo_usd, hi_usd = t.market_cap_usd * lo_x, t.market_cap_usd * hi_x
+    # Absolute size floor (D-055): a relative band alone leaves mega caps without peers (0.1x of a
+    # $3tn company is $300bn). With the default lower edge (or a looser one) the edge is therefore
+    # never above size_floor_usd. A user who deliberately sets a tighter lower edge keeps it.
+    floor_applied = lo_x <= DEFAULT_SIZE_BAND[0] and lo_usd > config.size_floor_usd
+    if floor_applied:
+        lo_usd = config.size_floor_usd
+    band = (lo_usd / t.market_cap_usd, hi_x)          # applied band, as multiples of the target
+    if t.screening.size_unreliable:
+        warnings.append(f"{t.ticker}: {'; '.join(t.screening.flags)}. The size band is built on the "
+                        "provider's market cap; check it")
     if descriptions is not None and not descriptions.has(t.symbol):
         warnings.append(f"{t.ticker} has no business description in the data source: peers are ranked on "
                         "classification and financials only")
@@ -484,7 +524,7 @@ def select_peers(
         {"step": "Universe", "count": len(universe.companies),
          "detail": "one primary listing per company (financedatabase)"},
         {"step": "Region and size pre-filter", "count": len(base),
-         "detail": f"region {config.region}; size buckets around {lo_x:g}x–{hi_x:g}x the target"},
+         "detail": f"region {config.region}; size buckets around {band[0]:.2g}x–{band[1]:g}x the target"},
         {"step": "Candidate pool", "count": pool.counts.get("union", 0),
          "detail": ", ".join(f"{k} {v}" for k, v in pool.counts.items() if k != "union")},
     ]
@@ -494,6 +534,7 @@ def select_peers(
 
     screened = _screen_many(provider, pool.symbols, config.workers)
     passing: dict[str, tuple[ScreeningData, float]] = {}
+    unreliable: list[str] = []
     with_data = 0
     for sym in pool.symbols:
         scr = screened.get(sym)
@@ -504,10 +545,22 @@ def select_peers(
             continue
         with_data += 1
         if lo_usd <= mcap_usd <= hi_usd:
-            passing[sym] = (scr, mcap_usd)
+            if scr.size_unreliable:          # we cannot say how big it is, so we cannot rank it on size
+                unreliable.append(sym)
+            else:
+                passing[sym] = (scr, mcap_usd)
     funnel.append({"step": "With market data", "count": with_data, "detail": "live market cap available"})
-    funnel.append({"step": "In size band", "count": len(passing),
-                   "detail": f"{lo_x:g}x–{hi_x:g}x target market cap (USD)"})
+    band_text = f"{band[0]:.2g}x–{hi_x:g}x target market cap (${lo_usd / 1e9:,.1f}bn–${hi_usd / 1e9:,.1f}bn)"
+    if floor_applied:
+        band_text += (f"; size floor applied: lower edge ${lo_usd / 1e9:,.0f}bn instead of "
+                      f"${t.market_cap_usd * lo_x / 1e9:,.0f}bn ({lo_x:g}x), so the largest companies "
+                      "still have a peer pool")
+    funnel.append({"step": "In size band", "count": len(passing) + len(unreliable), "detail": band_text})
+    if unreliable:
+        funnel.append({"step": "Market cap reliable", "count": len(passing),
+                       "detail": "not scored (provider market cap does not reconcile with price x shares): "
+                                 + ", ".join(unreliable)})
+        warnings.append("Left out of the scoring because the market cap is not reliable: " + ", ".join(unreliable))
 
     passing, dupes = _dedupe_live(passing, universe.companies)
     if dupes:
@@ -528,7 +581,7 @@ def select_peers(
         sim = pool.sims.get(sym, sim_of(sym))
         biz = business_closeness(sim, pool.sim_low, pool.sim_high)
         s = score_candidate(biz, level, ratio, scr.revenue_growth, scr.ebitda_margin,
-                            t.screening.revenue_growth, t.screening.ebitda_margin, config)
+                            t.screening.revenue_growth, t.screening.ebitda_margin, config, band)
         route = ", ".join(pool.routes.get(sym, []))
         prefix = f"curated ({curated.label}); " if is_curated else "manually added; " if manual else ""
         rows.append({
@@ -584,7 +637,7 @@ def select_peers(
     df["manual"] = df["manual"].astype(bool)
     df = df.set_index("ticker")
     return PeerSelection(t, df, funnel, config, as_of, warnings, curated, descriptions is not None,
-                         pool, frozenset(base.index))
+                         pool, frozenset(base.index), (lo_usd, hi_usd), floor_applied, tuple(unreliable))
 
 
 # ============================================================================================
@@ -598,8 +651,8 @@ def score_method_text(config: PeerConfig | None = None) -> str:
     return (f"Score (0–100) = business description {w.business:g} + classification {w.classification:g} "
             f"(same industry 100% / industry group 60% / sector 30%) + EBITDA margin {w.margin:g} "
             f"(0 at a {c.margin_tolerance:.0%} gap) + revenue growth {w.growth:g} (0 at a "
-            f"{c.growth_tolerance:.0%} gap) + size {w.size:g} (log scale, 0 at the {c.size_band[0]:g}x/"
-            f"{c.size_band[1]:g}x band edge). Missing data scores 0, so a peer is never rewarded for gaps.")
+            f"{c.growth_tolerance:.0%} gap) + size {w.size:g} (log scale, 0 at the edge of the size "
+            f"band). Missing data scores 0, so a peer is never rewarded for gaps.")
 
 
 def format_selection(sel: PeerSelection, n: int | None = None) -> str:
@@ -610,7 +663,8 @@ def format_selection(sel: PeerSelection, n: int | None = None) -> str:
            f"  market cap ${t.market_cap_usd / 1e9:,.1f}bn | revenue growth (last qtr YoY) "
            f"{_pct(t.screening.revenue_growth)} | EBITDA margin {_pct(t.screening.ebitda_margin)}"
            + (f" | (!) {'; '.join(t.screening.flags)}" if t.screening.flags else ""),
-           f"  size band {cfg.size_band[0]:g}x-{cfg.size_band[1]:g}x | region {cfg.region} | as of {sel.as_of}",
+           f"  size band {sel.band_x[0]:.2g}x-{sel.band_x[1]:g}x | region {cfg.region} | as of {sel.as_of}"
+           + (f" | {sel.size_floor_note}" if sel.size_floor_note else ""),
            "FUNNEL"]
     for f in sel.funnel:
         out.append(f"  {f['step']:<28}{f['count']:>7,}   {f['detail']}")

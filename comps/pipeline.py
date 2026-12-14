@@ -16,6 +16,7 @@ from comps.data.fetch import DataFetchError, DataProvider, YFinanceProvider
 from comps.data.fx import DEFAULT_REPORTING_CURRENCY, FxError, FxProvider, YFinanceFxProvider, convert_company
 from comps.data.models import CompanyData
 from comps.peers.embeddings import DescriptionIndex, load_descriptions
+from comps.peers.search import NameIndex
 from comps.peers.select import PeerConfig, PeerSelection, select_peers
 from comps.peers.universe import Universe, load_universe
 from comps.reference import CuratedPeers, curated_peers_for
@@ -39,12 +40,20 @@ class Services:
     fx_provider: FxProvider
     _universe: Universe | None = None
     _descriptions: DescriptionIndex | None | object = _NOT_LOADED
+    _name_index: NameIndex | None = None
 
     @property
     def universe(self) -> Universe:
         if self._universe is None:
             self._universe = load_universe()
         return self._universe
+
+    @property
+    def name_index(self) -> NameIndex:
+        """Company-name lookup over the universe, built once (no network call, D-056)."""
+        if self._name_index is None:
+            self._name_index = NameIndex(self.universe)
+        return self._name_index
 
     @property
     def descriptions(self) -> DescriptionIndex | None:

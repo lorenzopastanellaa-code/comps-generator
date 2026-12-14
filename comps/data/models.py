@@ -122,3 +122,5 @@ class ScreeningData:
     ebitda_margin: float | None         # LTM EBITDA / LTM revenue
     source: str
     flags: tuple[str, ...] = ()         # data-quality notes shown next to the candidate
+    size_unreliable: bool = False       # market cap could not be reconciled with price x shares:
+                                        # the company is listed but left out of the scoring (D-054)

@@ -74,6 +74,7 @@ def collect(entries: list[RefEntry], out_dir: Path) -> pd.DataFrame:
                 refs.add(key)
         meta[e.ticker] = {"split": e.split, "ref_type": e.ref_type, "refs": sorted(refs),
                           "sim_low": sel.pool.sim_low, "sim_high": sel.pool.sim_high,
+                          "band": list(sel.band_x),      # applied size band (size floor included, D-055)
                           "target_growth": t.screening.revenue_growth, "target_margin": t.screening.ebitda_margin}
         for sym, r in sel.candidates.iterrows():
             rows.append({"target": e.ticker, "symbol": sym,
@@ -107,7 +108,8 @@ def rescore(cands: pd.DataFrame, meta: dict, config: PeerConfig) -> pd.Series:
         mg = gap_closeness(_num(r.margin), _num(m["target_margin"]), config.margin_tolerance)
         lvl = None if pd.isna(r.level) else r.level
         out.append(w.business * (b or 0) + w.classification * CLASS_CREDIT.get(lvl, 0.0)
-                   + w.margin * (mg or 0) + w.growth * (g or 0) + w.size * size_closeness(r.size_x, config.size_band))
+                   + w.margin * (mg or 0) + w.growth * (g or 0)
+                   + w.size * size_closeness(r.size_x, tuple(m.get("band") or config.size_band)))
     return pd.Series(out, index=cands.index)
 
 

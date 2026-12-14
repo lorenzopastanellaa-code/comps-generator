@@ -284,7 +284,7 @@ def run_one(entry: RefEntry, universe: Universe, provider, fx_provider, n_peers:
     scope_sectors = {t.sector, *ADJACENT_SECTORS.get(t.sector, ())}
     pooled = set(sel.pool.routes) if sel.pool else set()
     screened = set(sel.pool.symbols) if sel.pool else set()
-    lo, hi = sel.config.size_band
+    lo, hi = sel.band_x            # the band actually applied (size floor included, D-055)
 
     ref_rows, reachable, ref_tickers = [], set(), []
     for p in entry.peers:

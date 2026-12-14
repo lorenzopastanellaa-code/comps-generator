@@ -560,3 +560,124 @@ Results (`benchmark/results/step2_tuning/tuning.json`, `step2_after/comparison.m
 hold-out is reported, not optimised. Valuation fit is measured after the choice, not used in it,
 to avoid tuning peers to make the target look fairly priced.
 **In short:** weights chosen on one half of the benchmark and checked on the other half; no per-ticker rules.
+
+## D-053 — One listing per company: third-country receipts and cross-listings dropped by venue rules   (Peer redesign Step 2, 2026-12-14)
+**Decision:** the universe keeps a company's home listing, or its primary US listing, and nothing else.
+A listing in a third country (neither the company's home country nor the US) is dropped when one of
+four general rules says it is a receipt or a cross-listing:
+- the name says so (ADR, CDR, DRN, depositary receipt);
+- the venue only carries foreign companies as receipts or cross-listings (`CROSS_LISTING_SUFFIXES`:
+  B3's BDR segment `.SA`, Cboe Canada `.NE`, Mexico's international segment `.MX`, Buenos Aires
+  `.BA`, Santiago `.SN`, Lima `.LIM`, Vienna `.VI`, Frankfurt and the German regional floors);
+- the ticker is an LSE international code (`0XXX.L`);
+- the line repeats its own company's home or US listing: same name once spaces are ignored
+  ("ExxonMobil" = "Exxon Mobil"), or the same ticker root as a US listing of a company from the same
+  country whose name starts the same way (Canadian CDRs reuse the US ticker).
+
+Also: share-class words ("Class A", "Series C") are ignored when matching names, so Alphabet's and
+Berkshire's two lines collapse into one company; preferred-share lines (name says "preferred", has a
+coupon like "5.5%", or the symbol has "^") are not equities for this purpose and are dropped. The
+cached universe files are versioned (`universe_v2.parquet`) so an old cache is never read with the
+new rules. Result: 41,886 → 39,842 companies.
+
+**Why:** the Step 2 benchmark showed Ferrari's peers including `H1TH34.SA` (a Brazilian receipt of a
+Chinese hotel group) and NVIDIA's including `MA.NE` (Mastercard's Canadian receipt). A receipt is the
+same company at a thinner price, often with a different share ratio, so its market cap and multiples
+are noise and it can crowd out a real peer. The rules describe venues and instruments, not tickers, so
+they also cover receipts nobody has looked at. Home listings of the *venue's own* companies are
+untouched (a Brazilian company on `.SA` is a home listing, not a third-country one).
+Limits: where the data lacks the US line (Roku), the remaining third-country line is kept as the
+company's only row; companies with two home share classes keep the first in the existing tie-break
+(Swedish A shares, Airbus on Xetra).
+**In short:** one row per company, its real listing; receipts are recognised by where and how they trade.
+
+## D-054 — Screening market cap reconciled against price × shares   (Peer redesign Step 2, 2026-12-14)
+**Decision:** at screening time the provider's market cap is checked against the listed line
+(`reconcile_market_cap`):
+1. within 25% of price × listed shares → provider figure, no flag;
+2. otherwise, if it equals price × *total* shares across all classes (within 5%) → that figure, flag
+   "market cap covers all share classes (N.Nx the listed line), each valued at this line's price";
+3. otherwise, gap below 2x → price × listed shares, flagged;
+4. otherwise (gap of 2x or more that no share count explains) → **market cap not reliable**: the
+   company is left out of the scoring and listed in its own funnel step ("Market cap reliable") and
+   in a warning. A manually added ticker is still honoured.
+
+**Why:** the trigger was Formula One Group (`FWONA`), whose provider market cap is 10.3x price × the
+shares of the listed line, and Hyundai (`005380.KS`) at 1.29x. Checked against all 274 cached
+companies with a gap above 25%: in every one the provider figure equals price × total shares exactly.
+FWONA's $28bn is right (about 250m shares across Series A, B and C; Series A alone is about 24m), and
+Hyundai's gap is its preferred shares. Replacing these with price × listed shares would understate
+the company by the same factor (FWONA would become $2.7bn), which is the opposite of D-033's rule
+that market cap covers all share classes. So the multi-class case keeps the all-class figure and says
+so; exclusion is reserved for a gap nothing explains. No company in today's cache falls in case 4.
+The simplification is stated in the flag: unlisted classes are valued at the listed line's price.
+**In short:** a big gap is usually other share classes and is kept, labelled; an unexplained one is excluded, visibly.
+
+## D-055 — Automatic size floor for the largest companies   (Peer redesign Step 2, 2026-12-14)
+**Decision:** the lower edge of the size band is never above **$50bn** (`PeerConfig.size_floor_usd`).
+For a $4tn company the default band's lower edge (0.1x) would be $400bn; it becomes $50bn. The
+funnel's size step says "size floor applied: lower edge $50bn instead of $…bn (0.1x), so the largest
+companies still have a peer pool", and the same note is in the Excel Peer Selection sheet and the
+target line. Size points are computed on the band actually applied. The floor only applies when the
+lower multiple is the default 0.1x or looser; a user who deliberately sets a tighter band (say 0.8x)
+keeps it.
+
+**Why:** with the 0.1x edge Microsoft had only 6 candidates in the band, so its table depended on the
+user finding the slider. $50bn is roughly where "large, liquid, globally covered" starts and leaves
+the largest companies 50+ candidates in the band (Microsoft 56, Apple 57, NVIDIA 53). Effect on the benchmark: Microsoft
+6 → 10 peers, precision 0.83 → 0.90, recall 0.38 → 0.69. The cost: Apple's set now includes Intel,
+AT&T, Cisco and Verizon, and its EV/EBITDA gap to the peer median widens (log gap +0.52 → +0.87).
+That is the honest picture, since nothing the size of Apple has Apple's margins and growth, and size
+closeness still ranks the candidates. An adaptive floor (widen only until ~10 candidates pass) was
+considered and left for review: it is harder to explain in one line.
+**In short:** the biggest companies get a peer pool automatically, and the screen says it did so.
+
+## D-056 — Search by company name: ranked matches, never a silent guess   (Peer redesign Step 2, 2026-12-14)
+**Decision:** one box in the app and one argument in the CLI accept a company name or a ticker
+(`comps/peers/search.py`, `NameIndex`). The index is built once from the universe already in memory
+(names, tickers, alias listings), cached, with no network call and no new data source. Matching is
+case- and accent-insensitive and ignores legal suffixes and share-class words.
+- **Tiers, best first:** exact ticker · exact name · name starts with the query (or the ticker
+  without its exchange suffix) · every word is in the name · start of a word still being typed ·
+  small typos (Damerau-Levenshtein: none under 5 letters, 1 under 9, 2 from 9).
+- **Inside a tier:** larger companies first (financedatabase size bucket), primary listing before
+  the US one (Ferrari → `RACE.MI` before `RACE`).
+- **Suggestion format:** "Ferrari N.V. — RACE.MI · Borsa Italiana · Italy · large cap".
+- **When it resolves on its own:** a ticker typed exactly (as before); or the best tier (exact,
+  prefix, all words) holds one company, or one in a higher size bucket than every other ("nestle" →
+  Nestlé S.A., not Nestlé Malaysia). The choice is always shown with the other matches.
+- **When it asks:** several companies of similar size ("porsche" → Porsche AG and Porsche SE), a
+  typed ticker root that is also the start of a larger company's name ("ferr"), or only partial or
+  typo matches ("ferari" lists Ferrari, it does not run it).
+- An unknown input is passed on as a ticker only if it looks like one (short code, or with a digit,
+  dash or suffix), so "google" says "no match" instead of failing at the data provider.
+- Links keep the resolved ticker (`?ticker=RACE.MI`). CLI: `python cli.py ferrari` resolves and
+  prints what it chose; an ambiguous query prints the matches and exits with code 3.
+
+**Why:** a visitor knows "Ferrari", not "RACE.MI". Resolving by size alone would silently pick the
+wrong company for names shared by a parent and a subsidiary, so the rule is conservative: resolve
+only when one company clearly dominates, and show the alternatives either way. Index build is about
+0.8s for 39.8k companies; a lookup is a few milliseconds (30–50ms when the typo search runs).
+Limit: Streamlit's text box reports its value on Enter, so matches appear on submit, not on each
+keystroke. A live dropdown needs a custom component and is left to the interface redesign.
+**In short:** type a name or a ticker; the tool says which company it understood, and asks when unsure.
+
+## D-057 — Landing company is Unilever; Ferrari becomes a labelled case study   (Peer redesign Step 2, 2026-12-14)
+**Decision:** the app opens on `ULVR.L` (`DEFAULT_TICKER` in `comps/ui/view.py`). A one-click example,
+"Case study: Ferrari — auto vs luxury peers", opens `RACE.MI` with the peer-set toggle visible. The
+button comes from a `case_study` label in `peers_overrides.yaml`; any company with a curated set can
+carry one. The screen itself has no per-ticker logic.
+
+**Why:** with curated sets no longer the default (D-051), Ferrari's automatic top three are Maruti,
+GM and Hyundai: a fair illustration of a hard case, a poor first impression. The default should be a
+company where the automatic screen is strong on the benchmark. Candidates:
+
+| | Precision@10 | Recall@10 | Target vs peer median: EV/EBITDA · EV/Revenue · P/E |
+|---|---|---|---|
+| ULVR.L | 0.80 | 0.47 | −24% · −24% · −26% |
+| ASML.AS | 0.50 | 0.25 | +27% · +40% · +22% |
+
+Unilever is clearly better on precision and recall. Valuation fit is close (ASML is a little nearer
+on EV/EBITDA and P/E, Unilever on EV/Revenue and on its worst multiple), so precision decided.
+Note: the daily refresh uses the automatic screen for every watchlist company, Ferrari included.
+**In short:** open on a company the screen handles well; show Ferrari as the example of why peer choice matters.

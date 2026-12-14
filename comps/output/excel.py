@@ -646,7 +646,8 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
             basis = ("business description, classification, margin, growth and size" if selection.uses_descriptions
                      else "classification, margin, growth and size")
             parts.append(f"{n_auto} screened (ranked on {basis}; market cap "
-                         f"{cfg.size_band[0]:g}x–{cfg.size_band[1]:g}x of target; region {cfg.region})")
+                         f"{selection.band_x[0]:.2g}x–{selection.band_x[1]:g}x of target"
+                         f"{', size floor applied' if selection.size_floor_applied else ''}; region {cfg.region})")
         if manual:
             parts.append(f"{len(manual)} added manually ({', '.join(manual)})")
         lines.insert(0, "Peers: " + " + ".join(parts) + ". Scores on 'Peer Selection'; definitions on 'Notes'.")
@@ -1193,7 +1194,8 @@ def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str]):
                       [12, 30, 14, 15, 18, 26, 11, 9, 9, 9, 9] + [9] * len(comp_cols) + [8, 8, 70]))
     _title_block(ws, f"Peer Selection: {t.name} ({t.ticker})", [
         f"{t.sector} > {t.industry_group} > {t.industry}  |  market cap ${t.market_cap_usd / 1e9:,.1f}bn  |  "
-        f"size band {sel.config.size_band[0]:g}x–{sel.config.size_band[1]:g}x  |  region {sel.config.region}  |  "
+        f"size band {sel.band_x[0]:.2g}x–{sel.band_x[1]:g}x"
+        f"{' (size floor applied)' if sel.size_floor_applied else ''}  |  region {sel.config.region}  |  "
         f"screened {sel.as_of:%d-%b-%Y}. Values are model outputs pasted as hardcodes (blue)."], last, widths)
     _put(ws, "A4", "Funnel", F_SECTION)
     _header_cells(ws, 5, ["Step", "Companies", "Detail"])

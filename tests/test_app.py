@@ -160,3 +160,83 @@ def test_daily_comps_section_before_first_refresh(monkeypatch, tmp_path):
     at = AppTest.from_file(str(APP), default_timeout=60)
     at.run()
     assert any("No automated refresh has run yet" in c.value for c in at.sidebar.caption)
+
+
+# --- search by company name, case study, default company (D-056, D-057) ---------------------------------
+
+def test_default_company_is_not_a_per_ticker_special_case(app):
+    from comps.reference import curated_peers_for
+    from comps.ui.view import DEFAULT_TICKER
+
+    assert app.sidebar.text_input[0].value == DEFAULT_TICKER
+    assert app.sidebar.text_input[0].label == "Company or ticker"
+    assert curated_peers_for(DEFAULT_TICKER) is None          # the landing company shows the automatic screen
+
+
+def test_company_name_resolves_and_the_link_keeps_the_ticker(app):
+    at = find_peers(app, ticker="target motors")
+    assert not at.exception and not at.error
+    assert at.subheader[0].value == "1 · Peers for Target Motors"
+    assert at.query_params["ticker"] == "TGT"                 # shareable link uses the resolved ticker
+    assert at.sidebar.text_input[0].value == "TGT"
+    assert any("'target motors' → **Target Motors — TGT" in c.value for c in at.sidebar.caption)
+
+
+def test_ambiguous_name_lists_companies_and_runs_the_one_chosen(app):
+    at = find_peers(app, ticker="auto")
+    assert not at.exception
+    assert "selection" not in at.session_state                # nothing was guessed
+    assert any("Several companies match 'auto'" in w.value for w in at.warning)
+    labels = [b.label for b in at.sidebar.button]
+    assert any(l.startswith("Auto One — AUT1 · ") for l in labels)
+    next(b for b in at.sidebar.button if b.label.startswith("Auto Two — AUT2")).click()
+    at.run()
+    assert not at.exception and not at.error
+    assert at.subheader[0].value == "1 · Peers for Auto Two"
+    assert at.query_params["ticker"] == "AUT2"
+    assert not any("Several companies" in w.value for w in at.warning)      # the question is gone
+
+
+def test_unknown_name_shows_an_error_and_runs_nothing(app):
+    at = find_peers(app, ticker="nothing like this")
+    assert not at.exception and "selection" not in at.session_state
+    assert any("No company or ticker matches" in e.value for e in at.error)
+
+
+def test_case_study_button_opens_the_company_with_the_peer_set_toggle(monkeypatch):
+    import comps.reference as R
+    from comps.reference import CuratedPeers
+
+    cur = CuratedPeers("TGT", "Luxury peers", "Classified as an automaker, priced as luxury.", ("LUX1",),
+                       "Target — auto vs luxury peers")
+    monkeypatch.setattr(R, "peer_overrides", lambda: {"TGT": cur})
+    monkeypatch.setattr(pipeline, "default_services",
+                        lambda: pipeline.Services(FullStub(DATA), StubFx(), make_universe(), None))
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    at.run()
+    label = "Case study: Target — auto vs luxury peers"
+    assert sum(b.label == label for b in at.button) == 2      # sidebar and landing page
+    next(b for b in at.sidebar.button if b.label == label).click()
+    at.run()
+    assert not at.exception and not at.error
+    assert at.subheader[0].value == "1 · Peers for Target Motors"
+    assert at.session_state["peer_set"] == "auto"             # opens on the automatic screen ...
+    toggle = at.get("button_group")[0]                        # ... with the curated set one click away
+    assert [o.content for o in toggle.proto.options] == ["Auto-selected", "Luxury peers (curated)"]
+
+
+def test_app_starts_and_screens_when_the_description_vectors_cannot_be_loaded(monkeypatch):
+    """Streamlit Cloud only downloads the vectors; if that fails the screen must still work (D-051)."""
+    import comps.peers.embeddings as E
+
+    monkeypatch.setattr(E, "_download", lambda url, path, timeout=60: False)
+    monkeypatch.setattr(E, "EMBEDDINGS_PATH", Path("/nonexistent/embeddings.npz"))
+    assert E.load_descriptions(Path("/nonexistent/embeddings.npz")) is None
+    monkeypatch.setattr(pipeline, "default_services",
+                        lambda: pipeline.Services(FullStub(DATA), StubFx(), make_universe(), None))
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    at.run()
+    at = find_peers(at)
+    assert not at.exception and not at.error
+    assert any("Business-description similarity unavailable" in w.value for w in at.warning)
+    assert any("4 peers selected" in c.value for c in at.caption)

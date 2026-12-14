@@ -16,6 +16,10 @@ from comps import style as S
 from comps.calc.multiples import MULTIPLE_SPECS, NM, SPECS_BY_KEY, CompanyComps, CompsResult, SummaryStats
 from comps.peers.select import SCORE_COMPONENTS, PeerSelection
 
+# Company pre-filled in the search box. A UI default only (the screen has no per-ticker logic): the
+# company with the best benchmark precision and valuation fit on the automatic screen (D-057).
+DEFAULT_TICKER = "ULVR.L"
+
 STAT_DISPLAY = [("max", "Max"), ("p75", "75th percentile"), ("mean", "Mean"), ("median", "Median"),
                 ("p25", "25th percentile"), ("min", "Min")]
 MULT_LABELS = {s.key: s.label for s in MULTIPLE_SPECS}
@@ -84,10 +88,12 @@ def fmt_price(v: float | None) -> str:
 
 def target_line(sel: PeerSelection) -> str:
     t, cfg = sel.target, sel.config
+    lo_x, hi_x = sel.band_x
+    lo_usd, hi_usd = sel.band_usd
     return (f"{t.name} ({t.ticker}) | {t.country} | {t.sector} > {t.industry_group} > {t.industry} | "
-            f"market cap ${t.market_cap_usd / 1e9:,.1f}bn | size band {cfg.size_band[0]:g}x–{cfg.size_band[1]:g}x "
-            f"(${t.market_cap_usd * cfg.size_band[0] / 1e9:,.1f}bn–${t.market_cap_usd * cfg.size_band[1] / 1e9:,.1f}bn) | "
-            f"region {cfg.region}")
+            f"market cap ${t.market_cap_usd / 1e9:,.1f}bn | size band {lo_x:.2g}x–{hi_x:g}x "
+            f"(${lo_usd / 1e9:,.1f}bn–${hi_usd / 1e9:,.1f}bn"
+            f"{', size floor applied' if sel.size_floor_applied else ''}) | region {cfg.region}")
 
 
 SCORE_COLUMNS = [f"{label} pts" for _, label, _ in SCORE_COMPONENTS]
