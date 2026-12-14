@@ -19,7 +19,6 @@ import streamlit as st
 
 import comps.pipeline as pipeline
 import comps.refresh as refresh
-from comps import style as S
 from comps.calc.multiples import CompsConfig
 from comps.output.excel import default_filename, workbook_bytes
 from comps.peers.embeddings import load_descriptions
@@ -27,6 +26,7 @@ from comps.peers.select import score_method_text, select_peers
 from comps.peers.universe import REGION_CHOICES
 from comps.peers.search import NameIndex, Resolution
 from comps.reference import case_studies, curated_peers_for
+from comps.ui import theme
 from comps.ui.view import (
     CUSTOM_SET_LABEL,
     DEFAULT_TICKER,
@@ -37,6 +37,9 @@ from comps.ui.view import (
     chosen_from_editor,
     ev_bridge_frame,
     flags_list,
+    fmt_m,
+    fmt_price,
+    fmt_x,
     implied_css,
     implied_frame,
     link_query,
@@ -52,10 +55,12 @@ from comps.ui.view import (
 )
 
 CURRENCIES = ["USD", "EUR", "GBP", "CHF", "JPY", "CNY", "HKD", "CAD", "AUD", "SEK", "NOK", "DKK", "INR", "KRW", "BRL"]
-TARGET_FILL = f"background-color: {S.css(S.TARGET_FILL)}"
-STATS_FILL = f"background-color: {S.css(S.STATS_FILL)}"
+TEXT_COLS = {"Company", "Country", "Orig. ccy", "Data date", "FYE"}
+SUBTITLE = ("Screen comparable companies worldwide, build trading multiples and export a formatted "
+            "Excel comps table.")
 
-st.set_page_config(page_title="Global Trading Comps", page_icon="📊", layout="wide")
+st.set_page_config(**theme.page_config(), layout="wide")    # page title and the brand icon come from the theme
+theme.inject_theme()                                        # once per run: tokens, glass chrome, motion
 ss = st.session_state
 
 
@@ -88,6 +93,11 @@ def services() -> pipeline.Services:
             svc._descriptions = shared_descriptions()
         ss.services = svc
     return ss.services
+
+
+def notice(level: str, title: str, body: str = "") -> None:
+    """Status banner (poor = red, caution = amber, ok = green). The theme helper escapes both texts."""
+    st.html(theme.banner(level, title, body))
 
 
 def show_error(prefix: str, exc: Exception) -> None:
@@ -223,7 +233,7 @@ def render_lookup(prefix: str) -> str | None:
         st.error(res.reason)
         return None
     if res.status == "ambiguous":
-        st.warning(f"{res.reason} Choose a company:")
+        notice("caution", f"{res.reason} Choose a company:")
         return match_buttons(res.matches, f"{prefix}_pick")
     if res.match is None:
         return None
@@ -337,7 +347,9 @@ elif open_from_link:
     except Exception as exc:
         show_error(f"Could not load {link['ticker']}", exc)
 
-st.title("Global Trading Comps")
+st.html(theme.hero("Global Trading Comps", accent="Comps", eyebrow="Screen · Build · Value", subtitle=SUBTITLE))
+steps_slot = st.empty()                                     # filled once we know how far the user got
+steps_slot.html(theme.steps(1))
 
 if "selection" not in ss:
     main_pick = render_lookup("main")
@@ -364,9 +376,9 @@ params = ss.params
 st.subheader(f"1 · Peers for {sel.target.name}")
 st.caption(target_line(sel))
 for w in sel.warnings:
-    st.warning(w)
+    notice("caution", w)
 if sel.target.screening.flags:
-    st.warning("Target data flags: " + "; ".join(sel.target.screening.flags))
+    notice("caution", "Target data flags: " + "; ".join(sel.target.screening.flags))
 
 if ss.get("set_note"):
     st.info(ss.set_note)
@@ -460,7 +472,9 @@ if build:
         show_error("Could not build the comps", exc)
 
 if "run" not in ss:
+    steps_slot.html(theme.steps(2))
     st.stop()
+steps_slot.html(theme.steps(3))
 
 # ============================================================================================ step 2: comps
 run = ss.run
@@ -478,63 +492,43 @@ st.caption(f"{res.currency} millions except per-share data and multiples · all 
            "(* above the outlier cap, † captive finance; see the footnotes under the table)")
 # One banner: is this peer set a fair yardstick? (includes the implied-price check of D-046)
 check = ss.run_check
-if check.level == "poor":
-    st.error(banner_markdown(check), icon=":material/error:")
-elif check.level == "caution":
-    st.warning(banner_markdown(check), icon=":material/warning:")
+if check.level in ("poor", "caution"):
+    headline, _, details = banner_markdown(check).partition("\n\n")      # the same text, split in two
+    notice(check.level, headline, details.replace("\n\n", "\n"))
 else:
     st.caption(f":material/check_circle: Comparability check: {check.message()}")
 
 mult = multiples_frame(res)
 
 
-def _style_rows(row: pd.Series) -> list[str]:
-    if row.name in STAT_INDEX:
-        return [STATS_FILL] * len(row)
-    if str(row.name).endswith("(target)"):
-        return [TARGET_FILL + "; font-weight: bold"] * len(row)
-    return [""] * len(row)
+def bank_table(df: pd.DataFrame, css: pd.DataFrame | None = None) -> None:
+    """Dark table on solid surfaces (comps.ui.theme): stats block and target row tinted, cell colours remapped."""
+    st.html(theme.bank_table_html(df, css=css, stats_rows=STAT_INDEX, text_cols=TEXT_COLS))
 
 
-TEXT_COLS = {"Company", "Country", "Orig. ccy", "Data date", "FYE"}
-TABLE_CSS = """<style>
-.bank {border-collapse: collapse; font-size: 0.82rem; width: 100%; font-variant-numeric: tabular-nums;}
-.bank th, .bank td {padding: 4px 8px; border-bottom: 1px solid #""" + S.GRID + """; white-space: nowrap;}
-.bank thead th {background: #""" + S.NAVY + """; color: #FFFFFF; font-weight: 600; text-align: right; vertical-align: bottom;}
-.bank thead th.txt, .bank tbody th {text-align: left;}
-.bank tbody th {font-weight: 500; color: #404040;}
-.bank td {text-align: right;}
-.bank td.txt {text-align: left;}
-.wrap {overflow-x: auto;}
-</style>"""
-
-
-def bank_table(df: pd.DataFrame, highlight: bool = False, css: pd.DataFrame | None = None) -> None:
-    """HTML table in the Excel house style: navy header, numbers right-aligned, stats grey, target blue."""
-    sty = df.style.hide(axis="index", names=True)       # one header row, like the Excel
-    if highlight:
-        sty = sty.apply(_style_rows, axis=1)
-    if css is not None:                                  # meaning-only cell colours (same palette as Excel)
-        sty = sty.apply(lambda _: css, axis=None)
-    text = [c for c in df.columns if c in TEXT_COLS]
-    sty = sty.set_table_attributes('class="bank"').set_td_classes(
-        pd.DataFrame([["txt" if c in TEXT_COLS else "" for c in df.columns]] * len(df),
-                     index=df.index, columns=df.columns))
-    sty = sty.set_table_styles({c: [{"selector": "th", "props": "text-align: left;"}] for c in text},
-                               overwrite=False)
-    st.html(TABLE_CSS + f'<div class="wrap">{sty.to_html()}</div>')
+# Headline numbers, all already computed on the result (no new finance logic here).
+target_cc, market = res.target, res.sanity
+ev_ebitda = res.stats["ev_ebitda_ltm"]
+price_ccy = target_cc.company.fx.original_price_currency if target_cc.company.fx else target_cc.company.price_currency
+tiles = [("Market cap", fmt_m(target_cc.bridge.market_cap), f"{res.currency} m"),
+         ("Enterprise value", fmt_m(target_cc.bridge.enterprise_value), f"{res.currency} m"),
+         ("Peer median EV/EBITDA", fmt_x(ev_ebitda.median), f"LTM, {ev_ebitda.n} peers in statistics")]
+if market.central_price is not None and market.market_price:
+    tiles.append(("Implied price vs market", fmt_price(market.central_price),
+                  f"market {fmt_price(market.market_price)} {price_ccy} ({market.gap:+.0%})"))
+st.html(theme.kpi_row(tiles))
 
 
 tab_mult, tab_ev, tab_imp, tab_notes = st.tabs(["Multiples", "EV build-up", "Implied valuation", "Notes & flags"])
 with tab_mult:
-    bank_table(mult, highlight=True, css=multiples_css(res, mult))
+    bank_table(mult, css=multiples_css(res, mult))
     _, notes_lines = table_footnotes(res)
     if notes_lines:
         st.caption("  \n".join(notes_lines))
 with tab_ev:
     st.markdown("**EV = Market cap + Total debt + Preferred + Minority interest − Cash.** Each component is "
                 "converted from the company's reporting currency at the FX rate shown.")
-    bank_table(ev_bridge_frame(res), highlight=True)
+    bank_table(ev_bridge_frame(res))
 with tab_imp:
     st.markdown("Target value implied by the peers' 25th percentile, median and 75th percentile multiples. "
                 "Implied equity = implied EV − (debt + preferred + minority interest − cash); "

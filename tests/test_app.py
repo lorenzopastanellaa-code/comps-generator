@@ -1,5 +1,6 @@
 """Streamlit app driven headlessly with streamlit.testing (stub data layer, offline)."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -33,9 +34,21 @@ def button(at, label):
     return next(b for b in at.button if b.label == label)
 
 
+def banners(at, level=None):
+    """Plain text of the theme banners (st.html) on the page, optionally of one level ('poor', 'caution', 'ok')."""
+    import html
+    import re
+
+    marker = f"cmp-banner is-{level}" if level else "cmp-banner is-"
+    bodies = [h.proto.body for h in at.get("html") if marker in h.proto.body]
+    return [html.unescape(re.sub(r"<[^>]+>", " ", b)) for b in bodies]
+
+
 def test_landing_page(app):
     assert not app.exception
-    assert app.title[0].value == "Global Trading Comps"
+    hero = next(h.proto.body for h in app.get("html") if "cmp-hero" in h.proto.body)
+    assert "Global Trading Comps" in re.sub(r"<[^>]+>", "", hero) and "<h1" in hero
+    assert "cmp-step" in "".join(h.proto.body for h in app.get("html"))
     assert "Find peers" in app.markdown[0].value
 
 
@@ -186,7 +199,7 @@ def test_ambiguous_name_lists_companies_and_runs_the_one_chosen(app):
     at = find_peers(app, ticker="auto")
     assert not at.exception
     assert "selection" not in at.session_state                # nothing was guessed
-    assert any("Several companies match 'auto'" in w.value for w in at.warning)
+    assert any("Several companies match 'auto'" in w for w in banners(at, "caution"))
     labels = [b.label for b in at.sidebar.button]
     assert any(l.startswith("Auto One — AUT1 · ") for l in labels)
     next(b for b in at.sidebar.button if b.label.startswith("Auto Two — AUT2")).click()
@@ -194,7 +207,7 @@ def test_ambiguous_name_lists_companies_and_runs_the_one_chosen(app):
     assert not at.exception and not at.error
     assert at.subheader[0].value == "1 · Peers for Auto Two"
     assert at.query_params["ticker"] == "AUT2"
-    assert not any("Several companies" in w.value for w in at.warning)      # the question is gone
+    assert not any("Several companies" in w for w in banners(at))           # the question is gone
 
 
 def test_unknown_name_shows_an_error_and_runs_nothing(app):
@@ -238,7 +251,7 @@ def test_app_starts_and_screens_when_the_description_vectors_cannot_be_loaded(mo
     at.run()
     at = find_peers(at)
     assert not at.exception and not at.error
-    assert any("Business-description similarity unavailable" in w.value for w in at.warning)
+    assert any("Business-description similarity unavailable" in w for w in banners(at, "caution"))
     assert any("4 peers selected" in c.value for c in at.caption)
 
 
@@ -349,7 +362,8 @@ def test_banner_levels(monkeypatch, provider):
         button(at, "Build comps").click()
         at.run()
         assert not at.exception
-        texts[level] = ([e.value for e in at.error], [w.value for w in at.warning], [c.value for c in at.caption])
+        texts[level] = (banners(at, "poor"), banners(at, "caution"), [c.value for c in at.caption])
+        assert not at.error                                  # the verdict is a banner, never an exception box
     errors, warnings, _ = texts[POOR]
     assert len(errors) == 1 and "reason for poor" in errors[0] and "Other peer sets are available" in errors[0]
     assert INDUSTRY_LABEL in errors[0] and PROFILE_LABEL in errors[0]
@@ -365,7 +379,7 @@ def test_old_sanity_warning_is_gone(monkeypatch, provider):
     at = find_peers(make_app(monkeypatch, provider))
     button(at, "Build comps").click()
     at.run()
-    assert not any("market price" in w.value.lower() for w in at.warning)
+    assert not any("market price" in w.lower() for w in banners(at))
     assert any("Comparability check" in c.value for c in at.caption)      # one quiet line, a check was made
 
 
@@ -375,7 +389,7 @@ def test_banner_names_the_other_sets_after_an_alternative_build(monkeypatch, pro
     pick(at, INDUSTRY_LABEL)
     button(at, "Build comps").click()
     at.run()
-    banner = next(w.value for w in at.warning if "growth gap" in w.value)
+    banner = next(w for w in banners(at, "caution") if "growth gap" in w)
     assert f"{AUTO_LABEL}, {PROFILE_LABEL}" in banner and INDUSTRY_LABEL not in banner
     assert at.session_state["run"].peer_set.key == "industry"
     assert any(c.value == f"Peer set: {INDUSTRY_LABEL}" for c in at.caption)

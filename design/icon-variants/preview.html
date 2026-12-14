@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Icon variants</title>
+<style>
+body{margin:0;padding:32px;background:#0A0D12;color:#E8E4DA;font:14px/1.4 Georgia,serif}
+h1{font-weight:400;font-size:22px;margin:0 0 24px}
+section{margin-bottom:28px}
+h2{font-weight:400;font-size:16px;margin:0 0 4px;color:#C9A86A}
+p{margin:0 0 12px;color:#9A978F;font-size:13px}
+.row{display:flex;gap:16px}
+.panel{display:flex;align-items:flex-end;gap:28px;padding:20px 24px;border:1px solid #232A36}
+.dark{background:#11151C}.light{background:#fff}
+.panel figure{margin:0;text-align:center;font:11px sans-serif;color:#7d8088}
+.light figure{color:#666}
+.panel img{display:block;margin:0 auto 6px}
+</style></head><body>
+<h1>Comps football field: icon variants</h1>
+<section><h2>A</h2><p>Strict and geometric: three solid left-aligned bars, one plain vertical marker running through and past them.</p><div class="row" data-v="a"></div></section>
+<section><h2>B</h2><p>Floating range bars at different offsets, as on a real football field; the price line cuts clean gaps where it crosses.</p><div class="row" data-v="b"></div></section>
+<section><h2>C</h2><p>Emblem: pill bars with the middle one emphasised, price line as a slit through the bars with gold ends above and below.</p><div class="row" data-v="c"></div></section>
+<script>
+for(const row of document.querySelectorAll('.row')){
+ for(const bg of ['dark','light']){
+  const p=document.createElement('div');p.className='panel '+bg;
+  for(const s of [16,32,48,180,512]){
+   p.insertAdjacentHTML('beforeend',`<figure><img src="mark-${row.dataset.v}.svg" width="${s}" height="${s}" alt="">${s}px</figure>`);
+  }
+  row.appendChild(p);
+ }
+}
+</script>
+</body></html>
