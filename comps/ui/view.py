@@ -13,8 +13,11 @@ import re
 import pandas as pd
 
 from comps import style as S
+from comps.calc.comparability import OK, ComparabilityCheck, assess_screen
 from comps.calc.multiples import MULTIPLE_SPECS, NM, SPECS_BY_KEY, CompanyComps, CompsResult, SummaryStats
+from comps.peers.alternatives import PeerSetOption
 from comps.peers.select import SCORE_COMPONENTS, PeerSelection
+from comps.pipeline import AUTO_SET_LABEL, CompsRun
 
 # Company pre-filled in the search box. A UI default only (the screen has no per-ticker logic): the
 # company with the best benchmark precision and valuation fit on the automatic screen (D-057).
@@ -101,25 +104,34 @@ CANDIDATE_COLUMNS = ["Use", "Ticker", "Company", "Country", "Match", "Found via"
                      "Size vs target", "Rev. growth", "EBITDA margin", *SCORE_COLUMNS, "Score", "Why / flags"]
 
 
-def candidates_frame(sel: PeerSelection, n: int, chosen: list[str] | None = None) -> pd.DataFrame:
+def candidates_frame(sel: PeerSelection, n: int, chosen: list[str] | None = None,
+                     option: PeerSetOption | None = None) -> pd.DataFrame:
     """Every candidate that passed the filters, with a 'Use' tick box.
 
     By default the top n (manual additions first) are ticked; pass `chosen` to keep the user's ticks.
-    Ticked rows come first, then the rest by score. Numbers stay numeric (the UI formats them).
+    Pass an alternative `option` to tick (and list first) that set's peers instead and to add its rule
+    column (named by option.value_label, e.g. "Size closeness (0-1)"). Ticked rows come first, then the
+    rest by score. Numbers stay numeric (the UI formats them).
     """
     cands = sel.candidates
-    use = list(sel.top(n).index) if chosen is None else [t for t in chosen if t in cands.index]
+    default = list(option.tickers) if option is not None else list(sel.top(n).index)
+    use = default if chosen is None else [t for t in chosen if t in cands.index]
     order = use + [t for t in cands.index if t not in use]
+    rule = option.frame["rule_value"] if option is not None and option.key != "auto" else None
     rows = []
     for sym in order:
         r = cands.loc[sym]
         why = r["rationale"] + (f" | FLAG: {r['flags']}" if r["flags"] else "")
-        rows.append([sym in use, sym, r["name"], r["country"], r["match"], r["route"], r["industry"],
-                     r["market_cap_usd"] / 1e9, r["size_x"],
-                     None if _missing(r["revenue_growth"]) else r["revenue_growth"] * 100,
-                     None if _missing(r["ebitda_margin"]) else r["ebitda_margin"] * 100,
-                     *[r[c] for c, _, _ in SCORE_COMPONENTS], r["score"], why])
-    return pd.DataFrame(rows, columns=CANDIDATE_COLUMNS)
+        row = [sym in use, sym, r["name"], r["country"], r["match"], r["route"], r["industry"],
+               r["market_cap_usd"] / 1e9, r["size_x"],
+               None if _missing(r["revenue_growth"]) else r["revenue_growth"] * 100,
+               None if _missing(r["ebitda_margin"]) else r["ebitda_margin"] * 100,
+               *[r[c] for c, _, _ in SCORE_COMPONENTS], r["score"]]
+        if rule is not None:
+            row.append(rule.get(sym))        # None for peers outside the set (their rule value is not computed)
+        rows.append(row + [why])
+    columns = CANDIDATE_COLUMNS[:-1] + ([option.value_label] if rule is not None else []) + CANDIDATE_COLUMNS[-1:]
+    return pd.DataFrame(rows, columns=columns)
 
 
 def chosen_from_editor(df: pd.DataFrame) -> list[str]:
@@ -327,8 +339,10 @@ def parse_link(query: dict, regions: tuple[str, ...], currencies: list[str]) -> 
         out["currency"] = ccy
     out["leases"] = str(first("leases") or "1") not in ("0", "false", "no")
     out["build"] = str(first("build") or "0") in ("1", "true", "yes")
-    peer_set = str(first("set") or "").lower()
-    if peer_set in ("auto", "curated"):
+    # Any plain word is kept: whether it exists for THIS company is only known after the screen, and the
+    # app then says so instead of dropping it silently.
+    peer_set = str(first("set") or "").strip().lower()
+    if re.fullmatch(r"[a-z][a-z0-9_-]{0,19}", peer_set):
         out["set"] = peer_set
     return out
 
@@ -342,6 +356,95 @@ def link_query(ticker: str, n_peers: int, band: tuple[float, float], region: str
         q["leases"] = "0"
     if build:
         q["build"] = "1"
-    if peer_set in ("auto", "curated"):
+    if peer_set not in ("default", ""):
         q["set"] = peer_set
     return q
+
+
+# ----------------------------------------------------------------------------------- peer sets and comparability
+# One wording for the app and the CLI.
+
+CUSTOM_SET_LABEL = "custom list (edited)"
+
+
+def set_label(option: PeerSetOption | None, selection: PeerSelection | None = None) -> str:
+    """Name of a peer set as the user sees it. The automatic list is "Auto-selected", or the curated
+    label when the screen was run with a curated set; None = a list the user edited by hand."""
+    if option is None:
+        return CUSTOM_SET_LABEL
+    if option.key == "auto":
+        cur = selection.curated if selection is not None else None
+        return f"{cur.label} (curated)" if cur else AUTO_SET_LABEL
+    return option.label
+
+
+def set_choices(alternatives, curated_label: str | None = None) -> dict[str, str]:
+    """Control labels -> peer-set keys, in display order: Auto-selected, the alternatives, then the curated set."""
+    out = {AUTO_SET_LABEL: "auto", **{o.label: o.key for o in alternatives}}
+    if curated_label:
+        out[curated_label] = "curated"
+    return out
+
+
+def screen_fit_text(selection: PeerSelection, tickers: list[str] | tuple[str, ...]) -> str:
+    """One line before building: do these peers have the target's margins and growth? (screening data)"""
+    cands = selection.candidates
+    frame = cands.loc[[t for t in tickers if t in cands.index]]
+    t = selection.target.screening
+    check = assess_screen(t.ebitda_margin, t.revenue_growth, frame)
+    if check.level == OK:
+        note = f" (not measurable: {'; '.join(check.unmeasured)})" if check.unmeasured else ""
+        return f"Margins and growth: in line with the target{note}."
+    why = "; ".join(f.text for f in check.reasons)
+    return f"Margins and growth: {check.headline}" + (f" {why}." if why else "")
+
+
+def option_frame(option: PeerSetOption) -> pd.DataFrame:
+    """The peers of a set in display order, for the CLI: size, margin, growth and the set's rule value."""
+    f = option.frame
+    out = pd.DataFrame({
+        "Company": f["name"].astype(str).str.slice(0, 28),
+        "Country": f["country"].astype(str).str.slice(0, 14),
+        "Industry": f["industry"].astype(str).str.slice(0, 26),
+        "Mkt cap ($bn)": (f["market_cap_usd"] / 1e9).map(lambda v: f"{v:,.1f}"),
+        "Size": f["size_x"].map(lambda v: f"{v:.2f}x"),
+        "Growth": f["revenue_growth"].map(fmt_pct),
+        "Margin": f["ebitda_margin"].map(fmt_pct),
+        option.value_label: f["rule_value"].map(lambda v: "n/a" if _missing(v) else f"{v:.2f}"),
+    })
+    out.index.name = "Ticker"
+    return out
+
+
+def sets_text(selection: PeerSelection, auto: PeerSetOption, alternatives, curated_label: str | None = None) -> str:
+    """The peer sets available for this company, each with its CLI flag and one-line description."""
+    rows = [("auto", set_label(auto, selection), auto.how)]
+    rows += [(o.key, o.label, o.how) for o in alternatives]
+    lines = ["PEER SETS AVAILABLE (choose one with --peer-set)"]
+    for key, label, how in rows:
+        lines.append(f"  --peer-set {key:<9} {label}: {how}")
+    if curated_label:
+        lines.append(f"  --peer-set {'curated':<9} {curated_label} (curated): a hand-picked set, see peers_overrides.yaml")
+    if not alternatives:
+        lines.append("  (no alternative set differs enough from the automatic list for this company)")
+    return "\n".join(lines)
+
+
+def other_sets_lines(run: CompsRun) -> list[str]:
+    return [f"--peer-set {key}  ({label})" for key, label in run.other_sets]
+
+
+def comparability_text(check: ComparabilityCheck, other_sets: list[str] | tuple[str, ...] = ()) -> str:
+    """CLI block: LEVEL IN CAPITALS, the reasons, and the other peer sets with the exact flag to use."""
+    head = f"COMPARABILITY: {check.level.upper()}"
+    if check.level == OK:
+        return f"{head}\n  {check.headline}"
+    lines = [head] + ["  " + ln for ln in check.message(alternatives=()).splitlines()]
+    if other_sets:
+        lines.append("  Other peer sets to try: " + "; ".join(other_sets))
+    return "\n".join(lines)
+
+
+def banner_markdown(check: ComparabilityCheck) -> str:
+    """The same message for the app: blank lines between the parts so Markdown keeps them apart."""
+    return check.message().replace("\n", "\n\n")

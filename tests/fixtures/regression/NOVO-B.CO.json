@@ -1,0 +1,178 @@
+{
+ "ticker": "NOVO-B.CO",
+ "split": "holdout",
+ "ref_type": "industry",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "NOVO-B.CO",
+  "symbol": "NOVO-B.CO",
+  "name": "Novo Nordisk A/S",
+  "country": "Denmark",
+  "sector": "Health Care",
+  "industry_group": "Pharma, Biotech & Life Sciences",
+  "industry": "Pharmaceuticals",
+  "company_key": "novo nordisk|Denmark",
+  "market_cap_usd": 182165414773.0,
+  "ebitda_margin": 0.54415,
+  "revenue_growth": 0.056,
+  "band_usd": [
+   18216541477.0,
+   1821654147732.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.66085005,
+  "sim_high": 0.77050769,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "industry group": 20,
+   "peer-of-peer": 63,
+   "union": 119
+  }
+ },
+ "reference_keys": [
+  "astrazeneca|United Kingdom",
+  "bristol myers squibb|United States",
+  "eli lilly|United States",
+  "gsk|United Kingdom",
+  "h lundbeck|Denmark",
+  "merck|United States",
+  "novartis|Switzerland",
+  "pfizer|United States",
+  "sanofi|France"
+ ],
+ "expected": {
+  "n_candidates": 39,
+  "top10": [
+   [
+    "NOVN.SW",
+    80.31
+   ],
+   [
+    "MRK",
+    78.71
+   ],
+   [
+    "AMGN",
+    75.56
+   ],
+   [
+    "PFE",
+    68.15
+   ],
+   [
+    "BAYN.DE",
+    67.17
+   ],
+   [
+    "SAN.PA",
+    65.28
+   ],
+   [
+    "RO.SW",
+    62.99
+   ],
+   [
+    "MRK.DE",
+    62.21
+   ],
+   [
+    "4502.T",
+    60.37
+   ],
+   [
+    "207940.KS",
+    59.97
+   ]
+  ],
+  "alternatives": {
+   "profile": [
+    "207940.KS",
+    "AMGN",
+    "MRK",
+    "NOVN.SW",
+    "UTHR",
+    "RMD",
+    "3692.HK",
+    "PFE",
+    "RO.SW",
+    "JNJ"
+   ]
+  },
+  "alternatives_all_rules": {
+   "profile": [
+    "207940.KS",
+    "AMGN",
+    "MRK",
+    "NOVN.SW",
+    "UTHR",
+    "RMD",
+    "3692.HK",
+    "PFE",
+    "RO.SW",
+    "JNJ"
+   ],
+   "business": [
+    "BAYN.DE",
+    "NOVN.SW",
+    "MRK",
+    "VTRS",
+    "SAN.PA",
+    "MRK.DE",
+    "MCK",
+    "ABT",
+    "4502.T",
+    "MDT"
+   ]
+  },
+  "screen_level": "caution",
+  "hits": 4,
+  "returned": 10,
+  "reachable_ref": 9,
+  "precision": 0.4,
+  "recall": 0.444444
+ },
+ "candidates": [
+  {"symbol": "NOVN.SW", "name": "Novartis AG", "company_key": "novartis|Switzerland", "country": "Switzerland", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 288067649646.0, "ebitda_margin": 0.41953, "revenue_growth": 0.047, "sim": 0.76476693, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MRK", "name": "Merck & Co., Inc.", "company_key": "merck|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 343088234496.0, "ebitda_margin": 0.43771, "revenue_growth": 0.047, "sim": 0.75976348, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AMGN", "name": "Amgen Inc.", "company_key": "amgen|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 255483314176.0, "ebitda_margin": 0.45323, "revenue_growth": 0.085, "sim": 0.74156702, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PFE", "name": "Pfizer, Inc.", "company_key": "pfizer|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 158569938944.0, "ebitda_margin": 0.39194, "revenue_growth": -0.004, "sim": 0.73630303, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BAYN.DE", "name": "Bayer Aktiengesellschaft", "company_key": "bayer aktiengesellschaft|Germany", "country": "Germany", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 56562522719.0, "ebitda_margin": 0.25022, "revenue_growth": 0.041, "sim": 0.76844442, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SAN.PA", "name": "Sanofi", "company_key": "sanofi|France", "country": "France", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 127379823166.0, "ebitda_margin": 0.28977, "revenue_growth": 0.157, "sim": 0.74978536, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RO.SW", "name": "Roche Holding AG", "company_key": "roche|Switzerland", "country": "Switzerland", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 373437823473.0, "ebitda_margin": 0.38063, "revenue_growth": -0.012, "sim": 0.740237, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (7.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "MRK.DE", "name": "MERCK Kommanditgesellschaft auf Aktien", "company_key": "merck kommanditgesellschaft auf aktien|Germany", "country": "Germany", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 72079864432.0, "ebitda_margin": 0.28241, "revenue_growth": 0.058, "sim": 0.74888128, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (3.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "4502.T", "name": "Takeda Pharmaceutical Co. Ltd.", "company_key": "takeda pharmaceutical|Japan", "country": "Japan", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 70304784618.0, "ebitda_margin": 0.29115, "revenue_growth": 0.067, "sim": 0.74526477, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "207940.KS", "name": "Samsung Biologics Co.,Ltd.", "company_key": "samsung biologics|South Korea", "country": "South Korea", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Life Science Tools", "market_cap_usd": 52977258152.0, "ebitda_margin": 0.51674, "revenue_growth": 0.185, "sim": 0.72281355, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ABT", "name": "Abbott Laboratories", "company_key": "abbott laboratories|United States", "country": "United States", "sector": "Health Care", "industry_group": "Health Care Equipment & Providers", "industry": "Medical Devices & Supplies", "market_cap_usd": 180295122944.0, "ebitda_margin": 0.23757, "revenue_growth": 0.145, "sim": 0.74583656, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MCK", "name": "McKesson Corporation", "company_key": "mckesson|United States", "country": "United States", "sector": "Health Care", "industry_group": "Health Care Equipment & Providers", "industry": "Health Care Providers", "market_cap_usd": 123654086656.0, "ebitda_margin": 0.01744, "revenue_growth": 0.076, "sim": 0.74706084, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GSK.L", "name": "GSK plc", "company_key": "gsk|United Kingdom", "country": "United Kingdom", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 102605876060.0, "ebitda_margin": 0.34261, "revenue_growth": 0.04, "sim": 0.73108965, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AZN.L", "name": "AstraZeneca PLC", "company_key": "astrazeneca|United Kingdom", "country": "United Kingdom", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 288329733302.0, "ebitda_margin": 0.34111, "revenue_growth": 0.067, "sim": 0.72324431, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MDT", "name": "Medtronic plc", "company_key": "medtronic|Ireland", "country": "Ireland", "sector": "Health Care", "industry_group": "Health Care Equipment & Providers", "industry": "Medical Devices & Supplies", "market_cap_usd": 111969902592.0, "ebitda_margin": 0.27092, "revenue_growth": 0.045, "sim": 0.74235535, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BIIB", "name": "Biogen Inc.", "company_key": "biogen|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 44618055680.0, "ebitda_margin": 0.32068, "revenue_growth": 0.106, "sim": 0.73697937, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VTRS", "name": "Viatris, Inc.", "company_key": "viatris|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 22011932672.0, "ebitda_margin": 0.29717, "revenue_growth": -0.003, "sim": 0.75306082, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "JNJ", "name": "Johnson & Johnson", "company_key": "johnson johnson|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 622241579008.0, "ebitda_margin": 0.34733, "revenue_growth": 0.059, "sim": 0.72647256, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "UTHR", "name": "United Therapeutics Corporation", "company_key": "united therapeutics|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Biotechnology", "market_cap_usd": 22996633600.0, "ebitda_margin": 0.42394, "revenue_growth": 0.041, "sim": 0.72593212, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3692.HK", "name": "Hansoh Pharmaceutical Group Company Limited", "company_key": "hansoh pharmaceutical|China", "country": "China", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 28030909226.0, "ebitda_margin": 0.39588, "revenue_growth": 0.117, "sim": 0.71966112, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RMD", "name": "ResMed Inc.", "company_key": "resmed|United States", "country": "United States", "sector": "Health Care", "industry_group": "Health Care Equipment & Providers", "industry": "Medical Devices & Supplies", "market_cap_usd": 33355417600.0, "ebitda_margin": 0.37147, "revenue_growth": 0.059, "sim": 0.73283446, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "REGN", "name": "Regeneron Pharmaceuticals, Inc.", "company_key": "regeneron pharmaceuticals|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Biotechnology", "market_cap_usd": 107699560448.0, "ebitda_margin": 0.33419, "revenue_growth": 0.363, "sim": 0.71576428, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BDX", "name": "Becton, Dickinson and Company", "company_key": "becton dickinson|United States", "country": "United States", "sector": "Health Care", "industry_group": "Health Care Equipment & Providers", "industry": "Medical Devices & Supplies", "market_cap_usd": 56858398720.0, "ebitda_margin": 0.2801, "revenue_growth": 0.054, "sim": 0.72452682, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INSM", "name": "Insmed Incorporated", "company_key": "insmed|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Biotechnology", "market_cap_usd": 37377404928.0, "ebitda_margin": -0.40207, "revenue_growth": 2.684, "sim": 0.73451912, "route": "description, industry group", "flags": "extreme revenue growth +268% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "DXCM", "name": "DexCom, Inc.", "company_key": "dexcom|United States", "country": "United States", "sector": "Health Care", "industry_group": "Health Care Equipment & Providers", "industry": "Medical Devices & Supplies", "market_cap_usd": 28955908096.0, "ebitda_margin": 0.29363, "revenue_growth": 0.112, "sim": 0.73894519, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CAH", "name": "Cardinal Health, Inc.", "company_key": "cardinal health|United States", "country": "United States", "sector": "Health Care", "industry_group": "Health Care Equipment & Providers", "industry": "Health Care Providers", "market_cap_usd": 61780516864.0, "ebitda_margin": 0.01702, "revenue_growth": 0.055, "sim": 0.71559846, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SHL.DE", "name": "Siemens Healthineers AG", "company_key": "siemens healthineers|Germany", "country": "Germany", "sector": "Health Care", "industry_group": "Health Care Equipment & Providers", "industry": "Medical Devices & Supplies", "market_cap_usd": 52523357749.0, "ebitda_margin": 0.17287, "revenue_growth": 0.073, "sim": 0.7188918, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GMAB.CO", "name": "Genmab A/S", "company_key": "genmab|Denmark", "country": "Denmark", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Biotechnology", "market_cap_usd": 34719212195.0, "ebitda_margin": 0.31564, "revenue_growth": 0.161, "sim": 0.72308004, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "068270.KS", "name": "Celltrion, Inc.", "company_key": "celltrion|South Korea", "country": "South Korea", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Biotechnology", "market_cap_usd": 37348534562.0, "ebitda_margin": 0.3799, "revenue_growth": 0.531, "sim": 0.71739358, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SDZ.SW", "name": "Sandoz Group AG", "company_key": "sandoz|Switzerland", "country": "Switzerland", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 42105245758.0, "ebitda_margin": 0.13421, "revenue_growth": 0.099, "sim": 0.70200902, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LONN.SW", "name": "Lonza Group Ltd", "company_key": "lonza|Switzerland", "country": "Switzerland", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Life Science Tools", "market_cap_usd": 56124826775.0, "ebitda_margin": 0.34784, "revenue_growth": 0.112, "sim": 0.70059127, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RKT.L", "name": "Reckitt Benckiser Group plc", "company_key": "reckitt benckiser|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 45319479820.0, "ebitda_margin": 0.26329, "revenue_growth": -0.082, "sim": 0.72315454, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DIM.PA", "name": "Sartorius Stedim Biotech", "company_key": "sartorius stedim biotech|France", "country": "France", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Life Science Tools", "market_cap_usd": 23813008586.0, "ebitda_margin": 0.27291, "revenue_growth": 0.08, "sim": 0.7135644, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TORNTPHARM.NS", "name": "Torrent Pharmaceuticals Limited", "company_key": "torrent pharmaceuticals|India", "country": "India", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 20551516311.0, "ebitda_margin": 0.32827, "revenue_growth": 0.508, "sim": 0.71439326, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SMMT", "name": "Summit Therapeutics Inc.", "company_key": "summit therapeutics|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Biotechnology", "market_cap_usd": 19162343424.0, "ebitda_margin": 0.0, "revenue_growth": null, "sim": 0.72620964, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "4503.T", "name": "Astellas Pharma Inc.", "company_key": "astellas pharma|Japan", "country": "Japan", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 30996569095.0, "ebitda_margin": 0.31894, "revenue_growth": 0.201, "sim": 0.69717062, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1801.HK", "name": "Innovent Biologics Inc.", "company_key": "innovent biologics|China", "country": "China", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Biotechnology", "market_cap_usd": 20457490190.0, "ebitda_margin": 0.11482, "revenue_growth": 0.448, "sim": 0.71269041, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ESSITY-A.ST", "name": "Essity AB Class A", "company_key": "essity|Sweden", "country": "Sweden", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 18655038289.0, "ebitda_margin": 0.17498, "revenue_growth": 0.041, "sim": 0.71515477, "route": "description", "flags": "market cap covers all share classes (12.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "WST", "name": "West Pharmaceutical Services, Inc.", "company_key": "west pharmaceutical services|United States", "country": "United States", "sector": "Health Care", "industry_group": "Health Care Equipment & Providers", "industry": "Medical Devices & Supplies", "market_cap_usd": 25532164096.0, "ebitda_margin": 0.28301, "revenue_growth": 0.087, "sim": 0.69318736, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

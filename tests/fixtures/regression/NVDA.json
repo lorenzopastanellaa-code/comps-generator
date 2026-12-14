@@ -1,0 +1,196 @@
+{
+ "ticker": "NVDA",
+ "split": "holdout",
+ "ref_type": "pay",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "NVDA",
+  "symbol": "NVDA",
+  "name": "NVIDIA Corporation",
+  "country": "United States",
+  "sector": "Information Technology",
+  "industry_group": "Semiconductors",
+  "industry": "Semiconductors & Chip Equipment",
+  "company_key": "nvidia|United States",
+  "market_cap_usd": 3060719943680.0,
+  "ebitda_margin": 0.6724,
+  "revenue_growth": 1.032,
+  "band_usd": [
+   50000000000.0,
+   30607199436800.0
+  ],
+  "size_floor_applied": true
+ },
+ "pool": {
+  "sim_low": 0.59280068,
+  "sim_high": 0.74733937,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "peer-of-peer": 63,
+   "union": 139
+  }
+ },
+ "reference_keys": [
+  "alphabet|United States",
+  "amazoncom|United States",
+  "apple|United States",
+  "broadcom|United States",
+  "cisco systems|United States",
+  "intel|United States",
+  "international business machines|United States",
+  "meta platforms|United States",
+  "microsoft|United States",
+  "netflix|United States",
+  "oracle|United States",
+  "qualcomm|United States",
+  "salesforce|United States",
+  "visa|United States"
+ ],
+ "expected": {
+  "n_candidates": 53,
+  "top10": [
+   [
+    "AVGO",
+    69.77
+   ],
+   [
+    "MSFT",
+    62.14
+   ],
+   [
+    "INTC",
+    61.98
+   ],
+   [
+    "AMD",
+    59.12
+   ],
+   [
+    "MU",
+    47.51
+   ],
+   [
+    "000660.KS",
+    47.1
+   ],
+   [
+    "MA",
+    45.57
+   ],
+   [
+    "688256.SS",
+    44.1
+   ],
+   [
+    "DELL",
+    42.05
+   ],
+   [
+    "0981.HK",
+    39.31
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "AVGO",
+    "MU",
+    "AMD",
+    "000660.KS",
+    "ASML.AS",
+    "688825.SS",
+    "INTC",
+    "TXN",
+    "2454.TW",
+    "ARM"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "AVGO",
+    "MU",
+    "AMD",
+    "000660.KS",
+    "ASML.AS",
+    "688825.SS",
+    "INTC",
+    "TXN",
+    "2454.TW",
+    "ARM"
+   ],
+   "business": [
+    "INTC",
+    "AMD",
+    "COHR",
+    "DELL",
+    "RTX",
+    "MSFT",
+    "ANET",
+    "NOC",
+    "ADBE",
+    "688256.SS"
+   ]
+  },
+  "screen_level": "caution",
+  "hits": 3,
+  "returned": 10,
+  "reachable_ref": 14,
+  "precision": 0.3,
+  "recall": 0.214286
+ },
+ "candidates": [
+  {"symbol": "AVGO", "name": "Broadcom Inc.", "company_key": "broadcom|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 1674589372416.0, "ebitda_margin": 0.59966, "revenue_growth": 0.967, "sim": 0.68150032, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MSFT", "name": "Microsoft Corporation", "company_key": "microsoft|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 3266857140224.0, "ebitda_margin": 0.59372, "revenue_growth": 0.188, "sim": 0.68733424, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INTC", "name": "Intel Corporation", "company_key": "intel|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 290464759808.0, "ebitda_margin": 0.31949, "revenue_growth": 0.209, "sim": 0.74733937, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AMD", "name": "Advanced Micro Devices, Inc.", "company_key": "advanced micro devices|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 695590977536.0, "ebitda_margin": 0.24525, "revenue_growth": 0.447, "sim": 0.72042918, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MU", "name": "Micron Technology, Inc.", "company_key": "micron technology|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 858861535232.0, "ebitda_margin": 0.81721, "revenue_growth": 3.793, "sim": 0.65242618, "route": "description, peer-of-peer, industry", "flags": "extreme revenue growth +379% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "000660.KS", "name": "SK hynix Inc.", "company_key": "sk hynix|South Korea", "country": "South Korea", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 620034372450.0, "ebitda_margin": 0.80282, "revenue_growth": 3.279, "sim": 0.65146935, "route": "industry", "flags": "extreme revenue growth +328% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "MA", "name": "Mastercard Incorporated Class A", "company_key": "mastercard|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Payments & Specialty Finance", "market_cap_usd": 576134905856.0, "ebitda_margin": 0.63462, "revenue_growth": 0.14, "sim": 0.65189207, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "688256.SS", "name": "Cambricon Technologies Corporation Limited", "company_key": "cambricon technologies|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 94394551202.0, "ebitda_margin": 0.39241, "revenue_growth": 1.045, "sim": 0.68544477, "route": "description, peer-of-peer, industry", "flags": "extreme revenue growth +104% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "DELL", "name": "Dell Technologies Inc.", "company_key": "dell technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 187558471322.0, "ebitda_margin": 0.12868, "revenue_growth": 1.034, "sim": 0.69232249, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (2.0x the listed line), each valued at this line's price; extreme revenue growth +103% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "0981.HK", "name": "Semiconductor Manufacturing International Corporation", "company_key": "semiconductor manufacturing international|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 54734607789.0, "ebitda_margin": 0.51926, "revenue_growth": 0.33, "sim": 0.67716247, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (1.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "ORCL", "name": "Oracle Corporation", "company_key": "oracle|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 302978859008.0, "ebitda_margin": 0.47973, "revenue_growth": 0.296, "sim": 0.68500113, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ASML.AS", "name": "ASML Holding N.V.", "company_key": "asml|Netherlands", "country": "Netherlands", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 505184992963.0, "ebitda_margin": 0.40992, "revenue_growth": 0.552, "sim": 0.6492939, "route": "peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2454.TW", "name": "MediaTek Inc.", "company_key": "mediatek|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 168442009668.0, "ebitda_margin": 0.19181, "revenue_growth": 0.183, "sim": 0.66479963, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ANET", "name": "Arista Networks, Inc.", "company_key": "arista networks|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Networking & Communications Equipment", "market_cap_usd": 239490547712.0, "ebitda_margin": 0.4461, "revenue_growth": 0.585, "sim": 0.68648279, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "688825.SS", "name": "CXMT Corp.", "company_key": "cxmt|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 404620687158.0, "ebitda_margin": 0.8932, "revenue_growth": 6.132, "sim": 0.64829648, "route": "industry", "flags": "extreme revenue growth +613% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "ADI", "name": "Analog Devices, Inc.", "company_key": "analog devices|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 163439050752.0, "ebitda_margin": 0.51859, "revenue_growth": 0.422, "sim": 0.6455577, "route": "peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "IFX.DE", "name": "Infineon Technologies AG", "company_key": "infineon technologies|Germany", "country": "Germany", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 63734637002.0, "ebitda_margin": 0.24289, "revenue_growth": 0.193, "sim": 0.67908186, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "COHR", "name": "Coherent, Inc.", "company_key": "coherent|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 50387939328.0, "ebitda_margin": 0.21023, "revenue_growth": 0.499, "sim": 0.71056426, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RTX", "name": "RTX Corporation", "company_key": "rtx|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 278038708224.0, "ebitda_margin": 0.17669, "revenue_growth": 0.111, "sim": 0.69012594, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CSCO", "name": "Cisco Systems, Inc.", "company_key": "cisco systems|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Networking & Communications Equipment", "market_cap_usd": 463553069056.0, "ebitda_margin": 0.30913, "revenue_growth": 0.244, "sim": 0.66656345, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MRVL", "name": "Marvell Technology, Inc.", "company_key": "marvell technology|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 133970722816.0, "ebitda_margin": 0.29951, "revenue_growth": 0.521, "sim": 0.65841031, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TXN", "name": "Texas Instruments Incorporated", "company_key": "texas instruments|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 252063547392.0, "ebitda_margin": 0.51589, "revenue_growth": 0.277, "sim": 0.62550902, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "688041.SS", "name": "Hygon Information Technology Co., Ltd.", "company_key": "hygon information technology|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 70202481728.0, "ebitda_margin": 0.29743, "revenue_growth": 0.455, "sim": 0.6616531, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NXPI", "name": "NXP Semiconductors NV", "company_key": "nxp semiconductors|Netherlands", "country": "Netherlands", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 63517351936.0, "ebitda_margin": 0.39042, "revenue_growth": 0.193, "sim": 0.66267937, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ADBE", "name": "Adobe Inc.", "company_key": "adobe|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 80910786560.0, "ebitda_margin": 0.383, "revenue_growth": 0.108, "sim": 0.68558782, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "IBM", "name": "International Business Machines Corporation", "company_key": "international business machines|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 260191748096.0, "ebitda_margin": 0.23808, "revenue_growth": 0.047, "sim": 0.66315496, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PLTR", "name": "Palantir Technologies Inc. Class A", "company_key": "palantir technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 433299947520.0, "ebitda_margin": 0.46037, "revenue_growth": 0.959, "sim": 0.63979316, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AXP", "name": "American Express Company", "company_key": "american express|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Consumer Lending", "market_cap_usd": 201514287104.0, "ebitda_margin": null, "revenue_growth": 0.113, "sim": 0.67406791, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CRM", "name": "Salesforce, Inc.", "company_key": "salesforce|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 130981806080.0, "ebitda_margin": 0.28899, "revenue_growth": 0.134, "sim": 0.6672492, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MPWR", "name": "Monolithic Power Systems, Inc.", "company_key": "monolithic power systems|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 66383486976.0, "ebitda_margin": 0.31241, "revenue_growth": 0.631, "sim": 0.65112644, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "UBER", "name": "Uber Technologies, Inc.", "company_key": "uber technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 123269390336.0, "ebitda_margin": 0.13854, "revenue_growth": 0.096, "sim": 0.66656756, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NOC", "name": "Northrop Grumman Corp.", "company_key": "northrop grumman|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 80762241024.0, "ebitda_margin": 0.16776, "revenue_growth": 0.067, "sim": 0.68564659, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "APH", "name": "Amphenol Corporation Class A", "company_key": "amphenol|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 184058740736.0, "ebitda_margin": 0.33037, "revenue_growth": 0.651, "sim": 0.65757954, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ARM", "name": "Arm Holdings plc", "company_key": "arm|United Kingdom", "country": "United Kingdom", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 167936491520.0, "ebitda_margin": 0.20639, "revenue_growth": 0.271, "sim": 0.6292237, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GD", "name": "General Dynamics Corporation", "company_key": "general dynamics|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 100588068864.0, "ebitda_margin": 0.12067, "revenue_growth": 0.129, "sim": 0.67824429, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9999.HK", "name": "NetEase, Inc.", "company_key": "netease|China", "country": "China", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 69348644804.0, "ebitda_margin": 0.38311, "revenue_growth": -0.018, "sim": 0.68341357, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LMT", "name": "Lockheed Martin Corporation", "company_key": "lockheed martin|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 140991381504.0, "ebitda_margin": 0.1246, "revenue_growth": 0.113, "sim": 0.66979778, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9984.T", "name": "SoftBank Group Corp.", "company_key": "softbank|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 117185964810.0, "ebitda_margin": 0.05488, "revenue_growth": 0.156, "sim": 0.67257297, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CDNS", "name": "Cadence Design Systems, Inc.", "company_key": "cadence design systems|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 82393276416.0, "ebitda_margin": 0.36211, "revenue_growth": 0.22, "sim": 0.66687989, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CAT", "name": "Caterpillar Inc.", "company_key": "caterpillar|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 242524913664.0, "ebitda_margin": 0.21794, "revenue_growth": 0.173, "sim": 0.65737468, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VRT", "name": "Vertiv Holdings Co", "company_key": "vertiv|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 66342055936.0, "ebitda_margin": 0.24307, "revenue_growth": 0.612, "sim": 0.67543691, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BA", "name": "The Boeing Company", "company_key": "boeing|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 126688968704.0, "ebitda_margin": 0.0212, "revenue_growth": 0.039, "sim": 0.65953225, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1810.HK", "name": "Xiaomi Corporation", "company_key": "xiaomi|China", "country": "China", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 79133422547.0, "ebitda_margin": 0.05167, "revenue_growth": -0.052, "sim": 0.65583551, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7974.T", "name": "Nintendo Co., Ltd.", "company_key": "nintendo|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 62607851839.0, "ebitda_margin": 0.20722, "revenue_growth": -0.15, "sim": 0.67205727, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GRMN", "name": "Garmin Ltd.", "company_key": "garmin|Switzerland", "country": "Switzerland", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 53083701248.0, "ebitda_margin": 0.30614, "revenue_growth": 0.122, "sim": 0.66267467, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6861.T", "name": "Keyence Corporation", "company_key": "keyence|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 110775024084.0, "ebitda_margin": 0.55153, "revenue_growth": 0.368, "sim": 0.61664498, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PRX.AS", "name": "Prosus N.V.", "company_key": "prosus|Netherlands", "country": "Netherlands", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 72370262458.0, "ebitda_margin": 0.04261, "revenue_growth": 0.586, "sim": 0.66500497, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CMCSA", "name": "Comcast Corporation", "company_key": "comcast|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 93675544576.0, "ebitda_margin": 0.27268, "revenue_growth": -0.061, "sim": 0.65909743, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LITE", "name": "Lumentum Holdings Inc.", "company_key": "lumentum|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Networking & Communications Equipment", "market_cap_usd": 52123877376.0, "ebitda_margin": 0.30734, "revenue_growth": 1.365, "sim": 0.65731829, "route": "description", "flags": "extreme revenue growth +136% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "SNPS", "name": "Synopsys, Inc.", "company_key": "synopsys|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 82878373888.0, "ebitda_margin": 0.33099, "revenue_growth": 0.159, "sim": 0.64099336, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KEYS", "name": "Keysight Technologies Inc", "company_key": "keysight technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 50263216128.0, "ebitda_margin": 0.29649, "revenue_growth": 0.405, "sim": 0.65013981, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VOLV-A.ST", "name": "AB Volvo (publ)", "company_key": "volvo|Sweden", "country": "Sweden", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 66546265190.0, "ebitda_margin": 0.12115, "revenue_growth": 0.08, "sim": 0.65252596, "route": "description", "flags": "market cap covers all share classes (4.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "RBLX", "name": "Roblox Corporation", "company_key": "roblox|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 51230760960.0, "ebitda_margin": -0.13048, "revenue_growth": 0.156, "sim": 0.64903682, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

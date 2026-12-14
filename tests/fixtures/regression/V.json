@@ -1,0 +1,217 @@
+{
+ "ticker": "V",
+ "split": "tune",
+ "ref_type": "pay",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "V",
+  "symbol": "V",
+  "name": "Visa Inc.",
+  "country": "United States",
+  "sector": "Financials",
+  "industry_group": "Investing, Lending & Payments",
+  "industry": "Payments & Specialty Finance",
+  "company_key": "visa|United States",
+  "market_cap_usd": 800530038784.0,
+  "ebitda_margin": 0.69364,
+  "revenue_growth": 0.132,
+  "band_usd": [
+   50000000000.0,
+   8005300387840.0
+  ],
+  "size_floor_applied": true
+ },
+ "pool": {
+  "sim_low": 0.60221511,
+  "sim_high": 0.77443755,
+  "counts": {
+   "description": 100,
+   "industry": 16,
+   "industry group": 20,
+   "peer-of-peer": 57,
+   "union": 131
+  }
+ },
+ "reference_keys": [
+  "accenture|Ireland",
+  "adobe|United States",
+  "alphabet|United States",
+  "american express|United States",
+  "bank of america|United States",
+  "blackrock|United States",
+  "capital one financial|United States",
+  "citigroup|United States",
+  "goldman sachs|United States",
+  "international business machines|United States",
+  "intuit|United States",
+  "jpmorgan chase|United States",
+  "mastercard|United States",
+  "meta platforms|United States",
+  "microsoft|United States",
+  "morgan stanley|United States",
+  "oracle|United States",
+  "paypal|United States",
+  "salesforce|United States",
+  "uber technologies|United States",
+  "wells fargo|United States"
+ ],
+ "expected": {
+  "n_candidates": 42,
+  "top10": [
+   [
+    "MA",
+    91.11
+   ],
+   [
+    "AXP",
+    62.04
+   ],
+   [
+    "ICE",
+    50.29
+   ],
+   [
+    "CME",
+    48.31
+   ],
+   [
+    "JPM",
+    44.83
+   ],
+   [
+    "C",
+    39.88
+   ],
+   [
+    "3968.HK",
+    38.15
+   ],
+   [
+    "COF",
+    37.24
+   ],
+   [
+    "1398.HK",
+    35.79
+   ],
+   [
+    "NVDA",
+    35.59
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "MA",
+    "MS",
+    "GS",
+    "AXP",
+    "CME",
+    "COF",
+    "ICE",
+    "BNY",
+    "LSEG.L",
+    "NU"
+   ],
+   "profile": [
+    "CME",
+    "ICE",
+    "MA",
+    "INTU",
+    "AAPL",
+    "TCS.NS",
+    "DB1.DE",
+    "UBER",
+    "ACN",
+    "INTC"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "MA",
+    "MS",
+    "GS",
+    "AXP",
+    "CME",
+    "COF",
+    "ICE",
+    "BNY",
+    "LSEG.L",
+    "NU"
+   ],
+   "profile": [
+    "CME",
+    "ICE",
+    "MA",
+    "INTU",
+    "AAPL",
+    "TCS.NS",
+    "DB1.DE",
+    "UBER",
+    "ACN",
+    "INTC"
+   ],
+   "business": [
+    "MA",
+    "AXP",
+    "3968.HK",
+    "C",
+    "COF",
+    "SHOP.TO",
+    "USB",
+    "BNY",
+    "UBER",
+    "ICE"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 5,
+  "returned": 10,
+  "reachable_ref": 21,
+  "precision": 0.5,
+  "recall": 0.238095
+ },
+ "candidates": [
+  {"symbol": "MA", "name": "Mastercard Incorporated Class A", "company_key": "mastercard|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Payments & Specialty Finance", "market_cap_usd": 576134905856.0, "ebitda_margin": 0.63462, "revenue_growth": 0.14, "sim": 0.77443755, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AXP", "name": "American Express Company", "company_key": "american express|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Consumer Lending", "market_cap_usd": 201514287104.0, "ebitda_margin": null, "revenue_growth": 0.113, "sim": 0.76770228, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ICE", "name": "Intercontinental Exchange, Inc.", "company_key": "intercontinental exchange|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 100616871936.0, "ebitda_margin": 0.64168, "revenue_growth": 0.147, "sim": 0.67696249, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CME", "name": "CME Group Inc.", "company_key": "cme|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 112616742912.0, "ebitda_margin": 0.71027, "revenue_growth": 0.13, "sim": 0.64877903, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "JPM", "name": "JPMorgan Chase & Co.", "company_key": "jpmorgan chase|United States", "country": "United States", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 804384145408.0, "ebitda_margin": null, "revenue_growth": 0.102, "sim": 0.66915309, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "C", "name": "Citigroup Inc.", "company_key": "citigroup|United States", "country": "United States", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 178232426496.0, "ebitda_margin": null, "revenue_growth": 0.08, "sim": 0.69756234, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3968.HK", "name": "China Merchants Bank Co., Ltd.", "company_key": "china merchants bank|China", "country": "China", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 167013511986.0, "ebitda_margin": null, "revenue_growth": 0.022, "sim": 0.69844508, "route": "description", "flags": "market cap covers all share classes (5.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "COF", "name": "Capital One Financial Corporation", "company_key": "capital one financial|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Consumer Lending", "market_cap_usd": 102062137344.0, "ebitda_margin": null, "revenue_growth": 0.062, "sim": 0.69238877, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1398.HK", "name": "Industrial and Commercial Bank of China Limited", "company_key": "industrial commercial bank of china|China", "country": "China", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 342313151544.0, "ebitda_margin": null, "revenue_growth": 0.096, "sim": 0.65890551, "route": "description", "flags": "market cap covers all share classes (4.1x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "NVDA", "name": "NVIDIA Corporation", "company_key": "nvidia|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 3060719943680.0, "ebitda_margin": 0.6724, "revenue_growth": 1.032, "sim": 0.63522846, "route": "peer-of-peer", "flags": "extreme revenue growth +103% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "BNY", "name": "The Bank of New York Mellon Corporation", "company_key": "bank of new york mellon|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 93008027648.0, "ebitda_margin": null, "revenue_growth": 0.115, "sim": 0.68037748, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0939.HK", "name": "China Construction Bank Corporation", "company_key": "china construction bank|China", "country": "China", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 328103034068.0, "ebitda_margin": null, "revenue_growth": 0.116, "sim": 0.65377134, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MS", "name": "Morgan Stanley", "company_key": "morgan stanley|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 253463199744.0, "ebitda_margin": null, "revenue_growth": 0.108, "sim": 0.64746481, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CSCO", "name": "Cisco Systems, Inc.", "company_key": "cisco systems|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Networking & Communications Equipment", "market_cap_usd": 463553069056.0, "ebitda_margin": 0.30913, "revenue_growth": 0.244, "sim": 0.65959871, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SHOP.TO", "name": "Shopify Inc.", "company_key": "shopify|Canada", "country": "Canada", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 207105212208.0, "ebitda_margin": 0.18268, "revenue_growth": 0.316, "sim": 0.6877526, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TD.TO", "name": "The Toronto-Dominion Bank", "company_key": "toronto dominion bank|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 176257810790.0, "ebitda_margin": null, "revenue_growth": 0.081, "sim": 0.66125625, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "USB", "name": "U.S. Bancorp", "company_key": "us bancorp|United States", "country": "United States", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 81790377984.0, "ebitda_margin": null, "revenue_growth": 0.084, "sim": 0.68391287, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GS", "name": "The Goldman Sachs Group, Inc.", "company_key": "goldman sachs|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 228593074176.0, "ebitda_margin": null, "revenue_growth": 0.233, "sim": 0.64200842, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "UBER", "name": "Uber Technologies, Inc.", "company_key": "uber technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 123269390336.0, "ebitda_margin": 0.13854, "revenue_growth": 0.096, "sim": 0.67953736, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SAN.MC", "name": "Banco Santander, S.A.", "company_key": "banco santander|Spain", "country": "Spain", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 160752790638.0, "ebitda_margin": null, "revenue_growth": 0.088, "sim": 0.65517223, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "APP", "name": "AppLovin Corp. Class A", "company_key": "applovin|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 148607893504.0, "ebitda_margin": 0.79433, "revenue_growth": 0.555, "sim": 0.6427201, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INTC", "name": "Intel Corporation", "company_key": "intel|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 290464759808.0, "ebitda_margin": 0.31949, "revenue_growth": 0.209, "sim": 0.64700437, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ISP.MI", "name": "Intesa Sanpaolo S.p.A.", "company_key": "intesa sanpaolo|Italy", "country": "Italy", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 104706784635.0, "ebitda_margin": null, "revenue_growth": 0.055, "sim": 0.66458315, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DB1.DE", "name": "Deutsche Borse AG", "company_key": "deutsche borse|Germany", "country": "Germany", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 59293345436.0, "ebitda_margin": 0.43273, "revenue_growth": 0.162, "sim": 0.66082877, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ORCL", "name": "Oracle Corporation", "company_key": "oracle|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 302978859008.0, "ebitda_margin": 0.47973, "revenue_growth": 0.296, "sim": 0.65074116, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CABK.MC", "name": "CaixaBank, S.A.", "company_key": "caixabank|Spain", "country": "Spain", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 81377201702.0, "ebitda_margin": null, "revenue_growth": 0.077, "sim": 0.66586512, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CM.TO", "name": "Canadian Imperial Bank of Commerce", "company_key": "canadian imperial bank of commerce|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 92807276933.0, "ebitda_margin": null, "revenue_growth": 0.084, "sim": 0.66087067, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DELL", "name": "Dell Technologies Inc.", "company_key": "dell technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 187558471322.0, "ebitda_margin": 0.12868, "revenue_growth": 1.034, "sim": 0.66460472, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (2.0x the listed line), each valued at this line's price; extreme revenue growth +103% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "AAPL", "name": "Apple Inc.", "company_key": "apple|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 4921323159552.0, "ebitda_margin": 0.35813, "revenue_growth": 0.117, "sim": 0.66439992, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TRV", "name": "Travelers Companies, Inc.", "company_key": "travelers companies|United States", "country": "United States", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 77814030336.0, "ebitda_margin": 0.23548, "revenue_growth": -0.005, "sim": 0.66642225, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ACN", "name": "Accenture Plc Class A", "company_key": "accenture|Ireland", "country": "Ireland", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 141144899584.0, "ebitda_margin": 0.18089, "revenue_growth": 0.062, "sim": 0.65416515, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SAP.DE", "name": "SAP SE", "company_key": "sap|Germany", "country": "Germany", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 228051217091.0, "ebitda_margin": 0.31112, "revenue_growth": 0.132, "sim": 0.62872744, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2318.HK", "name": "Ping An Insurance (Group) Company of China, Ltd.", "company_key": "ping an insurance of china|China", "country": "China", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 118526700158.0, "ebitda_margin": 0.19643, "revenue_growth": -0.307, "sim": 0.65179598, "route": "description", "flags": "market cap covers all share classes (2.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "HOOD", "name": "Robinhood Markets Inc.", "company_key": "robinhood markets|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 60449976320.0, "ebitda_margin": null, "revenue_growth": 0.118, "sim": 0.63533854, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TCS.NS", "name": "Tata Consultancy Services Limited", "company_key": "tata consultancy services|India", "country": "India", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 103724413230.0, "ebitda_margin": 0.2572, "revenue_growth": 0.112, "sim": 0.64577788, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "STAN.L", "name": "Standard Chartered PLC", "company_key": "standard chartered|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 52569812035.0, "ebitda_margin": null, "revenue_growth": 0.156, "sim": 0.65309179, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INTU", "name": "Intuit Inc.", "company_key": "intuit|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 73110110208.0, "ebitda_margin": 0.32838, "revenue_growth": 0.121, "sim": 0.65380174, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LSEG.L", "name": "London Stock Exchange Group plc", "company_key": "london stock exchange|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 64267696417.0, "ebitda_margin": 0.3255, "revenue_growth": 0.067, "sim": 0.63551337, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1810.HK", "name": "Xiaomi Corporation", "company_key": "xiaomi|China", "country": "China", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 79133422547.0, "ebitda_margin": 0.05167, "revenue_growth": -0.052, "sim": 0.6633631, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BARC.L", "name": "Barclays PLC", "company_key": "barclays|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 68769697497.0, "ebitda_margin": null, "revenue_growth": 0.049, "sim": 0.63575613, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NU", "name": "Nu Holdings Ltd.", "company_key": "nu|Cayman Islands", "country": "Cayman Islands", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Consumer Lending", "market_cap_usd": 61062303055.0, "ebitda_margin": null, "revenue_growth": 0.344, "sim": 0.61467057, "route": "peer-of-peer", "flags": "market cap covers all share classes (1.3x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "402340.KS", "name": "SK Square Co., Ltd.", "company_key": "sk square|South Korea", "country": "South Korea", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 67628996978.0, "ebitda_margin": 0.96668, "revenue_growth": 1.756, "sim": 0.62363601, "route": "peer-of-peer", "flags": "extreme revenue growth +176% (IPO / M&A / base effect?)", "manual": false, "curated": false}
+ ]
+}

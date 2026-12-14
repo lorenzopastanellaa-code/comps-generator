@@ -1,0 +1,246 @@
+{
+ "ticker": "NKE",
+ "split": "tune",
+ "ref_type": "pay",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "NKE",
+  "symbol": "NKE",
+  "name": "Nike, Inc.",
+  "country": "United States",
+  "sector": "Consumer Discretionary",
+  "industry_group": "Consumer Goods & Apparel",
+  "industry": "Apparel & Luxury Goods",
+  "company_key": "nike|United States",
+  "market_cap_usd": 50738147328.0,
+  "ebitda_margin": 0.10662,
+  "revenue_growth": -0.043,
+  "band_usd": [
+   5073814733.0,
+   507381473280.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.56026506,
+  "sim_high": 0.807652,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "industry group": 20,
+   "peer-of-peer": 35,
+   "union": 129
+  }
+ },
+ "reference_keys": [
+  "best buy|United States",
+  "cisco systems|United States",
+  "coca cola|United States",
+  "kimberly clark|United States",
+  "lowe s companies|United States",
+  "mcdonald s|United States",
+  "microsoft|United States",
+  "mondelez international|United States",
+  "netflix|United States",
+  "pepsico|United States",
+  "procter gamble|United States",
+  "salesforce|United States",
+  "starbucks|United States",
+  "target|United States",
+  "tjx companies|United States",
+  "walmart|United States",
+  "walt disney|United States"
+ ],
+ "expected": {
+  "n_candidates": 75,
+  "top10": [
+   [
+    "ADS.DE",
+    91.35
+   ],
+   [
+    "2020.HK",
+    67.23
+   ],
+   [
+    "RL",
+    66.93
+   ],
+   [
+    "VFC",
+    66.45
+   ],
+   [
+    "AS",
+    66.33
+   ],
+   [
+    "LEVI",
+    65.75
+   ],
+   [
+    "HM-B.ST",
+    65.57
+   ],
+   [
+    "TITAN.NS",
+    65.06
+   ],
+   [
+    "7936.T",
+    65.0
+   ],
+   [
+    "000333.SZ",
+    60.37
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "TITAN.NS",
+    "CDI.PA",
+    "ADS.DE",
+    "2020.HK",
+    "HM-B.ST",
+    "TPR",
+    "RL",
+    "KER.PA",
+    "7936.T",
+    "AS"
+   ],
+   "profile": [
+    "000333.SZ",
+    "VFC",
+    "HM-B.ST",
+    "ORK.OL",
+    "GAP",
+    "POOL",
+    "SKY",
+    "OSK",
+    "7203.T",
+    "ADS.DE"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "TITAN.NS",
+    "CDI.PA",
+    "ADS.DE",
+    "2020.HK",
+    "HM-B.ST",
+    "TPR",
+    "RL",
+    "KER.PA",
+    "7936.T",
+    "AS"
+   ],
+   "profile": [
+    "000333.SZ",
+    "VFC",
+    "HM-B.ST",
+    "ORK.OL",
+    "GAP",
+    "POOL",
+    "SKY",
+    "OSK",
+    "7203.T",
+    "ADS.DE"
+   ],
+   "business": [
+    "ADS.DE",
+    "2020.HK",
+    "7936.T",
+    "DECK",
+    "LEVI",
+    "LULU.NE",
+    "VFC",
+    "AS",
+    "RL",
+    "FRAS.L"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 0,
+  "returned": 10,
+  "reachable_ref": 17,
+  "precision": 0.0,
+  "recall": 0.0
+ },
+ "candidates": [
+  {"symbol": "ADS.DE", "name": "adidas AG", "company_key": "adidas|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 30071230526.0, "ebitda_margin": 0.11094, "revenue_growth": 0.094, "sim": 0.807652, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2020.HK", "name": "Anta Sports Products Ltd.", "company_key": "anta sports products|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 29157194134.0, "ebitda_margin": 0.26207, "revenue_growth": 0.129, "sim": 0.76585245, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RL", "name": "Ralph Lauren Corporation Class A", "company_key": "ralph lauren|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 23087491604.0, "ebitda_margin": 0.19065, "revenue_growth": 0.091, "sim": 0.72685075, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (1.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "VFC", "name": "V.F. Corporation", "company_key": "vf|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 7124867584.0, "ebitda_margin": 0.08402, "revenue_growth": -0.038, "sim": 0.73020738, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AS", "name": "Amer Sports Inc.", "company_key": "amer sports|Finland", "country": "Finland", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 17704843264.0, "ebitda_margin": 0.15878, "revenue_growth": 0.235, "sim": 0.72758901, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LEVI", "name": "Levi Strauss & Co. Class A", "company_key": "levi strauss|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 8555209877.0, "ebitda_margin": 0.14037, "revenue_growth": 0.043, "sim": 0.73507088, "route": "description, industry", "flags": "market cap covers all share classes (3.9x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "HM-B.ST", "name": "H & M Hennes & Mauritz AB (publ)", "company_key": "h m hennes mauritz|Sweden", "country": "Sweden", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 26442423035.0, "ebitda_margin": 0.11307, "revenue_growth": 0.003, "sim": 0.65061742, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TITAN.NS", "name": "Titan Company Limited", "company_key": "titan|India", "country": "India", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 46248500823.0, "ebitda_margin": 0.10662, "revenue_growth": 0.101, "sim": 0.62802613, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7936.T", "name": "ASICS Corporation", "company_key": "asics|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 17831171287.0, "ebitda_margin": 0.22483, "revenue_growth": 0.218, "sim": 0.76021898, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "000333.SZ", "name": "Midea Group Co., Ltd.", "company_key": "midea|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Household Durables", "market_cap_usd": 104635053628.0, "ebitda_margin": 0.11358, "revenue_growth": -0.041, "sim": 0.64362389, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DECK", "name": "Deckers Outdoor Corporation", "company_key": "deckers outdoor|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 10099096576.0, "ebitda_margin": 0.24896, "revenue_growth": 0.035, "sim": 0.75015593, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FERG", "name": "Ferguson plc", "company_key": "ferguson|United Kingdom", "country": "United Kingdom", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Industrial Distribution & Rental", "market_cap_usd": 48088760320.0, "ebitda_margin": 0.09863, "revenue_growth": 0.095, "sim": 0.65199769, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TGT", "name": "Target Corporation", "company_key": "target|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 74385539072.0, "ebitda_margin": 0.08101, "revenue_growth": 0.071, "sim": 0.65571177, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KER.PA", "name": "Kering SA", "company_key": "kering|France", "country": "France", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 22168803626.0, "ebitda_margin": 0.17411, "revenue_growth": -0.029, "sim": 0.64098489, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ONON", "name": "On Holding AG", "company_key": "on|Switzerland", "country": "Switzerland", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 9855096832.0, "ebitda_margin": 0.17308, "revenue_growth": 0.172, "sim": 0.70269322, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DKS", "name": "Dick's Sporting Goods, Inc.", "company_key": "dick s sporting goods|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 11130225740.0, "ebitda_margin": 0.10342, "revenue_growth": 0.232, "sim": 0.70151532, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (1.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "KMB", "name": "Kimberly-Clark Corporation", "company_key": "kimberly clark|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 64221122560.0, "ebitda_margin": 0.21327, "revenue_growth": -0.004, "sim": 0.68917137, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BBY", "name": "Best Buy Co., Inc.", "company_key": "best buy|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 20353900544.0, "ebitda_margin": 0.06141, "revenue_growth": 0.058, "sim": 0.67280883, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BRBY.L", "name": "Burberry Group plc", "company_key": "burberry|United Kingdom", "country": "United Kingdom", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 5187450806.0, "ebitda_margin": 0.1251, "revenue_growth": 0.064, "sim": 0.68061531, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KR", "name": "The Kroger Co.", "company_key": "kroger|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Staples Retail", "industry": "Grocery & Drug Retail", "market_cap_usd": 39014359040.0, "ebitda_margin": 0.05345, "revenue_growth": 0.03, "sim": 0.65327573, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CROX", "name": "Crocs, Inc.", "company_key": "crocs|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 7030682112.0, "ebitda_margin": 0.23093, "revenue_growth": 0.046, "sim": 0.72062147, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LPP.WA", "name": "LPP S.A. Inhaber-Aktien ZY 2", "company_key": "lpp inhaber aktien zy|Poland", "country": "Poland", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 14135652101.0, "ebitda_margin": 0.2039, "revenue_growth": 0.208, "sim": 0.67845911, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CDI.PA", "name": "Christian Dior SE", "company_key": "christian dior|France", "country": "France", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 82574631988.0, "ebitda_margin": 0.25295, "revenue_growth": -0.029, "sim": 0.63656694, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TPR", "name": "Tapestry, Inc.", "company_key": "tapestry|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 23762774016.0, "ebitda_margin": 0.25674, "revenue_growth": 0.111, "sim": 0.67321765, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FIVE", "name": "Five Below, Inc.", "company_key": "five below|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 10276201472.0, "ebitda_margin": 0.15855, "revenue_growth": 0.254, "sim": 0.70858443, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TJX", "name": "TJX Companies Inc", "company_key": "tjx companies|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 147862503424.0, "ebitda_margin": 0.14165, "revenue_growth": 0.055, "sim": 0.65410775, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FRAS.L", "name": "Frasers Group plc", "company_key": "frasers|United Kingdom", "country": "United Kingdom", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 5624234573.0, "ebitda_margin": 0.16149, "revenue_growth": 0.062, "sim": 0.72511399, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GAP", "name": "The Gap Inc.", "company_key": "gap|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 7131407360.0, "ebitda_margin": 0.10042, "revenue_growth": 0.018, "sim": 0.66785431, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "5108.T", "name": "Bridgestone Corporation", "company_key": "bridgestone|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Auto Parts", "market_cap_usd": 32923630528.0, "ebitda_margin": 0.20967, "revenue_growth": 0.102, "sim": 0.65689075, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6758.T", "name": "Sony Group Corporation", "company_key": "sony|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Household Durables", "market_cap_usd": 147422265921.0, "ebitda_margin": 0.17671, "revenue_growth": 0.103, "sim": 0.64780492, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "POOL", "name": "Pool Corporation", "company_key": "pool|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Wholesale Distributors", "market_cap_usd": 7575943168.0, "ebitda_margin": 0.11709, "revenue_growth": 0.037, "sim": 0.66462135, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7203.T", "name": "Toyota Motor Corporation", "company_key": "toyota motor|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 244662569188.0, "ebitda_margin": 0.11232, "revenue_growth": 0.086, "sim": 0.65116793, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9983.T", "name": "Fast Retailing Co., Ltd.", "company_key": "fast retailing|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 143138627806.0, "ebitda_margin": 0.19969, "revenue_growth": 0.146, "sim": 0.68465054, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GIS", "name": "General Mills, Inc.", "company_key": "general mills|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 16864032768.0, "ebitda_margin": 0.18665, "revenue_growth": -0.028, "sim": 0.67139328, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TSN", "name": "Tyson Foods, Inc. Class A", "company_key": "tyson foods|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 21615822615.0, "ebitda_margin": 0.05032, "revenue_growth": 0.052, "sim": 0.65437198, "route": "description", "flags": "market cap covers all share classes (1.3x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "IMB.L", "name": "Imperial Brands PLC", "company_key": "imperial brands|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Tobacco", "market_cap_usd": 35362534349.0, "ebitda_margin": 0.21849, "revenue_growth": 0.025, "sim": 0.65600836, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1913.HK", "name": "Prada S.p.A.", "company_key": "prada|Italy", "country": "Italy", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 11634582944.0, "ebitda_margin": 0.24582, "revenue_growth": 0.112, "sim": 0.67949188, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9618.HK", "name": "JD.com, Inc.", "company_key": "jdcom|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 37156407583.0, "ebitda_margin": 0.01496, "revenue_growth": 0.035, "sim": 0.61861503, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0625.HK", "name": "SHEIN Global Holdings Limited", "company_key": "shein global|China", "country": "Hong Kong", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 12227720322.0, "ebitda_margin": 0.03476, "revenue_growth": -0.059, "sim": 0.65678501, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LULU.NE", "name": "Lululemon Athletica Inc.", "company_key": "lululemon athletica|Canada", "country": "Canada", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 10705905436.0, "ebitda_margin": 0.26512, "revenue_growth": 0.071, "sim": 0.73025239, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PEP", "name": "PepsiCo, Inc.", "company_key": "pepsico|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 182566436864.0, "ebitda_margin": 0.19514, "revenue_growth": 0.056, "sim": 0.68682683, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9984.T", "name": "SoftBank Group Corp.", "company_key": "softbank|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 117185964810.0, "ebitda_margin": 0.05488, "revenue_growth": 0.156, "sim": 0.65486389, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KOFUBL.MX", "name": "Coca-Cola FEMSA, S.A.B. de C.V.", "company_key": "coca cola femsa de|Mexico", "country": "Mexico", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 24297320439.0, "ebitda_margin": 0.17807, "revenue_growth": 0.109, "sim": 0.65372008, "route": "description", "flags": "market cap covers all share classes (4.1x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "ORK.OL", "name": "Orkla ASA", "company_key": "orkla|Norway", "country": "Norway", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 10267708496.0, "ebitda_margin": 0.13074, "revenue_growth": -0.023, "sim": 0.65119767, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "300979.SZ", "name": "Huali Industrial Group Company Limited", "company_key": "huali industrial|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 7169242072.0, "ebitda_margin": 0.17449, "revenue_growth": -0.083, "sim": 0.63420969, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GIL.TO", "name": "Gildan Activewear, Inc.", "company_key": "gildan activewear|Canada", "country": "Canada", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 6371167733.0, "ebitda_margin": 0.20886, "revenue_growth": 0.611, "sim": 0.68463159, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GME", "name": "GameStop Corp.", "company_key": "gamestop|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 10501610496.0, "ebitda_margin": 0.17751, "revenue_growth": -0.091, "sim": 0.65739447, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DE", "name": "Deere & Company", "company_key": "deere|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 169653698560.0, "ebitda_margin": 0.18776, "revenue_growth": -0.018, "sim": 0.65895063, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TTC", "name": "The Toro Company", "company_key": "toro|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 9649984512.0, "ebitda_margin": 0.14172, "revenue_growth": 0.084, "sim": 0.66801405, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HSY", "name": "The Hershey Company", "company_key": "hershey|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 36106126884.0, "ebitda_margin": 0.25584, "revenue_growth": 0.03, "sim": 0.65661436, "route": "description", "flags": "market cap covers all share classes (1.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "OSK", "name": "Oshkosh Corporation", "company_key": "oshkosh|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 8080621056.0, "ebitda_margin": 0.09156, "revenue_growth": 0.057, "sim": 0.65578699, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7309.T", "name": "Shimano Inc.", "company_key": "shimano|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Leisure Products", "market_cap_usd": 10989457955.0, "ebitda_margin": 0.1804, "revenue_growth": 0.128, "sim": 0.6470288, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "URBN", "name": "Urban Outfitters, Inc.", "company_key": "urban outfitters|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 6074225152.0, "ebitda_margin": 0.12222, "revenue_growth": 0.089, "sim": 0.65516007, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MONC.MI", "name": "Moncler S.P.A.", "company_key": "moncler|Italy", "country": "Italy", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 11005194289.0, "ebitda_margin": 0.28476, "revenue_growth": 0.052, "sim": 0.67256862, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SKY", "name": "Champion Homes, Inc.", "company_key": "champion homes|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Household Durables", "market_cap_usd": 5348794880.0, "ebitda_margin": 0.10102, "revenue_growth": 0.062, "sim": 0.63189423, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RUSHA", "name": "Rush Enterprises, Inc.", "company_key": "rush enterprises|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 5237449533.0, "ebitda_margin": 0.08559, "revenue_growth": 0.124, "sim": 0.66790414, "route": "description", "flags": "market cap covers all share classes (1.3x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "ATZ.TO", "name": "Aritzia Inc.", "company_key": "aritzia|Canada", "country": "Canada", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 12099282662.0, "ebitda_margin": 0.19232, "revenue_growth": 0.441, "sim": 0.66602683, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WWD", "name": "Woodward, Inc.", "company_key": "woodward|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 21400688640.0, "ebitda_margin": 0.19644, "revenue_growth": 0.166, "sim": 0.65724218, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NXT.L", "name": "NEXT plc", "company_key": "next|United Kingdom", "country": "United Kingdom", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 23016843913.0, "ebitda_margin": 0.20586, "revenue_growth": 0.096, "sim": 0.62937987, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MUSA", "name": "Murphy USA Inc.", "company_key": "murphy usa|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 8841264128.0, "ebitda_margin": 0.06149, "revenue_growth": 0.393, "sim": 0.65614069, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MARICO.NS", "name": "Marico Limited", "company_key": "marico|India", "country": "India", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Personal Care", "market_cap_usd": 13397364582.0, "ebitda_margin": 0.17392, "revenue_growth": 0.119, "sim": 0.65640676, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FOX", "name": "Fox Corporation", "company_key": "fox|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Media", "market_cap_usd": 26653631351.0, "ebitda_margin": 0.2469, "revenue_growth": 0.223, "sim": 0.66652369, "route": "description", "flags": "market cap covers all share classes (1.9x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "ANF", "name": "Abercrombie & Fitch Co. Class A", "company_key": "abercrombie fitch|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 7453681152.0, "ebitda_margin": 0.18022, "revenue_growth": 0.112, "sim": 0.66497356, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CVCO", "name": "Cavco Industries, Inc.", "company_key": "cavco industries|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Household Durables", "market_cap_usd": 5251630592.0, "ebitda_margin": 0.10336, "revenue_growth": 0.179, "sim": 0.62745124, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HEI", "name": "HEICO Corporation", "company_key": "heico|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 50863309976.0, "ebitda_margin": 0.28475, "revenue_growth": 0.231, "sim": 0.65199417, "route": "description", "flags": "market cap covers all share classes (2.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "BJ", "name": "BJ's Wholesale Club Holdings, Inc.", "company_key": "bj s wholesale club|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Staples Retail", "industry": "Grocery & Drug Retail", "market_cap_usd": 12907799552.0, "ebitda_margin": 0.04309, "revenue_growth": 0.175, "sim": 0.65218145, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BC.MI", "name": "Brunello Cucinelli S.p.A.", "company_key": "brunello cucinelli|Italy", "country": "Italy", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 6082433807.0, "ebitda_margin": 0.20694, "revenue_growth": 0.095, "sim": 0.63204622, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PNDORA.CO", "name": "Pandora A/S", "company_key": "pandora|Denmark", "country": "Denmark", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 10076137245.0, "ebitda_margin": 0.26889, "revenue_growth": 0.068, "sim": 0.63005143, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PSMT", "name": "PriceSmart, Inc.", "company_key": "pricesmart|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Staples Retail", "industry": "Grocery & Drug Retail", "market_cap_usd": 5592132608.0, "ebitda_margin": 0.06199, "revenue_growth": 0.139, "sim": 0.6585083, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HAS", "name": "Hasbro, Inc.", "company_key": "hasbro|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Leisure Products", "market_cap_usd": 16622668800.0, "ebitda_margin": 0.29886, "revenue_growth": 0.15, "sim": 0.65242839, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9766.T", "name": "Konami Holdings Corporation", "company_key": "konami|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 26729892284.0, "ebitda_margin": 0.39552, "revenue_growth": 0.396, "sim": 0.66949695, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SSD", "name": "Simpson Manufacturing Co., Inc.", "company_key": "simpson manufacturing|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Building Products", "market_cap_usd": 7711391232.0, "ebitda_margin": 0.24474, "revenue_growth": 0.023, "sim": 0.66632545, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ZAL.DE", "name": "Zalando SE", "company_key": "zalando|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 7436314117.0, "ebitda_margin": 0.05201, "revenue_growth": 0.051, "sim": 0.59656954, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ALH", "name": "Alliance Laundry Holdings Inc.", "company_key": "alliance laundry|South Africa", "country": "South Africa", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Household Durables", "market_cap_usd": 5184141312.0, "ebitda_margin": 0.24677, "revenue_growth": 0.053, "sim": 0.63713121, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PG", "name": "The Procter & Gamble Company", "company_key": "procter gamble|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 401115512832.0, "ebitda_margin": 0.28534, "revenue_growth": 0.04, "sim": 0.66323853, "route": "description", "flags": "", "manual": false, "curated": false}
+ ]
+}

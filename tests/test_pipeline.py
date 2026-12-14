@@ -96,3 +96,134 @@ def test_workbook_bytes_matches_export(tmp_path):
     cells = lambda w: [(c.coordinate, c.value) for c in w["Comps"].iter_rows() for c in c if c.value is not None]  # noqa: E731
     assert cells(wb) == cells(on_disk)
     assert default_filename(run.result) == "TGT_comps_2026-12-11.xlsx"
+
+
+# --- peer sets: the automatic list and the alternatives (D-059) ---------------------------------------------
+
+from comps.calc.comparability import CAUTION, OK, POOR, ComparabilityCheck, Finding  # noqa: E402
+from comps.peers.alternatives import PeerSetOption  # noqa: E402
+import comps.pipeline as pipeline  # noqa: E402
+from comps.pipeline import AUTO_SET_LABEL, choose_peer_set, same_peers  # noqa: E402
+
+INDUSTRY_LABEL, PROFILE_LABEL = "Same industry, closest size", "Similar margins and growth"
+
+
+def fake_alternatives(selection, n, max_sets=2):
+    """Stand-in for build_alternatives on the tiny test universe (it has too few companies for a real one):
+    an 'industry' set made of the lowest-scored candidates and a 'profile' set in alphabetical order, so
+    both differ from the automatic top n. Same shape as the real options."""
+    c = selection.candidates
+    out = []
+    for key, label, order, value_label in (
+            ("industry", INDUSTRY_LABEL, list(c.index[::-1]), "Size closeness (0-1)"),
+            ("profile", PROFILE_LABEL, sorted(c.index), "Profile fit (0-1)")):
+        tickers = tuple(order[:n])
+        frame = c.loc[list(tickers)].copy()
+        frame["rule_value"] = [round(1 - 0.1 * i, 2) for i in range(len(tickers))]
+        out.append(PeerSetOption(key, label, f"How the {key} set was built.", tickers, frame, value_label))
+    return out[:max_sets]
+
+
+@pytest.fixture
+def with_alternatives(monkeypatch):
+    monkeypatch.setattr(pipeline, "build_alternatives", fake_alternatives)
+
+
+def run_set(peer_set, **kw):
+    return run_comps("TGT", max_peers=4, peer_config=PeerConfig(min_peers=3, top_n=4), provider=FullStub(DATA),
+                     fx_provider=StubFx(), universe=make_universe(), peer_set=peer_set, **kw)
+
+
+def test_peer_sets_accept_the_alternative_keys():
+    assert {"default", "auto", "curated", "industry", "profile"} <= set(pipeline.PEER_SETS)
+    assert pipeline.resolve_curated("TGT", "industry") is None       # alternatives use the automatic screen
+
+
+def test_automatic_run_records_its_peer_set_and_the_alternatives(with_alternatives):
+    run = run_set("default")
+    assert run.peer_set.key == "auto" and run.peer_set.tickers == tuple(run.selection.top(4).index)
+    assert [o.key for o in run.alternatives] == ["industry", "profile"]
+    assert run.other_sets == (("industry", INDUSTRY_LABEL), ("profile", PROFILE_LABEL))
+    assert run.comparability.alternatives == (INDUSTRY_LABEL, PROFILE_LABEL)
+
+
+def test_alternative_run_uses_that_options_tickers(with_alternatives):
+    run = run_set("industry")
+    assert run.peer_set.key == "industry"
+    wanted = run.peer_set.tickers
+    got = [p.ticker for p in run.result.peers] + [t for t in run.failures]
+    assert sorted(got) == sorted(wanted) and wanted != tuple(run.selection.top(4).index)
+    # the banner names the sets to switch to: the automatic list and the other alternative, never this one
+    assert run.other_sets == (("auto", AUTO_SET_LABEL), ("profile", PROFILE_LABEL))
+    assert run.comparability.alternatives == (AUTO_SET_LABEL, PROFILE_LABEL)
+
+
+def test_unavailable_alternative_is_a_value_error_naming_the_available_ones():
+    with pytest.raises(ValueError) as e:                # the tiny universe offers no alternative
+        run_set("industry")
+    assert "not available for TGT" in str(e.value) and "auto (Auto-selected)" in str(e.value)
+
+
+def test_unavailable_alternative_names_the_alternatives_that_exist(monkeypatch):
+    monkeypatch.setattr(pipeline, "build_alternatives", lambda s, n, max_sets=2: fake_alternatives(s, n)[:1])
+    with pytest.raises(ValueError) as e:
+        run_set("profile")
+    assert f"industry ({INDUSTRY_LABEL})" in str(e.value) and "profile (" not in str(e.value)
+
+
+def test_unknown_peer_set_is_rejected():
+    with pytest.raises(ValueError):
+        run_set("nonsense")
+
+
+def test_explicit_list_has_no_peer_set_and_no_other_sets_to_offer():
+    run = build_from_tickers("TGT", ["PART1", "LUX1"], provider=FullStub(DATA), fx_provider=StubFx())
+    assert run.peer_set is None and run.alternatives == () and run.other_sets == ()
+
+
+def test_hand_edited_list_is_not_credited_to_a_set(with_alternatives):
+    run = run_set("industry")
+    opt = run.peer_set
+    assert same_peers(opt, list(reversed(opt.tickers))) is opt          # order does not matter
+    assert same_peers(opt, list(opt.tickers)[:-1]) is None               # a peer unticked = hand edit
+    assert same_peers(opt, [*opt.tickers, "ADDED"]) is None
+    assert same_peers(None, ["X"]) is None
+    edited = build_from_tickers("TGT", list(opt.tickers)[:-1], provider=FullStub(DATA), fx_provider=StubFx(),
+                                peer_set=same_peers(opt, list(opt.tickers)[:-1]), alternatives=run.alternatives)
+    edited.selection = run.selection
+    assert edited.peer_set is None
+    assert ("auto", AUTO_SET_LABEL) in edited.other_sets and len(edited.other_sets) == 3   # all sets on offer
+
+
+def test_comparability_is_one_verdict_with_the_implied_price_check_inside(monkeypatch):
+    seen = {}
+
+    def fake_assess(result, config=None, alternatives=()):
+        seen["alternatives"] = alternatives
+        return ComparabilityCheck(CAUTION, (), alternatives=alternatives)
+
+    monkeypatch.setattr(pipeline, "assess_comps", fake_assess)
+    monkeypatch.setattr(pipeline, "build_alternatives", fake_alternatives)
+    run = run_set("profile")
+    assert run.comparability.level == CAUTION
+    assert seen["alternatives"] == (AUTO_SET_LABEL, INDUSTRY_LABEL)
+
+
+def test_choose_peer_set_on_a_real_screen():
+    from tests.test_alternatives import make_selection, universe_rows
+
+    sel = make_selection(universe_rows())
+    auto, alts = choose_peer_set(sel, "default", 10)
+    assert auto.key == "auto" and {o.key for o in alts} == {"industry", "profile"}
+    ind, _ = choose_peer_set(sel, "industry", 10, alts)
+    assert ind.key == "industry" and ind.tickers != auto.tickers
+    assert choose_peer_set(sel, "curated", 10, alts)[0].key == "auto"      # the curated screen made the list
+    with pytest.raises(ValueError, match="not available"):
+        choose_peer_set(sel, "industry", 10, ())
+
+
+def test_refresh_command_still_uses_the_automatic_set():
+    import comps.refresh as refresh_module
+    import inspect
+
+    assert "--peer-set" not in inspect.getsource(refresh_module)          # the daily refresh never chooses a set

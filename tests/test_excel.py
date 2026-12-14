@@ -10,6 +10,7 @@ from datetime import date
 
 import pytest
 from openpyxl import load_workbook
+from openpyxl.utils import get_column_letter
 
 from comps.calc.multiples import MULTIPLE_SPECS, CompsConfig, build_comps
 from comps.data.fx import FxQuote, convert_company
@@ -512,3 +513,175 @@ def test_no_column_narrower_than_its_widest_value(tmp_path):
                 if width < need:
                     problems.append(f"{ws.title}!{cell.coordinate}: needs {need}, width {width} ({value!r})")
     assert not problems, "\n".join(problems)
+
+
+# --- comparability verdict, peer sets (D-058) ------------------------------------------------------------
+
+from comps.calc.comparability import (  # noqa: E402
+    CAUTION,
+    OK,
+    POOR,
+    ComparabilityCheck,
+    ComparabilityConfig,
+    Finding,
+    assess_comps,
+)
+from comps.output.excel import build_workbook, workbook_bytes  # noqa: E402
+from comps.peers.alternatives import auto_option, build_alternatives  # noqa: E402
+from tests.test_alternatives import make_selection, universe_rows  # noqa: E402
+
+HEADLINES = {OK: "The peer set looks comparable to the target on the measures checked."}
+
+
+def _check(level, *texts):
+    findings = tuple(Finding("margin", "EBITDA margin", 0.4, 0.1, 30.0, level, t) for t in texts)
+    return ComparabilityCheck(level, findings, ("revenue growth (no NTM revenue estimate)",) if texts else ())
+
+
+def _text(book, sheet):
+    return " ".join(str(c.value) for row in book.wb[sheet].iter_rows() for c in row if c.value)
+
+
+def _no_errors(book):
+    for k, cell in book.sol.items():
+        v = getattr(cell, "value", None)
+        vals = v.flat if hasattr(v, "flat") else [v]
+        assert not [x for x in vals if isinstance(x, str) and x.startswith("#")], k
+
+
+@pytest.fixture(scope="module")
+def sets():
+    sel = make_selection(universe_rows())
+    auto = auto_option(sel, 10)
+    return sel, auto, tuple(build_alternatives(sel, 10))
+
+
+def _set_result(option):
+    peers = [usd(make_company(tk)) for tk in option.tickers]
+    return build_comps(peers, usd(make_company("TGT", ebitda_ltm=200.0)))
+
+
+@pytest.mark.parametrize("level,fill,font", [(OK, S.STATS_FILL, S.BLACK), (CAUTION, S.OUTLIER, S.BLACK),
+                                             (POOR, S.NEGATIVE_FILL, S.NEGATIVE)])
+def test_comps_sheet_shows_the_comparability_line_for_each_level(tmp_path, level, fill, font):
+    res = sample_result()
+    check = _check(level, "EBITDA margin 40% vs peer median 10%: 30 points higher") if level != OK else _check(OK)
+    book = Book(export_comps(res, tmp_path / f"{level}.xlsx", as_of=date(2026, 12, 11), comparability=check))
+    ws = book.wb["Comps"]
+    assert ws["C1"].value == f"Comparability check: {level.upper()} — {check.headline}"
+    assert "C1:S1" in {str(r) for r in ws.merged_cells.ranges}
+    assert ws["C1"].fill.fgColor.rgb.endswith(fill) and ws["C1"].font.bold and ws["C1"].font.color.rgb.endswith(font)
+    assert ws["C1"].alignment.wrap_text and ws.row_dimensions[1].height >= 22
+    # the table layout, frozen panes and print titles did not move
+    assert ws.freeze_panes == "C7" and ws.print_title_rows == "$5:$6" and ws["A1"].value == "TGT Corp (TGT)"
+    assert ws["A3"].value == "Market data as of 11-Dec-2026"
+    _no_errors(book)
+
+
+def test_default_call_computes_the_check_and_still_works(built, tmp_path):
+    res, book = built
+    check = assess_comps(res)
+    assert book.wb["Comps"]["C1"].value == f"Comparability check: {check.level.upper()} — {check.headline}"
+    assert "Comparability check" in _text(book, IV) and "Comparability check" in _text(book, "Notes")
+    assert book.wb.sheetnames == ["Comps", "Implied Valuation", "Company Data", "Notes"]
+    assert workbook_bytes(res, as_of=date(2026, 12, 11))[:2] == b"PK"
+    assert build_workbook(res).sheetnames == book.wb.sheetnames
+
+
+def test_implied_valuation_has_reasons_alternatives_and_the_static_note(tmp_path, sets):
+    sel, auto, alts = sets
+    res = sample_result()
+    check = _check(POOR, "EBITDA margin 40% vs peer median 10%: 30 points higher",
+                   "Revenue growth 30% vs peer median 2%: 28 points higher")
+    book = Book(export_comps(res, tmp_path / "iv.xlsx", as_of=date(2026, 12, 11), peer_set=auto,
+                             alternatives=alts, comparability=check))
+    text = _text(book, IV)
+    assert f"Comparability check: POOR — {check.headline}" in text
+    for f in check.findings:
+        assert f"- {f.text.rstrip('.')}." in text
+    assert "Not measurable: revenue growth (no NTM revenue estimate)." in text
+    assert alts and all(f"{o.label}: {o.how}" in text for o in alts)
+    assert f"Peer set: {auto.label} — {auto.how}" in text
+    assert "assessed when the file was exported" in text and "implied-price check above is live" in text
+    # an OK verdict has no reason lines
+    ok = Book(export_comps(res, tmp_path / "iv_ok.xlsx", as_of=date(2026, 12, 11), comparability=_check(OK)))
+    assert "Comparability check: OK" in _text(ok, IV) and "- EBITDA" not in _text(ok, IV)
+    _no_errors(book)
+    _no_errors(ok)
+
+
+def test_live_sanity_banner_survives_the_new_block(tmp_path):
+    res = sample_result()
+    book = Book(export_comps(res, tmp_path / "live.xlsx", as_of=date(2026, 12, 11), comparability=_check(POOR, "x")))
+    ir = input_row(book, "TGT")
+    price = book.wb[CD][f"{IN['price']}{ir}"].value
+    sol = book.recalc({(CD, f"{IN['price']}{ir}"): price * 5})
+    assert "WARNING: peer set may not be comparable" in book.value(IV, "A3", sol)
+    assert "Sanity check" in _text(book, IV)
+
+
+def test_notes_define_the_check_with_thresholds_from_the_config(built):
+    res, book = built
+    cfg = ComparabilityConfig()
+    text = _text(book, "Notes")
+    assert f"at least {cfg.margin_gap_pts:g} percentage points" in text
+    assert f"by at least {cfg.growth_gap_pts:g} points" in text
+    assert f"at least {cfg.valuation_ratio:g}x the peer median" in text
+    assert f"the target at {cfg.valuation_ratio_extreme:g}x the peer median or more" in text
+    assert f"at least {cfg.min_obs} peers" in text and f"fewer than {cfg.min_peers} peers" in text
+    assert f"{res.config.sanity_threshold:.0%} from the market price" in text
+    assert "D-058" in text
+
+
+def test_peer_selection_shows_the_set_label_how_and_the_other_sets(tmp_path, sets):
+    sel, auto, alts = sets
+    alt = alts[0]
+    res = _set_result(alt)
+    others = tuple([auto, *alts[1:]])
+    book = Book(export_comps(res, tmp_path / "ps.xlsx", selection=sel, as_of=date(2026, 12, 11),
+                             peer_set=alt, alternatives=others))
+    ws = book.wb["Peer Selection"]
+    assert ws["A3"].value.startswith(f"Peer set: {alt.label} — {alt.how}")
+    text = _text(book, "Peer Selection")
+    for o in others:
+        assert f"{o.label}: {o.how}" in text
+    assert f"{alt.label}: {alt.how} (" not in text                    # the set in use is not listed as "other"
+    # the 'In comps' column is truthful: Yes exactly for the tickers of the comps table, shaded blue
+    head = next(r for r in range(1, ws.max_row + 1) if ws[f"A{r}"].value == "Ticker")
+    in_col = next(c.column_letter for c in ws[head] if c.value == "In comps")
+    yes = {ws[f"A{r}"].value for r in range(head + 1, ws.max_row + 1) if ws[f"{in_col}{r}"].value == "Yes"}
+    assert yes == set(alt.tickers) == {p.ticker for p in res.peers}
+    assert all(ws[f"A{r}"].fill.fgColor.rgb.endswith(S.TARGET_FILL)
+               for r in range(head + 1, ws.max_row + 1) if ws[f"A{r}"].value in yes)
+    _no_errors(book)
+
+
+def test_peer_selection_without_a_named_set_says_custom_list(tmp_path, sets):
+    sel, auto, alts = sets
+    res = _set_result(auto)
+    book = Book(export_comps(res, tmp_path / "custom.xlsx", selection=sel, as_of=date(2026, 12, 11)))
+    assert book.wb["Peer Selection"]["A3"].value.startswith("Peer set: custom list (edited by hand)")
+    assert "Other peer sets" not in _text(book, "Peer Selection")
+
+
+def test_new_text_fits_and_no_hash_marks(tmp_path, sets):
+    """Long reasons and set descriptions sit in merged, wrapped rows tall enough for every line."""
+    sel, auto, alts = sets
+    long = "EBITDA margin 40% vs peer median 10%: 30 points higher and this sentence is long " * 3
+    check = _check(POOR, long, long)
+    book = Book(export_comps(_set_result(auto), tmp_path / "fit.xlsx", selection=sel, as_of=date(2026, 12, 11),
+                             peer_set=auto, alternatives=alts, comparability=check))
+    for name in ("Implied Valuation", "Peer Selection", "Comps", "Notes"):
+        ws = book.wb[name]
+        merged = {rng.min_row: rng for rng in ws.merged_cells.ranges if rng.min_row == rng.max_row}
+        for row in range(1, ws.max_row + 1):
+            v = ws.cell(row=row, column=1 if name != "Comps" else 3).value
+            if row in merged and isinstance(v, str) and len(v) > 100:
+                rng = merged[row]
+                width = sum(ws.column_dimensions[get_column_letter(c)].width or 8.43
+                            for c in range(rng.min_col, rng.max_col + 1))
+                lines = math.ceil(len(v) / (width * 1.3))            # generous: 1.3 characters per width unit
+                assert (ws.row_dimensions[row].height or 15) >= lines * 10, (name, row)
+    _no_errors(book)
+    for name in book.wb.sheetnames:
+        assert "####" not in _text(book, name)

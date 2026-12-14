@@ -1,0 +1,217 @@
+{
+ "ticker": "7974.T",
+ "split": "tune",
+ "ref_type": "none",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "7974.T",
+  "symbol": "7974.T",
+  "name": "Nintendo Co., Ltd.",
+  "country": "Japan",
+  "sector": "Communication Services",
+  "industry_group": "Media, Entertainment & Internet",
+  "industry": "Entertainment",
+  "company_key": "nintendo|Japan",
+  "market_cap_usd": 62607851839.0,
+  "ebitda_margin": 0.20722,
+  "revenue_growth": -0.15,
+  "band_usd": [
+   6260785184.0,
+   626078518394.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.59404337,
+  "sim_high": 0.79538709,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "industry group": 20,
+   "peer-of-peer": 44,
+   "union": 137
+  }
+ },
+ "reference_keys": [],
+ "expected": {
+  "n_candidates": 64,
+  "top10": [
+   [
+    "9766.T",
+    67.47
+   ],
+   [
+    "9684.T",
+    63.03
+   ],
+   [
+    "3659.T",
+    60.95
+   ],
+   [
+    "DIS",
+    60.78
+   ],
+   [
+    "GME",
+    59.88
+   ],
+   [
+    "9999.HK",
+    59.26
+   ],
+   [
+    "6758.T",
+    58.03
+   ],
+   [
+    "CMCSA",
+    57.34
+   ],
+   [
+    "LSCC",
+    55.17
+   ],
+   [
+    "9602.T",
+    54.85
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "9999.HK",
+    "RBLX",
+    "TTWO",
+    "CMCSA",
+    "TKO",
+    "UMG.AS",
+    "9766.T",
+    "R35.DE",
+    "DIS",
+    "3659.T"
+   ],
+   "profile": [
+    "9602.T",
+    "GME",
+    "2702.T",
+    "9843.T",
+    "9983.T",
+    "LSCC",
+    "035720.KS",
+    "CMCSA",
+    "DIS",
+    "1024.HK"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "9999.HK",
+    "RBLX",
+    "TTWO",
+    "CMCSA",
+    "TKO",
+    "UMG.AS",
+    "9766.T",
+    "R35.DE",
+    "DIS",
+    "3659.T"
+   ],
+   "profile": [
+    "9602.T",
+    "GME",
+    "2702.T",
+    "9843.T",
+    "9983.T",
+    "LSCC",
+    "035720.KS",
+    "CMCSA",
+    "DIS",
+    "1024.HK"
+   ],
+   "business": [
+    "9766.T",
+    "3293.TWO",
+    "9697.T",
+    "GME",
+    "9684.T",
+    "259960.KS",
+    "3659.T",
+    "6758.T",
+    "8136.T",
+    "ALL.AX"
+   ]
+  },
+  "screen_level": "caution",
+  "hits": 0,
+  "returned": 10,
+  "reachable_ref": 0,
+  "precision": null,
+  "recall": null
+ },
+ "candidates": [
+  {"symbol": "9766.T", "name": "Konami Holdings Corporation", "company_key": "konami|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 26729892284.0, "ebitda_margin": 0.39552, "revenue_growth": 0.396, "sim": 0.79538709, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9684.T", "name": "Square Enix Holdings Co., Ltd.", "company_key": "square enix|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 8179585920.0, "ebitda_margin": 0.22951, "revenue_growth": 0.136, "sim": 0.74235278, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3659.T", "name": "NEXON Co., Ltd.", "company_key": "nexon|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 16260612386.0, "ebitda_margin": 0.29135, "revenue_growth": 0.166, "sim": 0.73345733, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DIS", "name": "Walt Disney Company", "company_key": "walt disney|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 224947503104.0, "ebitda_margin": 0.22041, "revenue_growth": 0.155, "sim": 0.69389176, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GME", "name": "GameStop Corp.", "company_key": "gamestop|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 10501610496.0, "ebitda_margin": 0.17751, "revenue_growth": -0.091, "sim": 0.75585043, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9999.HK", "name": "NetEase, Inc.", "company_key": "netease|China", "country": "China", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 69348644804.0, "ebitda_margin": 0.38311, "revenue_growth": -0.018, "sim": 0.70891333, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6758.T", "name": "Sony Group Corporation", "company_key": "sony|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Household Durables", "market_cap_usd": 147422265921.0, "ebitda_margin": 0.17671, "revenue_growth": 0.103, "sim": 0.72367901, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CMCSA", "name": "Comcast Corporation", "company_key": "comcast|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 93675544576.0, "ebitda_margin": 0.27268, "revenue_growth": -0.061, "sim": 0.65209913, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LSCC", "name": "Lattice Semiconductor Corporation", "company_key": "lattice semiconductor|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 21195894784.0, "ebitda_margin": 0.19594, "revenue_growth": 1.183, "sim": 0.7101903, "route": "description", "flags": "extreme revenue growth +118% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "9602.T", "name": "Toho Co., Ltd.", "company_key": "toho|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 9717905186.0, "ebitda_margin": 0.2076, "revenue_growth": -0.097, "sim": 0.66695738, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TTWO", "name": "Take-Two Interactive Software, Inc.", "company_key": "take two interactive software|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 43426041856.0, "ebitda_margin": 0.11309, "revenue_growth": -0.156, "sim": 0.63756824, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RBLX", "name": "Roblox Corporation", "company_key": "roblox|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 51230760960.0, "ebitda_margin": -0.13048, "revenue_growth": 0.156, "sim": 0.70304346, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7832.T", "name": "BANDAI NAMCO Holdings Inc.", "company_key": "bandai namco|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Leisure Products", "market_cap_usd": 28157096409.0, "ebitda_margin": 0.1887, "revenue_growth": 0.165, "sim": 0.68868518, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "259960.KS", "name": "KRAFTON, Inc.", "company_key": "krafton|South Korea", "country": "South Korea", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 6544420808.0, "ebitda_margin": 0.30844, "revenue_growth": 0.116, "sim": 0.74090993, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "UMG.AS", "name": "Universal Music Group NV", "company_key": "universal music|Netherlands", "country": "Netherlands", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 34458586419.0, "ebitda_margin": 0.17207, "revenue_growth": 0.053, "sim": 0.6317296, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9697.T", "name": "Capcom Co., Ltd.", "company_key": "capcom|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 11777442994.0, "ebitda_margin": 0.43369, "revenue_growth": 0.416, "sim": 0.75789607, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SE", "name": "Sea Limited", "company_key": "sea|Singapore", "country": "Singapore", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 44895117312.0, "ebitda_margin": 0.0934, "revenue_growth": 0.434, "sim": 0.6757921, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "035420.KS", "name": "NAVER Corporation", "company_key": "naver|South Korea", "country": "South Korea", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 18774283915.0, "ebitda_margin": 0.21983, "revenue_growth": 0.107, "sim": 0.65918118, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9983.T", "name": "Fast Retailing Co., Ltd.", "company_key": "fast retailing|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 143138627806.0, "ebitda_margin": 0.19969, "revenue_growth": 0.146, "sim": 0.67078805, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "035720.KS", "name": "Kakao Corp.", "company_key": "kakao|South Korea", "country": "South Korea", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 10026637455.0, "ebitda_margin": 0.19479, "revenue_growth": 0.063, "sim": 0.68184364, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "002602.SZ", "name": "Zhejiang Century Huatong Group Co.,Ltd", "company_key": "zhejiang century huatong|China", "country": "China", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 12582179605.0, "ebitda_margin": 0.23535, "revenue_growth": 0.116, "sim": 0.65751362, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "4689.T", "name": "LY Corporation", "company_key": "ly|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 21889547822.0, "ebitda_margin": 0.23775, "revenue_growth": 0.115, "sim": 0.68659395, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3293.TWO", "name": "International Games System", "company_key": "international games system|Taiwan", "country": "Taiwan", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 6694535568.0, "ebitda_margin": 0.60458, "revenue_growth": 0.253, "sim": 0.7696659, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "U", "name": "Unity Software Inc.", "company_key": "unity software|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 23385333760.0, "ebitda_margin": 0.17435, "revenue_growth": 0.322, "sim": 0.68307811, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7936.T", "name": "ASICS Corporation", "company_key": "asics|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 17831171287.0, "ebitda_margin": 0.22483, "revenue_growth": 0.218, "sim": 0.68331778, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FOX", "name": "Fox Corporation", "company_key": "fox|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Media", "market_cap_usd": 26653631351.0, "ebitda_margin": 0.2469, "revenue_growth": 0.223, "sim": 0.63643587, "route": "industry group", "flags": "market cap covers all share classes (1.9x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "8035.T", "name": "Tokyo Electron Limited", "company_key": "tokyo electron|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 107585785628.0, "ebitda_margin": 0.31402, "revenue_growth": 0.484, "sim": 0.68527186, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1024.HK", "name": "Kuaishou Technology", "company_key": "kuaishou technology|China", "country": "China", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 11622593554.0, "ebitda_margin": 0.11401, "revenue_growth": -0.111, "sim": 0.6764009, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6752.T", "name": "Panasonic Corporation", "company_key": "panasonic|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 42145270967.0, "ebitda_margin": 0.11305, "revenue_growth": 0.078, "sim": 0.67042696, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TKO", "name": "TKO Group Holdings Inc.", "company_key": "tko|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 40463882409.0, "ebitda_margin": 0.32525, "revenue_growth": 0.215, "sim": 0.63027978, "route": "industry", "flags": "market cap covers all share classes (2.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "7269.T", "name": "Suzuki Motor Corporation", "company_key": "suzuki motor|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 25711959011.0, "ebitda_margin": 0.13381, "revenue_growth": 0.168, "sim": 0.67951143, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ALL.AX", "name": "Aristocrat Leisure Ltd.", "company_key": "aristocrat leisure|Australia", "country": "Australia", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 26149279974.0, "ebitda_margin": 0.37368, "revenue_growth": -0.061, "sim": 0.71196449, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "R35.DE", "name": "Roku, Inc. Class A", "company_key": "roku|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 23336899429.0, "ebitda_margin": 0.13845, "revenue_growth": 0.241, "sim": 0.62674314, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9843.T", "name": "Nitori Holdings Co., Ltd.", "company_key": "nitori|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 12262701007.0, "ebitda_margin": 0.2137, "revenue_growth": 0.044, "sim": 0.67472351, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HAS", "name": "Hasbro, Inc.", "company_key": "hasbro|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Leisure Products", "market_cap_usd": 16622668800.0, "ebitda_margin": 0.29886, "revenue_growth": 0.15, "sim": 0.70136762, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6702.T", "name": "Fujitsu Limited", "company_key": "fujitsu|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 41986360071.0, "ebitda_margin": 0.14351, "revenue_growth": 0.037, "sim": 0.6422447, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3443.TW", "name": "Global Unichip Corp.", "company_key": "global unichip|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 23988473180.0, "ebitda_margin": 0.13397, "revenue_growth": 1.177, "sim": 0.66943598, "route": "description", "flags": "extreme revenue growth +118% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "4661.T", "name": "Oriental Land Co., Ltd.", "company_key": "oriental land|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 36772447807.0, "ebitda_margin": 0.33084, "revenue_growth": 0.102, "sim": 0.67230386, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TGT", "name": "Target Corporation", "company_key": "target|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 74385539072.0, "ebitda_margin": 0.08101, "revenue_growth": 0.071, "sim": 0.6545521, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7309.T", "name": "Shimano Inc.", "company_key": "shimano|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Leisure Products", "market_cap_usd": 10989457955.0, "ebitda_margin": 0.1804, "revenue_growth": 0.128, "sim": 0.67120373, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2702.T", "name": "McDonald's Holdings Company(Japan),Ltd.", "company_key": "mcdonald s|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 8075403293.0, "ebitda_margin": 0.18337, "revenue_growth": -0.029, "sim": 0.67242986, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PRX.AS", "name": "Prosus N.V.", "company_key": "prosus|Netherlands", "country": "Netherlands", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 72370262458.0, "ebitda_margin": 0.04261, "revenue_growth": 0.586, "sim": 0.63717252, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "003550.KS", "name": "LG Corp.", "company_key": "lg|South Korea", "country": "South Korea", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Household Durables", "market_cap_usd": 12313259236.0, "ebitda_margin": 0.14935, "revenue_growth": 0.022, "sim": 0.67045021, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NFLX", "name": "Netflix, Inc.", "company_key": "netflix|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 254140514304.0, "ebitda_margin": 0.32084, "revenue_growth": 0.118, "sim": 0.63888186, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3481.TW", "name": "Innolux Corporation", "company_key": "innolux|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 7482921627.0, "ebitda_margin": 0.13034, "revenue_growth": -0.004, "sim": 0.68547159, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "066570.KS", "name": "LG Electronics Inc.", "company_key": "lg electronics|South Korea", "country": "South Korea", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Household Durables", "market_cap_usd": 19720584671.0, "ebitda_margin": 0.07884, "revenue_growth": 0.089, "sim": 0.66848683, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "4062.T", "name": "Ibiden Co. Ltd.", "company_key": "ibiden|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 19021838245.0, "ebitda_margin": 0.33657, "revenue_growth": 0.421, "sim": 0.67000693, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "8046.TW", "name": "Nan Ya Printed Circuit Board Corporation", "company_key": "nan ya printed circuit board|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 10813749630.0, "ebitda_margin": 0.31326, "revenue_growth": 0.493, "sim": 0.68133885, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6525.T", "name": "Kokusai Electric", "company_key": "kokusai electric|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 6782987194.0, "ebitda_margin": 0.25233, "revenue_growth": 0.355, "sim": 0.66842043, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CDR.WA", "name": "CD Projekt S.A.", "company_key": "cd projekt|Poland", "country": "Poland", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 7132151378.0, "ebitda_margin": 0.5608, "revenue_growth": -0.313, "sim": 0.68424928, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2368.TW", "name": "Gold Circuit Electronics Ltd.", "company_key": "gold circuit electronics|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 10190214560.0, "ebitda_margin": 0.29253, "revenue_growth": 0.672, "sim": 0.66735017, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "030200.KS", "name": "KT Corporation", "company_key": "kt|South Korea", "country": "South Korea", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 8093400130.0, "ebitda_margin": 0.20773, "revenue_growth": -0.018, "sim": 0.60898989, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "300418.SZ", "name": "Beijing Kunlun Tech Co., Ltd.", "company_key": "beijing kunlun tech|China", "country": "China", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 6446070272.0, "ebitda_margin": -0.18473, "revenue_growth": 0.727, "sim": 0.6856876, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CPNG", "name": "Coupang, Inc. Class A", "company_key": "coupang|South Korea", "country": "South Korea", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 31078440960.0, "ebitda_margin": -0.0109, "revenue_growth": 0.075, "sim": 0.66850746, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9992.HK", "name": "Pop Mart International Group Limited", "company_key": "pop mart international|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Leisure Products", "market_cap_usd": 22517524569.0, "ebitda_margin": 0.47526, "revenue_growth": 0.238, "sim": 0.68170595, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2408.TW", "name": "Nanya Technology Corporation", "company_key": "nanya technology|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 31636981101.0, "ebitda_margin": 0.74834, "revenue_growth": 6.117, "sim": 0.66671073, "route": "description", "flags": "extreme revenue growth +612% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "8136.T", "name": "Sanrio Co. Ltd.", "company_key": "sanrio|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 7557339510.0, "ebitda_margin": 0.39844, "revenue_growth": 0.249, "sim": 0.72283316, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "002027.SZ", "name": "Focus Media Information Technology Co., Ltd.", "company_key": "focus media information technology|China", "country": "China", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Media", "market_cap_usd": 12251075367.0, "ebitda_margin": 0.467, "revenue_growth": -0.086, "sim": 0.64696646, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MTSI", "name": "MACOM Technology Solutions Holdings, Inc.", "company_key": "macom technology solutions|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 17544421376.0, "ebitda_margin": 0.27725, "revenue_growth": 0.627, "sim": 0.60500759, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3092.T", "name": "ZOZO, Inc.", "company_key": "zozo|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 6300442486.0, "ebitda_margin": 0.34186, "revenue_growth": 0.064, "sim": 0.67778909, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "000660.KS", "name": "SK hynix Inc.", "company_key": "sk hynix|South Korea", "country": "South Korea", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 620034372450.0, "ebitda_margin": 0.80282, "revenue_growth": 3.279, "sim": 0.69295698, "route": "description", "flags": "extreme revenue growth +328% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "688037.SS", "name": "KINGSEMI Co., Ltd.", "company_key": "kingsemi|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 8935387742.0, "ebitda_margin": -0.02178, "revenue_growth": 0.556, "sim": 0.67471188, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3036.TW", "name": "WT Microelectronics Co., Ltd.", "company_key": "wt microelectronics|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 6683019070.0, "ebitda_margin": 0.02177, "revenue_growth": 0.816, "sim": 0.67950034, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BZ", "name": "KANZHUN LIMITED American Depository Shares", "company_key": "kanzhun american depository|China", "country": "China", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 6742305792.0, "ebitda_margin": 0.42038, "revenue_growth": 0.117, "sim": 0.64733958, "route": "industry group", "flags": "", "manual": false, "curated": false}
+ ]
+}

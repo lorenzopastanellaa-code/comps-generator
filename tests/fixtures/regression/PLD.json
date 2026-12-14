@@ -1,0 +1,176 @@
+{
+ "ticker": "PLD",
+ "split": "tune",
+ "ref_type": "pay",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "PLD",
+  "symbol": "PLD",
+  "name": "Prologis, Inc.",
+  "country": "United States",
+  "sector": "Real Estate",
+  "industry_group": "REITs",
+  "industry": "Industrial REITs",
+  "company_key": "prologis|United States",
+  "market_cap_usd": 121806110720.0,
+  "ebitda_margin": 0.69804,
+  "revenue_growth": 0.102,
+  "band_usd": [
+   12180611072.0,
+   1218061107200.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.5705753,
+  "sim_high": 0.83963805,
+  "counts": {
+   "description": 100,
+   "industry": 19,
+   "industry group": 20,
+   "peer-of-peer": 53,
+   "union": 119
+  }
+ },
+ "reference_keys": [
+  "adobe|United States",
+  "american tower|United States",
+  "automatic data processing|United States",
+  "blackrock|United States",
+  "carlyle|United States",
+  "crown castle|United States",
+  "digital realty trust|United States",
+  "equinix|United States",
+  "evercore|United States",
+  "global payments|United States",
+  "intuit|United States",
+  "jefferies financial|United States",
+  "lazard|Bermuda",
+  "northern trust|United States",
+  "paychex|United States",
+  "s p global|United States",
+  "servicenow|United States",
+  "state street|United States",
+  "welltower|United States",
+  "workday|United States"
+ ],
+ "expected": {
+  "n_candidates": 26,
+  "top10": [
+   [
+    "PSA",
+    64.61
+   ],
+   [
+    "SGRO.L",
+    61.38
+   ],
+   [
+    "SPG",
+    58.13
+   ],
+   [
+    "EXR",
+    48.02
+   ],
+   [
+    "VICI",
+    47.02
+   ],
+   [
+    "VTR",
+    44.57
+   ],
+   [
+    "KIM",
+    43.46
+   ],
+   [
+    "GMG.AX",
+    42.55
+   ],
+   [
+    "WPC",
+    39.37
+   ],
+   [
+    "WELL",
+    39.25
+   ]
+  ],
+  "alternatives": {
+   "profile": [
+    "PSA",
+    "SGRO.L",
+    "SPG",
+    "EXR",
+    "VICI",
+    "1997.HK",
+    "KIM",
+    "WPC",
+    "UDR",
+    "8801.T"
+   ]
+  },
+  "alternatives_all_rules": {
+   "profile": [
+    "PSA",
+    "SGRO.L",
+    "SPG",
+    "EXR",
+    "VICI",
+    "1997.HK",
+    "KIM",
+    "WPC",
+    "UDR",
+    "8801.T"
+   ],
+   "business": [
+    "SGRO.L",
+    "VTR",
+    "WPC",
+    "AZRG.TA",
+    "KIM",
+    "PSA",
+    "HST",
+    "VICI",
+    "WELL",
+    "WY"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 1,
+  "returned": 10,
+  "reachable_ref": 20,
+  "precision": 0.1,
+  "recall": 0.05
+ },
+ "candidates": [
+  {"symbol": "PSA", "name": "Public Storage", "company_key": "public storage|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Specialty REITs", "market_cap_usd": 61762973696.0, "ebitda_margin": 0.69881, "revenue_growth": 0.108, "sim": 0.68228912, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SGRO.L", "name": "SEGRO Plc", "company_key": "segro|United Kingdom", "country": "United Kingdom", "sector": "Real Estate", "industry_group": "REITs", "industry": "Industrial REITs", "market_cap_usd": 16171196314.0, "ebitda_margin": 0.71544, "revenue_growth": 0.054, "sim": 0.7295801, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SPG", "name": "Simon Property Group, Inc.", "company_key": "simon property|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Retail REITs", "market_cap_usd": 86222512128.0, "ebitda_margin": 0.7391, "revenue_growth": 0.133, "sim": 0.652381, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EXR", "name": "Extra Space Storage Inc.", "company_key": "extra space storage|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Specialty REITs", "market_cap_usd": 34387431424.0, "ebitda_margin": 0.65738, "revenue_growth": 0.011, "sim": 0.65063393, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VICI", "name": "VICI Properties Inc.", "company_key": "vici properties|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Diversified REITs", "market_cap_usd": 26249879552.0, "ebitda_margin": 0.77443, "revenue_growth": 0.058, "sim": 0.67649746, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VTR", "name": "Ventas, Inc.", "company_key": "ventas|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Health Care REITs", "market_cap_usd": 46901047296.0, "ebitda_margin": 0.3657, "revenue_growth": 0.215, "sim": 0.72114432, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KIM", "name": "Kimco Realty Corporation", "company_key": "kimco realty|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Retail REITs", "market_cap_usd": 16552412160.0, "ebitda_margin": 0.61399, "revenue_growth": 0.019, "sim": 0.69207215, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GMG.AX", "name": "Goodman Group", "company_key": "goodman|Australia", "country": "Australia", "sector": "Real Estate", "industry_group": "REITs", "industry": "Industrial REITs", "market_cap_usd": 36629380847.0, "ebitda_margin": 0.591, "revenue_growth": 0.658, "sim": 0.64580554, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WPC", "name": "W. P. Carey Inc.", "company_key": "w p carey|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Diversified REITs", "market_cap_usd": 15022135296.0, "ebitda_margin": 0.84192, "revenue_growth": 0.086, "sim": 0.7010107, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WELL", "name": "Welltower Inc.", "company_key": "welltower|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Health Care REITs", "market_cap_usd": 184370839552.0, "ebitda_margin": 0.26785, "revenue_growth": 0.384, "sim": 0.66940033, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DLR", "name": "Digital Realty Trust, Inc.", "company_key": "digital realty trust|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Specialty REITs", "market_cap_usd": 62618763264.0, "ebitda_margin": 0.47563, "revenue_growth": 0.207, "sim": 0.667647, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ESS", "name": "Essex Property Trust, Inc.", "company_key": "essex property trust|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Residential REITs", "market_cap_usd": 18523576320.0, "ebitda_margin": 0.64662, "revenue_growth": 0.022, "sim": 0.62298024, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1997.HK", "name": "Wharf Real Estate Investment Company Limited", "company_key": "wharf real estate investment|China", "country": "Hong Kong", "sector": "Real Estate", "industry_group": "Real Estate Development & Services", "industry": "Real Estate Development & Services", "market_cap_usd": 12665166174.0, "ebitda_margin": 0.74451, "revenue_growth": -0.01, "sim": 0.66253865, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "UDR", "name": "UDR, Inc.", "company_key": "udr|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Residential REITs", "market_cap_usd": 13259978752.0, "ebitda_margin": 0.58448, "revenue_growth": -0.036, "sim": 0.65817255, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EMAAR.AE", "name": "Emaar Properties PJSC", "company_key": "emaar properties|United Arab Emirates", "country": "United Arab Emirates", "sector": "Real Estate", "industry_group": "Real Estate Development & Services", "industry": "Real Estate Development & Services", "market_cap_usd": 34848792610.0, "ebitda_margin": 0.48286, "revenue_growth": 0.027, "sim": 0.66088378, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HST", "name": "Host Hotels & Resorts, Inc.", "company_key": "host hotels resorts|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Hotel REITs", "market_cap_usd": 17405517824.0, "ebitda_margin": 0.27411, "revenue_growth": 0.014, "sim": 0.68188757, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "8801.T", "name": "Mitsui Fudosan Co., Ltd.", "company_key": "mitsui fudosan|Japan", "country": "Japan", "sector": "Real Estate", "industry_group": "Real Estate Development & Services", "industry": "Real Estate Development & Services", "market_cap_usd": 25860422809.0, "ebitda_margin": 0.19832, "revenue_growth": 0.086, "sim": 0.65584981, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WY", "name": "Weyerhaeuser Company", "company_key": "weyerhaeuser|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Specialty REITs", "market_cap_usd": 14615780352.0, "ebitda_margin": 0.1049, "revenue_growth": 0.084, "sim": 0.66807598, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AZRG.TA", "name": "Azrieli Group Ltd", "company_key": "azrieli|Israel", "country": "Israel", "sector": "Real Estate", "industry_group": "Real Estate Development & Services", "industry": "Real Estate Development & Services", "market_cap_usd": 12915638258.0, "ebitda_margin": 0.47211, "revenue_growth": 0.217, "sim": 0.69798386, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "OHI", "name": "Omega Healthcare Investors, Inc.", "company_key": "omega healthcare investors|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Health Care REITs", "market_cap_usd": 15173284864.0, "ebitda_margin": 0.88817, "revenue_growth": -0.006, "sim": 0.64746392, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "8830.T", "name": "Sumitomo Realty & Development Co.,Ltd.", "company_key": "sumitomo realty development|Japan", "country": "Japan", "sector": "Real Estate", "industry_group": "Real Estate Development & Services", "industry": "Real Estate Development & Services", "market_cap_usd": 20245812129.0, "ebitda_margin": 0.37072, "revenue_growth": 0.034, "sim": 0.64463508, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "8802.T", "name": "Mitsubishi Estate", "company_key": "mitsubishi estate|Japan", "country": "Japan", "sector": "Real Estate", "industry_group": "Real Estate Development & Services", "industry": "Real Estate Development & Services", "market_cap_usd": 29718657258.0, "ebitda_margin": 0.27815, "revenue_growth": -0.009, "sim": 0.61911261, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CSGP", "name": "CoStar Group, Inc.", "company_key": "costar|United States", "country": "United States", "sector": "Real Estate", "industry_group": "Real Estate Development & Services", "industry": "Real Estate Development & Services", "market_cap_usd": 13108151296.0, "ebitda_margin": 0.15188, "revenue_growth": 0.141, "sim": 0.64860225, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DOC", "name": "Healthpeak Properties, Inc.", "company_key": "healthpeak properties|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Health Care REITs", "market_cap_usd": 14549416960.0, "ebitda_margin": 0.51846, "revenue_growth": 0.163, "sim": 0.61037928, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LODHA.NS", "name": "Macrotech Developers Limited", "company_key": "macrotech developers|India", "country": "India", "sector": "Real Estate", "industry_group": "Real Estate Development & Services", "industry": "Real Estate Development & Services", "market_cap_usd": 13050507513.0, "ebitda_margin": 0.3308, "revenue_growth": 0.176, "sim": 0.64450252, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AHR", "name": "American Healthcare REIT Inc.", "company_key": "american healthcare reit|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Health Care REITs", "market_cap_usd": 14388242432.0, "ebitda_margin": 0.18576, "revenue_growth": 0.294, "sim": 0.61634773, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

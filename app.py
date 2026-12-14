@@ -28,9 +28,11 @@ from comps.peers.universe import REGION_CHOICES
 from comps.peers.search import NameIndex, Resolution
 from comps.reference import case_studies, curated_peers_for
 from comps.ui.view import (
+    CUSTOM_SET_LABEL,
     DEFAULT_TICKER,
     SCORE_COLUMNS,
     STAT_INDEX,
+    banner_markdown,
     candidates_frame,
     chosen_from_editor,
     ev_bridge_frame,
@@ -42,6 +44,9 @@ from comps.ui.view import (
     multiples_frame,
     parse_link,
     parse_tickers,
+    screen_fit_text,
+    set_choices,
+    set_label,
     table_footnotes,
     target_line,
 )
@@ -94,28 +99,72 @@ def show_error(prefix: str, exc: Exception) -> None:
 
 def run_selection(ticker: str, params: dict, include: list[str], chosen: list[str] | None,
                   peer_set: str = "default") -> None:
-    """Screen peers. peer_set: default/auto = automatic screen | curated = the hand-picked set, if any."""
+    """Screen peers. peer_set: default/auto = the automatic screen | curated = the hand-picked set, if any |
+    industry/profile = an alternative set, picked from the automatic screen once it has run.
+
+    The alternatives are worked out here, ONCE per screen, and kept in the session: switching between them
+    afterwards only changes which peers are ticked (see switch_peer_set), it never screens again.
+    A set that does not exist for this company falls back to the automatic one, with a visible note.
+    """
     svc = services()
-    cfg = pipeline.peer_config_for(params["n_peers"], params["band"], params["region"])
-    curated = pipeline.resolve_curated(ticker, peer_set if curated_peers_for(ticker) else "auto")
+    n = params["n_peers"]
+    cfg = pipeline.peer_config_for(n, params["band"], params["region"])
+    wanted = "auto" if peer_set == "default" else peer_set
+    note = None
+    if wanted == "curated" and not curated_peers_for(ticker):
+        note = f"There is no hand-picked peer set for {ticker}: showing the automatic set."
+        wanted = "auto"
+    curated = pipeline.resolve_curated(ticker, "curated") if wanted == "curated" else None
     with st.spinner(f"Screening peers for {ticker}… (first run for a sector can take a minute or two)"):
         sel = select_peers(ticker, cfg, include=include, universe=svc.universe, provider=svc.provider,
                            fx_provider=svc.fx_provider, curated=curated, descriptions=svc.descriptions)
+    alternatives = pipeline.peer_set_options(sel, n)[1]
+    available = {o.key: o for o in alternatives}
+    if wanted in available:
+        option = available[wanted]
+    else:
+        option = pipeline.choose_peer_set(sel, "auto", n, alternatives)[0]
+        if wanted not in ("auto", "curated"):                # an unknown key, or one not available here
+            note = (f"The peer set '{wanted}' is not available for {ticker}: showing the automatic set "
+                    f"(available: {', '.join(['auto', *available])}).")
+            wanted = "auto"
     ss.selection, ss.ticker, ss.params, ss.include = sel, ticker, params, include
-    ss.peer_set = "curated" if curated else "auto"
-    ss.base_chosen = chosen
+    ss.peer_set = wanted
+    ss.alternatives, ss.set_option, ss.set_note = alternatives, option, note
+    ss.base_chosen = chosen if chosen is not None else (list(option.tickers) if option.key != "auto" else None)
     ss.editor_version = ss.get("editor_version", 0) + 1    # fresh editor for the new candidate list
     ss.pop("run", None)
     _update_link(build=False)
 
 
+def switch_peer_set(key: str) -> None:
+    """Change the peer set. Between the automatic set and the alternatives nothing is screened again: the
+    candidates are already scored, only the ticked peers and the table order change. The curated set
+    comes from a different screen, so going to or from it screens again."""
+    if (key == "curated") != (ss.selection.curated is not None):
+        run_selection(ss.ticker, ss.params, include=ss.include, chosen=None, peer_set=key)
+        return
+    option, _ = pipeline.choose_peer_set(ss.selection, key, ss.params["n_peers"], ss.alternatives)
+    ss.peer_set, ss.set_option, ss.set_note = key, option, None
+    ss.base_chosen = list(option.tickers)
+    ss.editor_version += 1
+    ss.pop("run", None)
+    _update_link(build=False)
+
+
 def run_build(chosen: list[str]) -> None:
+    # The run keeps its label only while the list is exactly the set's own peers; any hand edit makes it a
+    # custom list (peer_set None), so the banner and the workbook never credit a rule with a list it did not make.
+    used = pipeline.same_peers(ss.set_option, chosen)
     with st.spinner(f"Fetching financials for {ss.ticker} and {len(chosen)} peers…"):
         run = pipeline.build_from_tickers(ss.ticker, chosen, ss.currency,
                                           CompsConfig(include_leases=ss.include_leases),
-                                          services().provider, services().fx_provider)
+                                          services().provider, services().fx_provider,
+                                          peer_set=used, alternatives=ss.alternatives)
     run.selection = ss.selection
     ss.run, ss.run_peers = run, list(chosen)
+    ss.run_check = run.comparability                       # worked out once, not on every rerun
+    ss.run_set_label = set_label(used, ss.selection) if used else CUSTOM_SET_LABEL
     ss.run_settings = (ss.currency, ss.include_leases)
     _update_link(build=True)
 
@@ -124,7 +173,8 @@ def _update_link(build: bool) -> None:
     p = ss.params
     st.query_params.from_dict(link_query(ss.ticker, p["n_peers"], p["band"], p["region"],
                                          ss.get("currency", "USD"), ss.get("include_leases", True), build,
-                                         ss.get("peer_set", "default") if curated_peers_for(ss.ticker) else "default"))
+                                         ss.get("peer_set", "default")
+                                         if ss.get("alternatives") or curated_peers_for(ss.ticker) else "default"))
 
 
 def render_daily_comps() -> None:
@@ -208,6 +258,7 @@ with st.sidebar:
     st.header("Target & filters")
     with st.form("setup"):
         ticker_in = st.text_input("Company or ticker", value=ss.get("ticker", link["ticker"] or DEFAULT_TICKER),
+                                  max_chars=80,     # a name or a ticker, never a pasted paragraph
                                   help="Type a company name (Ferrari, Nestle, LVMH) or a Yahoo ticker "
                                        "(AAPL, RACE.MI, NESN.SW, 7203.T). Names are matched ignoring case, "
                                        "accents and legal suffixes.")
@@ -282,7 +333,7 @@ elif open_from_link:
         run_selection(link["ticker"], {"n_peers": link["n_peers"], "band": link["band"], "region": link["region"]},
                       include=[], chosen=None, peer_set=link["set"])
         if link["build"]:
-            run_build(list(ss.selection.top(link["n_peers"]).index))
+            run_build(list(ss.set_option.tickers))
     except Exception as exc:
         show_error(f"Could not load {link['ticker']}", exc)
 
@@ -317,22 +368,26 @@ for w in sel.warnings:
 if sel.target.screening.flags:
     st.warning("Target data flags: " + "; ".join(sel.target.screening.flags))
 
+if ss.get("set_note"):
+    st.info(ss.set_note)
 curated_set = curated_peers_for(ss.ticker)
-if curated_set:
-    # Show the peer-selection judgment, not just the automatic result (D-045).
-    curated_label = f"{curated_set.label} (curated)"
-    options = {"Auto-selected": "auto", curated_label: "curated"}
-    current = curated_label if ss.get("peer_set") == "curated" else "Auto-selected"
+fit_slot = None
+if ss.alternatives or curated_set:
+    # Show the peer-selection judgment, not just the automatic result (D-045): the other sets are one click away.
+    choices = set_choices(ss.alternatives, f"{curated_set.label} (curated)" if curated_set else None)
+    current = next(label for label, key in choices.items() if key == ss.peer_set)
     picked = st.segmented_control(
-        "Peer set", list(options), default=current, key=f"peer_set_{ss.editor_version}",
-        help="Auto-selected is the default for every company. A hand-picked alternative exists for this one "
-             "(peers_overrides.yaml, with its rationale); choose it to compare.")
-    if picked and options[picked] != ss.get("peer_set"):
+        "Peer set", list(choices), default=current, key=f"peer_set_{ss.editor_version}",
+        help="Auto-selected is the default for every company. The other sets re-rank the same candidates "
+             "by a simpler rule (nothing is screened again); a hand-picked set exists for a few companies "
+             "(peers_overrides.yaml, with its rationale). Compare them, then Build comps.")
+    if picked and choices[picked] != ss.peer_set:
         try:
-            run_selection(ss.ticker, params, include=ss.include, chosen=None, peer_set=options[picked])
+            switch_peer_set(choices[picked])
             st.rerun()
         except Exception as exc:
             show_error("Could not switch the peer set", exc)
+    fit_slot = st.empty()                                  # filled once the ticked peers are known
 
 with st.expander("Selection funnel and scoring method"):
     st.dataframe(pd.DataFrame(sel.funnel).rename(columns={"step": "Step", "count": "Companies",
@@ -343,7 +398,9 @@ with st.expander("Selection funnel and scoring method"):
                "'Found via' shows how each candidate entered the pool: description, industry, industry group "
                "or peer-of-peer (neighbour of a close match).")
 
-base = candidates_frame(sel, params["n_peers"], ss.get("base_chosen"))
+set_option = ss.set_option
+base = candidates_frame(sel, params["n_peers"], ss.get("base_chosen"),
+                        set_option if set_option.key != "auto" else None)
 num = st.column_config.NumberColumn
 edited = st.data_editor(
     base,
@@ -359,10 +416,17 @@ edited = st.data_editor(
         "EBITDA margin": num(format="%.1f%%"),
         **{c: num(format="%.1f") for c in SCORE_COLUMNS},
         "Score": num(format="%.1f"),
+        **({set_option.value_label: num(format="%.2f", help=set_option.how)} if set_option.key != "auto" else {}),
         "Why / flags": st.column_config.TextColumn(width="large"),
     },
 )
 chosen = chosen_from_editor(edited)
+if fit_slot is not None:
+    # How the set was built, or "custom list (edited)" once the ticks differ from it; plus the pre-build fit line.
+    edited_list = pipeline.same_peers(set_option, chosen) is None
+    how = (f"**{CUSTOM_SET_LABEL[0].upper()}{CUSTOM_SET_LABEL[1:]}**: started from "
+           f"{set_label(set_option, sel)}, then changed by hand." if edited_list else set_option.how)
+    fit_slot.caption(f"{how}  \n{screen_fit_text(sel, chosen)}" if chosen else how)
 
 c1, c2 = st.columns([3, 1])
 add_text = c1.text_input("Add peers manually (comma-separated tickers)", placeholder="e.g. RMS.PA, MC.PA, CFR.SW",
@@ -374,7 +438,7 @@ if c2.button("Add peers", width="stretch"):
     if new:
         try:
             run_selection(ss.ticker, params, include=list(dict.fromkeys(ss.include + new)),
-                          chosen=list(dict.fromkeys(chosen + new)))
+                          chosen=list(dict.fromkeys(chosen + new)), peer_set=ss.peer_set)
             added = True
         except Exception as exc:
             added = False
@@ -406,13 +470,20 @@ st.subheader(f"2 · Comps for {res.target.company.name} ({res.currency})")
 if ss.run_peers != chosen or ss.run_settings != (ss.currency, ss.include_leases):
     st.info("Peers or settings changed since this table was built: press **Build comps** to update it.")
 
+st.caption(f"Peer set: {ss.run_set_label}")
 fx_date = max(cc.company.fx.fx_date for cc in [res.target, *res.peers] if cc.company.fx)
 st.caption(f"{res.currency} millions except per-share data and multiples · all figures converted at FX rates of "
            f"{fx_date:%d %b %Y} · leases {'included in' if res.config.include_leases else 'excluded from'} debt · "
            "NM = not meaningful (negative or missing denominator) · amber = excluded from the statistics "
            "(* above the outlier cap, † captive finance; see the footnotes under the table)")
-if res.sanity.triggered:
-    st.warning(res.sanity.message(), icon=":material/warning:")
+# One banner: is this peer set a fair yardstick? (includes the implied-price check of D-046)
+check = ss.run_check
+if check.level == "poor":
+    st.error(banner_markdown(check), icon=":material/error:")
+elif check.level == "caution":
+    st.warning(banner_markdown(check), icon=":material/warning:")
+else:
+    st.caption(f":material/check_circle: Comparability check: {check.message()}")
 
 mult = multiples_frame(res)
 
@@ -476,7 +547,7 @@ with tab_notes:
 
 st.download_button(
     "Download Excel",
-    data=workbook_bytes(res, run.selection, run.failures),
+    data=workbook_bytes(res, run.selection, run.failures, **run.export_options()),
     file_name=default_filename(res),
     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     type="primary",

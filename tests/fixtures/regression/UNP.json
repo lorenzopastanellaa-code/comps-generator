@@ -1,0 +1,182 @@
+{
+ "ticker": "UNP",
+ "split": "tune",
+ "ref_type": "pay",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "UNP",
+  "symbol": "UNP",
+  "name": "Union Pacific Corporation",
+  "country": "United States",
+  "sector": "Industrials",
+  "industry_group": "Transport & Logistics",
+  "industry": "Rail & Road Transport",
+  "company_key": "union pacific|United States",
+  "market_cap_usd": 170312171520.0,
+  "ebitda_margin": 0.50377,
+  "revenue_growth": 0.153,
+  "band_usd": [
+   17031217152.0,
+   1703121715200.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.60701734,
+  "sim_high": 0.82395035,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "industry group": 20,
+   "peer-of-peer": 56,
+   "union": 150
+  }
+ },
+ "reference_keys": [
+  "canadian national railway|Canada",
+  "canadian pacific railway|Canada",
+  "caterpillar|United States",
+  "csx|United States",
+  "deere|United States",
+  "delta air lines|United States",
+  "exelon|United States",
+  "fedex|United States",
+  "ge aerospace|United States",
+  "honeywell international|United States",
+  "nextera energy|United States",
+  "norfolk southern|United States",
+  "rtx|United States",
+  "southern|United States",
+  "united airlines|United States",
+  "united parcel service|United States"
+ ],
+ "expected": {
+  "n_candidates": 36,
+  "top10": [
+   [
+    "CP.TO",
+    90.39
+   ],
+   [
+    "CNR.TO",
+    84.61
+   ],
+   [
+    "NSC",
+    80.47
+   ],
+   [
+    "CSX",
+    76.46
+   ],
+   [
+    "BHP.AX",
+    66.52
+   ],
+   [
+    "9022.T",
+    52.94
+   ],
+   [
+    "8058.T",
+    46.01
+   ],
+   [
+    "GMEXICOB.MX",
+    45.19
+   ],
+   [
+    "NEM",
+    44.73
+   ],
+   [
+    "ODFL",
+    42.26
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "CSX",
+    "CP.TO",
+    "CNR.TO",
+    "NSC",
+    "ODFL",
+    "9020.T",
+    "9022.T",
+    "0066.HK",
+    "UPS",
+    "FER.AS"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "CSX",
+    "CP.TO",
+    "CNR.TO",
+    "NSC",
+    "ODFL",
+    "9020.T",
+    "9022.T",
+    "0066.HK",
+    "UPS",
+    "FER.AS"
+   ],
+   "business": [
+    "CP.TO",
+    "NSC",
+    "CNR.TO",
+    "CSX",
+    "0019.HK",
+    "BHP.AX",
+    "UAL",
+    "8058.T",
+    "PCAR",
+    "7013.T"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 4,
+  "returned": 10,
+  "reachable_ref": 16,
+  "precision": 0.4,
+  "recall": 0.25
+ },
+ "candidates": [
+  {"symbol": "CP.TO", "name": "Canadian Pacific Railway Limited", "company_key": "canadian pacific railway|Canada", "country": "Canada", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Rail & Road Transport", "market_cap_usd": 78377960580.0, "ebitda_margin": 0.52764, "revenue_growth": 0.152, "sim": 0.82395035, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CNR.TO", "name": "Canadian National Railway Company", "company_key": "canadian national railway|Canada", "country": "Canada", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Rail & Road Transport", "market_cap_usd": 73165278598.0, "ebitda_margin": 0.51135, "revenue_growth": 0.146, "sim": 0.78926289, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NSC", "name": "Norfolk Southern Corporation", "company_key": "norfolk southern|United States", "country": "United States", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Rail & Road Transport", "market_cap_usd": 72005369856.0, "ebitda_margin": 0.44681, "revenue_growth": 0.136, "sim": 0.79669255, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CSX", "name": "CSX Corporation", "company_key": "csx|United States", "country": "United States", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Rail & Road Transport", "market_cap_usd": 89165168640.0, "ebitda_margin": 0.47778, "revenue_growth": 0.12, "sim": 0.7511875, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BHP.AX", "name": "BHP Group", "company_key": "bhp|Australia", "country": "Australia", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 186022374342.0, "ebitda_margin": 0.5089, "revenue_growth": 0.183, "sim": 0.71866167, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9022.T", "name": "Central Japan Railway Company", "company_key": "central japan railway|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Rail & Road Transport", "market_cap_usd": 25768637479.0, "ebitda_margin": 0.50476, "revenue_growth": 0.032, "sim": 0.6859898, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "8058.T", "name": "Mitsubishi Corporation", "company_key": "mitsubishi|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Industrial Distribution & Rental", "market_cap_usd": 116890580480.0, "ebitda_margin": 0.0476, "revenue_growth": 0.183, "sim": 0.7149111, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GMEXICOB.MX", "name": "Grupo Mexico, S.A.B. de C.V.", "company_key": "grupo mexico de|Mexico", "country": "Mexico", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 78006445548.0, "ebitda_margin": 0.58507, "revenue_growth": 0.379, "sim": 0.70435375, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NEM", "name": "Newmont Corporation", "company_key": "newmont|United States", "country": "United States", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 112399138816.0, "ebitda_margin": 0.66199, "revenue_growth": 0.152, "sim": 0.70081496, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ODFL", "name": "Old Dominion Freight Line, Inc.", "company_key": "old dominion freight line|United States", "country": "United States", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Rail & Road Transport", "market_cap_usd": 34847526912.0, "ebitda_margin": 0.32517, "revenue_growth": 0.131, "sim": 0.70014226, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "UPS", "name": "United Parcel Service, Inc.", "company_key": "united parcel service|United States", "country": "United States", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Freight & Logistics", "market_cap_usd": 93346586624.0, "ebitda_margin": 0.13329, "revenue_growth": 0.067, "sim": 0.69559622, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SCCO", "name": "Southern Copper Corporation", "company_key": "southern copper|United States", "country": "United States", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 122660913152.0, "ebitda_margin": 0.64155, "revenue_growth": 0.391, "sim": 0.69084185, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ANTO.L", "name": "Antofagasta plc", "company_key": "antofagasta|United Kingdom", "country": "United Kingdom", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 36724572226.0, "ebitda_margin": 0.58338, "revenue_growth": 0.179, "sim": 0.68575323, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "UAL", "name": "United Airlines Holdings, Inc.", "company_key": "united airlines|United States", "country": "United States", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Airlines", "market_cap_usd": 36774793216.0, "ebitda_margin": 0.10742, "revenue_growth": 0.174, "sim": 0.71581763, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0019.HK", "name": "Swire Pacific Limited", "company_key": "swire pacific|China", "country": "Hong Kong", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 49347799755.0, "ebitda_margin": 0.15642, "revenue_growth": 0.08, "sim": 0.72511423, "route": "description", "flags": "market cap covers all share classes (4.7x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "TECK-A.TO", "name": "Teck Resources Ltd", "company_key": "teck resources|Canada", "country": "Canada", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 26507658290.0, "ebitda_margin": 0.50314, "revenue_growth": 0.334, "sim": 0.67346776, "route": "peer-of-peer", "flags": "market cap covers all share classes (64.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "PCAR", "name": "PACCAR Inc", "company_key": "paccar|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 56367661056.0, "ebitda_margin": 0.12468, "revenue_growth": 0.19, "sim": 0.70578557, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "8053.T", "name": "Sumitomo Corporation", "company_key": "sumitomo|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Industrial Distribution & Rental", "market_cap_usd": 46122205302.0, "ebitda_margin": 0.073, "revenue_growth": 0.126, "sim": 0.70041573, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0066.HK", "name": "MTR Corporation Limited", "company_key": "mtr|China", "country": "Hong Kong", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Rail & Road Transport", "market_cap_usd": 24522013723.0, "ebitda_margin": 0.64804, "revenue_growth": -0.041, "sim": 0.67835569, "route": "peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "8002.T", "name": "Marubeni Corporation", "company_key": "marubeni|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Industrial Distribution & Rental", "market_cap_usd": 46091684377.0, "ebitda_margin": 0.06005, "revenue_growth": 0.26, "sim": 0.70016676, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WCN.TO", "name": "Waste Connections, Inc.", "company_key": "waste connections|Canada", "country": "Canada", "sector": "Industrials", "industry_group": "Business Services", "industry": "Commercial Services", "market_cap_usd": 43913501094.0, "ebitda_margin": 0.32376, "revenue_growth": 0.073, "sim": 0.68432236, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WAB", "name": "Westinghouse Air Brake Technologies Corporation", "company_key": "westinghouse air brake technologies|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 47989800960.0, "ebitda_margin": 0.22646, "revenue_growth": 0.081, "sim": 0.68878388, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TGT", "name": "Target Corporation", "company_key": "target|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 74385539072.0, "ebitda_margin": 0.08101, "revenue_growth": 0.071, "sim": 0.68498898, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9020.T", "name": "East Japan Railway Company", "company_key": "east japan railway|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Rail & Road Transport", "market_cap_usd": 28163916020.0, "ebitda_margin": 0.28133, "revenue_growth": 0.087, "sim": 0.66904962, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MT", "name": "ArcelorMittal", "company_key": "arcelormittal|Luxembourg", "country": "Luxembourg", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 44371681280.0, "ebitda_margin": 0.07836, "revenue_growth": 0.052, "sim": 0.69956017, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FER.AS", "name": "Ferrovial SE", "company_key": "ferrovial|Netherlands", "country": "Netherlands", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Transport Infrastructure", "market_cap_usd": 37346697209.0, "ebitda_margin": 0.15701, "revenue_growth": 0.052, "sim": 0.6671387, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0001.HK", "name": "CK Hutchison Holdings Limited", "company_key": "ck hutchison|China", "country": "Hong Kong", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 31918666943.0, "ebitda_margin": 0.17316, "revenue_growth": -0.019, "sim": 0.6978538, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "5108.T", "name": "Bridgestone Corporation", "company_key": "bridgestone|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Auto Parts", "market_cap_usd": 32923630528.0, "ebitda_margin": 0.20967, "revenue_growth": 0.102, "sim": 0.69711441, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "OTIS", "name": "Otis Worldwide Corporation", "company_key": "otis worldwide|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 27011409920.0, "ebitda_margin": 0.16591, "revenue_growth": 0.061, "sim": 0.69436598, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "K.TO", "name": "Kinross Gold Corporation", "company_key": "kinross gold|Canada", "country": "Canada", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 22475531659.0, "ebitda_margin": 0.63105, "revenue_growth": -0.015, "sim": 0.68722588, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7013.T", "name": "IHI Corporation", "company_key": "ihi|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 17537094672.0, "ebitda_margin": 0.1338, "revenue_growth": 0.077, "sim": 0.70441908, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "5401.T", "name": "Nippon Steel Corporation", "company_key": "nippon steel|Japan", "country": "Japan", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 21699214410.0, "ebitda_margin": 0.10181, "revenue_growth": 0.151, "sim": 0.70059305, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DG", "name": "Dollar General Corporation", "company_key": "dollar general|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 30194434048.0, "ebitda_margin": 0.08281, "revenue_growth": 0.045, "sim": 0.69166529, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BBD-A.TO", "name": "Bombardier Inc.", "company_key": "bombardier|Canada", "country": "Canada", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 24089680219.0, "ebitda_margin": 0.13498, "revenue_growth": 0.029, "sim": 0.68259346, "route": "peer-of-peer", "flags": "market cap covers all share classes (8.2x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "601668.SS", "name": "China State Construction Engineering Corporation Limited", "company_key": "china state construction engineering|China", "country": "China", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Construction & Engineering", "market_cap_usd": 29044354139.0, "ebitda_margin": 0.04998, "revenue_growth": -0.2, "sim": 0.65419602, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PKG", "name": "Packaging Corporation of America", "company_key": "packaging of america|United States", "country": "United States", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Packaging", "market_cap_usd": 21470922752.0, "ebitda_margin": 0.21166, "revenue_growth": 0.125, "sim": 0.65597451, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

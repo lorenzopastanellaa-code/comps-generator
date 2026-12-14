@@ -1,0 +1,218 @@
+{
+ "ticker": "KO",
+ "split": "tune",
+ "ref_type": "pay",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "KO",
+  "symbol": "KO",
+  "name": "Coca-Cola Company",
+  "country": "United States",
+  "sector": "Consumer Staples",
+  "industry_group": "Food, Drinks & Tobacco",
+  "industry": "Beverages",
+  "company_key": "coca cola|United States",
+  "market_cap_usd": 405153153024.0,
+  "ebitda_margin": 0.34168,
+  "revenue_growth": 0.074,
+  "band_usd": [
+   40515315302.0,
+   4051531530240.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.61096162,
+  "sim_high": 0.85311151,
+  "counts": {
+   "description": 100,
+   "industry": 28,
+   "industry group": 20,
+   "peer-of-peer": 26,
+   "union": 102
+  }
+ },
+ "reference_keys": [
+  "abbott laboratories|United States",
+  "anheuser busch inbev|Belgium",
+  "archer daniels midland|United States",
+  "colgate palmolive|United States",
+  "johnson johnson|United States",
+  "kimberly clark|United States",
+  "kraft heinz|United States",
+  "mcdonald s|United States",
+  "mondelez international|United States",
+  "nestle|Switzerland",
+  "nike|United States",
+  "pepsico|United States",
+  "pfizer|United States",
+  "philip morris international|United States",
+  "procter gamble|United States",
+  "starbucks|United States",
+  "unilever|United Kingdom"
+ ],
+ "expected": {
+  "n_candidates": 47,
+  "top10": [
+   [
+    "PEP",
+    68.32
+   ],
+   [
+    "ABI.BR",
+    67.9
+   ],
+   [
+    "MNST",
+    62.57
+   ],
+   [
+    "DGE.L",
+    59.3
+   ],
+   [
+    "ABEV3.SA",
+    53.41
+   ],
+   [
+    "AZN.L",
+    52.15
+   ],
+   [
+    "PG",
+    51.56
+   ],
+   [
+    "NESN.SW",
+    51.17
+   ],
+   [
+    "CCEP.L",
+    50.08
+   ],
+   [
+    "JNJ",
+    50.07
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "600519.SS",
+    "PEP",
+    "ABI.BR",
+    "MNST",
+    "9633.HK",
+    "DGE.L",
+    "CCEP.L",
+    "HEIA.AS",
+    "KDP",
+    "000858.SZ"
+   ],
+   "profile": [
+    "ABI.BR",
+    "DGE.L",
+    "ABEV3.SA",
+    "MNST",
+    "HLN.L",
+    "PM",
+    "9633.HK",
+    "PEP",
+    "HEIA.AS",
+    "LISN.SW"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "600519.SS",
+    "PEP",
+    "ABI.BR",
+    "MNST",
+    "9633.HK",
+    "DGE.L",
+    "CCEP.L",
+    "HEIA.AS",
+    "KDP",
+    "000858.SZ"
+   ],
+   "profile": [
+    "ABI.BR",
+    "DGE.L",
+    "ABEV3.SA",
+    "MNST",
+    "HLN.L",
+    "PM",
+    "9633.HK",
+    "PEP",
+    "HEIA.AS",
+    "LISN.SW"
+   ],
+   "business": [
+    "PEP",
+    "CCEP.L",
+    "KDP",
+    "MNST",
+    "DGE.L",
+    "ABI.BR",
+    "ABEV3.SA",
+    "NESN.SW",
+    "MDLZ",
+    "HEIA.AS"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 5,
+  "returned": 10,
+  "reachable_ref": 17,
+  "precision": 0.5,
+  "recall": 0.294118
+ },
+ "candidates": [
+  {"symbol": "PEP", "name": "PepsiCo, Inc.", "company_key": "pepsico|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 182566436864.0, "ebitda_margin": 0.19514, "revenue_growth": 0.056, "sim": 0.80369163, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ABI.BR", "name": "Anheuser Busch Inbev SA NV", "company_key": "anheuser busch inbev|Belgium", "country": "Belgium", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 152550131104.0, "ebitda_margin": 0.31663, "revenue_growth": 0.091, "sim": 0.73702514, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MNST", "name": "Monster Beverage Corporation", "company_key": "monster beverage|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 83664060416.0, "ebitda_margin": 0.31078, "revenue_growth": 0.167, "sim": 0.75238842, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DGE.L", "name": "Diageo plc", "company_key": "diageo|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 57173195637.0, "ebitda_margin": 0.32729, "revenue_growth": -0.017, "sim": 0.7432301, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ABEV3.SA", "name": "Ambev S.A.", "company_key": "ambev|Brazil", "country": "Brazil", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 41645739484.0, "ebitda_margin": 0.29972, "revenue_growth": 0.036, "sim": 0.73497891, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AZN.L", "name": "AstraZeneca PLC", "company_key": "astrazeneca|United Kingdom", "country": "United Kingdom", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 288329733302.0, "ebitda_margin": 0.34111, "revenue_growth": 0.067, "sim": 0.6599021, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PG", "name": "The Procter & Gamble Company", "company_key": "procter gamble|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 401115512832.0, "ebitda_margin": 0.28534, "revenue_growth": 0.04, "sim": 0.65775204, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NESN.SW", "name": "Nestle S.A.", "company_key": "nestle|Switzerland", "country": "Switzerland", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 260413399520.0, "ebitda_margin": 0.1854, "revenue_growth": -0.025, "sim": 0.72904825, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CCEP.L", "name": "Coca-Cola Europacific Partners PLC", "company_key": "coca cola europacific partners|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 52312555738.0, "ebitda_margin": 0.16538, "revenue_growth": 0.044, "sim": 0.78400052, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "JNJ", "name": "Johnson & Johnson", "company_key": "johnson johnson|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 622241579008.0, "ebitda_margin": 0.34733, "revenue_growth": 0.059, "sim": 0.65677714, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RO.SW", "name": "Roche Holding AG", "company_key": "roche|Switzerland", "country": "Switzerland", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 373437823473.0, "ebitda_margin": 0.38063, "revenue_growth": -0.012, "sim": 0.66677016, "route": "description", "flags": "market cap covers all share classes (7.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "PM", "name": "Philip Morris International Inc.", "company_key": "philip morris international|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Tobacco", "market_cap_usd": 279716331520.0, "ebitda_margin": 0.46636, "revenue_growth": 0.055, "sim": 0.68434787, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KDP", "name": "Keurig Dr Pepper Inc.", "company_key": "keurig dr pepper|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 47025635328.0, "ebitda_margin": 0.23171, "revenue_growth": 0.706, "sim": 0.75308508, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9633.HK", "name": "Nongfu Spring Co., Ltd. Class H", "company_key": "nongfu spring|China", "country": "China", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 70096500449.0, "ebitda_margin": 0.43656, "revenue_growth": 0.16, "sim": 0.69665313, "route": "description, industry", "flags": "market cap covers all share classes (2.2x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "MRK", "name": "Merck & Co., Inc.", "company_key": "merck|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 343088234496.0, "ebitda_margin": 0.43771, "revenue_growth": 0.047, "sim": 0.65335399, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GSK.L", "name": "GSK plc", "company_key": "gsk|United Kingdom", "country": "United Kingdom", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 102605876060.0, "ebitda_margin": 0.34261, "revenue_growth": 0.04, "sim": 0.65561199, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NOVN.SW", "name": "Novartis AG", "company_key": "novartis|Switzerland", "country": "Switzerland", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 288067649646.0, "ebitda_margin": 0.41953, "revenue_growth": 0.047, "sim": 0.64668119, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "OR.PA", "name": "L'Oreal S.A.", "company_key": "l oreal|France", "country": "France", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Personal Care", "market_cap_usd": 265420294688.0, "ebitda_margin": 0.22819, "revenue_growth": 0.058, "sim": 0.65170264, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "000858.SZ", "name": "Wuliangye Yibin Co.,Ltd.", "company_key": "wuliangye yibin|China", "country": "China", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 45149588626.0, "ebitda_margin": 0.34283, "revenue_growth": -0.377, "sim": 0.65489066, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MDLZ", "name": "Mondelez International, Inc. Class A", "company_key": "mondelez international|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 81760493568.0, "ebitda_margin": 0.18056, "revenue_growth": 0.023, "sim": 0.72423077, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HEIA.AS", "name": "Heineken N.V.", "company_key": "heineken|Netherlands", "country": "Netherlands", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 51802765839.0, "ebitda_margin": 0.18811, "revenue_growth": 0.047, "sim": 0.7139833, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "600519.SS", "name": "Kweichow Moutai Co., Ltd.", "company_key": "kweichow moutai|China", "country": "China", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 288899782194.0, "ebitda_margin": 0.65843, "revenue_growth": 0.031, "sim": 0.65112436, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PFE", "name": "Pfizer, Inc.", "company_key": "pfizer|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 158569938944.0, "ebitda_margin": 0.39194, "revenue_growth": -0.004, "sim": 0.656223, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LISN.SW", "name": "Chocoladefabriken Lindt & Spruengli AG Partizipsch.", "company_key": "chocoladefabriken lindt spruengli partizipsch|Switzerland", "country": "Switzerland", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 108694568769.0, "ebitda_margin": 0.19771, "revenue_growth": -0.002, "sim": 0.69173914, "route": "description, industry group", "flags": "market cap covers all share classes (8.1x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "BATS.L", "name": "British American Tobacco p.l.c.", "company_key": "british american tobacco|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Tobacco", "market_cap_usd": 124881927898.0, "ebitda_margin": 0.43447, "revenue_growth": 0.014, "sim": 0.64939505, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "COST", "name": "Costco Wholesale Corporation", "company_key": "costco wholesale|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Staples Retail", "industry": "Grocery & Drug Retail", "market_cap_usd": 465493983232.0, "ebitda_margin": 0.04719, "revenue_growth": 0.126, "sim": 0.67484164, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "4502.T", "name": "Takeda Pharmaceutical Co. Ltd.", "company_key": "takeda pharmaceutical|Japan", "country": "Japan", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 70304784618.0, "ebitda_margin": 0.29115, "revenue_growth": 0.067, "sim": 0.65545022, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CL", "name": "Colgate-Palmolive Company", "company_key": "colgate palmolive|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 76829065216.0, "ebitda_margin": 0.23683, "revenue_growth": 0.046, "sim": 0.66234607, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MO", "name": "Altria Group, Inc.", "company_key": "altria|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Tobacco", "market_cap_usd": 125439787008.0, "ebitda_margin": 0.62339, "revenue_growth": 0.036, "sim": 0.67640746, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MRK.DE", "name": "MERCK Kommanditgesellschaft auf Aktien", "company_key": "merck kommanditgesellschaft auf aktien|Germany", "country": "Germany", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 72079864432.0, "ebitda_margin": 0.28241, "revenue_growth": 0.058, "sim": 0.65059555, "route": "description", "flags": "market cap covers all share classes (3.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "SBUX", "name": "Starbucks Corporation", "company_key": "starbucks|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 117156675584.0, "ebitda_margin": 0.15156, "revenue_growth": -0.045, "sim": 0.71345609, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WMT", "name": "Walmart Inc.", "company_key": "walmart|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Staples Retail", "industry": "Grocery & Drug Retail", "market_cap_usd": 983236411392.0, "ebitda_margin": 0.06154, "revenue_growth": 0.052, "sim": 0.66374844, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BN.PA", "name": "Danone S.A.", "company_key": "danone|France", "country": "France", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 47188264923.0, "ebitda_margin": 0.16414, "revenue_growth": 0.014, "sim": 0.69609821, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RKT.L", "name": "Reckitt Benckiser Group plc", "company_key": "reckitt benckiser|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 45319479820.0, "ebitda_margin": 0.26329, "revenue_growth": -0.082, "sim": 0.66747415, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HLN.L", "name": "Haleon PLC", "company_key": "haleon|United Kingdom", "country": "United Kingdom", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 41332883116.0, "ebitda_margin": 0.25538, "revenue_growth": 0.022, "sim": 0.67894506, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WAT", "name": "Waters Corporation", "company_key": "waters|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Life Science Tools", "market_cap_usd": 45288054784.0, "ebitda_margin": 0.31336, "revenue_growth": 1.209, "sim": 0.65843862, "route": "description", "flags": "extreme revenue growth +121% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "SUNPHARMA.NS", "name": "Sun Pharmaceutical Industries Limited", "company_key": "sun pharmaceutical industries|India", "country": "India", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 50082519287.0, "ebitda_margin": 0.27755, "revenue_growth": 0.119, "sim": 0.64951026, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6758.T", "name": "Sony Group Corporation", "company_key": "sony|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Household Durables", "market_cap_usd": 147422265921.0, "ebitda_margin": 0.17671, "revenue_growth": 0.103, "sim": 0.64986414, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NOVO-B.CO", "name": "Novo Nordisk A/S", "company_key": "novo nordisk|Denmark", "country": "Denmark", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 182165414773.0, "ebitda_margin": 0.54415, "revenue_growth": 0.056, "sim": 0.65514141, "route": "description", "flags": "market cap covers all share classes (1.3x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "TEVA.TA", "name": "Teva Pharmaceutical Industries Limited", "company_key": "teva pharmaceutical industries|Israel", "country": "Israel", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 44603088441.0, "ebitda_margin": 0.25566, "revenue_growth": -0.019, "sim": 0.66852689, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "L.TO", "name": "Loblaw Companies Limited", "company_key": "loblaw companies|Canada", "country": "Canada", "sector": "Consumer Staples", "industry_group": "Staples Retail", "industry": "Grocery & Drug Retail", "market_cap_usd": 56461734154.0, "ebitda_margin": 0.09074, "revenue_growth": 0.036, "sim": 0.6669153, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TSCO.L", "name": "Tesco PLC", "company_key": "tesco|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Staples Retail", "industry": "Grocery & Drug Retail", "market_cap_usd": 43426279243.0, "ebitda_margin": 0.06127, "revenue_growth": 0.037, "sim": 0.67732722, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CI", "name": "Cigna Corporation", "company_key": "cigna|United States", "country": "United States", "sector": "Health Care", "industry_group": "Health Care Equipment & Providers", "industry": "Health Care Providers", "market_cap_usd": 68233990144.0, "ebitda_margin": 0.04451, "revenue_growth": 0.056, "sim": 0.66527092, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "4519.T", "name": "Chugai Pharmaceutical Co., Ltd.", "company_key": "chugai pharmaceutical|Japan", "country": "Japan", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 73573376178.0, "ebitda_margin": 0.50213, "revenue_growth": 0.215, "sim": 0.64535034, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1211.HK", "name": "BYD Co., Ltd.", "company_key": "byd|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 65384009770.0, "ebitda_margin": 0.16232, "revenue_growth": 0.136, "sim": 0.64684147, "route": "description", "flags": "market cap covers all share classes (2.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "GM", "name": "General Motors Company", "company_key": "general motors|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 70967812096.0, "ebitda_margin": 0.10065, "revenue_growth": 0.029, "sim": 0.64608008, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WALMEX.MX", "name": "Wal-Mart de Mexico, S.A.B. de C.V.", "company_key": "wal mart de mexico de|Mexico", "country": "Mexico", "sector": "Consumer Staples", "industry_group": "Staples Retail", "industry": "Grocery & Drug Retail", "market_cap_usd": 43973940562.0, "ebitda_margin": 0.09499, "revenue_growth": 0.03, "sim": 0.64651787, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

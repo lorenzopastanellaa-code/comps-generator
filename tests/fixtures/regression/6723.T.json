@@ -1,0 +1,224 @@
+{
+ "ticker": "6723.T",
+ "split": "holdout",
+ "ref_type": "pay",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "6723.T",
+  "symbol": "6723.T",
+  "name": "Renesas Electronics Corporation",
+  "country": "Japan",
+  "sector": "Information Technology",
+  "industry_group": "Semiconductors",
+  "industry": "Semiconductors & Chip Equipment",
+  "company_key": "renesas electronics|Japan",
+  "market_cap_usd": 29886252680.0,
+  "ebitda_margin": 0.30024,
+  "revenue_growth": 0.3,
+  "band_usd": [
+   2988625268.0,
+   298862526795.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.60311639,
+  "sim_high": 0.80464596,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "peer-of-peer": 68,
+   "union": 139
+  }
+ },
+ "reference_keys": [
+  "advanced micro devices|United States",
+  "analog devices|United States",
+  "broadcom|United States",
+  "corning|United States",
+  "marvell technology|United States",
+  "microchip technology|United States",
+  "micron technology|United States",
+  "motorola solutions|United States",
+  "netapp|United States",
+  "on semiconductor|United States",
+  "qualcomm|United States",
+  "roper technologies|United States",
+  "skyworks solutions|United States",
+  "texas instruments|United States",
+  "western digital|United States"
+ ],
+ "expected": {
+  "n_candidates": 56,
+  "top10": [
+   [
+    "STM",
+    86.69
+   ],
+   [
+    "ON",
+    79.57
+   ],
+   [
+    "6981.T",
+    75.94
+   ],
+   [
+    "IFX.DE",
+    74.06
+   ],
+   [
+    "MTSI",
+    72.91
+   ],
+   [
+    "3189.TW",
+    72.35
+   ],
+   [
+    "6954.T",
+    69.92
+   ],
+   [
+    "2327.TW",
+    69.64
+   ],
+   [
+    "4062.T",
+    69.13
+   ],
+   [
+    "NXPI",
+    68.36
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "ON",
+    "STM",
+    "SWKS",
+    "MTSI",
+    "NXPI",
+    "IFX.DE",
+    "2379.TW",
+    "SMTC",
+    "3034.TW",
+    "6857.T"
+   ],
+   "profile": [
+    "6981.T",
+    "3189.TW",
+    "MYCR.ST",
+    "6954.T",
+    "4062.T",
+    "LR.PA",
+    "ON",
+    "3034.TW",
+    "009150.KS",
+    "2368.TW"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "ON",
+    "STM",
+    "SWKS",
+    "MTSI",
+    "NXPI",
+    "IFX.DE",
+    "2379.TW",
+    "SMTC",
+    "3034.TW",
+    "6857.T"
+   ],
+   "profile": [
+    "6981.T",
+    "3189.TW",
+    "MYCR.ST",
+    "6954.T",
+    "4062.T",
+    "LR.PA",
+    "ON",
+    "3034.TW",
+    "009150.KS",
+    "2368.TW"
+   ],
+   "business": [
+    "STM",
+    "6752.T",
+    "ADI",
+    "6976.T",
+    "6981.T",
+    "2492.TW",
+    "ARW",
+    "307950.KS",
+    "6963.T",
+    "6857.T"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 1,
+  "returned": 10,
+  "reachable_ref": 15,
+  "precision": 0.1,
+  "recall": 0.066667
+ },
+ "candidates": [
+  {"symbol": "STM", "name": "STMicroelectronics N.V.", "company_key": "stmicroelectronics|Switzerland", "country": "Switzerland", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 36835864576.0, "ebitda_margin": 0.22043, "revenue_growth": 0.179, "sim": 0.80464596, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ON", "name": "ON Semiconductor Corporation", "company_key": "on semiconductor|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 24824672256.0, "ebitda_margin": 0.30483, "revenue_growth": 0.111, "sim": 0.73972243, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6981.T", "name": "Murata Manufacturing Co., Ltd.", "company_key": "murata manufacturing|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 56949043650.0, "ebitda_margin": 0.29193, "revenue_growth": 0.209, "sim": 0.76947552, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "IFX.DE", "name": "Infineon Technologies AG", "company_key": "infineon technologies|Germany", "country": "Germany", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 63734637002.0, "ebitda_margin": 0.24289, "revenue_growth": 0.193, "sim": 0.75505984, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MTSI", "name": "MACOM Technology Solutions Holdings, Inc.", "company_key": "macom technology solutions|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 17544421376.0, "ebitda_margin": 0.27725, "revenue_growth": 0.627, "sim": 0.73354745, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3189.TW", "name": "Kinsus Interconnect Technology Corp.", "company_key": "kinsus interconnect technology|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 6816663406.0, "ebitda_margin": 0.29833, "revenue_growth": 0.404, "sim": 0.75010145, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6954.T", "name": "Fanuc Corporation", "company_key": "fanuc|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 31009655990.0, "ebitda_margin": 0.28441, "revenue_growth": 0.149, "sim": 0.74081349, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2327.TW", "name": "Yageo Corporation", "company_key": "yageo|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 20627849143.0, "ebitda_margin": 0.32824, "revenue_growth": 0.497, "sim": 0.74986094, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "4062.T", "name": "Ibiden Co. Ltd.", "company_key": "ibiden|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 19021838245.0, "ebitda_margin": 0.33657, "revenue_growth": 0.421, "sim": 0.74608296, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NXPI", "name": "NXP Semiconductors NV", "company_key": "nxp semiconductors|Netherlands", "country": "Netherlands", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 63517351936.0, "ebitda_margin": 0.39042, "revenue_growth": 0.193, "sim": 0.74408197, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SWKS", "name": "Skyworks Solutions, Inc.", "company_key": "skyworks solutions|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 18367979520.0, "ebitda_margin": 0.22429, "revenue_growth": -0.05, "sim": 0.72927642, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3034.TW", "name": "Novatek Microelectronics Corp.", "company_key": "novatek microelectronics|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 7948323625.0, "ebitda_margin": 0.21504, "revenue_growth": 0.26, "sim": 0.75030303, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6762.T", "name": "TDK Corporation", "company_key": "tdk|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 27850928712.0, "ebitda_margin": 0.19215, "revenue_growth": 0.266, "sim": 0.73411649, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LR.PA", "name": "Legrand SA", "company_key": "legrand|France", "country": "France", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 37117165651.0, "ebitda_margin": 0.22078, "revenue_growth": 0.333, "sim": 0.73260212, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2379.TW", "name": "Realtek Semiconductor Corp.", "company_key": "realtek semiconductor|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 9979752248.0, "ebitda_margin": 0.12217, "revenue_growth": 0.279, "sim": 0.75837225, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "5803.T", "name": "Fujikura Ltd", "company_key": "fujikura|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 23472305022.0, "ebitda_margin": 0.24286, "revenue_growth": 0.599, "sim": 0.72894436, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2395.TW", "name": "Advantech Co., Ltd.", "company_key": "advantech|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 17128098943.0, "ebitda_margin": 0.20019, "revenue_growth": 0.825, "sim": 0.74665368, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "009150.KS", "name": "Samsung Electro-Mechanics Co., Ltd.", "company_key": "samsung electro mechanics|South Korea", "country": "South Korea", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 51031183591.0, "ebitda_margin": 0.19576, "revenue_growth": 0.303, "sim": 0.72424513, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MYCR.ST", "name": "Mycronic AB (publ)", "company_key": "mycronic|Sweden", "country": "Sweden", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 5564158391.0, "ebitda_margin": 0.3186, "revenue_growth": 0.379, "sim": 0.73918456, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6752.T", "name": "Panasonic Corporation", "company_key": "panasonic|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 42145270967.0, "ebitda_margin": 0.11305, "revenue_growth": 0.078, "sim": 0.77892292, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2368.TW", "name": "Gold Circuit Electronics Ltd.", "company_key": "gold circuit electronics|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 10190214560.0, "ebitda_margin": 0.29253, "revenue_growth": 0.672, "sim": 0.71637708, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6976.T", "name": "Taiyo Yuden Co., Ltd.", "company_key": "taiyo yuden|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 5832785421.0, "ebitda_margin": 0.20407, "revenue_growth": 0.208, "sim": 0.77042329, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SMTC", "name": "Semtech Corporation", "company_key": "semtech|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 9770911744.0, "ebitda_margin": 0.19346, "revenue_growth": 0.584, "sim": 0.72637939, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6963.T", "name": "ROHM Co., Ltd.", "company_key": "rohm|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 7002658090.0, "ebitda_margin": 0.13427, "revenue_growth": 0.123, "sim": 0.75979495, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6971.T", "name": "Kyocera Corporation", "company_key": "kyocera|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 22020915484.0, "ebitda_margin": 0.11873, "revenue_growth": 0.077, "sim": 0.75679517, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SAAB-B.ST", "name": "Saab AB (publ)", "company_key": "saab|Sweden", "country": "Sweden", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 37125165143.0, "ebitda_margin": 0.12459, "revenue_growth": 0.295, "sim": 0.74067175, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ADI", "name": "Analog Devices, Inc.", "company_key": "analog devices|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 163439050752.0, "ebitda_margin": 0.51859, "revenue_growth": 0.422, "sim": 0.77578455, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "688766.SS", "name": "Puya Semiconductor (Shanghai) Co., Ltd.", "company_key": "puya semiconductor|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 4370332606.0, "ebitda_margin": 0.37353, "revenue_growth": 4.792, "sim": 0.72845864, "route": "industry", "flags": "extreme revenue growth +479% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "ALGM", "name": "Allegro MicroSystems, Inc.", "company_key": "allegro microsystems|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 5562798592.0, "ebitda_margin": 0.16332, "revenue_growth": 0.292, "sim": 0.72461486, "route": "peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DIOD", "name": "Diodes Incorporated", "company_key": "diodes|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 3558682880.0, "ebitda_margin": 0.15292, "revenue_growth": 0.358, "sim": 0.75341356, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6857.T", "name": "Advantest Corporation", "company_key": "advantest|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 114108257365.0, "ebitda_margin": 0.51472, "revenue_growth": 0.817, "sim": 0.75970471, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DELTA.BK", "name": "Delta Electronics (Thailand) Public Company Limited", "company_key": "delta electronics public|Thailand", "country": "Thailand", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 62185095698.0, "ebitda_margin": 0.16269, "revenue_growth": 0.429, "sim": 0.73334026, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ARW", "name": "Arrow Electronics, Inc.", "company_key": "arrow electronics|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 8725721088.0, "ebitda_margin": 0.04348, "revenue_growth": 0.39, "sim": 0.76415741, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FLEX", "name": "Flex Ltd.", "company_key": "flex|Singapore", "country": "Singapore", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 26198466560.0, "ebitda_margin": 0.07101, "revenue_growth": 0.248, "sim": 0.71111006, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3661.HK", "name": "SG Micro Corp", "company_key": "sg micro|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 5045835725.0, "ebitda_margin": 0.18487, "revenue_growth": 0.74, "sim": 0.72047418, "route": "peer-of-peer", "flags": "market cap covers all share classes (11.1x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "688536.SS", "name": "3Peak Incorporated Class A", "company_key": "3peak|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 4191536919.0, "ebitda_margin": 0.19031, "revenue_growth": 0.868, "sim": 0.72498852, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TXN", "name": "Texas Instruments Incorporated", "company_key": "texas instruments|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 252063547392.0, "ebitda_margin": 0.51589, "revenue_growth": 0.277, "sim": 0.75597084, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SU.PA", "name": "Schneider Electric S.E.", "company_key": "schneider electric|France", "country": "France", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 143294223307.0, "ebitda_margin": 0.20268, "revenue_growth": 0.098, "sim": 0.75274295, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "600460.SS", "name": "Hangzhou Silan Microelectronics Co., Ltd", "company_key": "hangzhou silan microelectronics|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 5781092577.0, "ebitda_margin": 0.12763, "revenue_growth": 0.088, "sim": 0.74045914, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "307950.KS", "name": "Hyundai Autoever Corporation", "company_key": "hyundai autoever|South Korea", "country": "South Korea", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 8806919650.0, "ebitda_margin": 0.09736, "revenue_growth": 0.162, "sim": 0.76379436, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6503.T", "name": "Mitsubishi Electric Corp.", "company_key": "mitsubishi electric|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 59602336745.0, "ebitda_margin": 0.11158, "revenue_growth": 0.147, "sim": 0.74159443, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2492.TW", "name": "Walsin Technology Corporation", "company_key": "walsin technology|Taiwan", "country": "Taiwan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 3127606206.0, "ebitda_margin": 0.19379, "revenue_growth": 0.468, "sim": 0.7683351, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VSH", "name": "Vishay Intertechnology, Inc.", "company_key": "vishay intertechnology|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 3607602944.0, "ebitda_margin": 0.10726, "revenue_growth": 0.238, "sim": 0.73885828, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ABBN.SW", "name": "ABB Ltd", "company_key": "abb|Switzerland", "country": "Switzerland", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 142651149363.0, "ebitda_margin": 0.19939, "revenue_growth": 0.143, "sim": 0.73239243, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6504.T", "name": "Fuji Electric", "company_key": "fuji electric|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 10069289760.0, "ebitda_margin": 0.1675, "revenue_growth": 0.084, "sim": 0.73074067, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6594.T", "name": "Nidec Corp.", "company_key": "nidec|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 12271565851.0, "ebitda_margin": 0.05783, "revenue_growth": 0.085, "sim": 0.75467706, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NOD.OL", "name": "Nordic Semiconductor ASA", "company_key": "nordic semiconductor|Norway", "country": "Norway", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 3514963013.0, "ebitda_margin": 0.09629, "revenue_growth": 0.316, "sim": 0.72562081, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "011070.KS", "name": "LG Innotek Co., Ltd.", "company_key": "lg innotek|South Korea", "country": "South Korea", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 5661750274.0, "ebitda_margin": 0.07876, "revenue_growth": 0.186, "sim": 0.75315893, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3036.TW", "name": "WT Microelectronics Co., Ltd.", "company_key": "wt microelectronics|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 6683019070.0, "ebitda_margin": 0.02177, "revenue_growth": 0.816, "sim": 0.71743971, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1385.HK", "name": "Shanghai Fudan Microelectronics Group Company Limited", "company_key": "shanghai fudan microelectronics|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 4671914304.0, "ebitda_margin": 0.15876, "revenue_growth": 0.129, "sim": 0.6958825, "route": "peer-of-peer", "flags": "market cap covers all share classes (6.0x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "SLAB", "name": "Silicon Laboratories Inc.", "company_key": "silicon laboratories|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 7503443968.0, "ebitda_margin": 0.04211, "revenue_growth": 0.218, "sim": 0.6857847, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "688052.SS", "name": "Suzhou Novosense Microlectronics", "company_key": "suzhou novosense microlectronics|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 3589503234.0, "ebitda_margin": 0.04854, "revenue_growth": 1.002, "sim": 0.72858274, "route": "description, peer-of-peer, industry", "flags": "extreme revenue growth +100% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "4938.TW", "name": "Pegatron Corporation", "company_key": "pegatron|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 6485385206.0, "ebitda_margin": 0.02817, "revenue_growth": 0.509, "sim": 0.73454082, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "002747.SZ", "name": "Estun Automation Co., Ltd", "company_key": "estun automation|China", "country": "China", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 3950409567.0, "ebitda_margin": 0.09604, "revenue_growth": -0.112, "sim": 0.7359935, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "267250.KS", "name": "Hyundai Heavy Industries Holdings Co., Ltd.", "company_key": "hyundai heavy industries|South Korea", "country": "South Korea", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 8235059233.0, "ebitda_margin": 0.16819, "revenue_growth": 0.212, "sim": 0.65407282, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1605.TW", "name": "Walsin Lihwa Corporation", "company_key": "walsin lihwa|Taiwan", "country": "Taiwan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 3728091421.0, "ebitda_margin": 0.04532, "revenue_growth": 0.125, "sim": 0.71393538, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

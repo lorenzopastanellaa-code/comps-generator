@@ -1,0 +1,229 @@
+{
+ "ticker": "SIE.DE",
+ "split": "tune",
+ "ref_type": "none",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "SIE.DE",
+  "symbol": "SIE.DE",
+  "name": "Siemens Aktiengesellschaft",
+  "country": "Germany",
+  "sector": "Industrials",
+  "industry_group": "Industrial Goods",
+  "industry": "Machinery",
+  "company_key": "siemens aktiengesellschaft|Germany",
+  "market_cap_usd": 214471589894.0,
+  "ebitda_margin": 0.16222,
+  "revenue_growth": 0.105,
+  "band_usd": [
+   21447158989.0,
+   2144715898940.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.62327862,
+  "sim_high": 0.85507196,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "industry group": 20,
+   "peer-of-peer": 58,
+   "union": 139
+  }
+ },
+ "reference_keys": [],
+ "expected": {
+  "n_candidates": 76,
+  "top10": [
+   [
+    "ENR.DE",
+    77.69
+   ],
+   [
+    "ABBN.SW",
+    67.78
+   ],
+   [
+    "CAT",
+    66.95
+   ],
+   [
+    "SU.PA",
+    62.11
+   ],
+   [
+    "6501.T",
+    59.37
+   ],
+   [
+    "RR.L",
+    58.99
+   ],
+   [
+    "VOLV-A.ST",
+    57.94
+   ],
+   [
+    "CMI",
+    55.56
+   ],
+   [
+    "DELTA.BK",
+    52.2
+   ],
+   [
+    "SCHN.SW",
+    51.75
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "CAT",
+    "PH",
+    "ATCO-A.ST",
+    "EMR",
+    "ITW",
+    "VOLV-A.ST",
+    "7011.T",
+    "CMI",
+    "WAB",
+    "SAND.ST"
+   ],
+   "profile": [
+    "1211.HK",
+    "ERIC-A.ST",
+    "6501.T",
+    "CMI",
+    "CAP.PA",
+    "SCHN.SW",
+    "SU.PA",
+    "VOLV-A.ST",
+    "6702.T",
+    "ABBN.SW"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "CAT",
+    "PH",
+    "ATCO-A.ST",
+    "EMR",
+    "ITW",
+    "VOLV-A.ST",
+    "7011.T",
+    "CMI",
+    "WAB",
+    "SAND.ST"
+   ],
+   "profile": [
+    "1211.HK",
+    "ERIC-A.ST",
+    "6501.T",
+    "CMI",
+    "CAP.PA",
+    "SCHN.SW",
+    "SU.PA",
+    "VOLV-A.ST",
+    "6702.T",
+    "ABBN.SW"
+   ],
+   "business": [
+    "ENR.DE",
+    "ABBN.SW",
+    "HEXA-B.ST",
+    "IFX.DE",
+    "CAT",
+    "BMW.DE",
+    "RR.L",
+    "ROK",
+    "SU.PA",
+    "STM"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 0,
+  "returned": 10,
+  "reachable_ref": 0,
+  "precision": null,
+  "recall": null
+ },
+ "candidates": [
+  {"symbol": "ENR.DE", "name": "Siemens Energy AG", "company_key": "siemens energy|Germany", "country": "Germany", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 111516194332.0, "ebitda_margin": 0.14646, "revenue_growth": 0.23, "sim": 0.81550682, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ABBN.SW", "name": "ABB Ltd", "company_key": "abb|Switzerland", "country": "Switzerland", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 142651149363.0, "ebitda_margin": 0.19939, "revenue_growth": 0.143, "sim": 0.7488327, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CAT", "name": "Caterpillar Inc.", "company_key": "caterpillar|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 242524913664.0, "ebitda_margin": 0.21794, "revenue_growth": 0.173, "sim": 0.72052824, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SU.PA", "name": "Schneider Electric S.E.", "company_key": "schneider electric|France", "country": "France", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 143294223307.0, "ebitda_margin": 0.20268, "revenue_growth": 0.098, "sim": 0.71496487, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6501.T", "name": "Hitachi, Ltd.", "company_key": "hitachi|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 145548552752.0, "ebitda_margin": 0.16108, "revenue_growth": 0.148, "sim": 0.68125236, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RR.L", "name": "Rolls Royce Holdings plc", "company_key": "rolls royce|United Kingdom", "country": "United Kingdom", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 150066773218.0, "ebitda_margin": 0.22003, "revenue_growth": 0.206, "sim": 0.71844649, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VOLV-A.ST", "name": "AB Volvo (publ)", "company_key": "volvo|Sweden", "country": "Sweden", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 66546265190.0, "ebitda_margin": 0.12115, "revenue_growth": 0.08, "sim": 0.7091217, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (4.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "CMI", "name": "Cummins Inc.", "company_key": "cummins|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 58300346368.0, "ebitda_margin": 0.1496, "revenue_growth": 0.135, "sim": 0.68683732, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DELTA.BK", "name": "Delta Electronics (Thailand) Public Company Limited", "company_key": "delta electronics public|Thailand", "country": "Thailand", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 62185095698.0, "ebitda_margin": 0.16269, "revenue_growth": 0.429, "sim": 0.70576108, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SCHN.SW", "name": "Schindler Holding AG", "company_key": "schindler|Switzerland", "country": "Switzerland", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 36517122947.0, "ebitda_margin": 0.14556, "revenue_growth": 0.062, "sim": 0.69349331, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (1.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "TT", "name": "Trane Technologies plc", "company_key": "trane technologies|Ireland", "country": "Ireland", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Building Products", "market_cap_usd": 87625998336.0, "ebitda_margin": 0.19399, "revenue_growth": 0.177, "sim": 0.68122005, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BA.L", "name": "BAE Systems plc", "company_key": "bae systems|United Kingdom", "country": "United Kingdom", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 80401912932.0, "ebitda_margin": 0.12774, "revenue_growth": 0.077, "sim": 0.68081605, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LT.NS", "name": "Larsen & Toubro Limited", "company_key": "larsen toubro|India", "country": "India", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Construction & Engineering", "market_cap_usd": 62051889408.0, "ebitda_margin": 0.11567, "revenue_growth": 0.169, "sim": 0.69734699, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MMM", "name": "3M Company", "company_key": "3m|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 96395902976.0, "ebitda_margin": 0.25738, "revenue_growth": 0.01, "sim": 0.70559871, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ETN", "name": "Eaton Corp. Plc", "company_key": "eaton|Ireland", "country": "Ireland", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 124463742976.0, "ebitda_margin": 0.22067, "revenue_growth": 0.28, "sim": 0.68192518, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PH", "name": "Parker-Hannifin Corporation", "company_key": "parker hannifin|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 117978677248.0, "ebitda_margin": 0.26617, "revenue_growth": 0.179, "sim": 0.67178732, "route": "peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WAB", "name": "Westinghouse Air Brake Technologies Corporation", "company_key": "westinghouse air brake technologies|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 47989800960.0, "ebitda_margin": 0.22646, "revenue_growth": 0.081, "sim": 0.68331993, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1211.HK", "name": "BYD Co., Ltd.", "company_key": "byd|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 65384009770.0, "ebitda_margin": 0.16232, "revenue_growth": 0.136, "sim": 0.69117486, "route": "description", "flags": "market cap covers all share classes (2.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "IBM", "name": "International Business Machines Corporation", "company_key": "international business machines|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 260191748096.0, "ebitda_margin": 0.23808, "revenue_growth": 0.047, "sim": 0.68840724, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0669.HK", "name": "Techtronic Industries Company Limited", "company_key": "techtronic industries|China", "country": "Hong Kong", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 31151726831.0, "ebitda_margin": 0.10943, "revenue_growth": 0.059, "sim": 0.69973147, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ROK", "name": "Rockwell Automation, Inc.", "company_key": "rockwell automation|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 42384408576.0, "ebitda_margin": 0.22205, "revenue_growth": 0.007, "sim": 0.71776652, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ATCO-A.ST", "name": "Atlas Copco AB", "company_key": "atlas copco|Sweden", "country": "Sweden", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 88203986408.0, "ebitda_margin": 0.24911, "revenue_growth": 0.151, "sim": 0.66295564, "route": "industry", "flags": "market cap covers all share classes (1.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "DTG.DE", "name": "Daimler Truck Holding AG", "company_key": "daimler truck|Germany", "country": "Germany", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 36935165900.0, "ebitda_margin": 0.09049, "revenue_growth": 0.192, "sim": 0.70273399, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DELL", "name": "Dell Technologies Inc.", "company_key": "dell technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 187558471322.0, "ebitda_margin": 0.12868, "revenue_growth": 1.034, "sim": 0.67242408, "route": "peer-of-peer", "flags": "market cap covers all share classes (2.0x the listed line), each valued at this line's price; extreme revenue growth +103% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "OTIS", "name": "Otis Worldwide Corporation", "company_key": "otis worldwide|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 27011409920.0, "ebitda_margin": 0.16591, "revenue_growth": 0.061, "sim": 0.66769874, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DOV", "name": "Dover Corporation", "company_key": "dover|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 26016305152.0, "ebitda_margin": 0.22845, "revenue_growth": 0.075, "sim": 0.70277667, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7011.T", "name": "Mitsubishi Heavy Industries Ltd.", "company_key": "mitsubishi heavy industries|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 62851219989.0, "ebitda_margin": 0.13258, "revenue_growth": null, "sim": 0.65998775, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HON", "name": "Honeywell International Inc.", "company_key": "honeywell international|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 72281579520.0, "ebitda_margin": 0.23893, "revenue_growth": 0.013, "sim": 0.68882835, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RHM.DE", "name": "Rheinmetall AG", "company_key": "rheinmetall|Germany", "country": "Germany", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 40837074216.0, "ebitda_margin": 0.20402, "revenue_growth": 0.364, "sim": 0.71111083, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KOG.OL", "name": "Kongsberg Gruppen ASA", "company_key": "kongsberg gruppen|Norway", "country": "Norway", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 34212242539.0, "ebitda_margin": 0.19074, "revenue_growth": 0.484, "sim": 0.70809186, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "373220.KS", "name": "LG Energy Solution, Ltd.", "company_key": "lg energy solution|South Korea", "country": "South Korea", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 60399859905.0, "ebitda_margin": 0.16314, "revenue_growth": 0.568, "sim": 0.66059351, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "IFX.DE", "name": "Infineon Technologies AG", "company_key": "infineon technologies|Germany", "country": "Germany", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 63734637002.0, "ebitda_margin": 0.24289, "revenue_growth": 0.193, "sim": 0.72501403, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ITW", "name": "Illinois Tool Works Inc.", "company_key": "illinois tool works|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 77998694400.0, "ebitda_margin": 0.29262, "revenue_growth": 0.044, "sim": 0.67795926, "route": "peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2308.TW", "name": "Delta Electronics", "company_key": "delta electronics|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 75071239745.0, "ebitda_margin": 0.21348, "revenue_growth": 0.311, "sim": 0.71078575, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BBD-A.TO", "name": "Bombardier Inc.", "company_key": "bombardier|Canada", "country": "Canada", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 24089680219.0, "ebitda_margin": 0.13498, "revenue_growth": 0.029, "sim": 0.69809979, "route": "description, industry group", "flags": "market cap covers all share classes (8.2x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "EMR", "name": "Emerson Electric Co.", "company_key": "emerson electric|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 84692869120.0, "ebitda_margin": 0.32062, "revenue_growth": 0.071, "sim": 0.67968398, "route": "peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "300124.SZ", "name": "Shenzhen Inovance Technology Co.,Ltd", "company_key": "shenzhen inovance technology|China", "country": "China", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 22399295475.0, "ebitda_margin": 0.12797, "revenue_growth": 0.191, "sim": 0.70574033, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6702.T", "name": "Fujitsu Limited", "company_key": "fujitsu|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 41986360071.0, "ebitda_margin": 0.14351, "revenue_growth": 0.037, "sim": 0.69650376, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ERIC-A.ST", "name": "Telefonaktiebolaget LM Ericsson (publ)", "company_key": "telefonaktiebolaget lm ericsson|Sweden", "country": "Sweden", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Networking & Communications Equipment", "market_cap_usd": 32756234609.0, "ebitda_margin": 0.1615, "revenue_growth": 0.058, "sim": 0.69060826, "route": "description", "flags": "market cap covers all share classes (12.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "TCS.NS", "name": "Tata Consultancy Services Limited", "company_key": "tata consultancy services|India", "country": "India", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 103724413230.0, "ebitda_margin": 0.2572, "revenue_growth": 0.112, "sim": 0.6809473, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7203.T", "name": "Toyota Motor Corporation", "company_key": "toyota motor|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 244662569188.0, "ebitda_margin": 0.11232, "revenue_growth": 0.086, "sim": 0.62565166, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SAAB-B.ST", "name": "Saab AB (publ)", "company_key": "saab|Sweden", "country": "Sweden", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 37125165143.0, "ebitda_margin": 0.12459, "revenue_growth": 0.295, "sim": 0.68612242, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TEL", "name": "TE Connectivity Ltd.", "company_key": "te connectivity|Switzerland", "country": "Switzerland", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 59116527616.0, "ebitda_margin": 0.25527, "revenue_growth": 0.119, "sim": 0.70368814, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "STM", "name": "STMicroelectronics N.V.", "company_key": "stmicroelectronics|Switzerland", "country": "Switzerland", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 36835864576.0, "ebitda_margin": 0.22043, "revenue_growth": 0.179, "sim": 0.71386528, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INTC", "name": "Intel Corporation", "company_key": "intel|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 290464759808.0, "ebitda_margin": 0.31949, "revenue_growth": 0.209, "sim": 0.70065492, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GM", "name": "General Motors Company", "company_key": "general motors|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 70967812096.0, "ebitda_margin": 0.10065, "revenue_growth": 0.029, "sim": 0.67957908, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LR.PA", "name": "Legrand SA", "company_key": "legrand|France", "country": "France", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 37117165651.0, "ebitda_margin": 0.22078, "revenue_growth": 0.333, "sim": 0.68857753, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BMW.DE", "name": "Bayerische Motoren Werke AG", "company_key": "bayerische motoren werke|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 36610999421.0, "ebitda_margin": 0.10563, "revenue_growth": -0.058, "sim": 0.7192716, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CAP.PA", "name": "Capgemini SE", "company_key": "capgemini|France", "country": "France", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 22016195811.0, "ebitda_margin": 0.13153, "revenue_growth": 0.088, "sim": 0.70787859, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "P911.DE", "name": "Dr. Ing. h.c. F. Porsche AG", "company_key": "dr ing hc f porsche|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 44134547268.0, "ebitda_margin": 0.14419, "revenue_growth": -0.075, "sim": 0.68647951, "route": "description", "flags": "market cap covers all share classes (2.0x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "028260.KS", "name": "Samsung C&T Corporation", "company_key": "samsung c t|South Korea", "country": "South Korea", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Construction & Engineering", "market_cap_usd": 36618057008.0, "ebitda_margin": 0.10642, "revenue_growth": 0.183, "sim": 0.66643959, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AI.PA", "name": "L'Air Liquide S.A.", "company_key": "l air liquide|France", "country": "France", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Chemicals", "market_cap_usd": 126858170981.0, "ebitda_margin": 0.28191, "revenue_growth": 0.008, "sim": 0.67791307, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6752.T", "name": "Panasonic Corporation", "company_key": "panasonic|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 42145270967.0, "ebitda_margin": 0.11305, "revenue_growth": 0.078, "sim": 0.68139768, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HLAG.DE", "name": "Hapag-Lloyd Aktiengesellschaft", "company_key": "hapag lloyd aktiengesellschaft|Germany", "country": "Germany", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Shipping", "market_cap_usd": 25506860087.0, "ebitda_margin": 0.10331, "revenue_growth": 0.279, "sim": 0.71339136, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MBG.DE", "name": "Mercedes-Benz Group AG", "company_key": "mercedes benz|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 37608774022.0, "ebitda_margin": 0.10212, "revenue_growth": -0.045, "sim": 0.70282334, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PRY.MI", "name": "Prysmian", "company_key": "prysmian|Italy", "country": "Italy", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 32830572326.0, "ebitda_margin": 0.09187, "revenue_growth": null, "sim": 0.68378073, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "XYL", "name": "Xylem Inc.", "company_key": "xylem|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 22036760576.0, "ebitda_margin": 0.21691, "revenue_growth": -0.03, "sim": 0.66075617, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1766.HK", "name": "CRRC Corporation Limited", "company_key": "crrc|China", "country": "China", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 21644374210.0, "ebitda_margin": 0.09179, "revenue_growth": -0.017, "sim": 0.66485, "route": "industry", "flags": "market cap covers all share classes (6.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "SAND.ST", "name": "Sandvik AB (publ)", "company_key": "sandvik|Sweden", "country": "Sweden", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 40798370141.0, "ebitda_margin": 0.234, "revenue_growth": 0.291, "sim": 0.64219636, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HEXA-B.ST", "name": "Hexagon AB", "company_key": "hexagon|Sweden", "country": "Sweden", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 27324013456.0, "ebitda_margin": 0.27727, "revenue_growth": 0.076, "sim": 0.72647905, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HOT.DE", "name": "HOCHTIEF Aktiengesellschaft", "company_key": "hochtief aktiengesellschaft|Germany", "country": "Germany", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Construction & Engineering", "market_cap_usd": 28058909292.0, "ebitda_margin": 0.04143, "revenue_growth": 0.223, "sim": 0.69918507, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6762.T", "name": "TDK Corporation", "company_key": "tdk|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 27850928712.0, "ebitda_margin": 0.19215, "revenue_growth": 0.266, "sim": 0.68758124, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2317.TW", "name": "Hon Hai Precision Industry Co., Ltd.", "company_key": "hon hai precision industry|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 87740536419.0, "ebitda_margin": 0.04532, "revenue_growth": 0.465, "sim": 0.68490338, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TXN", "name": "Texas Instruments Incorporated", "company_key": "texas instruments|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 252063547392.0, "ebitda_margin": 0.51589, "revenue_growth": 0.277, "sim": 0.68379343, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6861.T", "name": "Keyence Corporation", "company_key": "keyence|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 110775024084.0, "ebitda_margin": 0.55153, "revenue_growth": 0.368, "sim": 0.71074492, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VOW.DE", "name": "Volkswagen AG", "company_key": "volkswagen|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 34400493619.0, "ebitda_margin": 0.09104, "revenue_growth": -0.063, "sim": 0.68675959, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (1.7x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "CLS.TO", "name": "Celestica Inc.", "company_key": "celestica|Canada", "country": "Canada", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 25524979962.0, "ebitda_margin": 0.09332, "revenue_growth": 0.825, "sim": 0.69905347, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6902.T", "name": "DENSO Corporation", "company_key": "denso|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Auto Parts", "market_cap_usd": 30656930399.0, "ebitda_margin": 0.11588, "revenue_growth": 0.051, "sim": 0.64896524, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6857.T", "name": "Advantest Corporation", "company_key": "advantest|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 114108257365.0, "ebitda_margin": 0.51472, "revenue_growth": 0.817, "sim": 0.6809749, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KEYS", "name": "Keysight Technologies Inc", "company_key": "keysight technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 50263216128.0, "ebitda_margin": 0.29649, "revenue_growth": 0.405, "sim": 0.68081594, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "012330.KS", "name": "Hyundai Mobis Co.,Ltd", "company_key": "hyundai mobis|South Korea", "country": "South Korea", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Auto Parts", "market_cap_usd": 25199649079.0, "ebitda_margin": 0.07781, "revenue_growth": 0.046, "sim": 0.65468371, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6723.T", "name": "Renesas Electronics Corporation", "company_key": "renesas electronics|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 29886252680.0, "ebitda_margin": 0.30024, "revenue_growth": 0.3, "sim": 0.69095308, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NBIS", "name": "Nebius Group N.V.", "company_key": "nebius|Netherlands", "country": "Netherlands", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 24688744448.0, "ebitda_margin": 0.27957, "revenue_growth": 5.713, "sim": 0.68419427, "route": "description", "flags": "extreme revenue growth +571% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "AMS.MC", "name": "Amadeus IT Group, S.A.", "company_key": "amadeus it|Spain", "country": "Spain", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 28105197007.0, "ebitda_margin": 0.37459, "revenue_growth": 0.064, "sim": 0.69446301, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "F", "name": "Ford Motor Company", "company_key": "ford motor|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 46600847360.0, "ebitda_margin": 0.04192, "revenue_growth": -0.02, "sim": 0.62501001, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AVGO", "name": "Broadcom Inc.", "company_key": "broadcom|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 1674589372416.0, "ebitda_margin": 0.59966, "revenue_growth": 0.967, "sim": 0.66512227, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

@@ -1,0 +1,197 @@
+{
+ "ticker": "0700.HK",
+ "split": "tune",
+ "ref_type": "none",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "0700.HK",
+  "symbol": "0700.HK",
+  "name": "Tencent Holdings Limited",
+  "country": "China",
+  "sector": "Communication Services",
+  "industry_group": "Media, Entertainment & Internet",
+  "industry": "Internet Media & Services",
+  "company_key": "tencent|China",
+  "market_cap_usd": 399305182695.0,
+  "ebitda_margin": 0.37051,
+  "revenue_growth": 0.075,
+  "band_usd": [
+   39930518269.0,
+   3993051826946.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.61618865,
+  "sim_high": 0.76268542,
+  "counts": {
+   "description": 100,
+   "industry": 16,
+   "industry group": 20,
+   "peer-of-peer": 57,
+   "union": 140
+  }
+ },
+ "reference_keys": [],
+ "expected": {
+  "n_candidates": 44,
+  "top10": [
+   [
+    "9999.HK",
+    62.74
+   ],
+   [
+    "9988.HK",
+    54.92
+   ],
+   [
+    "T",
+    53.93
+   ],
+   [
+    "TMUS",
+    53.78
+   ],
+   [
+    "DTE.DE",
+    53.7
+   ],
+   [
+    "600941.SS",
+    52.76
+   ],
+   [
+    "ASML.AS",
+    48.28
+   ],
+   [
+    "Z74.SI",
+    47.75
+   ],
+   [
+    "INTC",
+    46.55
+   ],
+   [
+    "1810.HK",
+    46.23
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "SPOT",
+    "META",
+    "DASH",
+    "PRX.AS",
+    "GOOG",
+    "SE",
+    "ETERNAL.NS",
+    "NFLX",
+    "CMCSA",
+    "9999.HK"
+   ],
+   "profile": [
+    "TMUS",
+    "DTE.DE",
+    "T",
+    "9999.HK",
+    "ORA.PA",
+    "GOOG",
+    "VIK",
+    "INTC",
+    "Z74.SI",
+    "ASML.AS"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "SPOT",
+    "META",
+    "DASH",
+    "PRX.AS",
+    "GOOG",
+    "SE",
+    "ETERNAL.NS",
+    "NFLX",
+    "CMCSA",
+    "9999.HK"
+   ],
+   "profile": [
+    "TMUS",
+    "DTE.DE",
+    "T",
+    "9999.HK",
+    "ORA.PA",
+    "GOOG",
+    "VIK",
+    "INTC",
+    "Z74.SI",
+    "ASML.AS"
+   ],
+   "business": [
+    "1810.HK",
+    "9988.HK",
+    "Z74.SI",
+    "9999.HK",
+    "3690.HK",
+    "0981.HK",
+    "PDD",
+    "SE",
+    "600941.SS",
+    "PRX.AS"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 0,
+  "returned": 10,
+  "reachable_ref": 0,
+  "precision": null,
+  "recall": null
+ },
+ "candidates": [
+  {"symbol": "9999.HK", "name": "NetEase, Inc.", "company_key": "netease|China", "country": "China", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 69348644804.0, "ebitda_margin": 0.38311, "revenue_growth": -0.018, "sim": 0.71649623, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9988.HK", "name": "Alibaba Group Holding Limited", "company_key": "alibaba|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 214688372450.0, "ebitda_margin": 0.12008, "revenue_growth": 0.096, "sim": 0.7386409, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "T", "name": "AT&T Inc.", "company_key": "at t|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 151772758016.0, "ebitda_margin": 0.35654, "revenue_growth": 0.053, "sim": 0.66665024, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TMUS", "name": "T-Mobile US, Inc.", "company_key": "t mobile us|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Wireless Telecom", "market_cap_usd": 167651082240.0, "ebitda_margin": 0.37693, "revenue_growth": 0.074, "sim": 0.65836525, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DTE.DE", "name": "Deutsche Telekom AG", "company_key": "deutsche telekom|Germany", "country": "Germany", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 139122968087.0, "ebitda_margin": 0.3576, "revenue_growth": 0.075, "sim": 0.6663025, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "600941.SS", "name": "China Mobile Limited", "company_key": "china mobile|China", "country": "Hong Kong", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 342367319854.0, "ebitda_margin": 0.23491, "revenue_growth": -0.034, "sim": 0.68883693, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (24.0x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "ASML.AS", "name": "ASML Holding N.V.", "company_key": "asml|Netherlands", "country": "Netherlands", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 505184992963.0, "ebitda_margin": 0.40992, "revenue_growth": 0.552, "sim": 0.65999204, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "Z74.SI", "name": "Singapore Telecommunications Limited", "company_key": "singapore telecommunications|Singapore", "country": "Singapore", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 52554033589.0, "ebitda_margin": 0.24609, "revenue_growth": 0.061, "sim": 0.71860337, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INTC", "name": "Intel Corporation", "company_key": "intel|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 290464759808.0, "ebitda_margin": 0.31949, "revenue_growth": 0.209, "sim": 0.65512621, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1810.HK", "name": "Xiaomi Corporation", "company_key": "xiaomi|China", "country": "China", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 79133422547.0, "ebitda_margin": 0.05167, "revenue_growth": -0.052, "sim": 0.74933207, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GOOG", "name": "Alphabet Inc.", "company_key": "alphabet|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 3255451200000.0, "ebitda_margin": 0.39379, "revenue_growth": 0.247, "sim": 0.6563378, "route": "description, industry", "flags": "market cap covers all share classes (2.2x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "NFLX", "name": "Netflix, Inc.", "company_key": "netflix|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 254140514304.0, "ebitda_margin": 0.32084, "revenue_growth": 0.118, "sim": 0.61699855, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PDD", "name": "PDD Holdings Inc.", "company_key": "pdd|Ireland", "country": "Ireland", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 130269241344.0, "ebitda_margin": 0.23337, "revenue_growth": 0.001, "sim": 0.69276255, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3308.HK", "name": "Zhongji Innolight Co., Ltd. Class H", "company_key": "zhongji innolight|China", "country": "China", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Networking & Communications Equipment", "market_cap_usd": 74201793147.0, "ebitda_margin": 0.41645, "revenue_growth": 1.718, "sim": 0.68472314, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (18.7x the listed line), each valued at this line's price; extreme revenue growth +172% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "ORA.PA", "name": "Orange S.A.", "company_key": "orange|France", "country": "France", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 45272704393.0, "ebitda_margin": 0.2917, "revenue_growth": 0.055, "sim": 0.6701107, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PRX.AS", "name": "Prosus N.V.", "company_key": "prosus|Netherlands", "country": "Netherlands", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 72370262458.0, "ebitda_margin": 0.04261, "revenue_growth": 0.586, "sim": 0.68649554, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WDC", "name": "Western Digital Corporation", "company_key": "western digital|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 113753104384.0, "ebitda_margin": 0.43585, "revenue_growth": 0.555, "sim": 0.65782392, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SE", "name": "Sea Limited", "company_key": "sea|Singapore", "country": "Singapore", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 44895117312.0, "ebitda_margin": 0.0934, "revenue_growth": 0.434, "sim": 0.69016218, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0981.HK", "name": "Semiconductor Manufacturing International Corporation", "company_key": "semiconductor manufacturing international|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 54734607789.0, "ebitda_margin": 0.51926, "revenue_growth": 0.33, "sim": 0.70149052, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (1.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "CMCSA", "name": "Comcast Corporation", "company_key": "comcast|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 93675544576.0, "ebitda_margin": 0.27268, "revenue_growth": -0.061, "sim": 0.63692755, "route": "peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6758.T", "name": "Sony Group Corporation", "company_key": "sony|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Household Durables", "market_cap_usd": 147422265921.0, "ebitda_margin": 0.17671, "revenue_growth": 0.103, "sim": 0.6685791, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3690.HK", "name": "Meituan", "company_key": "meituan|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 56676632781.0, "ebitda_margin": -0.05091, "revenue_growth": 0.216, "sim": 0.71110284, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TKO", "name": "TKO Group Holdings Inc.", "company_key": "tko|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 40463882409.0, "ebitda_margin": 0.32525, "revenue_growth": 0.215, "sim": 0.63454688, "route": "industry group", "flags": "market cap covers all share classes (2.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "META", "name": "Meta Platforms, Inc.", "company_key": "meta platforms|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 1757006921728.0, "ebitda_margin": 0.48091, "revenue_growth": 0.261, "sim": 0.59532142, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "005930.KS", "name": "Samsung Electronics Co., Ltd.", "company_key": "samsung electronics|South Korea", "country": "South Korea", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 864508694367.0, "ebitda_margin": 0.54392, "revenue_growth": 1.269, "sim": 0.65533113, "route": "description", "flags": "extreme revenue growth +127% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "0728.HK", "name": "China Telecom Corporation Limited", "company_key": "china telecom|China", "country": "China", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 50606073070.0, "ebitda_margin": 0.19488, "revenue_growth": -0.03, "sim": 0.67559516, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (6.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "VIK", "name": "Viking Holdings Ltd", "company_key": "viking|Canada", "country": "Canada", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 44817361161.0, "ebitda_margin": 0.26372, "revenue_growth": 0.092, "sim": 0.65444058, "route": "description", "flags": "market cap covers all share classes (1.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "DELL", "name": "Dell Technologies Inc.", "company_key": "dell technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 187558471322.0, "ebitda_margin": 0.12868, "revenue_growth": 1.034, "sim": 0.65522683, "route": "description", "flags": "market cap covers all share classes (2.0x the listed line), each valued at this line's price; extreme revenue growth +103% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "SPOT", "name": "Spotify Technology S.A.", "company_key": "spotify technology|Luxembourg", "country": "Luxembourg", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 130292867072.0, "ebitda_margin": 0.1471, "revenue_growth": 0.163, "sim": 0.6134516, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INFY.NS", "name": "Infosys Limited", "company_key": "infosys|India", "country": "India", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 52828207712.0, "ebitda_margin": 0.24049, "revenue_growth": 0.014, "sim": 0.65521342, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "402340.KS", "name": "SK Square Co., Ltd.", "company_key": "sk square|South Korea", "country": "South Korea", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 67628996978.0, "ebitda_margin": 0.96668, "revenue_growth": 1.756, "sim": 0.67995667, "route": "description", "flags": "extreme revenue growth +176% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "ETERNAL.NS", "name": "Eternal Ltd.", "company_key": "eternal|India", "country": "India", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 40715916043.0, "ebitda_margin": 0.01752, "revenue_growth": 0.776, "sim": 0.65759456, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9432.T", "name": "NTT, Inc.", "company_key": "ntt|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 87740478601.0, "ebitda_margin": 0.22755, "revenue_growth": 0.067, "sim": 0.62095296, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HLT", "name": "Hilton Worldwide Holdings Inc.", "company_key": "hilton worldwide|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 81254137856.0, "ebitda_margin": 0.62309, "revenue_growth": 0.058, "sim": 0.65330398, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2317.TW", "name": "Hon Hai Precision Industry Co., Ltd.", "company_key": "hon hai precision industry|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 87740536419.0, "ebitda_margin": 0.04532, "revenue_growth": 0.465, "sim": 0.66154444, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3711.TW", "name": "ASE Technology Holding Co., Ltd.", "company_key": "ase technology|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 65470957288.0, "ebitda_margin": 0.20978, "revenue_growth": 0.448, "sim": 0.65451562, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HCLTECH.NS", "name": "HCL Technologies Limited", "company_key": "hcl technologies|India", "country": "India", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 45036149456.0, "ebitda_margin": 0.18856, "revenue_growth": 0.022, "sim": 0.6562115, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7974.T", "name": "Nintendo Co., Ltd.", "company_key": "nintendo|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 62607851839.0, "ebitda_margin": 0.20722, "revenue_growth": -0.15, "sim": 0.6253382, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DASH", "name": "DoorDash, Inc.", "company_key": "doordash|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Internet Media & Services", "market_cap_usd": 75149238272.0, "ebitda_margin": 0.10023, "revenue_growth": 0.34, "sim": 0.54921496, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RBLX", "name": "Roblox Corporation", "company_key": "roblox|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 51230760960.0, "ebitda_margin": -0.13048, "revenue_growth": 0.156, "sim": 0.63085747, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CSU.TO", "name": "Constellation Software, Inc.", "company_key": "constellation software|Canada", "country": "Canada", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 43441350712.0, "ebitda_margin": 0.16965, "revenue_growth": 0.191, "sim": 0.66001511, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6702.T", "name": "Fujitsu Limited", "company_key": "fujitsu|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 41986360071.0, "ebitda_margin": 0.14351, "revenue_growth": 0.037, "sim": 0.65395689, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MAR", "name": "Marriott International, Inc. Class A", "company_key": "marriott international|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 107590492160.0, "ebitda_margin": 0.65163, "revenue_growth": 0.113, "sim": 0.61927837, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6752.T", "name": "Panasonic Corporation", "company_key": "panasonic|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 42145270967.0, "ebitda_margin": 0.11305, "revenue_growth": 0.078, "sim": 0.63478822, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

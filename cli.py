@@ -4,7 +4,8 @@
     python cli.py ferrari                         # a company name works too; several matches are listed
     python cli.py RACE.MI --peers 8 --region Europe --band 0.2 5 --currency EUR
     python cli.py RACE.MI --include RMS.PA MC.PA --exclude STLAM.MI
-    python cli.py NESN.SW --peers-only            # just show the ranked candidates
+    python cli.py NESN.SW --peers-only            # the ranked candidates and the peer sets available
+    python cli.py RACE.MI --peer-set industry     # same industry, closest size (see --peers-only)
 
 Same engine as the Streamlit app (comps.pipeline); the Excel file is identical.
 """
@@ -23,8 +24,29 @@ from comps.output.excel import export_comps
 from comps.peers.search import format_matches
 from comps.peers.select import PeerSelectionError, format_selection, select_peers
 from comps.peers.universe import REGION_CHOICES
-from comps.pipeline import PEER_SETS, Services, build_from_tickers, default_services, peer_config_for, resolve_curated
-from comps.ui.view import ev_bridge_frame, flags_list, implied_frame, multiples_frame, table_footnotes
+from comps.pipeline import (
+    PEER_SETS,
+    Services,
+    build_from_tickers,
+    choose_peer_set,
+    default_services,
+    peer_config_for,
+    resolve_curated,
+)
+from comps.reference import curated_peers_for
+from comps.ui.view import (
+    comparability_text,
+    ev_bridge_frame,
+    flags_list,
+    implied_frame,
+    multiples_frame,
+    option_frame,
+    other_sets_lines,
+    screen_fit_text,
+    set_label,
+    sets_text,
+    table_footnotes,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -44,11 +66,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--include", nargs="*", default=[], metavar="TICKER", help="peers to add manually")
     p.add_argument("--exclude", nargs="*", default=[], metavar="TICKER", help="peers to remove")
     p.add_argument("--peer-set", default="default", choices=PEER_SETS,
-                   help="default/auto = the automatic screen; curated = the hand-picked set from "
+                   help="default/auto = the automatic screen; industry = same industry, closest size; "
+                        "profile = similar margins and growth (alternatives are not offered for every "
+                        "company: --peers-only lists them); curated = the hand-picked set from "
                         "peers_overrides.yaml (error if the ticker has none)")
     p.add_argument("--exclude-leases", action="store_true", help="leave lease liabilities out of debt")
     p.add_argument("--refresh", action="store_true", help="ignore the 24h cache and re-download")
-    p.add_argument("--peers-only", action="store_true", help="show the ranked candidates and stop")
+    p.add_argument("--peers-only", action="store_true", help="show the ranked candidates and the peer sets available, then stop")
     p.add_argument("--no-excel", action="store_true", help="print the comps but don't write the Excel file")
     p.add_argument("--out", default=None, help="Excel path (default ./output/<TICKER>_comps_<date>.xlsx)")
     return p
@@ -92,21 +116,32 @@ def main(argv: list[str] | None = None, services: Services | None = None) -> int
                            exclude=[t.upper() for t in args.exclude], universe=services.universe,
                            provider=services.provider, fx_provider=services.fx_provider, curated=curated,
                            descriptions=services.descriptions)
+        # The alternatives re-rank the candidates just screened (no extra market-data calls). One that is not
+        # available for this company is a clean error naming the ones that are.
+        option, alternatives = choose_peer_set(sel, args.peer_set, args.peers)
     except (PeerSelectionError, DataFetchError, FxError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     print(format_selection(sel, args.peers))
+    print(f"\nPEER SET USED: {set_label(option, sel)}. {option.how}")
+    if option.key != "auto":
+        _print_table(f"{set_label(option)}: the peers ({option.value_label})", option_frame(option))
     if args.peers_only:
+        cur = curated_peers_for(ticker)
+        auto, _ = choose_peer_set(sel, "auto", args.peers, alternatives)
+        print("\n" + sets_text(sel, auto, alternatives, cur.label if cur else None))
+        print("\n" + screen_fit_text(sel, option.tickers))
         return 0
 
-    peer_tickers = list(sel.top(args.peers).index)
+    peer_tickers = list(option.tickers)
     if not peer_tickers:
         print("error: no peers passed the filters: widen --band or --region, or use --include", file=sys.stderr)
         return 1
     try:
         run = build_from_tickers(ticker, peer_tickers, args.currency.upper(),
                                  CompsConfig(include_leases=not args.exclude_leases),
-                                 services.provider, services.fx_provider, args.refresh)
+                                 services.provider, services.fx_provider, args.refresh,
+                                 peer_set=option, alternatives=alternatives)
     except (DataFetchError, FxError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -120,8 +155,8 @@ def main(argv: list[str] | None = None, services: Services | None = None) -> int
     for line in footnotes:
         print(f"  {line}")
     _print_table("IMPLIED VALUATION OF THE TARGET", implied_frame(res))
-    if res.sanity.triggered:
-        print(f"\nWARNING: {res.sanity.message()}")
+    # One verdict on whether the peers fit the target (it includes the implied-price check of D-046).
+    print("\n" + comparability_text(run.comparability, other_sets_lines(run)))
     notes = flags_list(res, run.failures)
     if notes:
         print("\nNOTES")
@@ -129,7 +164,7 @@ def main(argv: list[str] | None = None, services: Services | None = None) -> int
             print(f"  - {n}")
 
     if not args.no_excel:
-        path = export_comps(res, args.out, sel, run.failures)
+        path = export_comps(res, args.out, sel, run.failures, **run.export_options())
         print(f"\nSaved {path}")
     return 0
 

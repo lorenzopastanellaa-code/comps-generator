@@ -306,3 +306,41 @@ def test_multi_class_company_uses_total_shares():
 def test_single_class_company_ignores_tiny_share_count_differences():
     c = normalize_yfinance(make_raw(info={"sharesOutstanding": 100.0, "impliedSharesOutstanding": 102.0}))
     assert c.shares_outstanding == 100
+
+
+# --- Year-to-date (cumulative) quarters --------------------------------------------------------
+# Some Japanese filers (March year-end) report Q3 as nine months to date. Summing that as a
+# single quarter inflated Konami's LTM revenue by 39%. The annual statement is the anchor.
+
+_MARCH_Q = pd.to_datetime(["2026-09-30", "2026-06-30", "2026-03-31", "2025-12-31", "2025-09-30"])
+_MARCH_Y = pd.to_datetime(["2026-03-31", "2025-03-31"])
+
+
+def _march_fy_raw(q_rev: list[float], q_ebit: list[float]) -> RawCompanyData:
+    q_income = frame({"Total Revenue": q_rev, "Operating Income": q_ebit,
+                      "Net Income Common Stockholders": [v / 2 for v in q_ebit]}, _MARCH_Q)
+    q_cf = frame({"Depreciation And Amortization": [5, 5, 5, 5, 5]}, _MARCH_Q)
+    a_income = frame({"Total Revenue": [400, 360], "Operating Income": [80, 70],
+                      "Net Income Common Stockholders": [40, 35]}, _MARCH_Y)
+    a_cf = frame({"Depreciation And Amortization": [20, 18]}, _MARCH_Y)
+    return make_raw(frames={"q_income": q_income, "q_cashflow": q_cf, "a_income": a_income,
+                            "a_cashflow": a_cf, "q_balance": None, "a_balance": None})
+
+
+def test_nine_month_ytd_quarter_is_not_summed_as_a_quarter():
+    # FY to Mar-26 = 400: Q4 = 100, Q3 column holds 9M = 300 (Q1+Q2+Q3), Sep-25 = 100 standalone.
+    raw = _march_fy_raw([110, 105, 100, 300, 100], [22, 21, 20, 60, 20])
+    c = normalize_yfinance(raw)
+    assert c.revenue_ltm == 400                      # the fiscal year, not 110+105+100+300 = 615
+    assert c.ebit_ltm == 80
+    assert c.ltm_period_end == date(2026, 3, 31)
+    assert any("year-to-date" in w for w in c.warnings)
+
+
+def test_standalone_quarters_in_a_march_year_are_still_summed():
+    # Same company, but Q3 is a true standalone quarter (Q1 + Q2 + Q3 + Q4 = 400 with Q1 = Q2 = 100).
+    raw = _march_fy_raw([110, 105, 100, 100, 100], [22, 21, 20, 20, 20])
+    c = normalize_yfinance(raw)
+    assert c.revenue_ltm == 110 + 105 + 100 + 100
+    assert "4 quarters" in c.ltm_basis
+    assert not any("year-to-date" in w for w in c.warnings)

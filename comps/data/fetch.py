@@ -266,6 +266,50 @@ def revenue_row(df: pd.DataFrame | None) -> pd.Series | None:
     return _row(df, REVENUE_ROWS)
 
 
+def _cumulative_quarters(q_income: pd.DataFrame | None, a_income: pd.DataFrame | None) -> set[int]:
+    """Months-before-fiscal-year-end of the quarterly columns that hold year-to-date figures.
+
+    Some Japanese (and a few other) filers report Q3 as the nine months to date and Q2 as the six
+    months to date; Yahoo then shows those year-to-date figures in the quarterly columns. Summing
+    them as if they were single quarters double-counts revenue AND profit (Konami: LTM revenue
+    +39% vs the provider's). The giveaway is arithmetic, with the annual statement as anchor: a
+    true Q3 plus the standalone Q4 cannot add up to the whole fiscal year (Q1 and Q2 are missing),
+    so "Q3 + Q4 = full year" means the Q3 column is nine-month YTD; "Q2 + Q3 + Q4 = full year"
+    means Q2 is six-month YTD; "Q4 = full year" means Q4 is twelve-month YTD.
+    Returns the offsets (0 = Q4, 3 = Q3, 6 = Q2) found cumulative in ANY fiscal year, so the same
+    column in the current year is caught even when that year's annual statement is not out yet.
+    """
+    q_rev, a_rev = revenue_row(q_income), revenue_row(a_income)
+    if q_rev is None or a_rev is None:
+        return set()
+
+    def near(x: float, y: float) -> bool:
+        return abs(x - y) <= 0.02 * abs(y)
+
+    def quarter_before(fye: pd.Timestamp, months: int) -> pd.Timestamp | None:
+        target = fye - pd.DateOffset(months=months)
+        for c in q_rev.index:
+            if _is_num(q_rev.get(c)) and abs((c - target).days) <= 12:
+                return c
+        return None
+
+    found: set[int] = set()
+    for fye in _sorted_cols(a_income):
+        year, q4 = _value(a_rev, fye), _value(q_rev, fye)
+        if year is None or year == 0 or q4 is None:
+            continue
+        q3, q2 = quarter_before(fye, 3), quarter_before(fye, 6)
+        if q3 is None:
+            continue  # nothing to tell a standalone Q4 from a full-year figure
+        if near(q4, year):
+            found.add(0)
+        if near(q_rev[q3] + q4, year):
+            found.add(3)
+        if q2 is not None and near(q_rev[q2] + q_rev[q3] + q4, year):
+            found.add(6)
+    return found
+
+
 def _last_four_quarters(q_income: pd.DataFrame | None) -> list[pd.Timestamp] | None:
     rev = revenue_row(q_income)
     if rev is None:
@@ -280,14 +324,28 @@ def _last_four_quarters(q_income: pd.DataFrame | None) -> list[pd.Timestamp] | N
     return cols
 
 
+def _uses_cumulative_quarter(cols: list[pd.Timestamp], q_income, a_income) -> bool:
+    """True if any of the chosen quarters sits in a column found to hold year-to-date figures."""
+    offsets = _cumulative_quarters(q_income, a_income)
+    a_cols = _sorted_cols(a_income)
+    if not offsets or not a_cols:
+        return False
+    fye_month = a_cols[0].month
+    return any((fye_month - c.month) % 12 in offsets for c in cols)
+
+
 def build_ltm(q_income, q_cashflow, a_income, a_cashflow) -> _Flows:
     """LTM = sum of the last 4 reported quarters; fallback = latest fiscal year."""
     q_cols = _last_four_quarters(q_income)
     a_rev = revenue_row(a_income)
     a_cols = [c for c in _sorted_cols(a_income) if a_rev is not None and _is_num(a_rev.get(c))]
 
-    use_quarters = q_cols is not None and (not a_cols or q_cols[0] >= a_cols[0])
     out = _Flows()
+    # Year-to-date figures in the quarterly columns cannot be summed: use the fiscal year instead.
+    cumulative = q_cols is not None and _uses_cumulative_quarter(q_cols, q_income, a_income)
+    if cumulative:
+        q_cols = None
+    use_quarters = q_cols is not None and (not a_cols or q_cols[0] >= a_cols[0])
 
     if use_quarters:
         inc, cf, cols = q_income, q_cashflow, q_cols
@@ -295,7 +353,10 @@ def build_ltm(q_income, q_cashflow, a_income, a_cashflow) -> _Flows:
     elif a_cols:
         inc, cf, cols = a_income, a_cashflow, a_cols[:1]
         out.basis = f"Latest fiscal year ending {cols[0].date()}"
-        out.warnings.append("LTM uses the latest fiscal year: 4 consecutive quarters were not available")
+        out.warnings.append(
+            "LTM uses the latest fiscal year: the quarterly columns hold year-to-date (cumulative) figures"
+            if cumulative else
+            "LTM uses the latest fiscal year: 4 consecutive quarters were not available")
     else:
         out.warnings.append("No income statement data: LTM revenue/EBITDA/EBIT/net income unavailable")
         return out

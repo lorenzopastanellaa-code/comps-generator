@@ -1,0 +1,164 @@
+{
+ "ticker": "BRK-B",
+ "split": "tune",
+ "ref_type": "none",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "BRK-B",
+  "symbol": "BRK-A",
+  "name": "Berkshire Hathaway Inc.",
+  "country": "United States",
+  "sector": "Financials",
+  "industry_group": "Insurance",
+  "industry": "Insurance",
+  "company_key": "berkshire hathaway|United States",
+  "market_cap_usd": 1191260424328.0,
+  "ebitda_margin": 0.30204,
+  "revenue_growth": 0.112,
+  "band_usd": [
+   50000000000.0,
+   11912604243278.0
+  ],
+  "size_floor_applied": true
+ },
+ "pool": {
+  "sim_low": 0.61420274,
+  "sim_high": 0.73357248,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "peer-of-peer": 57,
+   "union": 132
+  }
+ },
+ "reference_keys": [],
+ "expected": {
+  "n_candidates": 38,
+  "top10": [
+   [
+    "MFC.TO",
+    65.95
+   ],
+   [
+    "CB",
+    59.65
+   ],
+   [
+    "INTC",
+    59.19
+   ],
+   [
+    "WELL",
+    53.74
+   ],
+   [
+    "MRSH",
+    53.23
+   ],
+   [
+    "ALL",
+    52.81
+   ],
+   [
+    "ALV.DE",
+    51.04
+   ],
+   [
+    "BN.TO",
+    50.52
+   ],
+   [
+    "TRV",
+    48.19
+   ],
+   [
+    "AAPL",
+    46.85
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "ALV.DE",
+    "CB",
+    "8766.T",
+    "MRSH",
+    "TRV",
+    "MFC.TO",
+    "ALL",
+    "AFL",
+    "SREN.SW"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "ALV.DE",
+    "CB",
+    "8766.T",
+    "MRSH",
+    "TRV",
+    "MFC.TO",
+    "ALL",
+    "AFL",
+    "SREN.SW"
+   ],
+   "business": [
+    "MFC.TO",
+    "BN.TO",
+    "BX",
+    "WELL",
+    "KKR",
+    "BAC",
+    "CB",
+    "INTC",
+    "ALL",
+    "SCHW"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 0,
+  "returned": 10,
+  "reachable_ref": 0,
+  "precision": null,
+  "recall": null
+ },
+ "candidates": [
+  {"symbol": "MFC.TO", "name": "Manulife Financial Corporation", "company_key": "manulife financial|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 65097427351.0, "ebitda_margin": 0.30894, "revenue_growth": 0.073, "sim": 0.69634157, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CB", "name": "Chubb Limited", "company_key": "chubb|Switzerland", "country": "Switzerland", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 136108089344.0, "ebitda_margin": 0.22704, "revenue_growth": 0.003, "sim": 0.68985963, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INTC", "name": "Intel Corporation", "company_key": "intel|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 290464759808.0, "ebitda_margin": 0.31949, "revenue_growth": 0.209, "sim": 0.68751109, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WELL", "name": "Welltower Inc.", "company_key": "welltower|United States", "country": "United States", "sector": "Real Estate", "industry_group": "REITs", "industry": "Health Care REITs", "market_cap_usd": 184370839552.0, "ebitda_margin": 0.26785, "revenue_growth": 0.384, "sim": 0.69290096, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MRSH", "name": "Marsh", "company_key": "marsh|United States", "country": "United States", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 100167090176.0, "ebitda_margin": 0.27707, "revenue_growth": 0.081, "sim": 0.65689784, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ALL", "name": "The Allstate Corporation", "company_key": "allstate|United States", "country": "United States", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 62119723008.0, "ebitda_margin": 0.2224, "revenue_growth": 0.005, "sim": 0.68642819, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ALV.DE", "name": "Allianz SE", "company_key": "allianz|Germany", "country": "Germany", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 182356476219.0, "ebitda_margin": 0.16704, "revenue_growth": 0.082, "sim": 0.67215818, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BN.TO", "name": "Brookfield Corporation", "company_key": "brookfield|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 92567291632.0, "ebitda_margin": 0.40461, "revenue_growth": 0.131, "sim": 0.6948657, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TRV", "name": "Travelers Companies, Inc.", "company_key": "travelers companies|United States", "country": "United States", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 77814030336.0, "ebitda_margin": 0.23548, "revenue_growth": -0.005, "sim": 0.66584706, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AAPL", "name": "Apple Inc.", "company_key": "apple|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 4921323159552.0, "ebitda_margin": 0.35813, "revenue_growth": 0.117, "sim": 0.66765481, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BAC", "name": "Bank of America Corporation", "company_key": "bank of america|United States", "country": "United States", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 312786485248.0, "ebitda_margin": null, "revenue_growth": 0.034, "sim": 0.69117743, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "JPM", "name": "JPMorgan Chase & Co.", "company_key": "jpmorgan chase|United States", "country": "United States", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 804384145408.0, "ebitda_margin": null, "revenue_growth": 0.102, "sim": 0.66634309, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AFL", "name": "Aflac Incorporated", "company_key": "aflac|United States", "country": "United States", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 57883865088.0, "ebitda_margin": 0.2762, "revenue_growth": -0.31, "sim": 0.6529122, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "APH", "name": "Amphenol Corporation Class A", "company_key": "amphenol|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 184058740736.0, "ebitda_margin": 0.33037, "revenue_growth": 0.651, "sim": 0.65994155, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BX", "name": "Blackstone Inc.", "company_key": "blackstone|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 139792796384.0, "ebitda_margin": null, "revenue_growth": -0.005, "sim": 0.69455397, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (1.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "BLK", "name": "BlackRock, Inc.", "company_key": "blackrock|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 167876788224.0, "ebitda_margin": 0.4205, "revenue_growth": 0.191, "sim": 0.66338897, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MS", "name": "Morgan Stanley", "company_key": "morgan stanley|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 253463199744.0, "ebitda_margin": null, "revenue_growth": 0.108, "sim": 0.67312229, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SCHW", "name": "The Charles Schwab Corporation", "company_key": "charles schwab|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 155962048512.0, "ebitda_margin": null, "revenue_growth": 0.169, "sim": 0.67841715, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AXP", "name": "American Express Company", "company_key": "american express|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Consumer Lending", "market_cap_usd": 201514287104.0, "ebitda_margin": null, "revenue_growth": 0.113, "sim": 0.66947234, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "8766.T", "name": "Tokio Marine Holdings, Inc.", "company_key": "tokio marine|Japan", "country": "Japan", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 101006892093.0, "ebitda_margin": 0.08867, "revenue_growth": 0.186, "sim": 0.66322267, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "COF", "name": "Capital One Financial Corporation", "company_key": "capital one financial|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Consumer Lending", "market_cap_usd": 102062137344.0, "ebitda_margin": null, "revenue_growth": 0.062, "sim": 0.67841399, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KKR", "name": "KKR & Co. Inc.", "company_key": "kkr|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 82720309248.0, "ebitda_margin": null, "revenue_growth": -0.283, "sim": 0.69239819, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SREN.SW", "name": "Swiss Re AG", "company_key": "swiss re|Switzerland", "country": "Switzerland", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 50458468684.0, "ebitda_margin": 0.15946, "revenue_growth": -0.024, "sim": 0.657318, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "USB", "name": "U.S. Bancorp", "company_key": "us bancorp|United States", "country": "United States", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 81790377984.0, "ebitda_margin": null, "revenue_growth": 0.084, "sim": 0.67767966, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HSBA.L", "name": "HSBC Holdings Plc", "company_key": "hsbc|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 268751898218.0, "ebitda_margin": null, "revenue_growth": 0.06, "sim": 0.65583396, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1120.SR", "name": "Al Rajhi Banking and Investment Corporation", "company_key": "al rajhi banking investment|Saudi Arabia", "country": "Saudi Arabia", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 96717463082.0, "ebitda_margin": null, "revenue_growth": 0.102, "sim": 0.67144865, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BNY", "name": "The Bank of New York Mellon Corporation", "company_key": "bank of new york mellon|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 93008027648.0, "ebitda_margin": null, "revenue_growth": 0.115, "sim": 0.66282165, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2388.HK", "name": "BOC Hong Kong (Holdings) Limited", "company_key": "boc hong kong|China", "country": "Hong Kong", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 59469864552.0, "ebitda_margin": null, "revenue_growth": 0.017, "sim": 0.66598904, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ACA.PA", "name": "Credit Agricole S.A.", "company_key": "credit agricole|France", "country": "France", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 50547165992.0, "ebitda_margin": null, "revenue_growth": 0.065, "sim": 0.65917647, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "STAN.L", "name": "Standard Chartered PLC", "company_key": "standard chartered|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 52569812035.0, "ebitda_margin": null, "revenue_growth": 0.156, "sim": 0.6576544, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TFC", "name": "Truist Financial Corporation", "company_key": "truist financial|United States", "country": "United States", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 50516291584.0, "ebitda_margin": null, "revenue_growth": -0.158, "sim": 0.66646141, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "8411.T", "name": "Mizuho Financial Group, Inc.", "company_key": "mizuho financial|Japan", "country": "Japan", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 109726019183.0, "ebitda_margin": null, "revenue_growth": 0.178, "sim": 0.63849282, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INVE-A.ST", "name": "Investor AB (publ)", "company_key": "investor|Sweden", "country": "Sweden", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 117814195376.0, "ebitda_margin": 0.79879, "revenue_growth": -0.608, "sim": 0.64634192, "route": "peer-of-peer", "flags": "market cap covers all share classes (2.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "NDAQ", "name": "Nasdaq, Inc.", "company_key": "nasdaq|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 61784002560.0, "ebitda_margin": 0.60329, "revenue_growth": 0.126, "sim": 0.64157546, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RY.TO", "name": "Royal Bank of Canada", "company_key": "royal bank of canada|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 251071221304.0, "ebitda_margin": null, "revenue_growth": 0.07, "sim": 0.59334934, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "APO", "name": "Apollo Global Management, Inc.", "company_key": "apollo global management|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 65449451520.0, "ebitda_margin": null, "revenue_growth": -0.523, "sim": 0.639117, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NA.TO", "name": "National Bank of Canada", "company_key": "national bank of canada|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 54522302622.0, "ebitda_margin": null, "revenue_growth": 0.073, "sim": 0.60099244, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BAM", "name": "Brookfield Asset Management Ltd.", "company_key": "brookfield asset management|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 81827340288.0, "ebitda_margin": 0.68058, "revenue_growth": 0.716, "sim": 0.60593283, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

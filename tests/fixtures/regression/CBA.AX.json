@@ -1,0 +1,180 @@
+{
+ "ticker": "CBA.AX",
+ "split": "holdout",
+ "ref_type": "industry",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "CBA.AX",
+  "symbol": "CBA.AX",
+  "name": "Commonwealth Bank of Australia",
+  "country": "Australia",
+  "sector": "Financials",
+  "industry_group": "Banking",
+  "industry": "Banks",
+  "company_key": "commonwealth bank of australia|Australia",
+  "market_cap_usd": 182374842017.0,
+  "ebitda_margin": null,
+  "revenue_growth": 0.065,
+  "band_usd": [
+   18237484202.0,
+   1823748420169.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.56677216,
+  "sim_high": 0.85525078,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "peer-of-peer": 43,
+   "union": 110
+  }
+ },
+ "reference_keys": [
+  "amp|Australia",
+  "anz|Australia",
+  "bank of queensland|Australia",
+  "bendigo adelaide bank|Australia",
+  "macquarie|Australia",
+  "national australia bank|Australia",
+  "westpac banking|Australia"
+ ],
+ "expected": {
+  "n_candidates": 44,
+  "top10": [
+   [
+    "NAB.AX",
+    68.44
+   ],
+   [
+    "TD.TO",
+    62.73
+   ],
+   [
+    "WBC.AX",
+    61.36
+   ],
+   [
+    "BNS.TO",
+    60.91
+   ],
+   [
+    "HSBA.L",
+    59.14
+   ],
+   [
+    "RY.TO",
+    59.11
+   ],
+   [
+    "ANZ.AX",
+    57.4
+   ],
+   [
+    "D05.SI",
+    57.07
+   ],
+   [
+    "SAN.MC",
+    57.01
+   ],
+   [
+    "SBIN.NS",
+    55.72
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "TD.TO",
+    "SAN.MC",
+    "3988.HK",
+    "D05.SI",
+    "RY.TO",
+    "HSBA.L",
+    "SBIN.NS",
+    "BAC",
+    "BMO.TO",
+    "1398.HK"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "TD.TO",
+    "SAN.MC",
+    "3988.HK",
+    "D05.SI",
+    "RY.TO",
+    "HSBA.L",
+    "SBIN.NS",
+    "BAC",
+    "BMO.TO",
+    "1398.HK"
+   ],
+   "business": [
+    "NAB.AX",
+    "WBC.AX",
+    "ANZ.AX",
+    "BNS.TO",
+    "QNBK.QA",
+    "STAN.L",
+    "NA.TO",
+    "TD.TO",
+    "MQG.AX",
+    "SBK.JO"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 3,
+  "returned": 10,
+  "reachable_ref": 7,
+  "precision": 0.3,
+  "recall": 0.428571
+ },
+ "candidates": [
+  {"symbol": "NAB.AX", "name": "National Australia Bank Limited", "company_key": "national australia bank|Australia", "country": "Australia", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 74528497682.0, "ebitda_margin": null, "revenue_growth": -0.031, "sim": 0.85525078, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TD.TO", "name": "The Toronto-Dominion Bank", "company_key": "toronto dominion bank|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 176257810790.0, "ebitda_margin": null, "revenue_growth": 0.081, "sim": 0.74838114, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WBC.AX", "name": "Westpac Banking Corporation", "company_key": "westpac banking|Australia", "country": "Australia", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 79295970335.0, "ebitda_margin": null, "revenue_growth": -0.064, "sim": 0.808442, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BNS.TO", "name": "Bank of Nova Scotia", "company_key": "bank of nova scotia|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 96463436098.0, "ebitda_margin": null, "revenue_growth": 0.063, "sim": 0.77121353, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HSBA.L", "name": "HSBC Holdings Plc", "company_key": "hsbc|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 268751898218.0, "ebitda_margin": null, "revenue_growth": 0.06, "sim": 0.743963, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RY.TO", "name": "Royal Bank of Canada", "company_key": "royal bank of canada|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 251071221304.0, "ebitda_margin": null, "revenue_growth": 0.07, "sim": 0.73952854, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ANZ.AX", "name": "ANZ Group Holdings Limited", "company_key": "anz|Australia", "country": "Australia", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 76056557700.0, "ebitda_margin": null, "revenue_growth": 0.002, "sim": 0.77247912, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "D05.SI", "name": "DBS Group Holdings Ltd", "company_key": "dbs|Singapore", "country": "Singapore", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 136246372464.0, "ebitda_margin": null, "revenue_growth": -0.024, "sim": 0.73820043, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SAN.MC", "name": "Banco Santander, S.A.", "company_key": "banco santander|Spain", "country": "Spain", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 160752790638.0, "ebitda_margin": null, "revenue_growth": 0.088, "sim": 0.71606684, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SBIN.NS", "name": "State Bank of India", "company_key": "state bank of india|India", "country": "India", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 114085379258.0, "ebitda_margin": null, "revenue_growth": 0.078, "sim": 0.72698188, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BAC", "name": "Bank of America Corporation", "company_key": "bank of america|United States", "country": "United States", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 312786485248.0, "ebitda_margin": null, "revenue_growth": 0.034, "sim": 0.72918534, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BMO.TO", "name": "Bank of Montreal", "company_key": "bank of montreal|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 103662026501.0, "ebitda_margin": null, "revenue_growth": 0.043, "sim": 0.71668196, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CABK.MC", "name": "CaixaBank, S.A.", "company_key": "caixabank|Spain", "country": "Spain", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 81377201702.0, "ebitda_margin": null, "revenue_growth": 0.077, "sim": 0.72934216, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "QNBK.QA", "name": "Qatar National Bank (Q.P.S.C.)", "company_key": "qatar national bank|Qatar", "country": "Qatar", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 47357337028.0, "ebitda_margin": null, "revenue_growth": 0.06, "sim": 0.76161569, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NA.TO", "name": "National Bank of Canada", "company_key": "national bank of canada|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 54522302622.0, "ebitda_margin": null, "revenue_growth": 0.073, "sim": 0.75001574, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3988.HK", "name": "Bank of China Limited", "company_key": "bank of china|China", "country": "China", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 234984273794.0, "ebitda_margin": null, "revenue_growth": 0.016, "sim": 0.69543487, "route": "peer-of-peer", "flags": "market cap covers all share classes (3.9x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "EMIRATESNBD.AE", "name": "Emirates NBD Bank PJSC", "company_key": "emirates nbd bank|United Arab Emirates", "country": "United Arab Emirates", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 64737992549.0, "ebitda_margin": null, "revenue_growth": 0.074, "sim": 0.73720914, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1398.HK", "name": "Industrial and Commercial Bank of China Limited", "company_key": "industrial commercial bank of china|China", "country": "China", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 342313151544.0, "ebitda_margin": null, "revenue_growth": 0.096, "sim": 0.71449047, "route": "description", "flags": "market cap covers all share classes (4.1x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "CM.TO", "name": "Canadian Imperial Bank of Commerce", "company_key": "canadian imperial bank of commerce|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 92807276933.0, "ebitda_margin": null, "revenue_growth": 0.084, "sim": 0.71439189, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "STAN.L", "name": "Standard Chartered PLC", "company_key": "standard chartered|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 52569812035.0, "ebitda_margin": null, "revenue_growth": 0.156, "sim": 0.76121074, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PNC", "name": "The PNC Financial Services Group, Inc.", "company_key": "pnc financial services|United States", "country": "United States", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 78339850240.0, "ebitda_margin": null, "revenue_growth": 0.109, "sim": 0.72514206, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LLOY.L", "name": "Lloyds Banking Group plc", "company_key": "lloyds banking|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 67325568144.0, "ebitda_margin": null, "revenue_growth": 0.098, "sim": 0.72190928, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1180.SR", "name": "The Saudi National Bank", "company_key": "saudi national bank|Saudi Arabia", "country": "Saudi Arabia", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 57559949932.0, "ebitda_margin": null, "revenue_growth": 0.013, "sim": 0.7320416, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NWG.L", "name": "NatWest Group plc", "company_key": "natwest|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 59340223229.0, "ebitda_margin": null, "revenue_growth": 0.044, "sim": 0.71809959, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DBK.DE", "name": "Deutsche Bank Aktiengesellschaft", "company_key": "deutsche bank aktiengesellschaft|Germany", "country": "Germany", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 57956819981.0, "ebitda_margin": null, "revenue_growth": 0.028, "sim": 0.71193647, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CBK.DE", "name": "Commerzbank AG", "company_key": "commerzbank|Germany", "country": "Germany", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 36502493875.0, "ebitda_margin": null, "revenue_growth": 0.085, "sim": 0.73697901, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SWED-A.ST", "name": "Swedbank AB (publ)", "company_key": "swedbank|Sweden", "country": "Sweden", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 43319744926.0, "ebitda_margin": null, "revenue_growth": 0.068, "sim": 0.72040868, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BARC.L", "name": "Barclays PLC", "company_key": "barclays|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 68769697497.0, "ebitda_margin": null, "revenue_growth": 0.049, "sim": 0.69150949, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SBK.JO", "name": "Standard Bank Group Limited", "company_key": "standard bank|South Africa", "country": "South Africa", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 26163960614.0, "ebitda_margin": null, "revenue_growth": 0.061, "sim": 0.74516028, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MQG.AX", "name": "Macquarie Group Limited", "company_key": "macquarie|Australia", "country": "Australia", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 57323672585.0, "ebitda_margin": null, "revenue_growth": 0.058, "sim": 0.74639916, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "600919.SS", "name": "Bank of Jiangsu Co., Ltd.", "company_key": "bank of jiangsu|China", "country": "China", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 37680134049.0, "ebitda_margin": null, "revenue_growth": 0.094, "sim": 0.72298467, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "JPM", "name": "JPMorgan Chase & Co.", "company_key": "jpmorgan chase|United States", "country": "United States", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 804384145408.0, "ebitda_margin": null, "revenue_growth": 0.102, "sim": 0.71817899, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "U11.SI", "name": "United Overseas Bank Limited", "company_key": "united overseas bank|Singapore", "country": "Singapore", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 42913244565.0, "ebitda_margin": null, "revenue_growth": 0.533, "sim": 0.73613107, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "000001.SZ", "name": "Ping An Bank Co., Ltd.", "company_key": "ping an bank|China", "country": "China", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 35192006895.0, "ebitda_margin": null, "revenue_growth": 0.01, "sim": 0.7153585, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PNB.NS", "name": "Punjab National Bank", "company_key": "punjab national bank|India", "country": "India", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 18792214301.0, "ebitda_margin": null, "revenue_growth": 0.074, "sim": 0.737674, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RBI.VI", "name": "Raiffeisen Bank International AG", "company_key": "raiffeisen bank international|Austria", "country": "Austria", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 20481731650.0, "ebitda_margin": null, "revenue_growth": 0.017, "sim": 0.73821104, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1155.KL", "name": "Malayan Banking Berhad", "company_key": "malayan banking|Malaysia", "country": "Malaysia", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 28999229533.0, "ebitda_margin": null, "revenue_growth": 0.025, "sim": 0.71407741, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CPI.JO", "name": "Capitec Bank Holdings Limited", "company_key": "capitec bank|South Africa", "country": "South Africa", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 30007872562.0, "ebitda_margin": null, "revenue_growth": 0.129, "sim": 0.71307433, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "A5G.IR", "name": "AIB Group plc", "company_key": "aib|Ireland", "country": "Ireland", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 23112894465.0, "ebitda_margin": null, "revenue_growth": 0.02, "sim": 0.725223, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SHB-A.ST", "name": "Svenska Handelsbanken AB (publ)", "company_key": "svenska handelsbanken|Sweden", "country": "Sweden", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 30499033585.0, "ebitda_margin": null, "revenue_growth": -0.021, "sim": 0.7137785, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CHILE.SN", "name": "Banco de Chile", "company_key": "banco de chile|Chile", "country": "Chile", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 18361429368.0, "ebitda_margin": null, "revenue_growth": 0.008, "sim": 0.72597754, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MTB", "name": "M&T Bank Corporation", "company_key": "m t bank|United States", "country": "United States", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 27368724480.0, "ebitda_margin": null, "revenue_growth": 0.005, "sim": 0.69451475, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EUROB.AT", "name": "Eurobank Ergasias Services and Holdings S.A.", "company_key": "eurobank ergasias services|Greece", "country": "Greece", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 18735789621.0, "ebitda_margin": null, "revenue_growth": 0.137, "sim": 0.70933163, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DIB.AE", "name": "Dubai Islamic Bank P.J.S.C.", "company_key": "dubai islamic bank|United Arab Emirates", "country": "United Arab Emirates", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 19580065954.0, "ebitda_margin": null, "revenue_growth": -0.077, "sim": 0.70191491, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}
