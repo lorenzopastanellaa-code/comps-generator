@@ -468,3 +468,135 @@ def test_manual_additions_kept_on_top_of_curated_set():
 def test_auto_selection_has_no_curated_rows():
     sel = run()
     assert not sel.candidates["curated"].any() and sel.curated is None
+
+
+# --- same company, different legal form (live-name dedupe) ----------------------------------------------
+
+def _dedupe(names: dict[str, tuple[str, str, float]], target_name: str | None = None):
+    """names: ticker -> (live name, country, market cap). Returns (kept tickers, dropped notes)."""
+    from comps.peers.select import _company_key, _dedupe_live
+
+    passing = {t: (ScreeningData(t, n, "USD", cap, None, None, "stub"), cap) for t, (n, c, cap) in names.items()}
+    companies = pd.DataFrame({"country": [c for _, c, _ in names.values()]}, index=list(names))
+    key = _company_key(target_name, "Canada") if target_name else None
+    kept, dropped = _dedupe_live(passing, companies, key)
+    return set(kept), dropped
+
+
+def test_same_company_inc_and_limited_partnership_is_one_company():
+    kept, dropped = _dedupe({
+        "QSR.TO": ("Restaurant Brands International Inc.", "Canada", 30e9),
+        "QSP-UN.TO": ("Restaurant Brands International Limited Partnership", "Canada", 28e9),
+    })
+    assert kept == {"QSR.TO"}                                  # the larger line stays
+    assert dropped == ["QSP-UN.TO (= QSR.TO)"]
+    kept, _ = _dedupe({"A": ("Acme Holdings L.P.", "United States", 5e9), "B": ("Acme Corporation", "United States", 9e9)})
+    assert kept == {"B"}
+
+
+def test_subsidiary_and_parent_stay_separate_companies():
+    pairs = [("Hyundai Motor Company", "Hyundai Motor India Limited"),
+             ("LG Electronics Inc.", "LG Electronics India Limited"),
+             ("Siemens Energy AG", "Siemens Energy India Limited"), ("Nestlé S.A.", "Nestlé India Limited"),
+             ("Alpha Bank S.A.", "Alpha Insurance Group")]            # shared first word only
+    for parent, child in pairs:
+        kept, dropped = _dedupe({"P": (parent, "India", 80e9), "C": (child, "India", 20e9)})
+        assert kept == {"P", "C"} and dropped == []
+
+
+def test_same_name_in_different_countries_is_not_merged():
+    kept, _ = _dedupe({"A": ("Acme Inc.", "Canada", 1e9), "B": ("Acme Limited Partnership", "United States", 2e9)})
+    assert kept == {"A", "B"}
+
+
+def test_other_line_of_the_target_company_is_dropped():
+    kept, dropped = _dedupe({"X": ("Restaurant Brands International Limited Partnership", "Canada", 28e9),
+                             "Y": ("Other Co", "Canada", 5e9)}, target_name="Restaurant Brands International Inc.")
+    assert kept == {"Y"} and dropped == ["X (= the target company)"]
+
+
+def test_duplicate_legal_form_lines_reported_in_selection_warning():
+    provider = StubProvider(dict(DATA))
+    orig = provider.screen
+
+    def screen(t, refresh=False):
+        s = orig(t)
+        names = {"AUT1": "Auto One Inc.", "AUT2": "Auto One Limited Partnership"}
+        return ScreeningData(t, names[t], s.currency, s.market_cap, s.revenue_growth, s.ebitda_margin, "stub") \
+            if s and t in names else s
+
+    provider.screen = screen
+    sel = run(provider=provider)
+    assert "AUT1" in sel.candidates.index and "AUT2" not in sel.candidates.index      # AUT1 is the larger line
+    assert any("duplicate" in w and "AUT2 (= AUT1)" in w for w in sel.warnings)
+
+
+# --- explicit exclusions and the target itself --------------------------------------------------------
+
+def test_exclude_beats_curated_peer_set():
+    from comps.reference import CuratedPeers
+
+    cur = CuratedPeers("TGT", "Luxury peers", "why", ("LUX1", "FOOD"))
+    sel = run(curated=cur, exclude=["LUX1"])
+    assert "LUX1" not in sel.candidates.index and "FOOD" in sel.candidates.index
+    assert "LUX1" not in sel.top(10).index
+    assert any("LUX1" in w and "excluded" in w for w in sel.warnings)
+
+
+def test_target_cannot_be_added_as_its_own_manual_peer():
+    sel = run(include=["TGT", "AUT2"])
+    assert "TGT" not in sel.candidates.index
+    assert sel.candidates.loc["AUT2", "manual"]                          # other manual peers still work
+    assert any("TGT" in w and "target" in w for w in sel.warnings)
+
+
+# --- adaptive size floor (experiment, size_min_candidates; default 0 = fixed floor) ---------------------
+
+def _mega_cfg(n, **kw):
+    return PeerConfig(min_peers=kw.pop("min_peers", 3), size_min_candidates=n, **kw)
+
+
+def test_adaptive_floor_off_is_identical_to_the_fixed_floor():
+    a, b = run_mega(), run_mega(config=_mega_cfg(0))
+    pd.testing.assert_frame_equal(a.candidates, b.candidates)
+    assert a.funnel == b.funnel and a.band_usd == b.band_usd and a.size_edge_mode == "fixed"
+    assert PeerConfig().size_min_candidates == 0
+    with pytest.raises(ValueError):
+        PeerConfig(size_min_candidates=-1)
+
+
+def test_adaptive_floor_lowers_the_edge_only_until_n_candidates_pass():
+    # caps at or above $50bn: HUGE 1000, AUT1 100, PART1 80, AUT2 50. 0.1x of $3tn = $300bn (1 passes)
+    sel = run_mega(config=_mega_cfg(2, min_peers=2))
+    assert set(sel.candidates.index) == {"HUGE", "AUT1"}              # the 2nd largest sets the edge: $100bn
+    assert sel.band_usd == (100e9, 30000e9) and sel.size_floor_applied and sel.size_edge_mode == "adaptive"
+    assert sel.band_x[0] == pytest.approx(100 / 3000)
+    step = next(f for f in sel.funnel if f["step"] == "In size band")
+    assert step["count"] == 2
+    assert ("size floor applied: lower edge lowered from 0.1x ($300bn) to $100bn, the level at which 2 "
+            "candidates pass (never below $50bn)") in step["detail"]
+    assert sel.size_floor_note.startswith("size floor applied: lower edge lowered from 0.1x")
+    assert sel.candidates.loc["AUT1", "pts_size"] == pytest.approx(0.0, abs=1e-6)     # 0 at the new edge
+    assert sel.candidates.loc["HUGE", "pts_size"] > 0
+    assert not any("Only" in w for w in sel.warnings)
+
+    sel = run_mega(config=_mega_cfg(3))
+    assert set(sel.candidates.index) == {"HUGE", "AUT1", "PART1"} and sel.band_usd[0] == 80e9
+
+
+def test_adaptive_floor_stops_at_the_floor_when_fewer_than_n_pass():
+    sel = run_mega(config=_mega_cfg(10, min_peers=10))
+    assert set(sel.candidates.index) == {"HUGE", "AUT1", "AUT2", "PART1"}      # same as the fixed floor
+    assert sel.band_usd[0] == 50e9 and sel.size_floor_applied and sel.size_edge_mode == "limit"
+    assert "lower edge $50bn (limit); only 4 candidates pass" in sel.size_floor_note
+    assert any(w.startswith("Only 4 candidates passed") for w in sel.warnings)       # the usual few-peers warning
+
+
+def test_adaptive_floor_leaves_a_band_alone_when_one_tenth_already_has_n():
+    sel = run_mega(config=_mega_cfg(1))                 # 0.1x ($300bn) already leaves 1 candidate (HUGE)
+    assert set(sel.candidates.index) == {"HUGE"} and sel.band_usd[0] == pytest.approx(300e9)
+    assert not sel.size_floor_applied and sel.size_floor_note == ""
+    plain = run()                                       # a $100bn target never needed the floor
+    on = run(config=PeerConfig(min_peers=3, size_min_candidates=20))
+    pd.testing.assert_frame_equal(plain.candidates, on.candidates)
+    assert on.band_usd == plain.band_usd and not on.size_floor_applied

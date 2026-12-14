@@ -48,8 +48,10 @@ from openpyxl.workbook.properties import CalcProperties
 from openpyxl.worksheet.worksheet import Worksheet
 
 from comps import style as S
+from comps.calc.comparability import OK, POOR, ComparabilityCheck, ComparabilityConfig, assess_comps
 from comps.calc.multiples import MULTIPLE_SPECS, SPECS_BY_KEY, CompanyComps, CompsResult
 from comps.data.cache import PROJECT_ROOT
+from comps.peers.alternatives import PeerSetOption
 from comps.peers.select import SCORE_COMPONENTS, PeerSelection, score_method_text
 
 OUTPUT_DIR = PROJECT_ROOT / "output"
@@ -341,6 +343,34 @@ def _page_setup(ws: Worksheet, title_rows: str | None, area: str | None):
         ws.print_area = area
 
 
+# ---- Comparability verdict (D-058) -----------------------------------------------------------------------
+# Level word and colours come from the shared palette: neutral grey for OK, amber (the outlier amber) for
+# CAUTION, red for POOR. Red text on a light red fill matches the sanity warning on 'Implied Valuation'.
+
+def _level_style(level: str) -> tuple[str, Font, PatternFill]:
+    word = level.upper()
+    if level == POOR:
+        return word, Font(name=FONT_NAME, size=10, bold=True, color=S.NEGATIVE), FILL_PREMIUM
+    if level == OK:
+        return word, Font(name=FONT_NAME, size=10, bold=True, color=S.BLACK), FILL_STATS
+    return word, Font(name=FONT_NAME, size=10, bold=True, color=S.BLACK), FILL_OUTLIER
+
+
+def _level_line(check: ComparabilityCheck) -> str:
+    return f"Comparability check: {_level_style(check.level)[0]} — {check.headline}"
+
+
+def _other_sets(peer_set: PeerSetOption | None, alternatives: tuple[PeerSetOption, ...]) -> list[PeerSetOption]:
+    """The other peer sets on offer, never the one already in use."""
+    return [o for o in alternatives if peer_set is None or o.key != peer_set.key]
+
+
+def _peer_set_line(peer_set: PeerSetOption | None) -> str:
+    if peer_set is None:
+        return "Peer set: custom list (edited by hand) — the peers were chosen or changed by the user."
+    return f"Peer set: {peer_set.label} — {peer_set.how}"
+
+
 def _company_order(result: CompsResult) -> list[tuple[CompanyComps, bool]]:
     return [(p, False) for p in result.peers] + ([(result.target, True)] if result.target else [])
 
@@ -615,7 +645,8 @@ def _legend(ws: Worksheet, row: int) -> int:
 
 
 def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], evb_rows: dict[str, int],
-                 selection: PeerSelection | None, as_of: date, fx_date: date, failures: dict[str, str]) -> _Layout:
+                 selection: PeerSelection | None, as_of: date, fx_date: date, failures: dict[str, str],
+                 comparability: ComparabilityCheck, peer_set: PeerSetOption | None = None) -> _Layout:
     t, ccy, peers = result.target, result.currency, list(result.peers)
     for i, (_, _, w, _) in enumerate(COMPS_COLS):
         ws.column_dimensions[get_column_letter(i + 1)].width = w
@@ -628,11 +659,24 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
     ws.merge_cells("A1:B1")
     _put(ws, "A1", title, F_TITLE, alignment=Alignment(wrap_text=True, vertical="center"))
     ws.row_dimensions[1].height = 22 if len(title) <= 34 else 38
+    # Comparability verdict: row 1 right of the title (columns C..S). Nothing else lives there, so no row
+    # shifts: the table, the frozen panes (C7) and the print titles keep their addresses.
+    _, level_font, level_fill = _level_style(comparability.level)
+    _wrap(ws, CP["ccy"], LAST_COL, 1, _level_line(comparability), level_font)
+    for c in range(_col_idx(CP["ccy"]), _col_idx(LAST_COL) + 1):
+        ws.cell(row=1, column=c).fill = level_fill
+    ws[f"{CP['ccy']}1"].alignment = Alignment(wrap_text=True, vertical="center", horizontal="left")
     _put(ws, "A2", "Trading comparables", F_BOLD)
     _put(ws, "A3", f"Market data as of {as_of:%d-%b-%Y}", F_SUB)
     _put(ws, "A4", f"Reporting currency: {ccy} (in millions)", F_SUB)
     lines = [f"Per-share data in the local trading currency; multiples in x. FX: spot rates of {fx_date:%d-%b-%Y}."]
-    if selection is not None:
+    if selection is not None and peer_set is None:
+        lines.insert(0, f"Peers: custom list (edited by hand), {len(peers)} peers. Scores on 'Peer Selection'; "
+                        f"definitions on 'Notes'.")
+    elif selection is not None and peer_set.key != "auto":
+        lines.insert(0, f"Peers: the \"{peer_set.label}\" set, {len(peers)} peers. {peer_set.how.rstrip('.')}. "
+                        f"Scores on 'Peer Selection'; definitions on 'Notes'.")
+    elif selection is not None:
         cfg, cand = selection.config, selection.candidates
         manual = [p.ticker for p in peers if p.ticker in cand.index and bool(cand.loc[p.ticker, "manual"])]
         curated = [p.ticker for p in peers if p.ticker in cand.index and bool(cand.get("curated", {}).get(p.ticker))
@@ -809,7 +853,9 @@ IV_BANNER_ROW = 3
 NAMED_CELLS = ("NetDebt", "SharesOut", "FX")
 
 
-def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date) -> dict[str, int]:
+def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date,
+                   comparability: ComparabilityCheck, peer_set: PeerSetOption | None,
+                   alternatives: tuple[PeerSetOption, ...]) -> dict[str, int]:
     """Implied share price at the peer 25th / median / 75th percentile multiples, the target's equity
     bridge in named cells (NetDebt, SharesOut, FX), a live sanity check and the football field."""
     t, ccy = result.target, result.currency
@@ -933,6 +979,38 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
     _wrap(ws, "A", "M", row, "Implied EV = peer multiple × target metric (P/E: implied equity value, plus NetDebt "
                              "to show EV). Implied price = (implied EV – NetDebt) ÷ SharesOut ÷ FX. Multiples are "
                              "the peer statistics on 'Comps'; the bridge comes from 'Company Data'.")
+    row += 2
+
+    # ---- Comparability verdict (D-058) --------------------------------------------------------------------------
+    # STATIC text on purpose: the verdict uses screening data (candidate scores, margins, growth of the
+    # whole candidate list) that is not in the workbook, so it cannot be a formula. It was assessed at export
+    # with the settings then in force. The implied-price check above stays live and reacts to the levers.
+    _put(ws, f"A{row}", "Comparability check", F_SECTION)
+    row += 1
+    _, level_font, level_fill = _level_style(comparability.level)
+    _wrap(ws, "A", "M", row, _level_line(comparability), level_font)
+    for c in range(1, 14):
+        ws.cell(row=row, column=c).fill = level_fill
+    row += 1
+    for f in comparability.reasons:
+        _wrap(ws, "A", "M", row, f"- {f.text.rstrip('.')}.", F_BASE)
+        row += 1
+    if comparability.unmeasured:
+        _wrap(ws, "A", "M", row, "- Not measurable: " + "; ".join(comparability.unmeasured) + ".", F_BASE)
+        row += 1
+    _wrap(ws, "A", "M", row, _peer_set_line(peer_set), F_BASE)
+    row += 1
+    others = _other_sets(peer_set, alternatives)
+    if others:
+        _put(ws, f"A{row}", "Other peer sets available for this company (re-run the comps with one of them "
+                            "to see its multiples):", F_BOLD)
+        row += 1
+        for o in others:
+            _wrap(ws, "A", "M", row, f"- {o.label}: {o.how}", F_BASE)
+            row += 1
+    _wrap(ws, "A", "M", row, "This verdict was assessed when the file was exported, with the peers and "
+                             "settings then in force. It does not change if you edit the blue cells. The "
+                             "implied-price check above is live and does.", F_NOTE)
     chart_anchor = row + 2
 
     # ---- Football field data (live; #N/A hides a bar if a multiple becomes NM) ----------------------------
@@ -1104,6 +1182,38 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
         "A hand-picked peer set (peers_overrides.yaml, with its rationale) is used only when the user chooses it; "
         "its peers are marked ‡ on 'Comps'. Peers the user adds are marked 'manually added'.",
     ])
+    cc_ = ComparabilityConfig()
+    section("Comparability check")
+    para([
+        "One verdict on whether the peers look like a fair benchmark for the target: OK, CAUTION or POOR, "
+        "shown at the top of 'Comps' and with its reasons on 'Implied Valuation'. It uses two kinds of "
+        "evidence. Fundamentals are direct: a different EBITDA margin or revenue growth means a different kind "
+        "of business. Valuation is indirect: a premium can be deserved, so on its own it proves little.",
+        f"Fundamentals gap: the target's EBITDA margin differs from the peer median by at least "
+        f"{cc_.margin_gap_pts:g} percentage points, or its NTM revenue growth by at least "
+        f"{cc_.growth_gap_pts:g} points. Valuation gap: a headline multiple (EV/EBITDA LTM, EV/Revenue LTM, "
+        f"P/E NTM) is at least {cc_.valuation_ratio:g}x the peer median or less than 1/{cc_.valuation_ratio:g} "
+        f"of it, or the peer-implied share price is more than {result.config.sanity_threshold:.0%} from the "
+        f"market price (the sanity check).",
+        f"POOR: a fundamentals gap (EBITDA margin or revenue growth) together with a valuation gap (multiples or "
+        f"implied price), or an extreme valuation gap alone: the target at {cc_.valuation_ratio_extreme:g}x the "
+        f"peer median or more (no premium is plausible that far out), or a peer-implied share price at least "
+        f"{cc_.valuation_ratio_extreme:g}x away from the market price in either direction (or an implied equity "
+        f"value at or below zero). CAUTION: one line of evidence alone "
+        f"(a fundamentals gap alone, or a valuation gap alone), or too little data to judge. OK: enough data "
+        f"and nothing flagged. A margin gap and a growth gap together, with no valuation gap, are only "
+        f"CAUTION in the finished table (the stricter two-gap rule applies only to screening data, before the "
+        f"comps are built).",
+        "For financial companies (banks and insurers) the valuation line uses P/E only, because enterprise "
+        "value is not meaningful for them.",
+        f"A median needs at least {cc_.min_obs} peers with data behind it; a set of fewer than "
+        f"{cc_.min_peers} peers is flagged. A measure that cannot be computed is reported as not measurable, "
+        f"never silently passed.",
+        "The verdict is computed when the file is exported and stays as text: it depends on screening data that "
+        "is not in the workbook. Only the implied-price check on 'Implied Valuation' recalculates. Reference: "
+        "DECISIONS D-058; calibration in benchmark/results/step3/comparability.md. The thresholds above are "
+        "the defaults of ComparabilityConfig.",
+    ])
     section("Captive finance (automakers and equipment makers)")
     para([
         "Companies such as GM (GM Financial), Ford (Ford Credit), Toyota, BMW, Mercedes-Benz and Deere own finance "
@@ -1185,7 +1295,8 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
 # Peer Selection sheet
 # ============================================================================================
 
-def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str]):
+def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str], peer_set: PeerSetOption | None = None,
+                     alternatives: tuple[PeerSetOption, ...] = ()):
     t = sel.target
     comp_cols = [label for _, label, _ in SCORE_COMPONENTS]
     n_cols = 11 + len(comp_cols) + 3            # ticker .. margin, similarity, components, score, in comps, note
@@ -1196,7 +1307,9 @@ def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str]):
         f"{t.sector} > {t.industry_group} > {t.industry}  |  market cap ${t.market_cap_usd / 1e9:,.1f}bn  |  "
         f"size band {sel.band_x[0]:.2g}x–{sel.band_x[1]:g}x"
         f"{' (size floor applied)' if sel.size_floor_applied else ''}  |  region {sel.config.region}  |  "
-        f"screened {sel.as_of:%d-%b-%Y}. Values are model outputs pasted as hardcodes (blue)."], last, widths)
+        f"screened {sel.as_of:%d-%b-%Y}. Values are model outputs pasted as hardcodes (blue).",
+        _peer_set_line(peer_set) + ("  Rows shaded blue below are the peers this rule chose (In comps = Yes)."
+                                    if peer_set is not None else "")], last, widths)
     _put(ws, "A4", "Funnel", F_SECTION)
     _header_cells(ws, 5, ["Step", "Companies", "Detail"])
     r = 6
@@ -1207,6 +1320,15 @@ def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str]):
         _row_style(ws, r, 1, 3)
         r += 1
     r += 1
+    others = _other_sets(peer_set, alternatives)
+    if others:
+        _put(ws, f"A{r}", "Other peer sets available for this company", F_SECTION)
+        r += 1
+        for o in others:
+            _wrap(ws, "A", last, r, f"{o.label}: {o.how} ({len(o.tickers)} companies: {', '.join(o.tickers)})",
+                  F_SUB)
+            r += 1
+        r += 1
     _wrap(ws, "A", last, r, score_method_text(sel.config) + " Business similarity: cosine similarity of the "
           "companies' business descriptions, rescaled so 1 = the target's nearest neighbour and 0 = the median "
           "company in its sector.", F_SUB)
@@ -1235,7 +1357,7 @@ def _write_selection(ws: Worksheet, sel: PeerSelection, chosen: list[str]):
         note = row["rationale"] + (f" | FLAG: {row['flags']}" if row["flags"] else "")
         _put(ws, f"{note_col}{r}", note, F_NOTE, alignment=Alignment(wrap_text=True, vertical="top"))
         ws.row_dimensions[r].height = max(14, math.ceil(len(note) / (70 * 1.3)) * 11 + 3)
-        _row_style(ws, r, 1, n_cols)
+        _row_style(ws, r, 1, n_cols, FILL_TARGET if peer_set is not None and sym in chosen else None)
         r += 1
     _fit(ws)
     _page_setup(ws, None, None)
@@ -1253,13 +1375,22 @@ def default_filename(result: CompsResult, as_of: date | None = None) -> str:
 
 
 def build_workbook(result: CompsResult, selection: PeerSelection | None = None,
-                   failures: dict[str, str] | None = None, as_of: date | None = None) -> Workbook:
-    """Build the comps workbook in memory."""
+                   failures: dict[str, str] | None = None, as_of: date | None = None,
+                   peer_set: PeerSetOption | None = None, alternatives: tuple[PeerSetOption, ...] = (),
+                   comparability: ComparabilityCheck | None = None) -> Workbook:
+    """Build the comps workbook in memory.
+
+    peer_set: the set the comps were built from (None = a hand-edited list); alternatives: the OTHER sets
+    available for this company; comparability: the verdict (computed here when not given).
+    """
     everyone = list(result.peers) + ([result.target] if result.target else [])
     as_of = as_of or max(cc.company.data_date for cc in everyone)
     fx_dates = [cc.company.fx.fx_date for cc in everyone if cc.company.fx]
     fx_date = max(fx_dates) if fx_dates else as_of
     failures = failures or {}
+    alternatives = tuple(alternatives)
+    if comparability is None:
+        comparability = assess_comps(result, alternatives=tuple(o.label for o in alternatives))
 
     wb = Workbook()
     comps_ws = wb.active
@@ -1268,12 +1399,14 @@ def build_workbook(result: CompsResult, selection: PeerSelection | None = None,
     cd_ws = wb.create_sheet(CD_SHEET)
     notes_ws = wb.create_sheet(NT_SHEET)
     in_rows, evb_rows = _write_company_data(cd_ws, result, as_of)
-    lay = _write_comps(comps_ws, result, in_rows, evb_rows, selection, as_of, fx_date, failures)
+    lay = _write_comps(comps_ws, result, in_rows, evb_rows, selection, as_of, fx_date, failures, comparability,
+                       peer_set)
     if iv_ws is not None:
-        _write_implied(iv_ws, result, lay, as_of)
+        _write_implied(iv_ws, result, lay, as_of, comparability, peer_set, alternatives)
     _write_notes(notes_ws, result, lay, as_of, fx_date, failures)
     if selection is not None:
-        _write_selection(wb.create_sheet(PS_SHEET), selection, [p.ticker for p in result.peers])
+        _write_selection(wb.create_sheet(PS_SHEET), selection, [p.ticker for p in result.peers], peer_set,
+                         alternatives)
     for ws in wb.worksheets:
         ws.sheet_properties.tabColor = S.NAVY if ws.title == CP_SHEET else None
     wb.active = 0
@@ -1282,19 +1415,23 @@ def build_workbook(result: CompsResult, selection: PeerSelection | None = None,
 
 
 def workbook_bytes(result: CompsResult, selection: PeerSelection | None = None,
-                   failures: dict[str, str] | None = None, as_of: date | None = None) -> bytes:
+                   failures: dict[str, str] | None = None, as_of: date | None = None,
+                   peer_set: PeerSetOption | None = None, alternatives: tuple[PeerSetOption, ...] = (),
+                   comparability: ComparabilityCheck | None = None) -> bytes:
     """The .xlsx file as bytes (for a download button), identical to what export_comps saves."""
     buf = io.BytesIO()
-    build_workbook(result, selection, failures, as_of).save(buf)
+    build_workbook(result, selection, failures, as_of, peer_set, alternatives, comparability).save(buf)
     return buf.getvalue()
 
 
 def export_comps(result: CompsResult, path: Path | str | None = None, selection: PeerSelection | None = None,
-                 failures: dict[str, str] | None = None, as_of: date | None = None) -> Path:
+                 failures: dict[str, str] | None = None, as_of: date | None = None,
+                 peer_set: PeerSetOption | None = None, alternatives: tuple[PeerSetOption, ...] = (),
+                 comparability: ComparabilityCheck | None = None) -> Path:
     """Write the comps workbook and return its path."""
     path = Path(path) if path is not None else OUTPUT_DIR / default_filename(result, as_of)
     path.parent.mkdir(parents=True, exist_ok=True)
-    build_workbook(result, selection, failures, as_of).save(path)
+    build_workbook(result, selection, failures, as_of, peer_set, alternatives, comparability).save(path)
     return path
 
 

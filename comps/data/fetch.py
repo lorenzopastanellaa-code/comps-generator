@@ -17,6 +17,7 @@ import argparse
 import logging
 import math
 import numbers
+import statistics
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Protocol
@@ -176,7 +177,9 @@ NET_INCOME_ROWS = ("Net Income Common Stockholders", "Net Income")
 
 # Quarter ends are 3 months apart; allow for 52/53-week calendars and Yahoo's date rounding.
 QUARTER_GAP_DAYS = (80, 100)
-STALE_LTM_DAYS = 270  # warn if the latest financials are more than ~9 months old
+ONE_OFF_MIN_EXCESS = 0.02  # operating income above gross profit by this share of revenue = one-off flag
+EBITDA_MARGIN_GAP = 0.15 # flag when our LTM EBITDA margin is this far (as a fraction) from the provider's
+STALE_LTM_DAYS = 270 # warn if the latest financials are more than ~9 months old
 MULTI_CLASS_TOLERANCE = 0.05
 
 
@@ -266,6 +269,80 @@ def revenue_row(df: pd.DataFrame | None) -> pd.Series | None:
     return _row(df, REVENUE_ROWS)
 
 
+YEAR_LENGTH_DAYS = (350, 380)    # a normal fiscal year (52/53-week years included)
+YTD_OUT_OF_LINE = 1.5            # a year-to-date column must be this many times a single quarter
+
+
+def _cumulative_quarters(q_income: pd.DataFrame | None, a_income: pd.DataFrame | None,
+                         cols: list[pd.Timestamp] | None = None) -> set[int]:
+    """Months-before-fiscal-year-end of the quarterly columns that hold year-to-date figures.
+
+    Some Japanese (and a few other) filers report Q3 as the nine months to date and Q2 as the six
+    months to date; Yahoo then shows those year-to-date figures in the quarterly columns. Summing
+    them as if they were single quarters double-counts revenue AND profit (Konami: LTM revenue
+    +39% vs the provider's). The giveaway is arithmetic, with the annual statement as anchor: a
+    true Q3 plus the standalone Q4 cannot add up to the whole fiscal year (Q1 and Q2 are missing),
+    so "Q3 + Q4 = full year" means the Q3 column is nine-month YTD; "Q2 + Q3 + Q4 = full year"
+    means Q2 is six-month YTD; "Q4 = full year" means Q4 is twelve-month YTD.
+
+    The identity alone also holds for honest companies, so it must pass four tests:
+      1. Out of line: the suspect column must be more than 1.5x the other quarters in the identity
+         (a nine-month column is about 3x a quarter). A start-up whose first half is tiny has Q3
+         and Q4 of similar size, so Q3 + Q4 = year there without any cumulation.
+      2. Normal year: the fiscal year must be about twelve months (year-end dates 350-380 days
+         apart). After a fiscal-year change the stub "year" is nine months, and three real
+         quarters add up to it.
+      3. Right year: the evidence comes from the latest fiscal year with quarterly data, and only
+         if that year still covers the quarters that go into the LTM sum (`cols`). An old year
+         that is no longer in the sum cannot switch the quarterly LTM off.
+      4. Tolerance: the identity holds within 2% of the annual figure.
+    Returns the offsets (0 = Q4, 3 = Q3, 6 = Q2) found cumulative; the same column in the current
+    year is caught even when that year's annual statement is not out yet.
+    """
+    q_rev, a_rev = revenue_row(q_income), revenue_row(a_income)
+    if q_rev is None or a_rev is None:
+        return set()
+
+    def near(x: float, y: float) -> bool:
+        return abs(x - y) <= 0.02 * abs(y)
+
+    def quarter_before(fye: pd.Timestamp, months: int) -> pd.Timestamp | None:
+        target = fye - pd.DateOffset(months=months)
+        for c in q_rev.index:
+            if _is_num(q_rev.get(c)) and abs((c - target).days) <= 12:
+                return c
+        return None
+
+    def out_of_line(suspect: float, others: list[float]) -> bool:
+        others = [o for o in others if o > 0]
+        return bool(others) and suspect > YTD_OUT_OF_LINE * statistics.median(others)
+
+    a_cols = _sorted_cols(a_income)  # newest first: only the latest year with quarters counts
+    for i, fye in enumerate(a_cols):
+        year, q4 = _value(a_rev, fye), _value(q_rev, fye)
+        if year is None or year == 0 or q4 is None:
+            continue
+        q3, q2 = quarter_before(fye, 3), quarter_before(fye, 6)
+        if q3 is None:
+            continue  # nothing to tell a standalone Q4 from a full-year figure
+        if cols and fye < cols[-1] - pd.Timedelta(days=12):
+            return set()  # the latest evaluable year ends before the quarters being summed
+        lo, hi = YEAR_LENGTH_DAYS
+        if i + 1 < len(a_cols) and not lo <= (fye - a_cols[i + 1]).days <= hi:
+            return set()  # stub year after a fiscal-year change: no reliable evidence
+        found: set[int] = set()
+        v3 = float(q_rev[q3])
+        v2 = float(q_rev[q2]) if q2 is not None else None
+        if near(q4, year) and out_of_line(q4, [v3] + ([v2] if v2 is not None else [])):
+            found.add(0)
+        if near(v3 + q4, year) and out_of_line(v3, [q4]):
+            found.add(3)
+        if v2 is not None and near(v2 + v3 + q4, year) and out_of_line(v2, [v3, q4]):
+            found.add(6)
+        return found
+    return set()
+
+
 def _last_four_quarters(q_income: pd.DataFrame | None) -> list[pd.Timestamp] | None:
     rev = revenue_row(q_income)
     if rev is None:
@@ -280,14 +357,28 @@ def _last_four_quarters(q_income: pd.DataFrame | None) -> list[pd.Timestamp] | N
     return cols
 
 
+def _uses_cumulative_quarter(cols: list[pd.Timestamp], q_income, a_income) -> bool:
+    """True if any of the chosen quarters sits in a column found to hold year-to-date figures."""
+    offsets = _cumulative_quarters(q_income, a_income, cols)
+    a_cols = _sorted_cols(a_income)
+    if not offsets or not a_cols:
+        return False
+    fye_month = a_cols[0].month
+    return any((fye_month - c.month) % 12 in offsets for c in cols)
+
+
 def build_ltm(q_income, q_cashflow, a_income, a_cashflow) -> _Flows:
     """LTM = sum of the last 4 reported quarters; fallback = latest fiscal year."""
     q_cols = _last_four_quarters(q_income)
     a_rev = revenue_row(a_income)
     a_cols = [c for c in _sorted_cols(a_income) if a_rev is not None and _is_num(a_rev.get(c))]
 
-    use_quarters = q_cols is not None and (not a_cols or q_cols[0] >= a_cols[0])
     out = _Flows()
+    # Year-to-date figures in the quarterly columns cannot be summed: use the fiscal year instead.
+    cumulative = q_cols is not None and _uses_cumulative_quarter(q_cols, q_income, a_income)
+    if cumulative:
+        q_cols = None
+    use_quarters = q_cols is not None and (not a_cols or q_cols[0] >= a_cols[0])
 
     if use_quarters:
         inc, cf, cols = q_income, q_cashflow, q_cols
@@ -295,7 +386,10 @@ def build_ltm(q_income, q_cashflow, a_income, a_cashflow) -> _Flows:
     elif a_cols:
         inc, cf, cols = a_income, a_cashflow, a_cols[:1]
         out.basis = f"Latest fiscal year ending {cols[0].date()}"
-        out.warnings.append("LTM uses the latest fiscal year: 4 consecutive quarters were not available")
+        out.warnings.append(
+            "LTM uses the latest fiscal year: the quarterly columns hold year-to-date (cumulative) figures"
+            if cumulative else
+            "LTM uses the latest fiscal year: 4 consecutive quarters were not available")
     else:
         out.warnings.append("No income statement data: LTM revenue/EBITDA/EBIT/net income unavailable")
         return out
@@ -317,7 +411,53 @@ def build_ltm(q_income, q_cashflow, a_income, a_cashflow) -> _Flows:
     out.net_income = total(_row(inc, NET_INCOME_ROWS), "net income")
 
     out.d_and_a = _d_and_a(cf, inc, cols, use_quarters, out.warnings)
+    _flag_one_off_profit(inc, cols, use_quarters, out.warnings)
     return out
+
+
+def _flag_one_off_profit(inc, cols, quarterly: bool, warnings: list[str]) -> None:
+    """Flag (never correct) periods where operating income is larger than gross profit.
+
+    Operating income = gross profit - operating expenses, so with positive operating expenses it
+    cannot exceed gross profit. When it does, a gain (asset or business disposal, a reversal,
+    a subsidy) is almost certainly booked inside operating income, and LTM EBIT / EBITDA are
+    inflated by it. LTM stays "as reported"; the reader is told to look.
+
+    The excess must be at least 2% of that period's revenue. Below that it is the usual noise of
+    Yahoo's gross profit line (equity-method income or other operating income sitting under
+    operating income: Lockheed Martin differs by 0.0-0.2% of revenue) and not a one-off gain.
+    """
+    gp, oi, rev = _row(inc, GROSS_PROFIT_ROWS), _row(inc, OPERATING_INCOME_ROWS), revenue_row(inc)
+    if gp is None or oi is None:
+        return
+    for c in cols:
+        g, o, r = _value(gp, c), _value(oi, c), _value(rev, c)
+        if g is not None and o is not None and g > 0 and o > 0 and o - g > ONE_OFF_MIN_EXCESS * (r or 0):
+            label = f"the quarter ending {c.date():%b-%Y}" if quarterly \
+                else f"the fiscal year ending {c.date():%b-%Y}"
+            warnings.append(f"Operating income exceeds gross profit in {label}: "
+                            f"a one-off item is likely inside LTM EBIT")
+
+
+def ebitda_margin_flag(ebitda: float | None, revenue: float | None, provider_margin: Any) -> str | None:
+    """Flag when our LTM EBITDA margin is far from the provider's own summary margin.
+
+    Both come from the same filings, so a wide gap means something in our build (one-offs in
+    operating income, non-cash items such as content amortisation inside D&A, revenue that
+    includes pass-through cost reimbursements) is not what a reader would assume. Nothing is
+    changed; the figures are only shown with the reason to check them. Companies without an
+    EBITDA (banks, insurers) or without a provider margin are never flagged.
+    """
+    # Yahoo fills 0.0 where it has no margin (banks, brokers, holding companies): treat as missing.
+    if not (_is_num(ebitda) and _is_num(revenue) and revenue > 0 and _is_num(provider_margin)
+            and provider_margin != 0):
+        return None
+    ours = ebitda / revenue
+    if abs(ours - provider_margin) <= EBITDA_MARGIN_GAP:
+        return None
+    return (f"LTM EBITDA margin ({ours:.0%}) differs from the provider's summary margin "
+            f"({provider_margin:.0%}) by {abs(ours - provider_margin) * 100:.0f} points: "
+            f"check for one-offs or non-cash items in D&A")
 
 
 def _d_and_a(cf, inc, cols, quarterly: bool, warnings: list[str]) -> float | None:
@@ -586,6 +726,10 @@ def normalize_yfinance(raw: RawCompanyData, source: str = "yfinance") -> Company
 
     def fin(v: float | None) -> float | None:
         return None if v is None else v * fin_factor
+
+    margin_flag = ebitda_margin_flag(ltm.ebitda, ltm.revenue, info.get("ebitdaMargins"))
+    if margin_flag:
+        warnings.append(margin_flag)
 
     # --- Estimates ------------------------------------------------------------------------------
     ntm = build_ntm(f.get("revenue_estimate"), f.get("earnings_estimate"), next_fye, data_date)

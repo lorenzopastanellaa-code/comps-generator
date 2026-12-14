@@ -1,5 +1,7 @@
 """Company lookup by name or ticker (offline, synthetic universe). Rules: comps/peers/search.py, D-056."""
 
+import time
+
 import pandas as pd
 import pytest
 
@@ -60,6 +62,40 @@ def make_index() -> NameIndex:
         "MSFT": listing("Microsoft Corporation", "NASDAQ Global Select", "United States", "Mega Cap"),
         "ULVR.L": listing("Unilever PLC", "London Stock Exchange (international)", "United Kingdom", "Large Cap", "GB00B10RZP78"),
         "UL": listing("Unilever PLC", "New York Stock Exchange", "United Kingdom", "Large Cap", "US9047677045"),
+        # A micro cap whose NAME is the letters of a large company's ticker root (VOW, ISP)
+        "VOW.OL": listing("Vow ASA", "Oslo Bors", "Norway", "Micro Cap"),
+        "VOW.DE": listing("Volkswagen AG", "XETRA", "Germany", "Large Cap"),
+        "ISP.MI": listing("Intesa Sanpaolo S.p.A.", "Borsa Italiana", "Italy", "Large Cap"),
+        "2340.HK": listing("ISP Holdings Limited", "Hong Kong Stock Exchange", "Hong Kong", "Nano Cap"),
+        # Eli Lilly: a mega cap whose name starts with a small company's ticker root
+        "LLY": listing("Eli Lilly and Company", "New York Stock Exchange", "United States", "Mega Cap"),
+        "ELI.BR": listing("Elia Group SA/NV", "Euronext Brussels", "Belgium", "Large Cap"),
+        # Class tickers: one row (BRK-A) with BRK-B as another listing; a micro cap with the same root
+        "BRK-A": listing("Berkshire Hathaway Inc.", "New York Stock Exchange", "United States", "Mega Cap", "US0846701086"),
+        "BRK-B": listing("Berkshire Hathaway Inc.", "New York Stock Exchange", "United States", "Mega Cap", "US0846701086"),
+        "BRK.L": listing("Brooks Macdonald Group plc", "London Stock Exchange", "United Kingdom", "Micro Cap"),
+        # Bracket qualifiers tell namesakes apart
+        "SAN.MC": listing("Banco Santander, S.A.", "Bolsas y Mercados Espanoles", "Spain", "Mega Cap"),
+        "SANB4.SA": listing("Banco Santander (Brasil) S.A.", "B3", "Brazil", "Large Cap"),
+        "CL": listing("Colgate-Palmolive Company", "New York Stock Exchange", "United States", "Mega Cap"),
+        "COLPAL.NS": listing("Colgate-Palmolive (India) Limited", "National Stock Exchange of India", "India", "Mid Cap"),
+        # Same short name, different full names; and two companies with exactly the same name
+        "CPG.L": listing("Compass Group PLC", "London Stock Exchange", "United Kingdom", "Large Cap"),
+        "COMP": listing("Compass, Inc.", "New York Stock Exchange", "United States", "Mid Cap"),
+        "TWIN.L": listing("Twin Works Limited", "London Stock Exchange", "United Kingdom", "Large Cap"),
+        "TWIN.AS": listing("Twin Works Limited", "Euronext Amsterdam", "Netherlands", "Large Cap"),
+        # Numbers: ticker roots without a letter; digits in names; names made only of legal words
+        "7203.T": listing("Alpha Industries Co., Ltd.", "Tokyo Stock Exchange", "Japan", "Large Cap"),
+        "7203.SR": listing("Beta Foods Company", "Saudi Exchange", "Saudi Arabia", "Mid Cap"),
+        "0700.HK": listing("Tencent Holdings Limited", "Hong Kong Stock Exchange", "Hong Kong", "Mega Cap"),
+        "SPGI": listing("S&P Global Inc.", "New York Stock Exchange", "United States", "Mega Cap"),
+        "S1H.L": listing("Series 1 Holdings Limited", "London Stock Exchange", "United Kingdom", "Nano Cap"),
+        "ZHG": listing("Zeta Holdings Group Limited", "NASDAQ Capital Market", "United States", "Small Cap"),
+        # Complete names with no word of 2+ letters outside the generic ones
+        "012750.KS": listing("S-1 Corporation", "Korea Exchange", "South Korea", "Large Cap"),
+        "1U1.DE": listing("1&1 AG", "XETRA", "Germany", "Mid Cap"),
+        "VZN.SW": listing("VZ Holding AG", "SIX Swiss Exchange", "Switzerland", "Mid Cap"),
+        "PG": listing("The Procter & Gamble Company", "New York Stock Exchange", "United States", "Mega Cap"),
     }
     return NameIndex(Universe.from_raw(pd.DataFrame.from_dict(rows, orient="index", columns=COLS)))
 
@@ -228,3 +264,163 @@ def test_typo_search_does_not_override_a_correct_spelling(ix):
 def test_search_limit_and_speed(ix):
     assert len(ix.search("a", limit=3)) <= 3
     assert ix.search("apple hospitality")[0].symbol == "APLE"
+
+
+# --- a bigger company behind the ticker root is never lost to a small company named like it -------------
+
+@pytest.mark.parametrize("query, small, large", [("VOW", "VOW.OL", "VOW.DE"), ("ISP", "2340.HK", "ISP.MI")])
+def test_ticker_root_of_a_larger_company_beats_a_small_namesake(ix, query, small, large):
+    r = ix.resolve(query)
+    assert r.status == "ambiguous" and r.ticker is None
+    assert {small, large} <= {m.symbol for m in r.matches[:2]}                  # both shown, first
+    assert "ticker of" in r.reason
+
+
+def test_full_name_of_the_small_company_still_resolves(ix):
+    assert resolved(ix, "Vow ASA") == "VOW.OL"
+    assert resolved(ix, "volkswagen") == "VOW.DE"
+
+
+def test_smaller_ticker_match_is_only_an_alternative(ix):
+    r = ix.resolve("ELI")                         # Eli Lilly (mega cap) starts with it; ELI.BR is smaller
+    assert (r.status, r.ticker) == ("resolved", "LLY")
+    assert "ELI.BR" in [m.symbol for m in r.alternatives]
+
+
+# --- numbers and generic words never resolve by name ---------------------------------------------------
+
+@pytest.mark.parametrize("query", ["1", "2", "10", "100", "007", "holdings", "group", "s.a.", "series 1", "Holdings Group"])
+def test_digits_and_generic_words_resolve_to_nothing(ix, query):
+    r = ix.resolve(query)
+    assert r.status == "none" and r.ticker is None and not r.matches
+
+
+def test_search_tokens_never_keep_digit_words():
+    assert search_tokens("Navne-Aktier DK 10") == ["navne", "aktier", "dk"]
+    assert search_tokens("Series 1 Holdings Limited") == ["series", "holdings", "limited"]   # only generic words: kept
+    assert search_tokens("1 2 3") == []
+
+
+def test_a_number_alone_is_a_ticker_root_or_nothing(ix):
+    r = ix.resolve("0700")
+    assert (r.status, r.ticker) == ("resolved", "0700.HK") and "without its exchange suffix" in r.reason
+    r = ix.resolve("7203")                        # Tokyo and Riyadh both have a 7203
+    assert r.status == "ambiguous" and {m.symbol for m in r.matches} == {"7203.T", "7203.SR"}
+    assert ix.resolve("9999").status == "none"    # never passed on to the data provider as an unknown ticker
+
+
+def test_digit_words_in_a_query_are_ignored_but_never_run(ix):
+    r = ix.resolve("twin works 500")
+    assert r.status == "ambiguous" and {m.symbol for m in r.matches} == {"TWIN.L", "TWIN.AS"}
+    assert "Numbers are ignored" in r.reason
+    assert ix.resolve("S&P 500").status != "resolved"
+
+
+@pytest.mark.parametrize("query, ticker", [
+    ("S-1 Corporation", "012750.KS"), ("s-1 corporation", "012750.KS"), ("1&1 AG", "1U1.DE"),
+    ("VZ Holding AG", "VZN.SW"), ("vz holding ag", "VZN.SW"),
+])
+def test_a_complete_name_resolves_even_without_a_distinctive_word(ix, query, ticker):
+    assert resolved(ix, query) == ticker
+
+
+def test_generic_parts_of_those_names_still_resolve_to_nothing(ix):
+    for q in ("VZ Holding", "ag", "corporation"):
+        assert ix.resolve(q).status != "resolved", q
+
+
+def test_initials_without_an_exact_name_are_none_not_a_junk_list(ix):
+    r = ix.resolve("P&G")
+    assert r.status == "none" and not r.matches
+    assert resolved(ix, "PG") == "PG"             # the ticker itself is unaffected
+    assert resolved(ix, "at&t") == "T"            # initials spelled as the exact name still work
+
+
+# --- words in brackets -------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("query, ticker", [
+    ("nestle malaysia", "4707.KL"), ("Nestlé (Malaysia) Berhad", "4707.KL"), ("nestle (malaysia)", "4707.KL"),
+    ("Banco Santander (Brasil) S.A.", "SANB4.SA"), ("santander brasil", "SANB4.SA"),
+    ("Colgate-Palmolive (India) Limited", "COLPAL.NS"), ("colgate india", "COLPAL.NS"),
+    ("santander", "SAN.MC"), ("colgate palmolive", "CL"), ("Banco Santander, S.A.", "SAN.MC"),
+])
+def test_bracket_words_are_matchable_and_full_names_resolve_to_their_company(ix, query, ticker):
+    assert resolved(ix, query) == ticker
+
+
+def test_short_name_still_means_the_larger_company_with_the_namesake_listed(ix):
+    r = ix.resolve("nestle")
+    assert (r.status, r.ticker) == ("resolved", "NESN.SW") and "4707.KL" in [m.symbol for m in r.alternatives]
+
+
+def test_a_bracket_word_alone_is_not_a_match(ix):
+    assert ix.resolve("malaysia").status == "none"
+
+
+def test_complete_name_beats_a_larger_namesake_of_the_short_name(ix):
+    assert resolved(ix, "Compass, Inc.") == "COMP"
+    assert resolved(ix, "Compass Group PLC") == "CPG.L"
+    assert resolved(ix, "compass") == "CPG.L"                                    # short name: the larger one
+
+
+def test_two_companies_with_exactly_the_same_name_are_listed(ix):
+    for q in ("Twin Works Limited", "twin works"):
+        r = ix.resolve(q)
+        assert r.status == "ambiguous" and {m.symbol for m in r.matches} == {"TWIN.L", "TWIN.AS"}
+
+
+# --- class tickers -----------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("query, ticker", [
+    ("BRK.B", "BRK-B"), ("BRK B", "BRK-B"), ("brk-b", "BRK-B"), ("brk b", "BRK-B"), ("BRK.A", "BRK-A"),
+])
+def test_class_tickers_resolve_to_the_companys_row(ix, query, ticker):
+    r = ix.resolve(query)
+    assert (r.status, r.ticker) == ("resolved", ticker)
+    assert r.match.name == "Berkshire Hathaway Inc." and r.match.company_key == ix.resolve("BRK-A").match.company_key
+    if query.upper() != ticker:
+        assert "class ticker" in r.reason and ticker in r.reason                # says how it was read
+
+
+def test_ticker_root_is_split_on_dash_and_dot(ix):
+    r = ix.resolve("BRK")                         # never silently the micro cap Brooks Macdonald (BRK.L)
+    assert r.status == "resolved" and r.ticker == "BRK-A" and "BRK.L" in [m.symbol for m in r.alternatives]
+
+
+# --- decoration around a ticker ------------------------------------------------------------------------
+
+@pytest.mark.parametrize("query", ["$AAPL", "AAPL,", "NASDAQ:AAPL", " $aapl; ", "NASDAQ: AAPL"])
+def test_decoration_around_a_ticker_is_stripped_and_said(ix, query):
+    r = ix.resolve(query)
+    assert (r.status, r.ticker) == ("resolved", "AAPL") and "read as AAPL" in r.reason
+
+
+def test_two_tickers_in_one_query_are_not_guessed(ix):
+    assert ix.resolve("RACE.MI RMS.PA").status == "none"
+
+
+# --- typos ---------------------------------------------------------------------------------------------
+
+def test_misspelled_legal_word_does_not_kill_the_typo_match(ix):
+    r = ix.resolve("microsft corportion")
+    assert r.status == "ambiguous" and r.ticker is None
+    assert r.matches[0].symbol == "MSFT" and r.matches[0].tier == TIER_TYPO
+
+
+# --- bounded cost -----------------------------------------------------------------------------------------
+
+def test_long_pasted_text_returns_quickly_and_never_resolves(ix):
+    gibberish = " ".join("qzxwvbnmkj" + "abcdefghij"[i % 10] for i in range(200))
+    sentence = "please compare the trading multiples of european luxury goods companies like hermes and ferrari " * 3
+    t0 = time.perf_counter()
+    results = [ix.resolve(q) for q in (gibberish, sentence, "ferrari " * 40, "x" * 5000, "nestle " + "a" * 400)]
+    assert time.perf_counter() - t0 < 1.0
+    assert all(r.status in ("none", "ambiguous") and r.ticker is None for r in results)
+
+
+def test_typo_scan_is_memoised_and_limited_to_nearby_lengths(ix):
+    ix._typo_cache.clear()
+    first = ix._near_words("ferari")
+    assert first == ("ferrari",) and "ferari" in ix._typo_cache
+    assert ix._near_words("ferari") is first                                    # served from the memo
+    assert all(abs(len(v) - 6) <= 1 for v in first)

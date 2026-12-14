@@ -206,3 +206,63 @@ def test_web_colours_match_excel_meaning(result):
     # premium row: 6.25x vs 7.5x median = (16.7%) discount, green fill
     assert multiples_frame(result).at[PREMIUM_LABEL, col] == "(16.7%)"
     assert css.at[PREMIUM_LABEL, col] == DISCOUNT_FILL_CSS
+
+
+# --- peer sets, links and comparability text (D-058, D-059) ---------------------------------------------------
+
+def test_link_keeps_any_set_word_and_writes_it_back():
+    from comps.ui.view import link_query, parse_link
+
+    regions, ccys = ("Global",), ["USD"]
+    assert parse_link({"ticker": "A", "set": "Industry"}, regions, ccys)["set"] == "industry"
+    assert parse_link({"ticker": "A", "set": "profile"}, regions, ccys)["set"] == "profile"
+    assert parse_link({"ticker": "A", "set": "PROFILE"}, regions, ccys)["set"] == "profile"
+    assert parse_link({"ticker": "A", "set": "x y;drop"}, regions, ccys)["set"] == "x-y-drop"
+    assert parse_link({"ticker": "A"}, regions, ccys)["set"] == "default"
+    assert parse_link({"ticker": "A", "set": "  "}, regions, ccys)["set"] == "default"
+
+
+def test_link_keeps_odd_set_values_in_a_safe_form_so_the_app_can_say_so():
+    import re
+
+    from comps.ui.view import parse_link
+
+    for raw in ("Ünïcode", "-auto", "<script>alert(1)</script>", "1", "x" * 400, "[a](javascript:alert(1))",
+                "a`b*c|d"):
+        got = parse_link({"ticker": "A", "set": raw}, ("Global",), ["USD"])["set"]
+        assert got != "default" and re.fullmatch(r"[a-z0-9_-]{1,20}", got), (raw, got)
+    assert parse_link({"ticker": "A", "set": "x" * 400}, ("Global",), ["USD"])["set"] == "x" * 20
+    assert parse_link({"ticker": "A", "set": "-auto"}, ("Global",), ["USD"])["set"] == "-auto"
+    q = link_query("A", 10, (0.1, 10.0), "Global", "USD", True, False, "industry")
+    assert q["set"] == "industry" and "set" not in link_query("A", 10, (0.1, 10.0), "Global", "USD", True, False)
+
+
+def test_set_choices_order_and_labels():
+    from comps.pipeline import AUTO_SET_LABEL
+    from comps.ui.view import set_choices
+    from tests.test_pipeline import INDUSTRY_LABEL, PROFILE_LABEL
+
+    class O:
+        def __init__(self, key, label):
+            self.key, self.label = key, label
+
+    got = set_choices([O("industry", INDUSTRY_LABEL), O("profile", PROFILE_LABEL)], "Hand-picked (curated)")
+    assert list(got.items()) == [(AUTO_SET_LABEL, "auto"), (INDUSTRY_LABEL, "industry"), (PROFILE_LABEL, "profile"),
+                                 ("Hand-picked (curated)", "curated")]
+    assert list(set_choices([])) == [AUTO_SET_LABEL]
+
+
+def test_comparability_text_and_banner():
+    from comps.calc.comparability import CAUTION, OK, ComparabilityCheck, Finding
+    from comps.ui.view import banner_markdown, comparability_text
+
+    f = Finding("margin", "EBITDA margin", 0.3, 0.1, 20.0, CAUTION, "Margin 30% vs peers 10%")
+    caution = ComparabilityCheck(CAUTION, (f,), alternatives=("Same industry, closest size",))
+    text = comparability_text(caution, ["--peer-set industry  (Same industry, closest size)"])
+    assert text.startswith("COMPARABILITY: CAUTION\n") and "Margin 30% vs peers 10%" in text
+    assert text.endswith("Other peer sets to try: --peer-set industry  (Same industry, closest size)")
+    assert "Other peer sets are available" not in text            # the CLI names flags, not labels
+    md = banner_markdown(caution)
+    assert "\n\n- Margin 30% vs peers 10%" in md and "Other peer sets are available: Same industry" in md
+    ok = comparability_text(ComparabilityCheck(OK, ()), ["--peer-set industry"])
+    assert ok.startswith("COMPARABILITY: OK\n  ") and "--peer-set" not in ok

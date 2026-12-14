@@ -1,0 +1,142 @@
+{
+ "ticker": "TSLA",
+ "split": "tune",
+ "ref_type": "none",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "TSLA",
+  "symbol": "TSLA",
+  "name": "Tesla, Inc.",
+  "country": "United States",
+  "sector": "Consumer Discretionary",
+  "industry_group": "Automotive",
+  "industry": "Automobiles",
+  "company_key": "tesla|United States",
+  "market_cap_usd": 1380184621056.0,
+  "ebitda_margin": 0.09875,
+  "revenue_growth": -0.002,
+  "band_usd": [
+   50000000000.0,
+   13801846210560.0
+  ],
+  "size_floor_applied": true
+ },
+ "pool": {
+  "sim_low": 0.59966284,
+  "sim_high": 0.75737536,
+  "counts": {
+   "description": 100,
+   "industry": 32,
+   "industry group": 14,
+   "peer-of-peer": 46,
+   "union": 129
+  }
+ },
+ "reference_keys": [],
+ "expected": {
+  "n_candidates": 38,
+  "top10": [
+   [
+    "7203.T",
+    81.59
+   ],
+   [
+    "GM",
+    76.87
+   ],
+   [
+    "005380.KS",
+    69.61
+   ],
+   [
+    "1211.HK",
+    67.96
+   ],
+   [
+    "CAT",
+    52.67
+   ],
+   [
+    "0300.HK",
+    52.48
+   ],
+   [
+    "CVNA",
+    49.74
+   ],
+   [
+    "PWR",
+    49.48
+   ],
+   [
+    "AIR.DE",
+    49.44
+   ],
+   [
+    "UPS",
+    47.08
+   ]
+  ],
+  "alternatives": {},
+  "alternatives_all_rules": {
+   "business": [
+    "1211.HK",
+    "GM",
+    "7203.T",
+    "005380.KS",
+    "CAT",
+    "373220.KS",
+    "EMR",
+    "3750.HK",
+    "ABBN.SW",
+    "PH"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 0,
+  "returned": 10,
+  "reachable_ref": 0,
+  "precision": null,
+  "recall": null
+ },
+ "candidates": [
+  {"symbol": "7203.T", "name": "Toyota Motor Corporation", "company_key": "toyota motor|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 244662569188.0, "ebitda_margin": 0.11232, "revenue_growth": 0.086, "sim": 0.74295712, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GM", "name": "General Motors Company", "company_key": "general motors|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 70967812096.0, "ebitda_margin": 0.10065, "revenue_growth": 0.029, "sim": 0.74469584, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "005380.KS", "name": "Hyundai Motor Company", "company_key": "hyundai motor|South Korea", "country": "South Korea", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 53840721528.0, "ebitda_margin": 0.07132, "revenue_growth": -0.034, "sim": 0.73418343, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (1.3x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "1211.HK", "name": "BYD Co., Ltd.", "company_key": "byd|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 65384009770.0, "ebitda_margin": 0.16232, "revenue_growth": 0.136, "sim": 0.74756414, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (2.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "CAT", "name": "Caterpillar Inc.", "company_key": "caterpillar|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 242524913664.0, "ebitda_margin": 0.21794, "revenue_growth": 0.173, "sim": 0.72571778, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0300.HK", "name": "MIDEA GROUP CO LTD-H", "company_key": "midea h|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Household Durables", "market_cap_usd": 97664317694.0, "ebitda_margin": 0.11358, "revenue_growth": -0.041, "sim": 0.68031025, "route": "description", "flags": "market cap covers all share classes (11.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "CVNA", "name": "Carvana Co.", "company_key": "carvana|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 86021267967.0, "ebitda_margin": 0.0973, "revenue_growth": 0.424, "sim": 0.68288666, "route": "description", "flags": "market cap covers all share classes (1.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "PWR", "name": "Quanta Services, Inc.", "company_key": "quanta services|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Construction & Engineering", "market_cap_usd": 89814130688.0, "ebitda_margin": 0.10022, "revenue_growth": 0.574, "sim": 0.69325715, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AIR.DE", "name": "Airbus SE", "company_key": "airbus|Netherlands", "country": "Netherlands", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 172422394948.0, "ebitda_margin": 0.11707, "revenue_growth": -0.02, "sim": 0.66716236, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "UPS", "name": "United Parcel Service, Inc.", "company_key": "united parcel service|United States", "country": "United States", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Freight & Logistics", "market_cap_usd": 93346586624.0, "ebitda_margin": 0.13329, "revenue_growth": 0.067, "sim": 0.68406963, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "373220.KS", "name": "LG Energy Solution, Ltd.", "company_key": "lg energy solution|South Korea", "country": "South Korea", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 60399859905.0, "ebitda_margin": 0.16314, "revenue_growth": 0.568, "sim": 0.71666616, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ENR.DE", "name": "Siemens Energy AG", "company_key": "siemens energy|Germany", "country": "Germany", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 111516194332.0, "ebitda_margin": 0.14646, "revenue_growth": 0.23, "sim": 0.69509786, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BA", "name": "The Boeing Company", "company_key": "boeing|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 126688968704.0, "ebitda_margin": 0.0212, "revenue_growth": 0.039, "sim": 0.68857002, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6503.T", "name": "Mitsubishi Electric Corp.", "company_key": "mitsubishi electric|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 59602336745.0, "ebitda_margin": 0.11158, "revenue_growth": 0.147, "sim": 0.68714696, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PCAR", "name": "PACCAR Inc", "company_key": "paccar|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 56367661056.0, "ebitda_margin": 0.12468, "revenue_growth": 0.19, "sim": 0.69671577, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ABBN.SW", "name": "ABB Ltd", "company_key": "abb|Switzerland", "country": "Switzerland", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 142651149363.0, "ebitda_margin": 0.19939, "revenue_growth": 0.143, "sim": 0.69837564, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SIE.DE", "name": "Siemens Aktiengesellschaft", "company_key": "siemens aktiengesellschaft|Germany", "country": "Germany", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 214471589894.0, "ebitda_margin": 0.16222, "revenue_growth": 0.105, "sim": 0.67043716, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3750.HK", "name": "Contemporary Amperex Technology Co., Limited", "company_key": "contemporary amperex technology|China", "country": "China", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 175288936325.0, "ebitda_margin": 0.20965, "revenue_growth": 0.586, "sim": 0.70204383, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (21.2x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "LT.NS", "name": "Larsen & Toubro Limited", "company_key": "larsen toubro|India", "country": "India", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Construction & Engineering", "market_cap_usd": 62051889408.0, "ebitda_margin": 0.11567, "revenue_growth": 0.169, "sim": 0.67489839, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CMI", "name": "Cummins Inc.", "company_key": "cummins|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 58300346368.0, "ebitda_margin": 0.1496, "revenue_growth": 0.135, "sim": 0.68622297, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NOC", "name": "Northrop Grumman Corp.", "company_key": "northrop grumman|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 80762241024.0, "ebitda_margin": 0.16776, "revenue_growth": 0.067, "sim": 0.6738286, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RR.L", "name": "Rolls Royce Holdings plc", "company_key": "rolls royce|United Kingdom", "country": "United Kingdom", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 150066773218.0, "ebitda_margin": 0.22003, "revenue_growth": 0.206, "sim": 0.69191438, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HON", "name": "Honeywell International Inc.", "company_key": "honeywell international|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 72281579520.0, "ebitda_margin": 0.23893, "revenue_growth": 0.013, "sim": 0.69698262, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DIS", "name": "Walt Disney Company", "company_key": "walt disney|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 224947503104.0, "ebitda_margin": 0.22041, "revenue_growth": 0.155, "sim": 0.6745072, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MMM", "name": "3M Company", "company_key": "3m|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 96395902976.0, "ebitda_margin": 0.25738, "revenue_growth": 0.01, "sim": 0.69116122, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HONA", "name": "Honeywell Aerospace Inc.", "company_key": "honeywell aerospace|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 51362328576.0, "ebitda_margin": 0.23633, "revenue_growth": 0.024, "sim": 0.69691777, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "T", "name": "AT&T Inc.", "company_key": "at t|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 151772758016.0, "ebitda_margin": 0.35654, "revenue_growth": 0.053, "sim": 0.69285518, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PH", "name": "Parker-Hannifin Corporation", "company_key": "parker hannifin|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 117978677248.0, "ebitda_margin": 0.26617, "revenue_growth": 0.179, "sim": 0.69780767, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EMR", "name": "Emerson Electric Co.", "company_key": "emerson electric|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 84692869120.0, "ebitda_margin": 0.32062, "revenue_growth": 0.071, "sim": 0.70338213, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7011.T", "name": "Mitsubishi Heavy Industries Ltd.", "company_key": "mitsubishi heavy industries|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 62851219989.0, "ebitda_margin": 0.13258, "revenue_growth": null, "sim": 0.65419888, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SAF.PA", "name": "Safran SA", "company_key": "safran|France", "country": "France", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 145059047683.0, "ebitda_margin": 0.18243, "revenue_growth": 0.16, "sim": 0.65002203, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BE", "name": "Bloom Energy Corporation", "company_key": "bloom energy|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 52017840128.0, "ebitda_margin": 0.15744, "revenue_growth": 1.381, "sim": 0.66209495, "route": "description", "flags": "extreme revenue growth +138% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "CMCSA", "name": "Comcast Corporation", "company_key": "comcast|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 93675544576.0, "ebitda_margin": 0.27268, "revenue_growth": -0.061, "sim": 0.67617071, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RACE.MI", "name": "Ferrari N.V.", "company_key": "ferrari|Italy", "country": "Italy", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 71822115324.0, "ebitda_margin": 0.33908, "revenue_growth": 0.074, "sim": 0.64562464, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ETN", "name": "Eaton Corp. Plc", "company_key": "eaton|Ireland", "country": "Ireland", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 124463742976.0, "ebitda_margin": 0.22067, "revenue_growth": 0.28, "sim": 0.65291774, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "URI", "name": "United Rentals, Inc.", "company_key": "united rentals|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Industrial Distribution & Rental", "market_cap_usd": 65437163520.0, "ebitda_margin": 0.28812, "revenue_growth": 0.157, "sim": 0.6819936, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HWM", "name": "Howmet Aerospace Inc.", "company_key": "howmet aerospace|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 93159923712.0, "ebitda_margin": 0.31415, "revenue_growth": 0.294, "sim": 0.6679585, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TDG", "name": "TransDigm Group Incorporated", "company_key": "transdigm|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 70184517632.0, "ebitda_margin": 0.50744, "revenue_growth": 0.226, "sim": 0.6742928, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

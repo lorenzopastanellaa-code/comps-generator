@@ -1,0 +1,3466 @@
+{
+ "config": {
+  "margin_gap_pts": 15.0,
+  "growth_gap_pts": 20.0,
+  "valuation_ratio": 2.0,
+  "valuation_ratio_extreme": 3.0,
+  "min_obs": 3,
+  "min_peers": 3
+ },
+ "rates": {
+  "level|auto|tune": {
+   "n": 23,
+   "ok": 17,
+   "caution": 5,
+   "poor": 1
+  },
+  "level|auto|holdout": {
+   "n": 9,
+   "ok": 4,
+   "caution": 3,
+   "poor": 2
+  },
+  "level|auto|all": {
+   "n": 32,
+   "ok": 21,
+   "caution": 8,
+   "poor": 3
+  },
+  "level|auto|industry": {
+   "n": 9,
+   "ok": 6,
+   "caution": 2,
+   "poor": 1
+  },
+  "level|auto|pay": {
+   "n": 16,
+   "ok": 11,
+   "caution": 4,
+   "poor": 1
+  },
+  "level|ref|tune": {
+   "n": 16,
+   "ok": 9,
+   "caution": 5,
+   "poor": 2
+  },
+  "level|ref|holdout": {
+   "n": 9,
+   "ok": 3,
+   "caution": 5,
+   "poor": 1
+  },
+  "level|ref|all": {
+   "n": 25,
+   "ok": 12,
+   "caution": 10,
+   "poor": 3
+  },
+  "level|ref|industry": {
+   "n": 9,
+   "ok": 6,
+   "caution": 3,
+   "poor": 0
+  },
+  "level|ref|pay": {
+   "n": 16,
+   "ok": 6,
+   "caution": 7,
+   "poor": 3
+  },
+  "screen_level|auto|tune": {
+   "n": 23,
+   "ok": 22,
+   "caution": 1,
+   "poor": 0
+  },
+  "screen_level|auto|holdout": {
+   "n": 9,
+   "ok": 6,
+   "caution": 3,
+   "poor": 0
+  },
+  "screen_level|auto|all": {
+   "n": 32,
+   "ok": 28,
+   "caution": 4,
+   "poor": 0
+  },
+  "screen_level|auto|industry": {
+   "n": 9,
+   "ok": 8,
+   "caution": 1,
+   "poor": 0
+  },
+  "screen_level|auto|pay": {
+   "n": 16,
+   "ok": 14,
+   "caution": 2,
+   "poor": 0
+  },
+  "screen_level|ref|tune": {
+   "n": 16,
+   "ok": 12,
+   "caution": 4,
+   "poor": 0
+  },
+  "screen_level|ref|holdout": {
+   "n": 9,
+   "ok": 6,
+   "caution": 2,
+   "poor": 1
+  },
+  "screen_level|ref|all": {
+   "n": 25,
+   "ok": 18,
+   "caution": 6,
+   "poor": 1
+  },
+  "screen_level|ref|industry": {
+   "n": 9,
+   "ok": 8,
+   "caution": 1,
+   "poor": 0
+  },
+  "screen_level|ref|pay": {
+   "n": 16,
+   "ok": 10,
+   "caution": 5,
+   "poor": 1
+  }
+ },
+ "companies": [
+  {
+   "ticker": "AAPL",
+   "split": "holdout",
+   "ref_type": "pay",
+   "case": "consumer hardware + services platform",
+   "auto": {
+    "level": "caution",
+    "headline": "The target trades well away from the peer median. This can be a deserved premium or discount, so check the peers before concluding.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 10.326569195796456,
+      "peers": 5.155949566077565,
+      "gap": 0.694568804091199,
+      "severity": "caution",
+      "text": "Median of 3 multiples: 2.0x the peer median (e.g. EV/Revenue LTM 10.3x vs peer median 5.2x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 338.65,
+      "peers": 166.99533689826177,
+      "gap": -0.5068792650280178,
+      "severity": "caution",
+      "text": "Peer-implied share price 167.00 vs market price 338.65: 51% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.3581324634424456,
+      "peers": 0.36948592183280043,
+      "gap": -1.1353458390354842,
+      "severity": "ok",
+      "text": "EBITDA margin 36% vs peer median 37%: 1 point lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.1226191688828473,
+      "peers": 0.14008615123905044,
+      "gap": -1.7466982356203142,
+      "severity": "ok",
+      "text": "Revenue growth 12% vs peer median 14%: 2 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Median of 3 multiples: 2.0x the peer median (e.g. EV/Revenue LTM 10.3x vs peer median 5.2x)",
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "caution",
+    "headline": "The target trades well away from the peer median. This can be a deserved premium or discount, so check the peers before concluding.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 10.326569195796456,
+      "peers": 5.248856488730298,
+      "gap": 0.6767098663129835,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 2.0x the peer median (e.g. EV/Revenue LTM 10.3x vs peer median 5.2x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 338.65,
+      "peers": 166.9951033327468,
+      "gap": -0.5068799547239131,
+      "severity": "caution",
+      "text": "Peer-implied share price 167.00 vs market price 338.65: 51% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.3581324634424456,
+      "peers": 0.39263804983251893,
+      "gap": -3.450558639007334,
+      "severity": "ok",
+      "text": "EBITDA margin 36% vs peer median 39%: 3 points lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.1226191688828473,
+      "peers": 0.15947538066127986,
+      "gap": -3.685621177843257,
+      "severity": "ok",
+      "text": "Revenue growth 12% vs peer median 16%: 4 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Peer-implied share price 167.00 vs market price 338.65: 51% below the market",
+    "n_peers": 15,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "NVDA",
+   "split": "holdout",
+   "ref_type": "pay",
+   "case": "semiconductors (fabless)",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 15.087506086472628,
+      "peers": 15.876346642689631,
+      "gap": -0.05096337923185874,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.0x the peer median (a discount) (e.g. EV/EBITDA LTM 15.1x vs peer median 15.9x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 127.53,
+      "peers": 176.73338431086853,
+      "gap": 0.38581811582269676,
+      "severity": "ok",
+      "text": "Peer-implied share price 176.73 vs market price 127.53: 39% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.664312190356109,
+      "peers": 0.5835989405638355,
+      "gap": 8.071324979227345,
+      "severity": "ok",
+      "text": "EBITDA margin 66% vs peer median 58%: 8 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 1.2745973472126564,
+      "peers": 1.0897392787592077,
+      "gap": 18.485806845344865,
+      "severity": "ok",
+      "text": "Revenue growth 127% vs peer median 109%: 18 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "caution",
+    "screen_driver": "Revenue growth 103% vs peer median 71%: 33 points higher"
+   },
+   "ref": {
+    "level": "caution",
+    "headline": "The peers differ from the target in profitability or growth.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 15.087506086472628,
+      "peers": 17.228370710906816,
+      "gap": -0.13269049505569022,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.9x the peer median (a discount) (e.g. EV/EBITDA LTM 15.1x vs peer median 17.2x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 127.53,
+      "peers": 166.33512746770418,
+      "gap": 0.3042823450772696,
+      "severity": "ok",
+      "text": "Peer-implied share price 166.34 vs market price 127.53: 30% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.664312190356109,
+      "peers": 0.37538525663748223,
+      "gap": 28.892693371862677,
+      "severity": "caution",
+      "text": "EBITDA margin 66% vs peer median 38%: 29 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 1.2745973472126564,
+      "peers": 0.15449050711203371,
+      "gap": 112.01068401006226,
+      "severity": "caution",
+      "text": "Revenue growth 127% vs peer median 15%: 112 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "EBITDA margin 66% vs peer median 38%: 29 points higher",
+    "n_peers": 14,
+    "screen_level": "poor",
+    "screen_driver": "EBITDA margin 67% vs peer median 34%: 33 points higher"
+   }
+  },
+  {
+   "ticker": "MSFT",
+   "split": "holdout",
+   "ref_type": "pay",
+   "case": "software + cloud",
+   "auto": {
+    "level": "caution",
+    "headline": "The peers differ from the target in profitability or growth.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 20.030523356891127,
+      "peers": 17.041949652177493,
+      "gap": 0.16157934692422457,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.2x the peer median (e.g. P/E NTM 20.0x vs peer median 17.0x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 439.91,
+      "peers": 342.4309239318382,
+      "gap": -0.22158867965757045,
+      "severity": "ok",
+      "text": "Peer-implied share price 342.43 vs market price 439.91: 22% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.5926539566164903,
+      "peers": 0.3809735328266105,
+      "gap": 21.168042378987984,
+      "severity": "caution",
+      "text": "EBITDA margin 59% vs peer median 38%: 21 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.2501642079268944,
+      "peers": 0.1433987687735221,
+      "gap": 10.676543915337234,
+      "severity": "ok",
+      "text": "Revenue growth 25% vs peer median 14%: 11 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "EBITDA margin 59% vs peer median 38%: 21 points higher",
+    "n_peers": 10,
+    "screen_level": "caution",
+    "screen_driver": "EBITDA margin 59% vs peer median 39%: 21 points higher"
+   },
+   "ref": {
+    "level": "caution",
+    "headline": "The peers differ from the target in profitability or growth.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 20.030523356891127,
+      "peers": 17.754688117705705,
+      "gap": 0.12060767763253413,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.1x the peer median (e.g. P/E NTM 20.0x vs peer median 17.8x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 439.91,
+      "peers": 384.44870983031285,
+      "gap": -0.126074174648649,
+      "severity": "ok",
+      "text": "Peer-implied share price 384.45 vs market price 439.91: 13% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.5926539566164903,
+      "peers": 0.3581324634424456,
+      "gap": 23.452149317404476,
+      "severity": "caution",
+      "text": "EBITDA margin 59% vs peer median 36%: 23 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.2501642079268944,
+      "peers": 0.15947538066127986,
+      "gap": 9.068882726561455,
+      "severity": "ok",
+      "text": "Revenue growth 25% vs peer median 16%: 9 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "EBITDA margin 59% vs peer median 36%: 23 points higher",
+    "n_peers": 13,
+    "screen_level": "caution",
+    "screen_driver": "EBITDA margin 59% vs peer median 36%: 24 points higher"
+   }
+  },
+  {
+   "ticker": "ADBE",
+   "split": "holdout",
+   "ref_type": "pay",
+   "case": "software",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 8.173138188701804,
+      "peers": 12.059639680047843,
+      "gap": -0.3890113672321148,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.7x the peer median (a discount) (e.g. EV/EBITDA LTM 8.2x vs peer median 12.1x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 207.89,
+      "peers": 296.78558333603354,
+      "gap": 0.42760875143601695,
+      "severity": "ok",
+      "text": "Peer-implied share price 296.79 vs market price 207.89: 43% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.3864844050827878,
+      "peers": 0.30500641848523746,
+      "gap": 8.147798659755034,
+      "severity": "ok",
+      "text": "EBITDA margin 39% vs peer median 31%: 8 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.02871587652032659,
+      "peers": 0.09858925967860432,
+      "gap": -6.987338315827774,
+      "severity": "ok",
+      "text": "Revenue growth 3% vs peer median 10%: 7 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "caution",
+    "headline": "The target trades well away from the peer median. This can be a deserved premium or discount, so check the peers before concluding.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 8.173138188701804,
+      "peers": 17.156278646567785,
+      "gap": -0.7415112621094174,
+      "severity": "caution",
+      "text": "Median of 3 multiples: 0.5x the peer median (a discount) (e.g. EV/EBITDA LTM 8.2x vs peer median 17.2x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 207.89,
+      "peers": 453.72705566556544,
+      "gap": 1.1825343001855089,
+      "severity": "caution",
+      "text": "Peer-implied share price 453.73 vs market price 207.89: 118% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.3864844050827878,
+      "peers": 0.30472907295967455,
+      "gap": 8.175533212311326,
+      "severity": "ok",
+      "text": "EBITDA margin 39% vs peer median 30%: 8 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.02871587652032659,
+      "peers": 0.1751670126415339,
+      "gap": -14.645113612120731,
+      "severity": "ok",
+      "text": "Revenue growth 3% vs peer median 18%: 15 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Median of 3 multiples: 0.5x the peer median (a discount) (e.g. EV/EBITDA LTM 8.2x vs peer median 17.2x)",
+    "n_peers": 23,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "V",
+   "split": "tune",
+   "ref_type": "pay",
+   "case": "payments network",
+   "auto": {
+    "level": "caution",
+    "headline": "The target trades well away from the peer median. This can be a deserved premium or discount, so check the peers before concluding.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 27.796222361237717,
+      "peers": 10.04440334661054,
+      "gap": 1.0178845267217678,
+      "severity": "caution",
+      "text": "Median of 3 multiples: 2.8x the peer median (e.g. P/E NTM 27.8x vs peer median 10.0x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 429.4,
+      "peers": 165.7846829872368,
+      "gap": -0.6139155030572034,
+      "severity": "caution",
+      "text": "Peer-implied share price 165.78 vs market price 429.40: 61% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.6813715879136439,
+      "peers": 0.649492404701864,
+      "gap": 3.187918321177996,
+      "severity": "ok",
+      "text": "EBITDA margin 68% vs peer median 65%: 3 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.1373416977091957,
+      "peers": 0.08061987693098593,
+      "gap": 5.672182077820976,
+      "severity": "ok",
+      "text": "Revenue growth 14% vs peer median 8%: 6 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Median of 3 multiples: 2.8x the peer median (e.g. P/E NTM 27.8x vs peer median 10.0x)",
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "poor",
+    "headline": "The peers look like a poor fit: they differ from the target in profitability or growth and the target trades far from them.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 27.796222361237717,
+      "peers": 11.843483013361684,
+      "gap": 0.8531223655556414,
+      "severity": "caution",
+      "text": "Median of 3 multiples: 2.3x the peer median (e.g. P/E NTM 27.8x vs peer median 11.8x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 429.4,
+      "peers": 178.92763373028993,
+      "gap": -0.5833077928963905,
+      "severity": "caution",
+      "text": "Peer-implied share price 178.93 vs market price 429.40: 58% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.6813715879136439,
+      "peers": 0.3864844050827878,
+      "gap": 29.488718283085614,
+      "severity": "caution",
+      "text": "EBITDA margin 68% vs peer median 39%: 29 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.1373416977091957,
+      "peers": 0.1372919039842566,
+      "gap": 0.004979372493907341,
+      "severity": "ok",
+      "text": "Revenue growth 14% vs peer median 14%: 0 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Median of 3 multiples: 2.3x the peer median (e.g. P/E NTM 27.8x vs peer median 11.8x)",
+    "n_peers": 21,
+    "screen_level": "caution",
+    "screen_driver": "EBITDA margin 69% vs peer median 38%: 31 points higher"
+   }
+  },
+  {
+   "ticker": "JPM",
+   "split": "holdout",
+   "ref_type": "industry",
+   "case": "bank",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 2.472583450922463,
+      "peers": 4.554609576160322,
+      "gap": -0.23406316050222464,
+      "severity": "ok",
+      "text": "Median of 2 multiples: 0.8x the peer median (a discount) (e.g. EV/Revenue LTM 2.5x vs peer median 4.6x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 302.9,
+      "peers": 384.1577516071813,
+      "gap": 0.2682659346556002,
+      "severity": "ok",
+      "text": "Peer-implied share price 384.16 vs market price 302.90: 27% above the market"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.09284775552800162,
+      "peers": 0.08579119354840148,
+      "gap": 0.705656197960014,
+      "severity": "ok",
+      "text": "Revenue growth 9% vs peer median 9%: 1 point higher"
+     }
+    ],
+    "unmeasured": [
+     "EV/EBITDA LTM (NM for the target or too few peers)",
+     "EBITDA margin (no EBITDA for the target or too few peers)"
+    ],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 2.472583450922463,
+      "peers": 3.2414066544579847,
+      "gap": -0.05248780516963125,
+      "severity": "ok",
+      "text": "Median of 2 multiples: 0.9x the peer median (a discount) (e.g. EV/Revenue LTM 2.5x vs peer median 3.2x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 302.9,
+      "peers": 323.1725472691432,
+      "gap": 0.06692818510776899,
+      "severity": "ok",
+      "text": "Peer-implied share price 323.17 vs market price 302.90: 7% above the market"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.09284775552800162,
+      "peers": 0.12882699831756894,
+      "gap": -3.5979242789567323,
+      "severity": "ok",
+      "text": "Revenue growth 9% vs peer median 13%: 4 points lower"
+     }
+    ],
+    "unmeasured": [
+     "EV/EBITDA LTM (NM for the target or too few peers)",
+     "EBITDA margin (no EBITDA for the target or too few peers)"
+    ],
+    "driver": null,
+    "n_peers": 6,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "PLD",
+   "split": "tune",
+   "ref_type": "pay",
+   "case": "REIT (logistics)",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 24.802110108045905,
+      "peers": 21.790750106291277,
+      "gap": 0.12944316185278798,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.1x the peer median (e.g. EV/EBITDA LTM 24.8x vs peer median 21.8x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 125.28,
+      "peers": 102.22780633394714,
+      "gap": -0.18400537728330824,
+      "severity": "ok",
+      "text": "Peer-implied share price 102.23 vs market price 125.28: 18% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.680938291145155,
+      "peers": 0.6744411606372958,
+      "gap": 0.6497130507859272,
+      "severity": "ok",
+      "text": "EBITDA margin 68% vs peer median 67%: 1 point higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.02822101799066723,
+      "peers": 0.10094891304274778,
+      "gap": -7.2727895052080545,
+      "severity": "ok",
+      "text": "Revenue growth 3% vs peer median 10%: 7 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "poor",
+    "headline": "The peers look like a poor fit: they differ from the target in profitability or growth and the target trades far from them.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 34.64181818181819,
+      "peers": 14.459376929307124,
+      "gap": 0.8737184437018533,
+      "severity": "caution",
+      "text": "Median of 3 multiples: 2.4x the peer median (e.g. P/E NTM 34.6x vs peer median 14.5x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 125.28,
+      "peers": 47.11572856722445,
+      "gap": -0.6239165982820526,
+      "severity": "caution",
+      "text": "Peer-implied share price 47.12 vs market price 125.28: 62% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.680938291145155,
+      "peers": 0.39247491223237563,
+      "gap": 28.84633789127794,
+      "severity": "caution",
+      "text": "EBITDA margin 68% vs peer median 39%: 29 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.02822101799066723,
+      "peers": 0.09039107199682395,
+      "gap": -6.217005400615672,
+      "severity": "ok",
+      "text": "Revenue growth 3% vs peer median 9%: 6 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Median of 3 multiples: 2.4x the peer median (e.g. P/E NTM 34.6x vs peer median 14.5x)",
+    "n_peers": 20,
+    "screen_level": "caution",
+    "screen_driver": "EBITDA margin 70% vs peer median 43%: 27 points higher"
+   }
+  },
+  {
+   "ticker": "KO",
+   "split": "tune",
+   "ref_type": "pay",
+   "case": "beverages",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 24.828470792528574,
+      "peers": 15.817935615332017,
+      "gap": 0.45084654878538233,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.6x the peer median (e.g. EV/EBITDA LTM 24.8x vs peer median 15.8x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 94.18,
+      "peers": 59.52179562514607,
+      "gap": -0.3679996217334247,
+      "severity": "ok",
+      "text": "Peer-implied share price 59.52 vs market price 94.18: 37% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.34107023935440905,
+      "peers": 0.286921549661457,
+      "gap": 5.414868969295206,
+      "severity": "ok",
+      "text": "EBITDA margin 34% vs peer median 29%: 5 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.041680355889627374,
+      "peers": 0.05455139079931293,
+      "gap": -9.62317466889403,
+      "severity": "ok",
+      "text": "Revenue growth -4% vs peer median 5%: 10 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 24.828470792528574,
+      "peers": 17.031428781097688,
+      "gap": 0.37693062148525086,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.5x the peer median (e.g. EV/EBITDA LTM 24.8x vs peer median 17.0x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 94.18,
+      "peers": 63.62253278713844,
+      "gap": -0.3244581356218047,
+      "severity": "ok",
+      "text": "Peer-implied share price 63.62 vs market price 94.18: 32% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.34107023935440905,
+      "peers": 0.21483737437723435,
+      "gap": 12.623286497717471,
+      "severity": "ok",
+      "text": "EBITDA margin 34% vs peer median 21%: 13 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.041680355889627374,
+      "peers": 0.03539368914082508,
+      "gap": -7.707404503045245,
+      "severity": "ok",
+      "text": "Revenue growth -4% vs peer median 4%: 8 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 17,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "TSLA",
+   "split": "tune",
+   "ref_type": "none",
+   "case": "automaker valued as technology",
+   "auto": {
+    "level": "poor",
+    "headline": "The peers look like a poor fit: the target trades at a very different multiple from them.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 13.054103427680024,
+      "peers": 1.6914080921203443,
+      "gap": 2.0435411506177084,
+      "severity": "poor",
+      "text": "Median of 3 multiples: 7.7x the peer median (e.g. EV/Revenue LTM 13.1x vs peer median 1.7x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 349.17,
+      "peers": 40.26831009257065,
+      "gap": -0.8846741985492148,
+      "severity": "poor",
+      "text": "Peer-implied share price 40.27 vs market price 349.17: 88% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.09975861736023946,
+      "peers": 0.1065286389087481,
+      "gap": -0.6770021548508642,
+      "severity": "ok",
+      "text": "EBITDA margin 10% vs peer median 11%: 1 point lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.1720857432786509,
+      "peers": 0.09982872388879827,
+      "gap": 7.225701938985263,
+      "severity": "ok",
+      "text": "Revenue growth 17% vs peer median 10%: 7 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Median of 3 multiples: 7.7x the peer median (e.g. EV/Revenue LTM 13.1x vs peer median 1.7x)",
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "BRK-B",
+   "split": "tune",
+   "ref_type": "none",
+   "case": "holding company / conglomerate",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 2.1569248145237023,
+      "peers": 4.6554907686808615,
+      "gap": -0.07019505033227375,
+      "severity": "ok",
+      "text": "Median of 2 multiples: 0.9x the peer median (a discount) (e.g. EV/Revenue LTM 2.2x vs peer median 4.7x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 560.72,
+      "peers": 732.8075372420425,
+      "gap": 0.306904582041023,
+      "severity": "ok",
+      "text": "Peer-implied share price 732.81 vs market price 560.72: 31% above the market"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.036864680351254564,
+      "peers": 0.05279466705520275,
+      "gap": -8.965934740645732,
+      "severity": "ok",
+      "text": "Revenue growth -4% vs peer median 5%: 9 points lower"
+     }
+    ],
+    "unmeasured": [
+     "EV/EBITDA LTM (NM for the target or too few peers)",
+     "EBITDA margin (no EBITDA for the target or too few peers)"
+    ],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "NKE",
+   "split": "tune",
+   "ref_type": "pay",
+   "case": "consumer brand (apparel)",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 11.722340337495062,
+      "peers": 11.991917469984612,
+      "gap": -0.022736426973722693,
+      "severity": "ok",
+      "text": "Median of 3 multiples: in line with the peer median (e.g. EV/EBITDA LTM 11.7x vs peer median 12.0x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 34.16,
+      "peers": 39.103669346941366,
+      "gap": 0.14472099961772167,
+      "severity": "ok",
+      "text": "Peer-implied share price 39.10 vs market price 34.16: 14% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.09934409797127977,
+      "peers": 0.18101383323145193,
+      "gap": -8.166973526017216,
+      "severity": "ok",
+      "text": "EBITDA margin 10% vs peer median 18%: 8 points lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.07763005147933921,
+      "peers": 0.08915083572605276,
+      "gap": -16.678088720539197,
+      "severity": "ok",
+      "text": "Revenue growth -8% vs peer median 9%: 17 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 11.722340337495062,
+      "peers": 16.827865887229297,
+      "gap": -0.361539744362649,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.7x the peer median (a discount) (e.g. EV/EBITDA LTM 11.7x vs peer median 16.8x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 34.16,
+      "peers": 49.07596937641878,
+      "gap": 0.4366501573893087,
+      "severity": "ok",
+      "text": "Peer-implied share price 49.08 vs market price 34.16: 44% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.09934409797127977,
+      "peers": 0.19837949532272675,
+      "gap": -9.903539735144697,
+      "severity": "ok",
+      "text": "EBITDA margin 10% vs peer median 20%: 10 points lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.07763005147933921,
+      "peers": 0.0595221829296948,
+      "gap": -13.7152234409034,
+      "severity": "ok",
+      "text": "Revenue growth -8% vs peer median 6%: 14 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 17,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "CAT",
+   "split": "tune",
+   "ref_type": "pay",
+   "case": "machinery with captive finance",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 16.632584842368193,
+      "peers": 23.42574816981996,
+      "gap": -0.3424720529408364,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.7x the peer median (a discount) (e.g. P/E NTM 16.6x vs peer median 23.4x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 530.0,
+      "peers": 746.8323842907275,
+      "gap": 0.40911770620891996,
+      "severity": "ok",
+      "text": "Peer-implied share price 746.83 vs market price 530.00: 41% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.21444460159695525,
+      "peers": 0.2262105367238442,
+      "gap": -1.176593512688895,
+      "severity": "ok",
+      "text": "EBITDA margin 21% vs peer median 23%: 1 point lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.12999048898718057,
+      "peers": 0.13000653742611878,
+      "gap": -0.0016048438938209841,
+      "severity": "ok",
+      "text": "Revenue growth 13% vs peer median 13%: 0 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 16.776346817364193,
+      "peers": 16.49406459014301,
+      "gap": 0.01696937242850521,
+      "severity": "ok",
+      "text": "Median of 3 multiples: in line with the peer median (e.g. EV/EBITDA LTM 16.8x vs peer median 16.5x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 530.0,
+      "peers": 566.1536669486377,
+      "gap": 0.06821446594082592,
+      "severity": "ok",
+      "text": "Peer-implied share price 566.15 vs market price 530.00: 7% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.21444460159695525,
+      "peers": 0.1724189887541518,
+      "gap": 4.202561284280345,
+      "severity": "ok",
+      "text": "EBITDA margin 21% vs peer median 17%: 4 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.12999048898718057,
+      "peers": 0.07228914775000572,
+      "gap": 5.770134123717485,
+      "severity": "ok",
+      "text": "Revenue growth 13% vs peer median 7%: 6 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 18,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "XOM",
+   "split": "tune",
+   "ref_type": "industry",
+   "case": "integrated oil",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 12.329133621553652,
+      "peers": 7.716548650424849,
+      "gap": 0.46859785074991384,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.6x the peer median (e.g. P/E NTM 12.3x vs peer median 7.7x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 152.54,
+      "peers": 81.46481309947922,
+      "gap": -0.4659445843747265,
+      "severity": "ok",
+      "text": "Peer-implied share price 81.46 vs market price 152.54: 47% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.20158307403820397,
+      "peers": 0.214254145709875,
+      "gap": -1.267107167167103,
+      "severity": "ok",
+      "text": "EBITDA margin 20% vs peer median 21%: 1 point lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.1238700602054923,
+      "peers": 0.00775178511923863,
+      "gap": 11.611827508625366,
+      "severity": "ok",
+      "text": "Revenue growth 12% vs peer median 1%: 12 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 1.6770193894572318,
+      "peers": 0.9546599719071045,
+      "gap": 0.5634180970256721,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.8x the peer median (e.g. EV/Revenue LTM 1.7x vs peer median 1.0x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 152.54,
+      "peers": 87.08543737156509,
+      "gap": -0.4290976965283526,
+      "severity": "ok",
+      "text": "Peer-implied share price 87.09 vs market price 152.54: 43% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.20158307403820397,
+      "peers": 0.2248268058637986,
+      "gap": -2.324373182559464,
+      "severity": "ok",
+      "text": "EBITDA margin 20% vs peer median 22%: 2 points lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.1238700602054923,
+      "peers": 0.01418901618328422,
+      "gap": 10.968104402220808,
+      "severity": "ok",
+      "text": "Revenue growth 12% vs peer median 1%: 11 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 4,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "HON",
+   "split": "tune",
+   "ref_type": "pay",
+   "case": "industrial conglomerate",
+   "auto": {
+    "level": "caution",
+    "headline": "The peers differ from the target in profitability or growth.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 14.086219816490571,
+      "peers": 19.440842488920914,
+      "gap": -0.3221791344825636,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.7x the peer median (a discount) (e.g. EV/EBITDA LTM 14.1x vs peer median 19.4x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 227.76,
+      "peers": 341.27994541114725,
+      "gap": 0.49841914915326346,
+      "severity": "ok",
+      "text": "Peer-implied share price 341.28 vs market price 227.76: 50% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.19165907019143116,
+      "peers": 0.22907791110278605,
+      "gap": -3.741884091135489,
+      "severity": "ok",
+      "text": "EBITDA margin 19% vs peer median 23%: 4 points lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.3332686121641124,
+      "peers": 0.07646319218161612,
+      "gap": -40.97318043457285,
+      "severity": "caution",
+      "text": "Revenue growth -33% vs peer median 8%: 41 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Revenue growth -33% vs peer median 8%: 41 points lower",
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "caution",
+    "headline": "The peers differ from the target in profitability or growth.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 14.086219816490571,
+      "peers": 16.49406459014301,
+      "gap": -0.15780359286348633,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.9x the peer median (a discount) (e.g. EV/EBITDA LTM 14.1x vs peer median 16.5x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 227.76,
+      "peers": 281.58396702295755,
+      "gap": 0.23631878742078305,
+      "severity": "ok",
+      "text": "Peer-implied share price 281.58 vs market price 227.76: 24% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.19165907019143116,
+      "peers": 0.21039871544422178,
+      "gap": -1.873964525279062,
+      "severity": "ok",
+      "text": "EBITDA margin 19% vs peer median 21%: 2 points lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.3332686121641124,
+      "peers": 0.07783257003374955,
+      "gap": -41.110118219786195,
+      "severity": "caution",
+      "text": "Revenue growth -33% vs peer median 8%: 41 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Revenue growth -33% vs peer median 8%: 41 points lower",
+    "n_peers": 18,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "UNP",
+   "split": "tune",
+   "ref_type": "pay",
+   "case": "railroad",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 19.919211506250864,
+      "peers": 17.472457950726035,
+      "gap": 0.13105885858468874,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.1x the peer median (e.g. P/E NTM 19.9x vs peer median 17.5x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 286.6,
+      "peers": 255.52440735036976,
+      "gap": -0.10842844609082436,
+      "severity": "ok",
+      "text": "Peer-implied share price 255.52 vs market price 286.60: 11% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.497022341918598,
+      "peers": 0.4809168617629444,
+      "gap": 1.6105480155653606,
+      "severity": "ok",
+      "text": "EBITDA margin 50% vs peer median 48%: 2 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.09950499285268521,
+      "peers": 0.06931875477857041,
+      "gap": 3.01862380741148,
+      "severity": "ok",
+      "text": "Revenue growth 10% vs peer median 7%: 3 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "caution",
+    "headline": "The peers differ from the target in profitability or growth.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 15.13685180688392,
+      "peers": 14.405672934555684,
+      "gap": 0.04951020481677908,
+      "severity": "ok",
+      "text": "Median of 3 multiples: in line with the peer median (e.g. EV/EBITDA LTM 15.1x vs peer median 14.4x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 286.6,
+      "peers": 272.01004897423877,
+      "gap": -0.05090701683796672,
+      "severity": "ok",
+      "text": "Peer-implied share price 272.01 vs market price 286.60: 5% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.497022341918598,
+      "peers": 0.28321619705201895,
+      "gap": 21.380614486657905,
+      "severity": "caution",
+      "text": "EBITDA margin 50% vs peer median 28%: 21 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.09950499285268521,
+      "peers": 0.07559404405994108,
+      "gap": 2.3910948792744136,
+      "severity": "ok",
+      "text": "Revenue growth 10% vs peer median 8%: 2 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "EBITDA margin 50% vs peer median 28%: 21 points higher",
+    "n_peers": 16,
+    "screen_level": "caution",
+    "screen_driver": "EBITDA margin 50% vs peer median 23%: 27 points higher"
+   }
+  },
+  {
+   "ticker": "JNJ",
+   "split": "tune",
+   "ref_type": "industry",
+   "case": "pharma + medtech",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 6.5401374898643985,
+      "peers": 4.764000543556559,
+      "gap": 0.3168704225734526,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.4x the peer median (e.g. EV/Revenue LTM 6.5x vs peer median 4.8x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 258.48,
+      "peers": 182.43504485942748,
+      "gap": -0.2942005383030507,
+      "severity": "ok",
+      "text": "Peer-implied share price 182.44 vs market price 258.48: 29% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.33841042935521215,
+      "peers": 0.30019305294210796,
+      "gap": 3.8217376413104187,
+      "severity": "ok",
+      "text": "EBITDA margin 34% vs peer median 30%: 4 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.07577227327591496,
+      "peers": 0.042721854359523914,
+      "gap": 3.3050418916391044,
+      "severity": "ok",
+      "text": "Revenue growth 8% vs peer median 4%: 3 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 22.94852587113832,
+      "peers": 15.245706237644026,
+      "gap": 0.4089557970279742,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.5x the peer median (e.g. P/E NTM 22.9x vs peer median 15.2x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 258.48,
+      "peers": 176.80493245677832,
+      "gap": -0.315982155459694,
+      "severity": "ok",
+      "text": "Peer-implied share price 176.80 vs market price 258.48: 32% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.33841042935521215,
+      "peers": 0.284053304713353,
+      "gap": 5.435712464185915,
+      "severity": "ok",
+      "text": "EBITDA margin 34% vs peer median 28%: 5 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.07577227327591496,
+      "peers": 0.059344655775773525,
+      "gap": 1.6427617500141434,
+      "severity": "ok",
+      "text": "Revenue growth 8% vs peer median 6%: 2 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 19,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "RACE.MI",
+   "split": "tune",
+   "ref_type": "industry",
+   "case": "luxury carmaker (label: Automobiles)",
+   "auto": {
+    "level": "caution",
+    "headline": "The target trades well away from the peer median. This can be a deserved premium or discount, so check the peers before concluding.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 23.243527080465913,
+      "peers": 8.696746155997264,
+      "gap": 0.9830777374847912,
+      "severity": "caution",
+      "text": "Median of 3 multiples: 2.7x the peer median (e.g. EV/EBITDA LTM 23.2x vs peer median 8.7x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 380.25,
+      "peers": 147.19709014947554,
+      "gap": -0.6128939115069676,
+      "severity": "caution",
+      "text": "Peer-implied share price 147.20 vs market price 380.25: 61% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.3906863276996816,
+      "peers": 0.24920220287495276,
+      "gap": 14.148412482472883,
+      "severity": "ok",
+      "text": "EBITDA margin 39% vs peer median 25%: 14 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.10216502563973995,
+      "peers": 0.06617888494392132,
+      "gap": 3.5986140695818625,
+      "severity": "ok",
+      "text": "Revenue growth 10% vs peer median 7%: 4 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Median of 3 multiples: 2.7x the peer median (e.g. EV/EBITDA LTM 23.2x vs peer median 8.7x)",
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "caution",
+    "headline": "The target trades well away from the peer median. This can be a deserved premium or discount, so check the peers before concluding.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 23.243527080465913,
+      "peers": 8.448810141104055,
+      "gap": 1.0120010683796867,
+      "severity": "caution",
+      "text": "Median of 3 multiples: 2.8x the peer median (e.g. EV/EBITDA LTM 23.2x vs peer median 8.4x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 380.25,
+      "peers": 156.61891446334482,
+      "gap": -0.5881159382949512,
+      "severity": "caution",
+      "text": "Peer-implied share price 156.62 vs market price 380.25: 59% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.3906863276996816,
+      "peers": 0.2894579560888652,
+      "gap": 10.122837161081637,
+      "severity": "ok",
+      "text": "EBITDA margin 39% vs peer median 29%: 10 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.10216502563973995,
+      "peers": 0.09157863825858692,
+      "gap": 1.0586387381153028,
+      "severity": "ok",
+      "text": "Revenue growth 10% vs peer median 9%: 1 point higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Median of 3 multiples: 2.8x the peer median (e.g. EV/EBITDA LTM 23.2x vs peer median 8.4x)",
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "P911.DE",
+   "split": "tune",
+   "ref_type": "pay",
+   "case": "luxury/premium carmaker with captive finance",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 1.3130664130058802,
+      "peers": 0.9760750263874838,
+      "gap": 0.29658099938275345,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.3x the peer median (e.g. EV/Revenue LTM 1.3x vs peer median 1.0x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 44.9,
+      "peers": 22.842010835379604,
+      "gap": -0.4912692464280711,
+      "severity": "ok",
+      "text": "Peer-implied share price 22.84 vs market price 44.90: 49% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.19667358468811252,
+      "peers": 0.13471460725800977,
+      "gap": 6.195897743010276,
+      "severity": "ok",
+      "text": "EBITDA margin 20% vs peer median 13%: 6 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.039837463806349116,
+      "peers": 0.013318696687191989,
+      "gap": -5.3156160493541105,
+      "severity": "ok",
+      "text": "Revenue growth -4% vs peer median 1%: 5 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 6.676374029019493,
+      "peers": 8.448810141104055,
+      "gap": -0.23545058960368545,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.8x the peer median (a discount) (e.g. EV/EBITDA LTM 6.7x vs peer median 8.4x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 44.9,
+      "peers": 50.721794085524735,
+      "gap": 0.1296613382076779,
+      "severity": "ok",
+      "text": "Peer-implied share price 50.72 vs market price 44.90: 13% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.19667358468811252,
+      "peers": 0.15898918741126558,
+      "gap": 3.768439727684694,
+      "severity": "ok",
+      "text": "EBITDA margin 20% vs peer median 16%: 4 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.039837463806349116,
+      "peers": 0.043086329597909145,
+      "gap": -8.292379340425827,
+      "severity": "ok",
+      "text": "Revenue growth -4% vs peer median 4%: 8 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 13,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "MC.PA",
+   "split": "tune",
+   "ref_type": "none",
+   "case": "luxury conglomerate",
+   "auto": {
+    "level": "caution",
+    "headline": "The target trades well away from the peer median. This can be a deserved premium or discount, so check the peers before concluding.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 2.6838331767297388,
+      "peers": 3.9045349718170317,
+      "gap": -0.3748926284211993,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.7x the peer median (a discount) (e.g. EV/Revenue LTM 2.7x vs peer median 3.9x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 388.0,
+      "peers": 598.9102317876368,
+      "gap": 0.5435830716176207,
+      "severity": "caution",
+      "text": "Peer-implied share price 598.91 vs market price 388.00: 54% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.3176581236774042,
+      "peers": 0.24676588462667087,
+      "gap": 7.089223905073333,
+      "severity": "ok",
+      "text": "EBITDA margin 32% vs peer median 25%: 7 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.03531555676632525,
+      "peers": 0.051235814803110125,
+      "gap": -1.5920258036784873,
+      "severity": "ok",
+      "text": "Revenue growth 4% vs peer median 5%: 2 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Peer-implied share price 598.91 vs market price 388.00: 54% above the market",
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "NESN.SW",
+   "split": "holdout",
+   "ref_type": "pay",
+   "case": "packaged food",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 3.1325085186627355,
+      "peers": 3.2141690149402002,
+      "gap": -0.02573472580312168,
+      "severity": "ok",
+      "text": "Median of 3 multiples: in line with the peer median (e.g. EV/Revenue LTM 3.1x vs peer median 3.2x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 87.31,
+      "peers": 88.9784947651481,
+      "gap": 0.019110007618234892,
+      "severity": "ok",
+      "text": "Peer-implied share price 88.98 vs market price 87.31: 2% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.19596150636924958,
+      "peers": 0.21112832505405021,
+      "gap": -1.5166818684800631,
+      "severity": "ok",
+      "text": "EBITDA margin 20% vs peer median 21%: 2 points lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.028276831619702847,
+      "peers": 0.04743379374703205,
+      "gap": -1.9156962127329202,
+      "severity": "ok",
+      "text": "Revenue growth 3% vs peer median 5%: 2 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 18.34641745254906,
+      "peers": 16.062991357499676,
+      "gap": 0.13291636870865373,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.1x the peer median (e.g. P/E NTM 18.3x vs peer median 16.1x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 87.31,
+      "peers": 84.57991621318499,
+      "gap": -0.0312688556501548,
+      "severity": "ok",
+      "text": "Peer-implied share price 84.58 vs market price 87.31: 3% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.19596150636924958,
+      "peers": 0.2583068533992389,
+      "gap": -6.234534702998934,
+      "severity": "ok",
+      "text": "EBITDA margin 20% vs peer median 26%: 6 points lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.028276831619702847,
+      "peers": 0.08409453567233338,
+      "gap": -5.581770405263054,
+      "severity": "ok",
+      "text": "Revenue growth 3% vs peer median 8%: 6 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 36,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "ULVR.L",
+   "split": "tune",
+   "ref_type": "industry",
+   "case": "consumer staples",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 13.615764181402119,
+      "peers": 18.05075134547789,
+      "gap": -0.2819590572469949,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.8x the peer median (a discount) (e.g. EV/EBITDA LTM 13.6x vs peer median 18.1x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 50.980000000000004,
+      "peers": 70.89920824241665,
+      "gap": 0.39072593649306864,
+      "severity": "ok",
+      "text": "Peer-implied share price 70.90 vs market price 50.98: 39% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.22731322891709405,
+      "peers": 0.22681569781055955,
+      "gap": 0.049753110653449895,
+      "severity": "ok",
+      "text": "EBITDA margin 23% vs peer median 23%: 0 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.0799005908776882,
+      "peers": 0.041745170290942046,
+      "gap": 3.8155420586746147,
+      "severity": "ok",
+      "text": "Revenue growth 8% vs peer median 4%: 4 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 17.592574245813193,
+      "peers": 17.429784602867457,
+      "gap": 0.009296393543561241,
+      "severity": "ok",
+      "text": "Median of 3 multiples: in line with the peer median (e.g. P/E NTM 17.6x vs peer median 17.4x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 50.980000000000004,
+      "peers": 54.00758027825046,
+      "gap": 0.05938760843959301,
+      "severity": "ok",
+      "text": "Peer-implied share price 54.01 vs market price 50.98: 6% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.22731322891709405,
+      "peers": 0.20291079052196553,
+      "gap": 2.440243839512851,
+      "severity": "ok",
+      "text": "EBITDA margin 23% vs peer median 20%: 2 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.0799005908776882,
+      "peers": 0.03536954685259719,
+      "gap": 4.4531044025091004,
+      "severity": "ok",
+      "text": "Revenue growth 8% vs peer median 4%: 4 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 18,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "ASML.AS",
+   "split": "tune",
+   "ref_type": "pay",
+   "case": "semiconductor equipment",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 28.163264396547262,
+      "peers": 22.125921106283414,
+      "gap": 0.24126862579428993,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.3x the peer median (e.g. EV/EBITDA LTM 28.2x vs peer median 22.1x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 1214.8,
+      "peers": 963.4129920961734,
+      "gap": -0.2069369508592579,
+      "severity": "ok",
+      "text": "Peer-implied share price 963.41 vs market price 1,214.80: 21% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.41147098686460537,
+      "peers": 0.32798261828323116,
+      "gap": 8.348836858137421,
+      "severity": "ok",
+      "text": "EBITDA margin 41% vs peer median 33%: 8 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.44211861905273375,
+      "peers": 0.4842194620037771,
+      "gap": -4.210084295104332,
+      "severity": "ok",
+      "text": "Revenue growth 44% vs peer median 48%: 4 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "caution",
+    "headline": "The peers differ from the target in profitability or growth.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 28.163264396547262,
+      "peers": 16.532123348575,
+      "gap": 0.5327130899214576,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.7x the peer median (e.g. EV/EBITDA LTM 28.2x vs peer median 16.5x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 1214.8,
+      "peers": 819.5143780613785,
+      "gap": -0.3253915228338998,
+      "severity": "ok",
+      "text": "Peer-implied share price 819.51 vs market price 1,214.80: 33% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.41147098686460537,
+      "peers": 0.2865106379677568,
+      "gap": 12.496034889684859,
+      "severity": "ok",
+      "text": "EBITDA margin 41% vs peer median 29%: 12 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.44211861905273375,
+      "peers": 0.1676637471562442,
+      "gap": 27.445487189648954,
+      "severity": "caution",
+      "text": "Revenue growth 44% vs peer median 17%: 27 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Revenue growth 44% vs peer median 17%: 27 points higher",
+    "n_peers": 20,
+    "screen_level": "caution",
+    "screen_driver": "Revenue growth 55% vs peer median 15%: 40 points higher"
+   }
+  },
+  {
+   "ticker": "SAP.DE",
+   "split": "tune",
+   "ref_type": "pay",
+   "case": "enterprise software",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 21.869125981940243,
+      "peers": 16.131589154709683,
+      "gap": 0.3042964606792217,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.4x the peer median (e.g. P/E NTM 21.9x vs peer median 16.1x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 183.12,
+      "peers": 141.76835817001705,
+      "gap": -0.2258171790628165,
+      "severity": "ok",
+      "text": "Peer-implied share price 141.77 vs market price 183.12: 23% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.3034426728952981,
+      "peers": 0.3203608748720911,
+      "gap": -1.6918201976793001,
+      "severity": "ok",
+      "text": "EBITDA margin 30% vs peer median 32%: 2 points lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.14386376463313355,
+      "peers": 0.08280253558484363,
+      "gap": 6.106122904828992,
+      "severity": "ok",
+      "text": "Revenue growth 14% vs peer median 8%: 6 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 17.692593621472554,
+      "peers": 17.156278646567785,
+      "gap": 0.030781904091024676,
+      "severity": "ok",
+      "text": "Median of 3 multiples: in line with the peer median (e.g. EV/EBITDA LTM 17.7x vs peer median 17.2x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 183.12,
+      "peers": 172.79702680622427,
+      "gap": -0.05637272386290815,
+      "severity": "ok",
+      "text": "Peer-implied share price 172.80 vs market price 183.12: 6% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.3034426728952981,
+      "peers": 0.3044517274341117,
+      "gap": -0.1009054538813614,
+      "severity": "ok",
+      "text": "EBITDA margin 30% vs peer median 30%: 0 points lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.14386376463313355,
+      "peers": 0.15947538066127986,
+      "gap": -1.5611616028146313,
+      "severity": "ok",
+      "text": "Revenue growth 14% vs peer median 16%: 2 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 19,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "SIE.DE",
+   "split": "tune",
+   "ref_type": "none",
+   "case": "industrial conglomerate",
+   "auto": {
+    "level": "caution",
+    "headline": "The peers differ from the target in profitability or growth.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 2.754819141428572,
+      "peers": 2.6117079683931674,
+      "gap": 0.05334739172307494,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.1x the peer median (e.g. EV/Revenue LTM 2.8x vs peer median 2.6x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 260.1,
+      "peers": 254.64750086418724,
+      "gap": -0.02096308779628142,
+      "severity": "ok",
+      "text": "Peer-implied share price 254.65 vs market price 260.10: 2% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.17694614369677342,
+      "peers": 0.16374095116881343,
+      "gap": 1.3205192527959986,
+      "severity": "ok",
+      "text": "EBITDA margin 18% vs peer median 16%: 1 point higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.17691097568850522,
+      "peers": 0.17728483668533923,
+      "gap": -35.41958123738445,
+      "severity": "caution",
+      "text": "Revenue growth -18% vs peer median 18%: 35 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Revenue growth -18% vs peer median 18%: 35 points lower",
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "NOVO-B.CO",
+   "split": "holdout",
+   "ref_type": "industry",
+   "case": "pharma",
+   "auto": {
+    "level": "poor",
+    "headline": "The peers look like a poor fit: they differ from the target in profitability or growth and the target trades far from them.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 12.589767731525194,
+      "peers": 15.72785569566046,
+      "gap": -0.22254898912820778,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.8x the peer median (a discount) (e.g. P/E NTM 12.6x vs peer median 15.7x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 286.55,
+      "peers": 431.2913817435266,
+      "gap": 0.5051173678015235,
+      "severity": "caution",
+      "text": "Peer-implied share price 431.29 vs market price 286.55: 51% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.5031739847145212,
+      "peers": 0.3194926765622363,
+      "gap": 18.368130815228493,
+      "severity": "caution",
+      "text": "EBITDA margin 50% vs peer median 32%: 18 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.05324559130456197,
+      "peers": 0.03984108719223378,
+      "gap": -9.308667849679575,
+      "severity": "ok",
+      "text": "Revenue growth -5% vs peer median 4%: 9 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Peer-implied share price 431.29 vs market price 286.55: 51% above the market",
+    "n_peers": 10,
+    "screen_level": "caution",
+    "screen_driver": "EBITDA margin 54% vs peer median 39%: 16 points higher"
+   },
+   "ref": {
+    "level": "caution",
+    "headline": "The peers differ from the target in profitability or growth.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 12.589767731525194,
+      "peers": 11.557743216166838,
+      "gap": 0.0855287785676955,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 1.1x the peer median (e.g. P/E NTM 12.6x vs peer median 11.6x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 286.55,
+      "peers": 361.599012117034,
+      "gap": 0.26190546891304844,
+      "severity": "ok",
+      "text": "Peer-implied share price 361.60 vs market price 286.55: 26% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.5031739847145212,
+      "peers": 0.3416873342618427,
+      "gap": 16.14866504526785,
+      "severity": "caution",
+      "text": "EBITDA margin 50% vs peer median 34%: 16 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.05324559130456197,
+      "peers": 0.029587304016402527,
+      "gap": -8.28328953209645,
+      "severity": "ok",
+      "text": "Revenue growth -5% vs peer median 3%: 8 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "EBITDA margin 50% vs peer median 34%: 16 points higher",
+    "n_peers": 9,
+    "screen_level": "caution",
+    "screen_driver": "EBITDA margin 54% vs peer median 36%: 18 points higher"
+   }
+  },
+  {
+   "ticker": "SHEL.L",
+   "split": "tune",
+   "ref_type": "industry",
+   "case": "integrated oil",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 0.9366741428090561,
+      "peers": 1.2009804453363246,
+      "gap": -0.24855808468818072,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.8x the peer median (a discount) (e.g. EV/Revenue LTM 0.9x vs peer median 1.2x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 35.915,
+      "peers": 46.92107043593147,
+      "gap": 0.3064477359301536,
+      "severity": "ok",
+      "text": "Peer-implied share price 46.92 vs market price 35.91: 31% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.214254145709875,
+      "peers": 0.20803740658248593,
+      "gap": 0.621673912738907,
+      "severity": "ok",
+      "text": "EBITDA margin 21% vs peer median 21%: 1 point higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.04040587096403403,
+      "peers": 0.04200087899981397,
+      "gap": -0.15950080357799434,
+      "severity": "ok",
+      "text": "Revenue growth 4% vs peer median 4%: 0 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 4.371790051976038,
+      "peers": 5.686662231738252,
+      "gap": -0.26295092540045434,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.8x the peer median (a discount) (e.g. EV/EBITDA LTM 4.4x vs peer median 5.7x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 35.915,
+      "peers": 52.31917754083232,
+      "gap": 0.4567500359413148,
+      "severity": "ok",
+      "text": "Peer-implied share price 52.32 vs market price 35.91: 46% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.214254145709875,
+      "peers": 0.2248268058637986,
+      "gap": -1.0572660153923608,
+      "severity": "ok",
+      "text": "EBITDA margin 21% vs peer median 22%: 1 point lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.04040587096403403,
+      "peers": 0.023509877214732577,
+      "gap": 1.6895993749301452,
+      "severity": "ok",
+      "text": "Revenue growth 4% vs peer median 2%: 2 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 4,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "BHP.AX",
+   "split": "tune",
+   "ref_type": "industry",
+   "case": "diversified mining",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 14.543367823921493,
+      "peers": 15.196195545314994,
+      "gap": -0.04391003341392348,
+      "severity": "ok",
+      "text": "Median of 3 multiples: in line with the peer median (e.g. P/E NTM 14.5x vs peer median 15.2x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 56.1,
+      "peers": 57.91288664698198,
+      "gap": 0.03231526999967871,
+      "severity": "ok",
+      "text": "Peer-implied share price 57.91 vs market price 56.10: 3% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.5395166780122532,
+      "peers": 0.560700575815739,
+      "gap": -2.118389780348573,
+      "severity": "ok",
+      "text": "EBITDA margin 54% vs peer median 56%: 2 points lower"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.023854591207791986,
+      "peers": 0.07826585367257999,
+      "gap": -10.212044488037197,
+      "severity": "ok",
+      "text": "Revenue growth -2% vs peer median 8%: 10 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "caution",
+    "headline": "The peers differ from the target in profitability or growth.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 3.4132365831606752,
+      "peers": 3.394156719891085,
+      "gap": 0.005605644446493008,
+      "severity": "ok",
+      "text": "Median of 3 multiples: in line with the peer median (e.g. EV/Revenue LTM 3.4x vs peer median 3.4x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 56.1,
+      "peers": 55.23334487485722,
+      "gap": -0.015448397952634307,
+      "severity": "ok",
+      "text": "Peer-implied share price 55.23 vs market price 56.10: 2% below the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.5395166780122532,
+      "peers": 0.38212637496096324,
+      "gap": 15.739030305128999,
+      "severity": "caution",
+      "text": "EBITDA margin 54% vs peer median 38%: 16 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": -0.023854591207791986,
+      "peers": 0.17223201294375046,
+      "gap": -19.608660415154244,
+      "severity": "ok",
+      "text": "Revenue growth -2% vs peer median 17%: 20 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "EBITDA margin 54% vs peer median 38%: 16 points higher",
+    "n_peers": 9,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "CBA.AX",
+   "split": "holdout",
+   "ref_type": "industry",
+   "case": "bank",
+   "auto": {
+    "level": "caution",
+    "headline": "The target trades well away from the peer median. This can be a deserved premium or discount, so check the peers before concluding.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 15.008908233208924,
+      "peers": 7.566862072592173,
+      "gap": 0.6257742671778908,
+      "severity": "ok",
+      "text": "Median of 2 multiples: 1.9x the peer median (e.g. EV/Revenue LTM 15.0x vs peer median 7.6x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 167.19,
+      "peers": 66.135614626195,
+      "gap": -0.6044284070447097,
+      "severity": "caution",
+      "text": "Peer-implied share price 66.14 vs market price 167.19: 60% below the market"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.06387804800865693,
+      "peers": 0.07086766946932754,
+      "gap": -0.6989621460670614,
+      "severity": "ok",
+      "text": "Revenue growth 6% vs peer median 7%: 1 point lower"
+     }
+    ],
+    "unmeasured": [
+     "EV/EBITDA LTM (NM for the target or too few peers)",
+     "EBITDA margin (no EBITDA for the target or too few peers)"
+    ],
+    "driver": "Peer-implied share price 66.14 vs market price 167.19: 60% below the market",
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 15.008908233208924,
+      "peers": 9.968542875055624,
+      "gap": 0.4597384135879045,
+      "severity": "ok",
+      "text": "Median of 2 multiples: 1.6x the peer median (e.g. EV/Revenue LTM 15.0x vs peer median 10.0x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 167.19,
+      "peers": 89.54496491814531,
+      "gap": -0.46441195694631665,
+      "severity": "ok",
+      "text": "Peer-implied share price 89.54 vs market price 167.19: 46% below the market"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.06387804800865693,
+      "peers": 0.06300192804780158,
+      "gap": 0.08761199608553483,
+      "severity": "ok",
+      "text": "Revenue growth 6% vs peer median 6%: 0 points higher"
+     }
+    ],
+    "unmeasured": [
+     "EV/EBITDA LTM (NM for the target or too few peers)",
+     "EBITDA margin (no EBITDA for the target or too few peers)"
+    ],
+    "driver": null,
+    "n_peers": 7,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "7974.T",
+   "split": "tune",
+   "ref_type": "none",
+   "case": "gaming hardware + IP platform",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 24.667221644931086,
+      "peers": 19.743861122367264,
+      "gap": 0.22824933077965587,
+      "severity": "ok",
+      "text": "Median of 2 multiples: 1.3x the peer median (e.g. P/E NTM 24.7x vs peer median 19.7x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 8763.0,
+      "peers": 7373.06250503245,
+      "gap": -0.15861434382831796,
+      "severity": "ok",
+      "text": "Peer-implied share price 7,373.06 vs market price 8,763.00: 16% below the market"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.08120037557819004,
+      "peers": 0.05488700018765846,
+      "gap": 2.631337539053158,
+      "severity": "ok",
+      "text": "Revenue growth 8% vs peer median 5%: 3 points higher"
+     }
+    ],
+    "unmeasured": [
+     "EV/EBITDA LTM (NM for the target or too few peers)",
+     "EBITDA margin (no EBITDA for the target or too few peers)"
+    ],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "caution",
+    "screen_driver": "Revenue growth -15% vs peer median 12%: 27 points lower"
+   }
+  },
+  {
+   "ticker": "6758.T",
+   "split": "tune",
+   "ref_type": "none",
+   "case": "electronics + entertainment conglomerate",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 1.8658313872658836,
+      "peers": 2.7428889184641427,
+      "gap": -0.3853049769476777,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.7x the peer median (a discount) (e.g. EV/Revenue LTM 1.9x vs peer median 2.7x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 4091.0,
+      "peers": 5499.278119942882,
+      "gap": 0.3442381129168619,
+      "severity": "ok",
+      "text": "Peer-implied share price 5,499.28 vs market price 4,091.00: 34% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.23542819698225018,
+      "peers": 0.1684927149263613,
+      "gap": 6.693548205588887,
+      "severity": "ok",
+      "text": "EBITDA margin 24% vs peer median 17%: 7 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.004387126112233686,
+      "peers": 0.07658793159354638,
+      "gap": -7.2200805481312695,
+      "severity": "ok",
+      "text": "Revenue growth 0% vs peer median 8%: 7 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "0700.HK",
+   "split": "tune",
+   "ref_type": "none",
+   "case": "internet platform",
+   "auto": {
+    "level": "ok",
+    "headline": "The peer set looks comparable to the target on the measures checked.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 8.773885577847999,
+      "peers": 9.732653770779958,
+      "gap": -0.10370683848683308,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.9x the peer median (a discount) (e.g. EV/EBITDA LTM 8.8x vs peer median 9.7x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 347.2,
+      "peers": 403.1376308973415,
+      "gap": 0.16111068806837991,
+      "severity": "ok",
+      "text": "Peer-implied share price 403.14 vs market price 347.20: 16% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.41874067196441445,
+      "peers": 0.34595000721494373,
+      "gap": 7.279066474947071,
+      "severity": "ok",
+      "text": "EBITDA margin 42% vs peer median 35%: 7 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.17771290891996072,
+      "peers": 0.07472882293769767,
+      "gap": 10.298408598226306,
+      "severity": "ok",
+      "text": "Revenue growth 18% vs peer median 7%: 10 points higher"
+     }
+    ],
+    "unmeasured": [],
+    "driver": null,
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  },
+  {
+   "ticker": "6723.T",
+   "split": "holdout",
+   "ref_type": "pay",
+   "case": "semiconductors (Japan)",
+   "auto": {
+    "level": "poor",
+    "headline": "The peers look like a poor fit: they differ from the target in profitability or growth and the target trades far from them.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 9.274226017380084,
+      "peers": 15.453802459101285,
+      "gap": -0.5106159301698039,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.6x the peer median (a discount) (e.g. P/E NTM 9.3x vs peer median 15.5x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 2639.0,
+      "peers": 6290.444517357617,
+      "gap": 1.3836470319657508,
+      "severity": "caution",
+      "text": "Peer-implied share price 6,290.44 vs market price 2,639.00: 138% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.6367756569806002,
+      "peers": 0.3015598541260431,
+      "gap": 33.52158028545571,
+      "severity": "caution",
+      "text": "EBITDA margin 64% vs peer median 30%: 34 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.17421594926866812,
+      "peers": 0.30152895802771673,
+      "gap": -12.73130087590486,
+      "severity": "ok",
+      "text": "Revenue growth 17% vs peer median 30%: 13 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Peer-implied share price 6,290.44 vs market price 2,639.00: 138% above the market",
+    "n_peers": 10,
+    "screen_level": "ok",
+    "screen_driver": null
+   },
+   "ref": {
+    "level": "poor",
+    "headline": "The peers look like a poor fit: they differ from the target in profitability or growth and the target trades far from them.",
+    "findings": [
+     {
+      "key": "valuation",
+      "label": "Valuation vs peers",
+      "target": 3.3284437116983026,
+      "peers": 6.6465056405373835,
+      "gap": -0.6915864080687711,
+      "severity": "ok",
+      "text": "Median of 3 multiples: 0.5x the peer median (a discount) (e.g. EV/Revenue LTM 3.3x vs peer median 6.6x)"
+     },
+     {
+      "key": "implied_price",
+      "label": "Implied share price vs market",
+      "target": 2639.0,
+      "peers": 8184.1527872071065,
+      "gap": 2.1012325832539243,
+      "severity": "poor",
+      "text": "Peer-implied share price 8,184.15 vs market price 2,639.00: 210% above the market"
+     },
+     {
+      "key": "margin",
+      "label": "EBITDA margin",
+      "target": 0.6367756569806002,
+      "peers": 0.3074227587143013,
+      "gap": 32.93528982662989,
+      "severity": "caution",
+      "text": "EBITDA margin 64% vs peer median 31%: 33 points higher"
+     },
+     {
+      "key": "growth",
+      "label": "Revenue growth",
+      "target": 0.17421594926866812,
+      "peers": 0.3091968946701279,
+      "gap": -13.498094540145978,
+      "severity": "ok",
+      "text": "Revenue growth 17% vs peer median 31%: 13 points lower"
+     }
+    ],
+    "unmeasured": [],
+    "driver": "Peer-implied share price 8,184.15 vs market price 2,639.00: 210% above the market",
+    "n_peers": 16,
+    "screen_level": "ok",
+    "screen_driver": null
+   }
+  }
+ ],
+ "tune_grid": [
+  {
+   "margin_pts": 10,
+   "growth_pts": 15,
+   "valuation_ratio": 1.5,
+   "auto": {
+    "ok": 14,
+    "caution": 7,
+    "poor": 2
+   },
+   "ref": {
+    "ok": 6,
+    "caution": 6,
+    "poor": 4
+   },
+   "auto_poor": [
+    "TSLA",
+    "RACE.MI"
+   ]
+  },
+  {
+   "margin_pts": 10,
+   "growth_pts": 15,
+   "valuation_ratio": 2.0,
+   "auto": {
+    "ok": 16,
+    "caution": 5,
+    "poor": 2
+   },
+   "ref": {
+    "ok": 8,
+    "caution": 5,
+    "poor": 3
+   },
+   "auto_poor": [
+    "TSLA",
+    "RACE.MI"
+   ]
+  },
+  {
+   "margin_pts": 10,
+   "growth_pts": 15,
+   "valuation_ratio": 2.5,
+   "auto": {
+    "ok": 16,
+    "caution": 5,
+    "poor": 2
+   },
+   "ref": {
+    "ok": 8,
+    "caution": 5,
+    "poor": 3
+   },
+   "auto_poor": [
+    "TSLA",
+    "RACE.MI"
+   ]
+  },
+  {
+   "margin_pts": 10,
+   "growth_pts": 20,
+   "valuation_ratio": 1.5,
+   "auto": {
+    "ok": 15,
+    "caution": 6,
+    "poor": 2
+   },
+   "ref": {
+    "ok": 6,
+    "caution": 6,
+    "poor": 4
+   },
+   "auto_poor": [
+    "TSLA",
+    "RACE.MI"
+   ]
+  },
+  {
+   "margin_pts": 10,
+   "growth_pts": 20,
+   "valuation_ratio": 2.0,
+   "auto": {
+    "ok": 17,
+    "caution": 4,
+    "poor": 2
+   },
+   "ref": {
+    "ok": 8,
+    "caution": 5,
+    "poor": 3
+   },
+   "auto_poor": [
+    "TSLA",
+    "RACE.MI"
+   ]
+  },
+  {
+   "margin_pts": 10,
+   "growth_pts": 20,
+   "valuation_ratio": 2.5,
+   "auto": {
+    "ok": 17,
+    "caution": 4,
+    "poor": 2
+   },
+   "ref": {
+    "ok": 8,
+    "caution": 5,
+    "poor": 3
+   },
+   "auto_poor": [
+    "TSLA",
+    "RACE.MI"
+   ]
+  },
+  {
+   "margin_pts": 10,
+   "growth_pts": 30,
+   "valuation_ratio": 1.5,
+   "auto": {
+    "ok": 15,
+    "caution": 6,
+    "poor": 2
+   },
+   "ref": {
+    "ok": 6,
+    "caution": 6,
+    "poor": 4
+   },
+   "auto_poor": [
+    "TSLA",
+    "RACE.MI"
+   ]
+  },
+  {
+   "margin_pts": 10,
+   "growth_pts": 30,
+   "valuation_ratio": 2.0,
+   "auto": {
+    "ok": 17,
+    "caution": 4,
+    "poor": 2
+   },
+   "ref": {
+    "ok": 8,
+    "caution": 5,
+    "poor": 3
+   },
+   "auto_poor": [
+    "TSLA",
+    "RACE.MI"
+   ]
+  },
+  {
+   "margin_pts": 10,
+   "growth_pts": 30,
+   "valuation_ratio": 2.5,
+   "auto": {
+    "ok": 17,
+    "caution": 4,
+    "poor": 2
+   },
+   "ref": {
+    "ok": 8,
+    "caution": 5,
+    "poor": 3
+   },
+   "auto_poor": [
+    "TSLA",
+    "RACE.MI"
+   ]
+  },
+  {
+   "margin_pts": 15,
+   "growth_pts": 15,
+   "valuation_ratio": 1.5,
+   "auto": {
+    "ok": 14,
+    "caution": 8,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 7,
+    "caution": 6,
+    "poor": 3
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 15,
+   "growth_pts": 15,
+   "valuation_ratio": 2.0,
+   "auto": {
+    "ok": 16,
+    "caution": 6,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 9,
+    "caution": 5,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 15,
+   "growth_pts": 15,
+   "valuation_ratio": 2.5,
+   "auto": {
+    "ok": 16,
+    "caution": 6,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 9,
+    "caution": 5,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 15,
+   "growth_pts": 20,
+   "valuation_ratio": 1.5,
+   "auto": {
+    "ok": 15,
+    "caution": 7,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 7,
+    "caution": 6,
+    "poor": 3
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 15,
+   "growth_pts": 20,
+   "valuation_ratio": 2.0,
+   "auto": {
+    "ok": 17,
+    "caution": 5,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 9,
+    "caution": 5,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 15,
+   "growth_pts": 20,
+   "valuation_ratio": 2.5,
+   "auto": {
+    "ok": 17,
+    "caution": 5,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 9,
+    "caution": 5,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 15,
+   "growth_pts": 30,
+   "valuation_ratio": 1.5,
+   "auto": {
+    "ok": 15,
+    "caution": 7,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 7,
+    "caution": 7,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 15,
+   "growth_pts": 30,
+   "valuation_ratio": 2.0,
+   "auto": {
+    "ok": 17,
+    "caution": 5,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 10,
+    "caution": 4,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 15,
+   "growth_pts": 30,
+   "valuation_ratio": 2.5,
+   "auto": {
+    "ok": 17,
+    "caution": 5,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 10,
+    "caution": 4,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 20,
+   "growth_pts": 15,
+   "valuation_ratio": 1.5,
+   "auto": {
+    "ok": 14,
+    "caution": 8,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 7,
+    "caution": 6,
+    "poor": 3
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 20,
+   "growth_pts": 15,
+   "valuation_ratio": 2.0,
+   "auto": {
+    "ok": 16,
+    "caution": 6,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 9,
+    "caution": 5,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 20,
+   "growth_pts": 15,
+   "valuation_ratio": 2.5,
+   "auto": {
+    "ok": 16,
+    "caution": 6,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 9,
+    "caution": 5,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 20,
+   "growth_pts": 20,
+   "valuation_ratio": 1.5,
+   "auto": {
+    "ok": 15,
+    "caution": 7,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 8,
+    "caution": 5,
+    "poor": 3
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 20,
+   "growth_pts": 20,
+   "valuation_ratio": 2.0,
+   "auto": {
+    "ok": 17,
+    "caution": 5,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 10,
+    "caution": 4,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 20,
+   "growth_pts": 20,
+   "valuation_ratio": 2.5,
+   "auto": {
+    "ok": 17,
+    "caution": 5,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 10,
+    "caution": 4,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 20,
+   "growth_pts": 30,
+   "valuation_ratio": 1.5,
+   "auto": {
+    "ok": 15,
+    "caution": 7,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 8,
+    "caution": 6,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 20,
+   "growth_pts": 30,
+   "valuation_ratio": 2.0,
+   "auto": {
+    "ok": 17,
+    "caution": 5,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 11,
+    "caution": 3,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  },
+  {
+   "margin_pts": 20,
+   "growth_pts": 30,
+   "valuation_ratio": 2.5,
+   "auto": {
+    "ok": 17,
+    "caution": 5,
+    "poor": 1
+   },
+   "ref": {
+    "ok": 11,
+    "caution": 3,
+    "poor": 2
+   },
+   "auto_poor": [
+    "TSLA"
+   ]
+  }
+ ]
+}

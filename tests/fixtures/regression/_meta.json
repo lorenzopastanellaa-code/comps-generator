@@ -1,0 +1,102 @@
+{
+ "schema": 1,
+ "generated_on": "2026-12-14",
+ "generated_by": "scripts/build_regression_fixtures.py",
+ "as_of": "2026-12-14",
+ "regenerate": "python scripts/build_regression_fixtures.py   (needs the local 24h market-data cache)",
+ "weights": {
+  "business": 42.0,
+  "classification": 11.0,
+  "margin": 21.0,
+  "growth": 5.0,
+  "size": 21.0
+ },
+ "margin_tolerance": 0.2,
+ "growth_tolerance": 0.2,
+ "size_band": [
+  0.1,
+  10.0
+ ],
+ "size_floor_usd": 50000000000.0,
+ "k": 10,
+ "comparability_config": {
+  "margin_gap_pts": 15.0,
+  "growth_gap_pts": 20.0,
+  "valuation_ratio": 2.0,
+  "valuation_ratio_extreme": 3.0,
+  "min_obs": 3,
+  "min_peers": 3
+ },
+ "companies": [
+  "AAPL",
+  "NVDA",
+  "MSFT",
+  "ADBE",
+  "V",
+  "JPM",
+  "PLD",
+  "KO",
+  "TSLA",
+  "BRK-B",
+  "NKE",
+  "CAT",
+  "XOM",
+  "HON",
+  "UNP",
+  "JNJ",
+  "RACE.MI",
+  "P911.DE",
+  "MC.PA",
+  "NESN.SW",
+  "ULVR.L",
+  "ASML.AS",
+  "SAP.DE",
+  "SIE.DE",
+  "NOVO-B.CO",
+  "SHEL.L",
+  "BHP.AX",
+  "CBA.AX",
+  "7974.T",
+  "6758.T",
+  "0700.HK",
+  "6723.T"
+ ],
+ "aggregates": {
+  "tune": {
+   "n": 16,
+   "precision": 0.40625,
+   "recall": 0.356867875
+  },
+  "holdout": {
+   "n": 9,
+   "precision": 0.37777777777777777,
+   "recall": 0.3395641111111111
+  },
+  "all": {
+   "n": 25,
+   "precision": 0.396,
+   "recall": 0.35063852000000006
+  }
+ },
+ "published": {
+  "tune": {
+   "precision": 0.41,
+   "recall": 0.36
+  },
+  "holdout": {
+   "precision": 0.38,
+   "recall": 0.34
+  },
+  "all": {
+   "precision": 0.4,
+   "recall": 0.35
+  }
+ },
+ "full_comps": [
+  "KO",
+  "HON",
+  "AAPL",
+  "TSLA",
+  "NOVO-B.CO"
+ ]
+}

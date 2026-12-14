@@ -1,0 +1,201 @@
+{
+ "ticker": "BHP.AX",
+ "split": "tune",
+ "ref_type": "industry",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "BHP.AX",
+  "symbol": "BHP.AX",
+  "name": "BHP Group",
+  "country": "Australia",
+  "sector": "Materials",
+  "industry_group": "Basic Materials",
+  "industry": "Mining & Metals",
+  "company_key": "bhp|Australia",
+  "market_cap_usd": 186022374342.0,
+  "ebitda_margin": 0.5089,
+  "revenue_growth": 0.183,
+  "band_usd": [
+   18602237434.0,
+   1860223743422.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.63611031,
+  "sim_high": 0.82254231,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "industry group": 20,
+   "peer-of-peer": 66,
+   "union": 142
+  }
+ },
+ "reference_keys": [
+  "anglo american|United Kingdom",
+  "antofagasta|United Kingdom",
+  "fortescue|Australia",
+  "freeport mcmoran|United States",
+  "glencore|Switzerland",
+  "rio tinto|United Kingdom",
+  "southern copper|United States",
+  "teck resources|Canada",
+  "vale|Brazil"
+ ],
+ "expected": {
+  "n_candidates": 38,
+  "top10": [
+   [
+    "RIO.L",
+    73.98
+   ],
+   [
+    "TECK-A.TO",
+    73.68
+   ],
+   [
+    "SCCO",
+    65.4
+   ],
+   [
+    "GMEXICOB.MX",
+    63.83
+   ],
+   [
+    "ANTO.L",
+    62.07
+   ],
+   [
+    "FMG.AX",
+    60.75
+   ],
+   [
+    "NEM",
+    59.37
+   ],
+   [
+    "WMB",
+    58.82
+   ],
+   [
+    "AAL.L",
+    58.52
+   ],
+   [
+    "2899.HK",
+    57.92
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "RIO.L",
+    "SCCO",
+    "NEM",
+    "2899.HK",
+    "GMEXICOB.MX",
+    "GLEN.L",
+    "1211.SR",
+    "FNV.TO",
+    "AAL.L",
+    "MT"
+   ],
+   "profile": [
+    "NST.AX",
+    "ANTO.L",
+    "WMB",
+    "TECK-A.TO",
+    "FMG.AX",
+    "WDS.AX",
+    "STO.AX",
+    "RIO.L",
+    "0883.HK",
+    "NEM"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "RIO.L",
+    "SCCO",
+    "NEM",
+    "2899.HK",
+    "GMEXICOB.MX",
+    "GLEN.L",
+    "1211.SR",
+    "FNV.TO",
+    "AAL.L",
+    "MT"
+   ],
+   "profile": [
+    "NST.AX",
+    "ANTO.L",
+    "WMB",
+    "TECK-A.TO",
+    "FMG.AX",
+    "WDS.AX",
+    "STO.AX",
+    "RIO.L",
+    "0883.HK",
+    "NEM"
+   ],
+   "business": [
+    "TECK-A.TO",
+    "RIO.L",
+    "MT",
+    "AAL.L",
+    "3993.HK",
+    "SCCO",
+    "GLEN.L",
+    "VALE3.SA",
+    "STO.AX",
+    "ANTO.L"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 6,
+  "returned": 10,
+  "reachable_ref": 9,
+  "precision": 0.6,
+  "recall": 0.666667
+ },
+ "candidates": [
+  {"symbol": "RIO.L", "name": "Rio Tinto plc", "company_key": "rio tinto|United Kingdom", "country": "United Kingdom", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 128639440738.0, "ebitda_margin": 0.37077, "revenue_growth": 0.155, "sim": 0.78948051, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (1.3x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "TECK-A.TO", "name": "Teck Resources Ltd", "company_key": "teck resources|Canada", "country": "Canada", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 26507658290.0, "ebitda_margin": 0.50314, "revenue_growth": 0.334, "sim": 0.80404669, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (64.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "SCCO", "name": "Southern Copper Corporation", "company_key": "southern copper|United States", "country": "United States", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 122660913152.0, "ebitda_margin": 0.64155, "revenue_growth": 0.391, "sim": 0.76983303, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GMEXICOB.MX", "name": "Grupo Mexico, S.A.B. de C.V.", "company_key": "grupo mexico de|Mexico", "country": "Mexico", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 78006445548.0, "ebitda_margin": 0.58507, "revenue_growth": 0.379, "sim": 0.75443965, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ANTO.L", "name": "Antofagasta plc", "company_key": "antofagasta|United Kingdom", "country": "United Kingdom", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 36724572226.0, "ebitda_margin": 0.58338, "revenue_growth": 0.179, "sim": 0.75501955, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FMG.AX", "name": "Fortescue Ltd", "company_key": "fortescue|Australia", "country": "Australia", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 27497574513.0, "ebitda_margin": 0.48126, "revenue_growth": 0.079, "sim": 0.75012839, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NEM", "name": "Newmont Corporation", "company_key": "newmont|United States", "country": "United States", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 112399138816.0, "ebitda_margin": 0.66199, "revenue_growth": 0.152, "sim": 0.73738271, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WMB", "name": "The Williams Companies, Inc.", "company_key": "williams companies|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 85813895168.0, "ebitda_margin": 0.55478, "revenue_growth": 0.123, "sim": 0.74793088, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AAL.L", "name": "Anglo American plc", "company_key": "anglo american|United Kingdom", "country": "United Kingdom", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 48179783707.0, "ebitda_margin": 0.34886, "revenue_growth": 0.109, "sim": 0.77592337, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2899.HK", "name": "Zijin Mining Group Company Limited", "company_key": "zijin mining|China", "country": "China", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 84576862894.0, "ebitda_margin": 0.35983, "revenue_growth": 0.032, "sim": 0.75392139, "route": "description, industry", "flags": "market cap covers all share classes (4.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "NST.AX", "name": "Northern Star Resources Limited", "company_key": "northern star resources|Australia", "country": "Australia", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 22001444575.0, "ebitda_margin": 0.54408, "revenue_growth": 0.187, "sim": 0.73650229, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MT", "name": "ArcelorMittal", "company_key": "arcelormittal|Luxembourg", "country": "Luxembourg", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 44371681280.0, "ebitda_margin": 0.07836, "revenue_growth": 0.052, "sim": 0.78890431, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LIN", "name": "Linde plc", "company_key": "linde|United Kingdom", "country": "United Kingdom", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Chemicals", "market_cap_usd": 231635304448.0, "ebitda_margin": 0.38131, "revenue_growth": 0.092, "sim": 0.71377003, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GLEN.L", "name": "Glencore plc", "company_key": "glencore|Switzerland", "country": "Switzerland", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 71592414274.0, "ebitda_margin": 0.04153, "revenue_growth": 0.486, "sim": 0.76569492, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0883.HK", "name": "CNOOC Limited", "company_key": "cnooc|China", "country": "Hong Kong", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 127724311944.0, "ebitda_margin": 0.6209, "revenue_growth": 0.076, "sim": 0.73618698, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GFI.JO", "name": "Gold Fields Limited", "company_key": "gold fields|South Africa", "country": "South Africa", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 33506275144.0, "ebitda_margin": 0.62703, "revenue_growth": 0.789, "sim": 0.75384384, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FNV.TO", "name": "Franco-Nevada Corporation", "company_key": "franco nevada|Canada", "country": "Canada", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 48303003125.0, "ebitda_margin": 0.91219, "revenue_growth": 0.134, "sim": 0.75037062, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VALE3.SA", "name": "Vale S.A.", "company_key": "vale|Brazil", "country": "Brazil", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 42990585473.0, "ebitda_margin": 0.32456, "revenue_growth": -0.039, "sim": 0.76434022, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WDS.AX", "name": "Woodside Energy Group Ltd", "company_key": "woodside energy|Australia", "country": "Australia", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 41199393642.0, "ebitda_margin": 0.5776, "revenue_growth": 0.13, "sim": 0.74248344, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "STO.AX", "name": "Santos Ltd.", "company_key": "santos|Australia", "country": "Australia", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 20021823858.0, "ebitda_margin": 0.52992, "revenue_growth": 0.016, "sim": 0.76191115, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1211.SR", "name": "Saudi Arabian Mining Company (Ma'aden)", "company_key": "saudi arabian mining|Saudi Arabia", "country": "Saudi Arabia", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 60142464024.0, "ebitda_margin": 0.3115, "revenue_growth": 0.113, "sim": 0.73887831, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2259.HK", "name": "Zijin Gold International Company Limited", "company_key": "zijin gold international|China", "country": "Hong Kong", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 39993319697.0, "ebitda_margin": 0.67013, "revenue_growth": 0.285, "sim": 0.73417819, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3993.HK", "name": "CMOC Group Limited", "company_key": "cmoc|China", "country": "China", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 29019052557.0, "ebitda_margin": 0.23465, "revenue_growth": 0.419, "sim": 0.7733103, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (5.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "K.TO", "name": "Kinross Gold Corporation", "company_key": "kinross gold|Canada", "country": "Canada", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 22475531659.0, "ebitda_margin": 0.63105, "revenue_growth": -0.015, "sim": 0.74609119, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "8058.T", "name": "Mitsubishi Corporation", "company_key": "mitsubishi|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Industrial Distribution & Rental", "market_cap_usd": 116890580480.0, "ebitda_margin": 0.0476, "revenue_growth": 0.183, "sim": 0.73668772, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SHEL.L", "name": "Shell plc", "company_key": "shell|United Kingdom", "country": "United Kingdom", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 260490651640.0, "ebitda_margin": 0.21028, "revenue_growth": 0.362, "sim": 0.7455852, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BP.L", "name": "BP p.l.c.", "company_key": "bp|United Kingdom", "country": "United Kingdom", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 108089868163.0, "ebitda_margin": 0.2003, "revenue_growth": 0.414, "sim": 0.74166727, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CVX", "name": "Chevron Corporation", "company_key": "chevron|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 387265298432.0, "ebitda_margin": 0.25571, "revenue_growth": 0.348, "sim": 0.74284136, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AI.PA", "name": "L'Air Liquide S.A.", "company_key": "l air liquide|France", "country": "France", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Chemicals", "market_cap_usd": 126858170981.0, "ebitda_margin": 0.28191, "revenue_growth": 0.008, "sim": 0.6975311, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1088.HK", "name": "China Shenhua Energy Co. Ltd. Class H", "company_key": "china shenhua energy|China", "country": "China", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 109756675630.0, "ebitda_margin": 0.31445, "revenue_growth": 0.109, "sim": 0.71811283, "route": "peer-of-peer", "flags": "market cap covers all share classes (6.2x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "1378.HK", "name": "China Hongqiao Group Ltd.", "company_key": "china hongqiao|China", "country": "China", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 20850309857.0, "ebitda_margin": 0.28594, "revenue_growth": 0.08, "sim": 0.73519123, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "XOM", "name": "Exxon Mobil Corporation", "company_key": "exxon mobil|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 622244593664.0, "ebitda_margin": 0.20082, "revenue_growth": 0.326, "sim": 0.74270284, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "600989.SS", "name": "Ningxia Baofeng Energy Group Co., Ltd.", "company_key": "ningxia baofeng energy|China", "country": "China", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Chemicals", "market_cap_usd": 23190490233.0, "ebitda_margin": 0.40837, "revenue_growth": 0.327, "sim": 0.70163929, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SU.TO", "name": "Suncor Energy Inc.", "company_key": "suncor energy|Canada", "country": "Canada", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 73929779839.0, "ebitda_margin": 0.36911, "revenue_growth": 0.504, "sim": 0.69565773, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "5020.T", "name": "ENEOS Holdings, Inc.", "company_key": "eneos|Japan", "country": "Japan", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 18819113220.0, "ebitda_margin": 0.0917, "revenue_growth": 0.192, "sim": 0.75203192, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HEI.DE", "name": "HeidelbergCement AG", "company_key": "heidelbergcement|Germany", "country": "Germany", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Building Materials", "market_cap_usd": 35566309535.0, "ebitda_margin": 0.18781, "revenue_growth": 0.017, "sim": 0.70023322, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1605.T", "name": "Inpex Corporation", "company_key": "inpex|Japan", "country": "Japan", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 23750739420.0, "ebitda_margin": 0.72012, "revenue_growth": -0.091, "sim": 0.73645926, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LT.NS", "name": "Larsen & Toubro Limited", "company_key": "larsen toubro|India", "country": "India", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Construction & Engineering", "market_cap_usd": 62051889408.0, "ebitda_margin": 0.11567, "revenue_growth": 0.169, "sim": 0.67574751, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

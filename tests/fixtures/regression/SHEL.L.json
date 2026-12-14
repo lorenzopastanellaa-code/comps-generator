@@ -1,0 +1,217 @@
+{
+ "ticker": "SHEL.L",
+ "split": "tune",
+ "ref_type": "industry",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "SHEL.L",
+  "symbol": "SHEL.L",
+  "name": "Shell plc",
+  "country": "United Kingdom",
+  "sector": "Energy",
+  "industry_group": "Energy Production & Services",
+  "industry": "Oil, Gas & Fuels",
+  "company_key": "shell|United Kingdom",
+  "market_cap_usd": 260490651640.0,
+  "ebitda_margin": 0.21028,
+  "revenue_growth": 0.362,
+  "band_usd": [
+   26049065164.0,
+   2604906516396.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.65813148,
+  "sim_high": 0.82676959,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "industry group": 9,
+   "peer-of-peer": 45,
+   "union": 110
+  }
+ },
+ "reference_keys": [
+  "bp|United Kingdom",
+  "chevron|United States",
+  "exxon mobil|United States",
+  "totalenergies|France"
+ ],
+ "expected": {
+  "n_candidates": 59,
+  "top10": [
+   [
+    "BP.L",
+    89.63
+   ],
+   [
+    "TTE.PA",
+    80.57
+   ],
+   [
+    "CVX",
+    77.91
+   ],
+   [
+    "0857.HK",
+    76.06
+   ],
+   [
+    "XOM",
+    72.94
+   ],
+   [
+    "VLO",
+    63.74
+   ],
+   [
+    "RELIANCE.NS",
+    62.67
+   ],
+   [
+    "ENB.TO",
+    60.15
+   ],
+   [
+    "REP.MC",
+    59.73
+   ],
+   [
+    "IMO.TO",
+    59.53
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "0857.HK",
+    "RELIANCE.NS",
+    "TTE.PA",
+    "CVX",
+    "COP",
+    "0883.HK",
+    "1088.HK",
+    "XOM",
+    "BP.L",
+    "ENB.TO"
+   ],
+   "profile": [
+    "XOM",
+    "IMO.TO",
+    "BP.L",
+    "TTE.PA",
+    "PKN.WA",
+    "CVX",
+    "ENB.TO",
+    "ENEL.MI",
+    "RELIANCE.NS",
+    "ENI.MI"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "0857.HK",
+    "RELIANCE.NS",
+    "TTE.PA",
+    "CVX",
+    "COP",
+    "0883.HK",
+    "1088.HK",
+    "XOM",
+    "BP.L",
+    "ENB.TO"
+   ],
+   "profile": [
+    "XOM",
+    "IMO.TO",
+    "BP.L",
+    "TTE.PA",
+    "PKN.WA",
+    "CVX",
+    "ENB.TO",
+    "ENEL.MI",
+    "RELIANCE.NS",
+    "ENI.MI"
+   ],
+   "business": [
+    "BP.L",
+    "0857.HK",
+    "REP.MC",
+    "TTE.PA",
+    "CVX",
+    "PTT.BK",
+    "0386.HK",
+    "AI.PA",
+    "PETR3.SA",
+    "ENGI.PA"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 4,
+  "returned": 10,
+  "reachable_ref": 4,
+  "precision": 0.4,
+  "recall": 1.0
+ },
+ "candidates": [
+  {"symbol": "BP.L", "name": "BP p.l.c.", "company_key": "bp|United Kingdom", "country": "United Kingdom", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 108089868163.0, "ebitda_margin": 0.2003, "revenue_growth": 0.414, "sim": 0.82676959, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TTE.PA", "name": "TotalEnergies SE", "company_key": "totalenergies|France", "country": "France", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 179540065314.0, "ebitda_margin": 0.22675, "revenue_growth": 0.411, "sim": 0.77424002, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CVX", "name": "Chevron Corporation", "company_key": "chevron|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 387265298432.0, "ebitda_margin": 0.25571, "revenue_growth": 0.348, "sim": 0.77315342, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0857.HK", "name": "PetroChina Co., Ltd.", "company_key": "petrochina|China", "country": "China", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 214119770560.0, "ebitda_margin": 0.16648, "revenue_growth": 0.104, "sim": 0.7763803, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (8.7x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "XOM", "name": "Exxon Mobil Corporation", "company_key": "exxon mobil|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 622244593664.0, "ebitda_margin": 0.20082, "revenue_growth": 0.326, "sim": 0.75761616, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VLO", "name": "Valero Energy Corporation", "company_key": "valero energy|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 92717907968.0, "ebitda_margin": 0.1416, "revenue_growth": 0.465, "sim": 0.75828379, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RELIANCE.NS", "name": "Reliance Industries Limited", "company_key": "reliance industries|India", "country": "India", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 188318272400.0, "ebitda_margin": 0.15587, "revenue_growth": 0.298, "sim": 0.71813619, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ENB.TO", "name": "Enbridge Inc.", "company_key": "enbridge|Canada", "country": "Canada", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 104291792055.0, "ebitda_margin": 0.19289, "revenue_growth": 0.44, "sim": 0.71543813, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "REP.MC", "name": "Repsol S.A.", "company_key": "repsol|Spain", "country": "Spain", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 29690545172.0, "ebitda_margin": 0.17478, "revenue_growth": 0.518, "sim": 0.77521873, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "IMO.TO", "name": "Imperial Oil Limited", "company_key": "imperial oil|Canada", "country": "Canada", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 53837747101.0, "ebitda_margin": 0.1837, "revenue_growth": 0.349, "sim": 0.73450834, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PKN.WA", "name": "Polski Koncern Naftowy ORLEN Sp\u00f3lka Akcyjna", "company_key": "polski koncern naftowy orlen sp lka akcyjna|Poland", "country": "Poland", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 31639858329.0, "ebitda_margin": 0.18804, "revenue_growth": 0.311, "sim": 0.74820769, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MPC", "name": "Marathon Petroleum Corporation", "company_key": "marathon petroleum|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 94675263488.0, "ebitda_margin": 0.13539, "revenue_growth": 0.609, "sim": 0.74396026, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EPD", "name": "Enterprise Products Partners L.P.", "company_key": "enterprise products partners lp|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 77680910336.0, "ebitda_margin": 0.16574, "revenue_growth": 0.493, "sim": 0.7238757, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PTT.BK", "name": "PTT Public Company Limited", "company_key": "ptt public|Thailand", "country": "Thailand", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 31582884688.0, "ebitda_margin": 0.14784, "revenue_growth": 0.212, "sim": 0.76613533, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AI.PA", "name": "L'Air Liquide S.A.", "company_key": "l air liquide|France", "country": "France", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Chemicals", "market_cap_usd": 126858170981.0, "ebitda_margin": 0.28191, "revenue_growth": 0.008, "sim": 0.76457441, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PSX", "name": "Phillips 66", "company_key": "phillips|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 92220907520.0, "ebitda_margin": 0.09144, "revenue_growth": 0.464, "sim": 0.74075449, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PETR3.SA", "name": "Petroleo Brasileiro S.A. - Petrobras", "company_key": "petroleo brasileiro petrobras|Brazil", "country": "Brazil", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 101033513358.0, "ebitda_margin": 0.45696, "revenue_growth": 0.324, "sim": 0.7642948, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (1.7x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "ENGI.PA", "name": "Engie S.A.", "company_key": "engie|France", "country": "France", "sector": "Utilities", "industry_group": "Utilities", "industry": "Multi-Utilities", "market_cap_usd": 71108515075.0, "ebitda_margin": 0.19073, "revenue_growth": -0.036, "sim": 0.76075161, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0386.HK", "name": "China Petroleum & Chemical Corporation", "company_key": "china petroleum chemical|China", "country": "China", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 67556292045.0, "ebitda_margin": 0.06201, "revenue_growth": 0.093, "sim": 0.76548731, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (5.1x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "ENI.MI", "name": "Eni S.p.A.", "company_key": "eni|Italy", "country": "Italy", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 71934649251.0, "ebitda_margin": 0.15069, "revenue_growth": 0.267, "sim": 0.71476704, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CVE.TO", "name": "Cenovus Energy Inc", "company_key": "cenovus energy|Canada", "country": "Canada", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 47160319487.0, "ebitda_margin": 0.30387, "revenue_growth": 0.211, "sim": 0.74025339, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ENEL.MI", "name": "Enel SpA", "company_key": "enel|Italy", "country": "Italy", "sector": "Utilities", "industry_group": "Utilities", "industry": "Multi-Utilities", "market_cap_usd": 105864651487.0, "ebitda_margin": 0.24925, "revenue_growth": 0.276, "sim": 0.72320575, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "COP", "name": "ConocoPhillips", "company_key": "conocophillips|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 151776346112.0, "ebitda_margin": 0.43259, "revenue_growth": 0.293, "sim": 0.73048156, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SU.TO", "name": "Suncor Energy Inc.", "company_key": "suncor energy|Canada", "country": "Canada", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 73929779839.0, "ebitda_margin": 0.36911, "revenue_growth": 0.504, "sim": 0.74195838, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TRGP", "name": "Targa Resources Corp.", "company_key": "targa resources|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 62370541568.0, "ebitda_margin": 0.3202, "revenue_growth": 0.349, "sim": 0.71363711, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LIN", "name": "Linde plc", "company_key": "linde|United Kingdom", "country": "United Kingdom", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Chemicals", "market_cap_usd": 231635304448.0, "ebitda_margin": 0.38131, "revenue_growth": 0.092, "sim": 0.7538383, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ONGC.NS", "name": "Oil and Natural Gas Corporation Limited", "company_key": "oil natural gas|India", "country": "India", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 29882896033.0, "ebitda_margin": 0.14627, "revenue_growth": 0.256, "sim": 0.71569693, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CEG", "name": "Constellation Energy Corporation", "company_key": "constellation energy|United States", "country": "United States", "sector": "Utilities", "industry_group": "Utilities", "industry": "Electric Utilities", "market_cap_usd": 79438905344.0, "ebitda_margin": 0.2767, "revenue_growth": 0.454, "sim": 0.71917999, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1088.HK", "name": "China Shenhua Energy Co. Ltd. Class H", "company_key": "china shenhua energy|China", "country": "China", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 109756675630.0, "ebitda_margin": 0.31445, "revenue_growth": 0.109, "sim": 0.68846071, "route": "peer-of-peer", "flags": "market cap covers all share classes (6.2x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "0883.HK", "name": "CNOOC Limited", "company_key": "cnooc|China", "country": "Hong Kong", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 127724311944.0, "ebitda_margin": 0.6209, "revenue_growth": 0.076, "sim": 0.72285944, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BKR", "name": "Baker Hughes Company Class A", "company_key": "baker hughes|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oilfield Services & Equipment", "market_cap_usd": 46068908032.0, "ebitda_margin": 0.17467, "revenue_growth": 0.145, "sim": 0.7063477, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BHP.AX", "name": "BHP Group", "company_key": "bhp|Australia", "country": "Australia", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 186022374342.0, "ebitda_margin": 0.5089, "revenue_growth": 0.183, "sim": 0.7455852, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CNQ.TO", "name": "Canadian Natural Resources Limited", "company_key": "canadian natural resources|Canada", "country": "Canada", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 90082193957.0, "ebitda_margin": 0.4655, "revenue_growth": 0.344, "sim": 0.70820659, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "OXY", "name": "Occidental Petroleum Corporatio", "company_key": "occidental petroleum corporatio|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 50104725504.0, "ebitda_margin": 0.58877, "revenue_growth": 0.19, "sim": 0.74199462, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SLB", "name": "Slb N.V.", "company_key": "slb|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oilfield Services & Equipment", "market_cap_usd": 65107664896.0, "ebitda_margin": 0.20026, "revenue_growth": 0.058, "sim": 0.67090964, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EOG", "name": "EOG Resources, Inc.", "company_key": "eog resources|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 72587788288.0, "ebitda_margin": 0.55052, "revenue_growth": 0.427, "sim": 0.70975125, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DVN", "name": "Devon Energy Corporation", "company_key": "devon energy|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 46625710080.0, "ebitda_margin": 0.46147, "revenue_growth": 0.74, "sim": 0.73930669, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2222.SR", "name": "Saudi Arabian Oil Company", "company_key": "saudi arabian oil|Saudi Arabia", "country": "Saudi Arabia", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 1719623046775.0, "ebitda_margin": 0.46321, "revenue_growth": 0.26, "sim": 0.73530364, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KMI", "name": "Kinder Morgan Inc Class P", "company_key": "kinder morgan|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 69126004736.0, "ebitda_margin": 0.41867, "revenue_growth": 0.093, "sim": 0.72450346, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WMB", "name": "The Williams Companies, Inc.", "company_key": "williams companies|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 85813895168.0, "ebitda_margin": 0.55478, "revenue_growth": 0.123, "sim": 0.71419805, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WDS.AX", "name": "Woodside Energy Group Ltd", "company_key": "woodside energy|Australia", "country": "Australia", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 41199393642.0, "ebitda_margin": 0.5776, "revenue_growth": 0.13, "sim": 0.7356286, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EC", "name": "Ecopetrol S.A.", "company_key": "ecopetrol|Colombia", "country": "Colombia", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 26170775552.0, "ebitda_margin": 0.39979, "revenue_growth": 0.175, "sim": 0.74558783, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EOAN.DE", "name": "E.ON SE", "company_key": "eon|Germany", "country": "Germany", "sector": "Utilities", "industry_group": "Utilities", "industry": "Multi-Utilities", "market_cap_usd": 54285614392.0, "ebitda_margin": 0.14387, "revenue_growth": 0.062, "sim": 0.71220326, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MPLX", "name": "MPLX Lp", "company_key": "mplx lp|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 58016055296.0, "ebitda_margin": 0.50032, "revenue_growth": 0.127, "sim": 0.71578598, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TS", "name": "Tenaris S.A.", "company_key": "tenaris|Luxembourg", "country": "Luxembourg", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oilfield Services & Equipment", "market_cap_usd": 28603092992.0, "ebitda_margin": 0.22545, "revenue_growth": 0.042, "sim": 0.68025357, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NTGY.MC", "name": "Naturgy Energy Group, S.A.", "company_key": "naturgy energy|Spain", "country": "Spain", "sector": "Utilities", "industry_group": "Utilities", "industry": "Gas Utilities", "market_cap_usd": 31486186777.0, "ebitda_margin": 0.25494, "revenue_growth": 0.141, "sim": 0.71503681, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BAS.DE", "name": "BASF SE", "company_key": "basf|Germany", "country": "Germany", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Chemicals", "market_cap_usd": 47016752663.0, "ebitda_margin": 0.09835, "revenue_growth": 0.142, "sim": 0.72871006, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SSE.L", "name": "SSE plc", "company_key": "sse|United Kingdom", "country": "United Kingdom", "sector": "Utilities", "industry_group": "Utilities", "industry": "Multi-Utilities", "market_cap_usd": 41986031916.0, "ebitda_margin": 0.26331, "revenue_growth": 0.213, "sim": 0.70060265, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TRP.TO", "name": "TC Energy Corporation", "company_key": "tc energy|Canada", "country": "Canada", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 66784668911.0, "ebitda_margin": 0.63312, "revenue_growth": 0.088, "sim": 0.69763017, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PPL.TO", "name": "Pembina Pipeline Corporation", "company_key": "pembina pipeline|Canada", "country": "Canada", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 28934837824.0, "ebitda_margin": 0.4303, "revenue_growth": 0.217, "sim": 0.72173172, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ORSTED.CO", "name": "\u00d8rsted A/S", "company_key": "rsted|Denmark", "country": "Denmark", "sector": "Utilities", "industry_group": "Utilities", "industry": "Power Producers & Renewables", "market_cap_usd": 29004575275.0, "ebitda_margin": 0.29158, "revenue_growth": 0.726, "sim": 0.71936166, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DUK", "name": "Duke Energy Corporation", "company_key": "duke energy|United States", "country": "United States", "sector": "Utilities", "industry_group": "Utilities", "industry": "Electric Utilities", "market_cap_usd": 98905997312.0, "ebitda_margin": 0.50229, "revenue_growth": 0.066, "sim": 0.71748352, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EQT", "name": "EQT Corporation", "company_key": "eqt|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 30795798528.0, "ebitda_margin": 0.72673, "revenue_growth": -0.081, "sim": 0.7057482, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "APD", "name": "Air Products and Chemicals, Inc.", "company_key": "air products chemicals|United States", "country": "United States", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Chemicals", "market_cap_usd": 65543356416.0, "ebitda_margin": 0.36044, "revenue_growth": 0.123, "sim": 0.69912159, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AAL.L", "name": "Anglo American plc", "company_key": "anglo american|United Kingdom", "country": "United Kingdom", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 48179783707.0, "ebitda_margin": 0.34886, "revenue_growth": 0.109, "sim": 0.69689602, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FNV.TO", "name": "Franco-Nevada Corporation", "company_key": "franco nevada|Canada", "country": "Canada", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 48303003125.0, "ebitda_margin": 0.91219, "revenue_growth": 0.134, "sim": 0.71942413, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TECK-A.TO", "name": "Teck Resources Ltd", "company_key": "teck resources|Canada", "country": "Canada", "sector": "Materials", "industry_group": "Basic Materials", "industry": "Mining & Metals", "market_cap_usd": 26507658290.0, "ebitda_margin": 0.50314, "revenue_growth": 0.334, "sim": 0.71778429, "route": "description", "flags": "market cap covers all share classes (64.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "PCG", "name": "PG&E Corporation", "company_key": "pg e|United States", "country": "United States", "sector": "Utilities", "industry_group": "Utilities", "industry": "Electric Utilities", "market_cap_usd": 29931020288.0, "ebitda_margin": 0.41432, "revenue_growth": -0.01, "sim": 0.71427608, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SRE", "name": "Sempra Energy", "company_key": "sempra energy|United States", "country": "United States", "sector": "Utilities", "industry_group": "Utilities", "industry": "Multi-Utilities", "market_cap_usd": 50144813056.0, "ebitda_margin": 0.44578, "revenue_growth": 0.013, "sim": 0.68348789, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

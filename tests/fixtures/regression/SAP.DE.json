@@ -1,0 +1,254 @@
+{
+ "ticker": "SAP.DE",
+ "split": "tune",
+ "ref_type": "pay",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "SAP.DE",
+  "symbol": "SAP.DE",
+  "name": "SAP SE",
+  "country": "Germany",
+  "sector": "Information Technology",
+  "industry_group": "Software & IT Services",
+  "industry": "Software",
+  "company_key": "sap|Germany",
+  "market_cap_usd": 228051217091.0,
+  "ebitda_margin": 0.31112,
+  "revenue_growth": 0.132,
+  "band_usd": [
+   22805121709.0,
+   2280512170912.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.58324891,
+  "sim_high": 0.73602217,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "industry group": 20,
+   "peer-of-peer": 62,
+   "union": 155
+  }
+ },
+ "reference_keys": [
+  "adobe|United States",
+  "amazoncom|United States",
+  "apple|United States",
+  "automatic data processing|United States",
+  "broadcom|United States",
+  "cisco systems|United States",
+  "cognizant technology solutions|United States",
+  "dell technologies|United States",
+  "dxc technology|United States",
+  "hewlett packard enterprise|United States",
+  "international business machines|United States",
+  "meta platforms|United States",
+  "microsoft|United States",
+  "netflix|United States",
+  "oracle|United States",
+  "salesforce|United States",
+  "servicenow|United States",
+  "western digital|United States",
+  "workday|United States"
+ ],
+ "expected": {
+  "n_candidates": 81,
+  "top10": [
+   [
+    "IBM",
+    84.03
+   ],
+   [
+    "DTE.DE",
+    78.19
+   ],
+   [
+    "CRM",
+    72.2
+   ],
+   [
+    "DSY.PA",
+    69.5
+   ],
+   [
+    "TCS.NS",
+    67.49
+   ],
+   [
+    "INTC",
+    65.86
+   ],
+   [
+    "ORCL",
+    63.31
+   ],
+   [
+    "INTU",
+    60.18
+   ],
+   [
+    "ADP",
+    59.95
+   ],
+   [
+    "DB1.DE",
+    59.8
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "ORCL",
+    "APP",
+    "PANW",
+    "CRM",
+    "UBER",
+    "NET",
+    "ADBE",
+    "NOW",
+    "INTU",
+    "DDOG"
+   ],
+   "profile": [
+    "ON",
+    "CRM",
+    "INTU",
+    "EXPN.L",
+    "INTC",
+    "LSEG.L",
+    "DSY.PA",
+    "ADP",
+    "TCS.NS",
+    "DTE.DE"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "ORCL",
+    "APP",
+    "PANW",
+    "CRM",
+    "UBER",
+    "NET",
+    "ADBE",
+    "NOW",
+    "INTU",
+    "DDOG"
+   ],
+   "profile": [
+    "ON",
+    "CRM",
+    "INTU",
+    "EXPN.L",
+    "INTC",
+    "LSEG.L",
+    "DSY.PA",
+    "ADP",
+    "TCS.NS",
+    "DTE.DE"
+   ],
+   "business": [
+    "DTE.DE",
+    "IBM",
+    "DB1.DE",
+    "DSY.PA",
+    "CSU.TO",
+    "DELL",
+    "ORCL",
+    "EXPN.L",
+    "TCS.NS",
+    "HCLTECH.NS"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 4,
+  "returned": 10,
+  "reachable_ref": 19,
+  "precision": 0.4,
+  "recall": 0.210526
+ },
+ "candidates": [
+  {"symbol": "IBM", "name": "International Business Machines Corporation", "company_key": "international business machines|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 260191748096.0, "ebitda_margin": 0.23808, "revenue_growth": 0.047, "sim": 0.73395073, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DTE.DE", "name": "Deutsche Telekom AG", "company_key": "deutsche telekom|Germany", "country": "Germany", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 139122968087.0, "ebitda_margin": 0.3576, "revenue_growth": 0.075, "sim": 0.73602217, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CRM", "name": "Salesforce, Inc.", "company_key": "salesforce|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 130981806080.0, "ebitda_margin": 0.28899, "revenue_growth": 0.134, "sim": 0.66192091, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DSY.PA", "name": "Dassault Systemes SE", "company_key": "dassault systemes|France", "country": "France", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 31934453035.0, "ebitda_margin": 0.29274, "revenue_growth": 0.063, "sim": 0.70357323, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TCS.NS", "name": "Tata Consultancy Services Limited", "company_key": "tata consultancy services|India", "country": "India", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 103724413230.0, "ebitda_margin": 0.2572, "revenue_growth": 0.112, "sim": 0.68232441, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INTC", "name": "Intel Corporation", "company_key": "intel|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 290464759808.0, "ebitda_margin": 0.31949, "revenue_growth": 0.209, "sim": 0.65807116, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ORCL", "name": "Oracle Corporation", "company_key": "oracle|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 302978859008.0, "ebitda_margin": 0.47973, "revenue_growth": 0.296, "sim": 0.69129848, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INTU", "name": "Intuit Inc.", "company_key": "intuit|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 73110110208.0, "ebitda_margin": 0.32838, "revenue_growth": 0.121, "sim": 0.63650048, "route": "peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ADP", "name": "Automatic Data Processing, Inc.", "company_key": "automatic data processing|United States", "country": "United States", "sector": "Industrials", "industry_group": "Business Services", "industry": "Professional Services", "market_cap_usd": 122888601600.0, "ebitda_margin": 0.29409, "revenue_growth": 0.061, "sim": 0.6638214, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DB1.DE", "name": "Deutsche Borse AG", "company_key": "deutsche borse|Germany", "country": "Germany", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 59293345436.0, "ebitda_margin": 0.43273, "revenue_growth": 0.162, "sim": 0.72367305, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CSU.TO", "name": "Constellation Software, Inc.", "company_key": "constellation software|Canada", "country": "Canada", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 43441350712.0, "ebitda_margin": 0.16965, "revenue_growth": 0.191, "sim": 0.69890064, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EXPN.L", "name": "Experian plc", "company_key": "experian|Ireland", "country": "Ireland", "sector": "Industrials", "industry_group": "Business Services", "industry": "Professional Services", "market_cap_usd": 35849422905.0, "ebitda_margin": 0.3047, "revenue_growth": 0.093, "sim": 0.6881206, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INFY.NS", "name": "Infosys Limited", "company_key": "infosys|India", "country": "India", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 52828207712.0, "ebitda_margin": 0.24049, "revenue_growth": 0.014, "sim": 0.67813563, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ADBE", "name": "Adobe Inc.", "company_key": "adobe|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 80910786560.0, "ebitda_margin": 0.383, "revenue_growth": 0.108, "sim": 0.63736975, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DELL", "name": "Dell Technologies Inc.", "company_key": "dell technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 187558471322.0, "ebitda_margin": 0.12868, "revenue_growth": 1.034, "sim": 0.69215775, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (2.0x the listed line), each valued at this line's price; extreme revenue growth +103% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "SIE.DE", "name": "Siemens Aktiengesellschaft", "company_key": "siemens aktiengesellschaft|Germany", "country": "Germany", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 214471589894.0, "ebitda_margin": 0.16222, "revenue_growth": 0.105, "sim": 0.66886628, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LSEG.L", "name": "London Stock Exchange Group plc", "company_key": "london stock exchange|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 64267696417.0, "ebitda_margin": 0.3255, "revenue_growth": 0.067, "sim": 0.65615273, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AMS.MC", "name": "Amadeus IT Group, S.A.", "company_key": "amadeus it|Spain", "country": "Spain", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 28105197007.0, "ebitda_margin": 0.37459, "revenue_growth": 0.064, "sim": 0.67357874, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DE", "name": "Deere & Company", "company_key": "deere|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 169653698560.0, "ebitda_margin": 0.18776, "revenue_growth": -0.018, "sim": 0.66505396, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ANET", "name": "Arista Networks, Inc.", "company_key": "arista networks|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Networking & Communications Equipment", "market_cap_usd": 239490547712.0, "ebitda_margin": 0.4461, "revenue_growth": 0.585, "sim": 0.65197396, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HCLTECH.NS", "name": "HCL Technologies Limited", "company_key": "hcl technologies|India", "country": "India", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 45036149456.0, "ebitda_margin": 0.18856, "revenue_growth": 0.022, "sim": 0.67868161, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NOW", "name": "ServiceNow, Inc.", "company_key": "servicenow|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 78414635008.0, "ebitda_margin": 0.20964, "revenue_growth": 0.205, "sim": 0.63147593, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "REL.L", "name": "RELX Plc", "company_key": "relx|United Kingdom", "country": "United Kingdom", "sector": "Industrials", "industry_group": "Business Services", "industry": "Professional Services", "market_cap_usd": 72859695799.0, "ebitda_margin": 0.33868, "revenue_growth": 0.027, "sim": 0.64424092, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ALV.DE", "name": "Allianz SE", "company_key": "allianz|Germany", "country": "Germany", "sector": "Financials", "industry_group": "Insurance", "industry": "Insurance", "market_cap_usd": 182356476219.0, "ebitda_margin": 0.16704, "revenue_growth": 0.082, "sim": 0.65202522, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6098.T", "name": "Recruit Holdings Co., Ltd.", "company_key": "recruit|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Business Services", "industry": "Professional Services", "market_cap_usd": 140919223089.0, "ebitda_margin": 0.22213, "revenue_growth": 0.197, "sim": 0.640571, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ROP", "name": "Roper Technologies, Inc.", "company_key": "roper technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 46296559616.0, "ebitda_margin": 0.39039, "revenue_growth": 0.076, "sim": 0.62861788, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ON", "name": "ON Semiconductor Corporation", "company_key": "on semiconductor|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 24824672256.0, "ebitda_margin": 0.30483, "revenue_growth": 0.111, "sim": 0.64603192, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WDAY", "name": "Workday, Inc. Class A", "company_key": "workday|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 39029620736.0, "ebitda_margin": 0.16368, "revenue_growth": 0.112, "sim": 0.6509043, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AIR.DE", "name": "Airbus SE", "company_key": "airbus|Netherlands", "country": "Netherlands", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 172422394948.0, "ebitda_margin": 0.11707, "revenue_growth": -0.02, "sim": 0.66973591, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ENR.DE", "name": "Siemens Energy AG", "company_key": "siemens energy|Germany", "country": "Germany", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 111516194332.0, "ebitda_margin": 0.14646, "revenue_growth": 0.23, "sim": 0.66159785, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TEAM", "name": "Atlassian Corporation Plc", "company_key": "atlassian|Australia", "country": "Australia", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 30783989012.0, "ebitda_margin": 0.09855, "revenue_growth": 0.237, "sim": 0.67747283, "route": "description, industry", "flags": "market cap covers all share classes (1.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "UBER", "name": "Uber Technologies, Inc.", "company_key": "uber technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 123269390336.0, "ebitda_margin": 0.13854, "revenue_growth": 0.096, "sim": 0.61446154, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9984.T", "name": "SoftBank Group Corp.", "company_key": "softbank|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 117185964810.0, "ebitda_margin": 0.05488, "revenue_growth": 0.156, "sim": 0.66544926, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CM.TO", "name": "Canadian Imperial Bank of Commerce", "company_key": "canadian imperial bank of commerce|Canada", "country": "Canada", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 92807276933.0, "ebitda_margin": null, "revenue_growth": 0.084, "sim": 0.67412674, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6702.T", "name": "Fujitsu Limited", "company_key": "fujitsu|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 41986360071.0, "ebitda_margin": 0.14351, "revenue_growth": 0.037, "sim": 0.66738176, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NET", "name": "Cloudflare, Inc.", "company_key": "cloudflare|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 110897315840.0, "ebitda_margin": -0.00236, "revenue_growth": 0.392, "sim": 0.64090109, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ADSK", "name": "Autodesk, Inc.", "company_key": "autodesk|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 47723520000.0, "ebitda_margin": 0.29381, "revenue_growth": 0.166, "sim": 0.55881339, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CSX", "name": "CSX Corporation", "company_key": "csx|United States", "country": "United States", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Rail & Road Transport", "market_cap_usd": 89165168640.0, "ebitda_margin": 0.47778, "revenue_growth": 0.12, "sim": 0.6562686, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SCMN.SW", "name": "Swisscom AG", "company_key": "swisscom|Switzerland", "country": "Switzerland", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 41296190775.0, "ebitda_margin": 0.29057, "revenue_growth": -0.004, "sim": 0.63360429, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DDOG", "name": "Datadog, Inc. Class A", "company_key": "datadog|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 59698388992.0, "ebitda_margin": 0.0398, "revenue_growth": 0.352, "sim": 0.65505505, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "4307.T", "name": "Nomura Research Institute, Ltd.", "company_key": "nomura research institute|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 24582270547.0, "ebitda_margin": 0.25638, "revenue_growth": 0.09, "sim": 0.63058001, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GS", "name": "The Goldman Sachs Group, Inc.", "company_key": "goldman sachs|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 228593074176.0, "ebitda_margin": null, "revenue_growth": 0.233, "sim": 0.64121771, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BHARTIARTL.NS", "name": "Bharti Airtel Limited", "company_key": "bharti airtel|India", "country": "India", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 136795014634.0, "ebitda_margin": 0.525, "revenue_growth": 0.167, "sim": 0.64656383, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "QCOM", "name": "QUALCOMM Incorporated", "company_key": "qualcomm|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 166545489920.0, "ebitda_margin": 0.24629, "revenue_growth": -0.084, "sim": 0.58880067, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CME", "name": "CME Group Inc.", "company_key": "cme|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 112616742912.0, "ebitda_margin": 0.71027, "revenue_growth": 0.13, "sim": 0.64732647, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ZS", "name": "Zscaler, Inc.", "company_key": "zscaler|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 42341924864.0, "ebitda_margin": 0.0175, "revenue_growth": 0.205, "sim": 0.64352059, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "OKTA", "name": "Okta, Inc. Class A", "company_key": "okta|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 34205605888.0, "ebitda_margin": 0.12385, "revenue_growth": 0.124, "sim": 0.63973111, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HPE", "name": "Hewlett Packard Enterprise Co.", "company_key": "hewlett packard enterprise|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Networking & Communications Equipment", "market_cap_usd": 55456239616.0, "ebitda_margin": 0.17972, "revenue_growth": 0.503, "sim": 0.64704907, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PANW", "name": "Palo Alto Networks, Inc.", "company_key": "palo alto networks|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 361092218880.0, "ebitda_margin": 0.13051, "revenue_growth": 0.392, "sim": 0.60595053, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DBK.DE", "name": "Deutsche Bank Aktiengesellschaft", "company_key": "deutsche bank aktiengesellschaft|Germany", "country": "Germany", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 57956819981.0, "ebitda_margin": null, "revenue_growth": 0.028, "sim": 0.67382264, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "APP", "name": "AppLovin Corp. Class A", "company_key": "applovin|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 148607893504.0, "ebitda_margin": 0.79433, "revenue_growth": 0.555, "sim": 0.60843492, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BNP.PA", "name": "BNP Paribas", "company_key": "bnp paribas|France", "country": "France", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 108204568738.0, "ebitda_margin": null, "revenue_growth": 0.097, "sim": 0.64379293, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "D05.SI", "name": "DBS Group Holdings Ltd", "company_key": "dbs|Singapore", "country": "Singapore", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 136246372464.0, "ebitda_margin": null, "revenue_growth": -0.024, "sim": 0.64653683, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ERIC-A.ST", "name": "Telefonaktiebolaget LM Ericsson (publ)", "company_key": "telefonaktiebolaget lm ericsson|Sweden", "country": "Sweden", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Networking & Communications Equipment", "market_cap_usd": 32756234609.0, "ebitda_margin": 0.1615, "revenue_growth": 0.058, "sim": 0.65464878, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (12.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "ICE", "name": "Intercontinental Exchange, Inc.", "company_key": "intercontinental exchange|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 100616871936.0, "ebitda_margin": 0.64168, "revenue_growth": 0.147, "sim": 0.64267552, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ISP.MI", "name": "Intesa Sanpaolo S.p.A.", "company_key": "intesa sanpaolo|Italy", "country": "Italy", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 104706784635.0, "ebitda_margin": null, "revenue_growth": 0.055, "sim": 0.64473403, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DHL.DE", "name": "DHL AG", "company_key": "dhl|Germany", "country": "Germany", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Freight & Logistics", "market_cap_usd": 70115734518.0, "ebitda_margin": 0.09879, "revenue_growth": 0.126, "sim": 0.65012348, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "LMT", "name": "Lockheed Martin Corporation", "company_key": "lockheed martin|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 140991381504.0, "ebitda_margin": 0.1246, "revenue_growth": 0.113, "sim": 0.62286061, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DSV.CO", "name": "DSV Panalpina A/S", "company_key": "dsv panalpina|Denmark", "country": "Denmark", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Freight & Logistics", "market_cap_usd": 49897156417.0, "ebitda_margin": 0.09034, "revenue_growth": 0.121, "sim": 0.66075355, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "1810.HK", "name": "Xiaomi Corporation", "company_key": "xiaomi|China", "country": "China", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Computers & Hardware", "market_cap_usd": 79133422547.0, "ebitda_margin": 0.05167, "revenue_growth": -0.052, "sim": 0.64682078, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SAN.MC", "name": "Banco Santander, S.A.", "company_key": "banco santander|Spain", "country": "Spain", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 160752790638.0, "ebitda_margin": null, "revenue_growth": 0.088, "sim": 0.62209785, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ACA.PA", "name": "Credit Agricole S.A.", "company_key": "credit agricole|France", "country": "France", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 50547165992.0, "ebitda_margin": null, "revenue_growth": 0.065, "sim": 0.66149938, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GLE.PA", "name": "Soci\u00e9t\u00e9 G\u00e9n\u00e9rale S.A.", "company_key": "soci t g n rale|France", "country": "France", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 51036060785.0, "ebitda_margin": null, "revenue_growth": 0.076, "sim": 0.65988195, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MCO", "name": "Moody's Corporation", "company_key": "moody s|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 81899708416.0, "ebitda_margin": 0.49523, "revenue_growth": 0.008, "sim": 0.64064378, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EBS.VI", "name": "Erste Group Bank AG", "company_key": "erste bank|Austria", "country": "Austria", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 44375186327.0, "ebitda_margin": null, "revenue_growth": 0.402, "sim": 0.66951084, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MSCI", "name": "MSCI Inc.", "company_key": "msci|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Capital Markets", "market_cap_usd": 45792890880.0, "ebitda_margin": 0.58808, "revenue_growth": 0.124, "sim": 0.6487866, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "SGSN.SW", "name": "SGS SA", "company_key": "sgs|Switzerland", "country": "Switzerland", "sector": "Industrials", "industry_group": "Business Services", "industry": "Professional Services", "market_cap_usd": 23587899144.0, "ebitda_margin": 0.18082, "revenue_growth": 0.076, "sim": 0.64667213, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TWLO", "name": "Twilio Inc.", "company_key": "twilio|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 25606936576.0, "ebitda_margin": 0.10061, "revenue_growth": 0.199, "sim": 0.63126725, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MTN.JO", "name": "MTN Group Limited", "company_key": "mtn|South Africa", "country": "South Africa", "sector": "Communication Services", "industry_group": "Telecommunications", "industry": "Fixed & Integrated Telecom", "market_cap_usd": 24721861881.0, "ebitda_margin": 0.42546, "revenue_growth": 0.088, "sim": 0.63750243, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CLS.TO", "name": "Celestica Inc.", "company_key": "celestica|Canada", "country": "Canada", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 25524979962.0, "ebitda_margin": 0.09332, "revenue_growth": 0.825, "sim": 0.66950822, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CTSH", "name": "Cognizant Technology Solutions Corporation Class A", "company_key": "cognizant technology solutions|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "IT Services", "market_cap_usd": 27456608256.0, "ebitda_margin": 0.18761, "revenue_growth": 0.046, "sim": 0.61352134, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CBK.DE", "name": "Commerzbank AG", "company_key": "commerzbank|Germany", "country": "Germany", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 36502493875.0, "ebitda_margin": null, "revenue_growth": 0.085, "sim": 0.65304244, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "V", "name": "Visa Inc.", "company_key": "visa|United States", "country": "United States", "sector": "Financials", "industry_group": "Investing, Lending & Payments", "industry": "Payments & Specialty Finance", "market_cap_usd": 800530038784.0, "ebitda_margin": 0.69364, "revenue_growth": 0.132, "sim": 0.62872744, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MSTR", "name": "Strategy Inc", "company_key": "strategy|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 25873874944.0, "ebitda_margin": 0.0, "revenue_growth": -0.025, "sim": 0.61942327, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BBDC3.SA", "name": "Banco Bradesco S.A.", "company_key": "banco bradesco|Brazil", "country": "Brazil", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 24331756317.0, "ebitda_margin": null, "revenue_growth": 0.124, "sim": 0.64767075, "route": "description", "flags": "market cap covers all share classes (2.0x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "VRSN", "name": "VeriSign, Inc.", "company_key": "verisign|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 29130074112.0, "ebitda_margin": 0.69592, "revenue_growth": 0.057, "sim": 0.60379803, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "IOT", "name": "Samsara Inc.", "company_key": "samsara|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 23999365155.0, "ebitda_margin": 0.04014, "revenue_growth": 0.301, "sim": 0.61732447, "route": "industry", "flags": "market cap covers all share classes (1.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "AVGO", "name": "Broadcom Inc.", "company_key": "broadcom|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 1674589372416.0, "ebitda_margin": 0.59966, "revenue_growth": 0.967, "sim": 0.63915527, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2513.HK", "name": "Z.AI Co. Ltd.", "company_key": "zai|China", "country": "China", "sector": "Information Technology", "industry_group": "Software & IT Services", "industry": "Software", "market_cap_usd": 25993571653.0, "ebitda_margin": -2.67582, "revenue_growth": 3.997, "sim": 0.60287488, "route": "industry", "flags": "market cap covers all share classes (1.9x the listed line), each valued at this line's price; extreme revenue growth +400% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "NWG.L", "name": "NatWest Group plc", "company_key": "natwest|United Kingdom", "country": "United Kingdom", "sector": "Financials", "industry_group": "Banking", "industry": "Banks", "market_cap_usd": 59340223229.0, "ebitda_margin": null, "revenue_growth": 0.044, "sim": 0.60396099, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CBRS", "name": "Cerebras Systems Inc.", "company_key": "cerebras systems|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 25590684263.0, "ebitda_margin": -0.87501, "revenue_growth": 0.553, "sim": 0.61987728, "route": "peer-of-peer", "flags": "market cap covers all share classes (1.5x the listed line), each valued at this line's price", "manual": false, "curated": false}
+ ]
+}

@@ -681,3 +681,199 @@ Unilever is clearly better on precision and recall. Valuation fit is close (ASML
 on EV/EBITDA and P/E, Unilever on EV/Revenue and on its worst multiple), so precision decided.
 Note: the daily refresh uses the automatic screen for every watchlist company, Ferrari included.
 **In short:** open on a company the screen handles well; show Ferrari as the example of why peer choice matters.
+
+## D-058 — Comparability check: one banner, fundamentals plus valuation evidence   (Peer redesign Step 3, 2026-12-14)
+**Decision:** `comps/calc/comparability.py` (`assess_comps` after the build, `assess_screen` on screening
+data before it) returns one verdict, **ok / caution / poor**, with its reasons. It replaces the separate
+D-046 warning in the app and the CLI; the Excel file shows the verdict (assessed at export) next to its
+live D-046 formula.
+- **Lines of evidence:** EBITDA-margin gap between the target and the peer median (flag at 15
+  points); revenue-growth gap (20 points); valuation gap, the median across EV/EBITDA LTM, EV/Revenue
+  LTM and P/E NTM of target multiple ÷ peer median (flag at 2x or 0.5x, extreme at 3x); and the D-046
+  implied-price gap, flagged exactly when D-046 flags it (50% by default, the editable Excel cell),
+  extreme only when the implied price is also 3x away from the market price.
+- **Poor:** a fundamentals gap and a valuation-side gap together, or an extreme valuation-side gap alone.
+  **Caution:** one line of evidence alone, or too little data to judge (fewer than 3 peers, or fewer
+  than 2 lines measurable). **Ok:** enough data and nothing flagged. Missing data is never shown as ok.
+- On screening data alone, a margin gap and a growth gap together are poor; one of them is caution.
+- The banner names the other peer sets available for the company (D-059).
+
+Calibration (`benchmark/results/step3/comparability.md`): thresholds chosen on the tuning split from a
+coarse grid, hold-out computed once.
+
+| Peer set | Split | n | ok | caution | poor |
+|---|---|---|---|---|---|
+| Automatic | Tuning | 23 | 17 | 5 | 1 |
+| Automatic | Hold-out | 9 | 4 | 3 | 2 |
+| The company's own named peers | Tuning | 16 | 9 | 5 | 2 |
+| The company's own named peers | Hold-out | 9 | 3 | 5 | 1 |
+
+**Why:** a valuation premium alone does not prove the peers are wrong: Ferrari trades at 2.7x its
+automaker peers, and companies often trade far from the peers they name themselves. A margin or
+growth gap is direct evidence of a different kind of business. So "poor" needs two independent lines
+to agree, or a gap so large that no premium explains it; growth alone only reaches caution because it
+is noisy (a spin-off or an acquisition moves it). The implied-price line reuses D-046's threshold so
+the app and the Excel formula can never disagree about the same number. A set the company names
+itself is the false-alarm test: 3 of 25 come out poor, none of the 9 competitor lists (the three are
+pay peer groups with a 27–34 point margin gap). The sample is small: one company is 11 points of any
+hold-out rate.
+**In short:** one banner, three levels; a premium alone is a caution, mismatched fundamentals plus an unexplained valuation gap is a poor fit.
+
+**Amended after the pre-merge review (2026-12-14):**
+- **Banks and insurers.** For a financial target the valuation line uses P/E NTM only (P/E LTM when NTM
+  is not measurable); EV/Revenue does not vote, because enterprise value means little when deposits
+  and policy liabilities are operating items. A target is financial when its sector is financial and
+  its industry is a bank, insurer, capital-markets, mortgage or thrift business; if the provider gives
+  no sector, when neither the target nor most peers have an EBITDA. Payments companies and asset
+  managers keep the EV multiples; a loss-making company is not "financial" (a negative EBITDA is still
+  an EBITDA). The implied-price line keeps the D-046 trigger for every company, so the app and the
+  Excel formula still agree; for a financial target its text adds that the median includes
+  enterprise-value multiples and quotes the P/E-implied price. Aligning D-046 itself for financial
+  companies (engine and Excel formula) is a known follow-up.
+- **Implied equity value at or below zero.** When net debt exceeds the peer-implied enterprise value
+  the implied share price is zero or negative. That is by definition more than 3x below the market,
+  so it is an extreme gap (poor), with the text "the peer multiples imply an equity value at or below
+  zero". The first version took a logarithm of that number and crashed for such companies (SoftBank,
+  AMP). Zero, negative, missing or infinite inputs now leave a line unmeasured instead of raising.
+- No benchmark verdict changed (49 company and peer-set combinations re-run).
+
+## D-059 — Two alternative peer sets, built by general rules from the screened candidates   (Peer redesign Step 3, 2026-12-14)
+**Decision:** next to the automatic list the user can switch to up to two alternatives
+(`comps/peers/alternatives.py`), each a different way of choosing from the candidates the screen has
+already scored (no new market-data calls, so switching is instant):
+- **"Same industry, closest size"** (`industry`): the classic classification-first screen. Same
+  industry, nearest market cap first; the industry group fills in when there are too few.
+- **"Similar margins and growth"** (`profile`): ranked by EBITDA-margin closeness (weight 2) and
+  revenue-growth closeness (weight 1), any sector in the pool, provided the business description is
+  at least 0.25 close on the screen's scale; description closeness breaks ties.
+- A set is offered only when it has at least 5 peers and at least max(3, 30% of n) names that are
+  not in the automatic list. Manual additions stay in every set. Curated sets (D-045) are unchanged.
+- Each set carries a one-sentence "how it was built", shown in the app, the CLI and the Excel file.
+  Keys work everywhere a peer set is chosen: `--peer-set industry`, `&set=profile`.
+- A third rule, closest business description only, is built but not offered by default.
+
+Evidence (`benchmark/results/step3/alternatives.md`), precision@10 / recall@10 against the reference sets:
+
+| Set | Tuning (16) | Hold-out (9) | Median EBITDA-margin gap | Median growth gap |
+|---|---|---|---|---|
+| Automatic | 0.41 / 0.36 | 0.38 / 0.34 | 4.0 pts | 5.8 pts |
+| Same industry, closest size | 0.35 / 0.31 | 0.25 / 0.20 | 8.2 pts | 8.1 pts |
+| Similar margins and growth | 0.31 / 0.30 | 0.26 / 0.19 | 3.2 pts | 4.5 pts |
+
+**Why:** the automatic score blends five signals; an analyst sometimes wants one view on its own.
+Neither alternative beats the automatic list against the reference sets, so the automatic list stays
+the default and the alternatives are labelled as different views, not better ones. They add distinct
+information (they share about 3 of 10 names with each other and about 5 with the automatic list),
+and the profile set has the smallest margin and growth gaps. The description-only set is not offered:
+the description already carries 42 of the 100 score points, and its peers' margins are the furthest
+from the target's. Availability on the 32 benchmark companies: industry 28, profile 26, at least one
+31. The profile parameters were chosen on the tuning split only.
+**In short:** two extra, clearly labelled ways to cut the same candidates; the automatic list remains the default.
+
+## D-060 — LTM never sums a year-to-date quarterly column   (Peer redesign Step 3, 2026-12-14)
+**Decision:** some companies' quarterly statements at the provider hold year-to-date (cumulative)
+figures in a "quarter" column. `build_ltm` now detects this from the annual statement: a column is
+year-to-date when Q3 + Q4 equals the fiscal year, when Q2 + Q3 + Q4 equals it, or when Q4 equals the
+full year (2% tolerance). If one of the four LTM quarters is such a column, LTM falls back to the
+latest fiscal year with the flag "LTM uses the latest fiscal year: the quarterly columns hold
+year-to-date (cumulative) figures".
+
+**Why:** found while checking an implausible margin in the comparability calibration. Konami's
+December column holds nine months (353bn yen, against 127–141bn for a real quarter), so summing four
+"quarters" gave LTM revenue of 801bn against 577bn reported, 39% too high, and EV/Revenue 28% too
+low. A scan of the cache (476 companies downloaded, 410 of them with both the annual and the quarterly
+income statement, 379 with four usable quarters) found this one case; the rule is
+general and has a test against false positives on ordinary March year-ends. A fiscal year that is a
+few months old is a smaller error than revenue counted twice.
+Not changed: reported one-offs stay in LTM EBIT (Renesas's September 2026 quarter carries a gain of
+about 450bn yen inside operating income, so its LTM EBITDA margin shows 64% against about 30%
+underlying). That is the "reported, not adjusted" limit already stated in the README; a visible flag
+for such cases is the next hardening step.
+**In short:** a nine-month figure is never added up as if it were a quarter.
+
+**Amended after the pre-merge review (2026-12-14):** the arithmetic identity alone also holds for
+honest companies, so a column is now treated as year-to-date only when all of these hold: the identity
+(Q4 = year, Q3 + Q4 = year, or Q2 + Q3 + Q4 = year, within 2%); the suspect column is more than 1.5x
+the other quarters in the identity (a nine-month column is about 3x a quarter); the fiscal year is a
+normal twelve-month year (year-end dates 350 to 380 days apart); and the evidence comes from the
+latest fiscal year with quarterly data, which must still cover the quarters in the LTM sum.
+Why: a company with a tiny first half has Q3 + Q4 = year without any cumulation; after a fiscal-year
+change three real quarters add up to a nine-month stub "year", and the fallback then showed nine
+months as LTM; and a match in one old year switched quarterly LTM off for good. Replayed over the 476
+cached companies, Konami is the only company on the fallback before and after; the three false
+positives are covered by synthetic tests.
+
+## D-061 — Name search hardened after an independent review   (Peer redesign Step 3, 2026-12-14)
+**Decision:** the review of D-056 found inputs that resolved silently to the wrong company. The
+resolution rules now also say:
+- A ticker root that belongs to a company as large as, or larger than, the best name match makes
+  the query ambiguous (`VOW`: Vow ASA by name, Volkswagen by ticker; both are listed).
+- A query needs at least one real word (two letters, not a legal or generic term) to resolve by name.
+  Digits never match names; a digits-only input resolves only when exactly one company has that
+  ticker root (`0700` → 0700.HK; `7203` lists Toyota and a Saudi company). `1`, `group`, `holdings`
+  find nothing instead of a random company.
+- Words in brackets stay searchable: "nestle malaysia" finds Nestlé (Malaysia), and a company's
+  full name typed in resolves to that company; "nestle" alone still means Nestlé S.A.
+- Class tickers are read in any spelling (`BRK.B`, `brk b`, `BRK-B`), and common decoration is
+  stripped (`$AAPL`, `NASDAQ:AAPL`, a trailing comma). The reason line says how the input was read.
+- A misspelled legal word no longer blocks the typo list ("microsft corportion" lists Microsoft).
+- Work per query is capped (200 characters, 8 words, memoised typo scan), so pasted text cannot
+  stall the server: 200 random words took 7.6s, now effectively none. The box also has a length limit.
+
+**Why:** "never guess silently" was the rule, and these were silent guesses. Measured on the real
+universe: large and mega-cap tickers typed without their exchange suffix, 20 of 1,371 resolved to
+the wrong company, now 0 (268 ask the user to choose, up from 74); full names of mid, large and mega
+caps typed in, 11 of 6,354 wrong, now 0. The cost is more "choose one" lists, which is the intended
+direction of error. Index memory fell from 105 MB to 88 MB by sharing repeated strings.
+**In short:** when two companies could be meant, the tool asks; it no longer picks the smaller one because its name matched.
+
+## D-062 — Visible flags when reported LTM profit looks distorted   (Peer redesign Step 3, 2026-12-14)
+**Decision:** LTM EBIT and EBITDA stay "as reported". Two data-quality flags are added; they correct
+nothing and exclude nothing, and they appear wherever the other data warnings do (CLI notes, app,
+Excel footnotes).
+- "Operating income exceeds gross profit in the quarter ending X: a one-off item is likely inside LTM
+  EBIT": in any of the four LTM quarters, positive operating income is above positive gross profit by
+  at least 2% of that quarter's revenue.
+- "LTM EBITDA margin (X%) differs from the provider's summary margin (Y%) by Z points: check for
+  one-offs or non-cash items in D&A": the gap is more than 15 points. A provider margin of exactly 0
+  counts as missing (the provider writes 0 for banks, brokers and holding companies).
+
+**Why:** operating income is gross profit less operating costs, so it cannot exceed gross profit
+unless a gain is booked inside it. Renesas carries about 450bn yen of such a gain in one quarter: its
+LTM EBITDA margin shows 64% against about 30% underlying and its EV/EBITDA looks far too low.
+Adjusting silently would break the "as reported" rule; saying nothing would mislead. Thresholds were
+read off the 476 cached companies: without the 2% floor Lockheed Martin fires on 0.0 to 0.2% of
+revenue (the provider's gross-profit line, not a gain); with it 4 companies are flagged (Renesas,
+Samsung Biologics, Norfolk Southern, VICI; the last two not checked against filings). For the margin
+gap, 18 companies are beyond 10 points and 11 beyond 15; the 10 to 15 band is mostly definitional
+(lease depreciation, acquisition amortisation), while the 11 beyond 15 are real reasons to look:
+Renesas (the gain), Netflix and Warner Bros. Discovery (content amortisation inside D&A), Marriott
+and Hilton (revenue includes cost reimbursements), and others. 15 and 20 points give the same list.
+**In short:** the number is not changed; the reader is told when it probably should not be trusted.
+
+## D-063 — Peer screen: one company is one peer, exclusions always win; adaptive size floor tested and left off   (Peer redesign Step 3, 2026-12-14)
+**Decision:** four fixes from the pre-merge review, all general rules, plus one experiment.
+- **Legal-form variants are one company.** Two lines in the same country whose names differ only by a
+  partnership or company form (Inc. against Limited Partnership, L.P., LLC, ULC) are one company; the
+  larger line is kept and the other is named in the "Removed duplicate listings" warning. Words that
+  can mark a different company (a country, "International", "Trust") are never ignored, so a parent
+  and its listed subsidiary (Hyundai Motor and Hyundai Motor India) stay two peers.
+- **Another listing of the target is never a peer** (it was the top "peer" of Restaurant Brands).
+- **An explicit exclusion beats a curated set**, with a warning naming the peer left out.
+- **The target cannot be added as its own manual peer**, with a warning.
+- **Adaptive size floor (experiment, off by default).** `PeerConfig.size_min_candidates = N` lowers
+  the lower size edge for the largest companies only until N candidates pass, never below the $50bn
+  floor of D-055. The default stays 0: the fixed floor of D-055 is unchanged.
+
+**Why:** the same company twice in a peer set double-counts one observation in every median; a peer
+the user excluded must not come back through a curated list. On the floor: measured with N = 20 on
+the 10 benchmark companies where the floor binds (`benchmark/results/step4/size_floor_measured.md`).
+Apple, the case that motivated it, improves (EV/EBITDA gap to the peer median from +0.87 to +0.53 in
+log terms; AT&T, Verizon and Adobe leave its top 10), and the three mega caps with a reference set
+improve slightly on hit rates (P@10 0.57 to 0.60, R@10 0.42 to 0.44) and on valuation fit. But Tesla's
+fit gets worse, the average EV/EBITDA gap over the four companies whose set moves is flat (0.695
+against 0.698), and the EBITDA-margin match worsens (13.1 to 16.0 points on the mega caps). Three
+companies is not enough to change a default; the switch stays in the code so the question can be
+re-opened with a larger sample.
+**In short:** duplicates and self-matches are out by rule; the adaptive floor helps Apple and not much else, so it stays off.
+

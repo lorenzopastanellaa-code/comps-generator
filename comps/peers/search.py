@@ -19,20 +19,43 @@ Inside a tier: larger companies first (financedatabase size bucket), then the pr
 before the US one (Ferrari -> RACE.MI before RACE).
 
 Resolution rule (D-056): never guess silently. Whatever is chosen is shown, with the other matches.
-  * A ticker typed exactly is used as typed, as before. Exception: when the same word is also the
-    name of a clearly larger company, both are listed and the user chooses.
+  * A ticker typed exactly is used as typed, as before. A class ticker written with a space or a dot
+    ("BRK B", "BRK.B", "BRK.A") is read as the class listing ("BRK-B") when that exists, and the
+    answer says so. Decoration around a ticker ("$AAPL", "AAPL,", "NASDAQ:AAPL") is stripped, and the
+    answer says so. Exception: when the same word is also the name of a larger company (or the exact
+    full name of any other company, "Cig"), both are listed and the user chooses.
   * Otherwise the query resolves on its own when the best tier (1-3) holds exactly one company, or
     one company that is clearly the largest there, i.e. in a higher size bucket than every other
     ("nestle" -> Nestle S.A., a mega cap, not Nestle (Malaysia), a mid cap).
   * Several companies of similar size in the best tier ("toyota industries" vs "toyota tsusho"), or
     only partial / typo matches: the matches are shown and the user chooses.
+  * A name hit never wins silently against a company whose TICKER (without its exchange suffix, and
+    split on "." and "-": BRK-B is BRK) is the same letters, when that company is in the same or a
+    higher size bucket: both are listed ("VOW": a micro cap named Vow, or Volkswagen = VOW.DE).
   * A ticker typed without its exchange suffix ("NESN") resolves the same way, unless a larger
     company's name starts with those letters ("ferr" is a small Argentine ticker, and Ferrari).
+    A number alone ("7203") is only a ticker root: it resolves when exactly one company has it, is
+    ambiguous when several do, and is "none" otherwise (never passed on as an unknown ticker).
+  * The complete legal name typed in ("Compass, Inc.", "Metro AG") is a stronger signal than the
+    shortened name: if exactly one company has that name it wins over a larger namesake of the
+    short form; if several have it, the user chooses. This holds even for names made only of generic
+    words or digits ("S-1 Corporation", "1&1 AG"): the complete name is not a generic query.
+  * Initials ("P&G": only one-letter words) match a name only exactly; no loose list is shown.
+  * Too little to go on never resolves by name: no word of 2+ letters outside the legal / generic
+    words ("1", "holdings", "group", "s.a.", "series 1"). Digit words are never matched against names
+    (par values, "Series 1"), and a query that contains one only lists matches. A text longer than
+    MAX_WORDS words or MAX_QUERY_CHARS characters is cut to that size and only ever lists matches.
+  * Words in brackets stay matchable as secondary words: "nestle malaysia" finds Nestle (Malaysia)
+    Berhad, whose full name typed in resolves to it, while "nestle" alone still means Nestle S.A.
+    (the Malaysian company is listed as an alternative). A bracket word alone never makes a match.
+  * A misspelled legal word ("microsft corportion") is ignored when looking for typos; typo
+    matches are always listed, never run.
 """
 
 from __future__ import annotations
 
 import re
+import sys
 import unicodedata
 from bisect import bisect_left
 from dataclasses import dataclass, field
@@ -44,6 +67,15 @@ from comps.peers.universe import MARKET_CAP_ORDER, Universe, _LEGAL_TOKENS, _SHA
 TIER_TICKER, TIER_EXACT, TIER_PREFIX, TIER_WORDS, TIER_PARTIAL, TIER_TYPO = range(6)
 AUTO_RESOLVE_TIERS = (TIER_TICKER, TIER_EXACT, TIER_PREFIX, TIER_WORDS)
 MIN_PARTIAL_CHARS = 3          # shorter fragments match too much to be useful
+MAX_WORDS = 8                  # a longer query is not a company name: only this many words are looked at,
+MAX_QUERY_CHARS = 200          # and it never resolves by itself (also caps the work per query)
+TYPO_CACHE_SIZE = 4096         # misspelled words remembered with their near vocabulary words
+_CLASS_TICKER = re.compile(r"^([A-Z0-9]{1,6})[. \-]([A-Z])$")   # BRK.B, BRK B -> BRK-B (Yahoo's spelling)
+_ROOT_SPLIT = re.compile(r"[.\-]")                              # NOVO-B.CO and NESN.SW -> NOVO / NESN
+_DECORATION = " \t\r\n,;:!?\""                                  # around a pasted ticker
+_EXCHANGE_PREFIX = re.compile(r"^[A-Za-z]{2,10}:\s*([A-Za-z0-9][A-Za-z0-9.\-]*)$")     # NASDAQ:AAPL
+_DIGIT_WORD = re.compile(r"(?<![a-z0-9])[0-9]+(?![a-z0-9])")
+_DIGITS = re.compile(r"[0-9]+")
 # An unknown input is passed on as a ticker only if it looks like one: a short code, or one with a
 # digit, dash or exchange suffix. A plain longer word ("google") is a name nobody is listed under.
 TICKER_SHAPE = re.compile(r"^(?:[A-Z]{1,5}|(?=[A-Z0-9&\-]*[0-9\-])[A-Z0-9&\-]{1,12}|[A-Z0-9&\-]{1,12}\.[A-Z]{1,3})$")
@@ -61,20 +93,48 @@ def fold(text: str | None) -> str:
     return s.lower().replace("ø", "o").replace("æ", "ae").replace("ß", "ss").replace("đ", "d").replace("ł", "l")
 
 
-def search_tokens(name: str | None) -> list[str]:
-    """Words of a company name for matching: folded, legal suffixes and share classes dropped.
+def _clean(text: str | None) -> str:
+    """Folded text without dots and apostrophes, ready to be cut into words."""
+    s = re.sub(r"\.com\b", " ", fold(text))        # Amazon.com, Booking.com
+    return s.replace(".", "").replace("'", "").replace("’", "").replace("a/s", "as")
+
+
+def _words_of(s: str) -> list[str]:
+    """Words of cleaned text: share classes, digit words and legal suffixes dropped."""
+    tokens = [t for t in re.split(r"[^a-z0-9]+", _SHARE_CLASS.sub(" ", s)) if t and not t.isdigit()]
+    return [t for t in tokens if t not in _LEGAL_TOKENS] or tokens     # only legal words: keep them ("The Group")
+
+
+def _key_of(s: str) -> str:
+    """The complete cleaned name, legal suffixes and brackets included: 'metro ag, (x)' -> 'metro ag x'."""
+    return " ".join(t for t in re.split(r"[^a-z0-9]+", s) if t)
+
+
+def search_tokens(name: str | None, parens: bool = False) -> list[str]:
+    """Words of a company name for matching: folded, legal suffixes, share classes and numbers dropped.
 
     'Nestlé S.A.' -> ['nestle'];  "L'Oréal S.A." -> ['loreal'];  'Amazon.com, Inc.' -> ['amazon'];
     'AT&T Inc.' -> ['at', 't'] (also matched without spaces, as 'att').
+    Words in brackets are dropped, unless parens=True ('Nestlé (Malaysia) Berhad' -> ['nestle',
+    'malaysia']): they tell namesakes apart, so the index keeps both forms. Words that are only
+    digits (par values, 'Series 1', 'Navne-Aktier DK 10') are dropped: they are noise in a name.
     """
-    s = fold(name)
-    s = re.sub(r"\.com\b", " ", s)                 # Amazon.com, Booking.com
-    s = s.replace(".", "").replace("'", "").replace("’", "").replace("a/s", "as")
-    s = re.sub(r"\(.*?\)", " ", s)
-    s = _SHARE_CLASS.sub(" ", s)
-    tokens = [t for t in re.split(r"[^a-z0-9]+", s) if t]
-    kept = [t for t in tokens if t not in _LEGAL_TOKENS]
-    return kept or tokens                          # a name made only of such words keeps them ("The Group")
+    s = _clean(name)
+    return _words_of(re.sub(r"[()]", " ", s) if parens else re.sub(r"\(.*?\)", " ", s))
+
+
+def _clean_query(query: str | None) -> tuple[str, str]:
+    """Strip decoration around a ticker -> (cleaned query, note for the user, '' when unchanged).
+
+    '$AAPL', 'AAPL,' and 'NASDAQ:AAPL' are read as 'AAPL'. Names are not touched: only a trailing
+    comma / semicolon / colon / quote, a leading '$' and a leading 'EXCHANGE:' are removed.
+    """
+    q = (query or "").strip()
+    c = q.strip(_DECORATION).lstrip("$").strip(_DECORATION)
+    m = _EXCHANGE_PREFIX.match(c)
+    if m:
+        c = m.group(1)
+    return (c, f"read as {c if ' ' in c else c.upper()}") if c and c != q else (q, "")
 
 
 def edit_distance_within(a: str, b: str, k: int) -> bool:
@@ -100,6 +160,15 @@ def edit_distance_within(a: str, b: str, k: int) -> bool:
             return False
         prev2, prev = prev, cur
     return prev[lb] <= k
+
+
+_LEGAL_LONG = tuple(sorted(t for t in _LEGAL_TOKENS if len(t) >= 6))      # corporation, holdings, limited ...
+
+
+def _misspelled_legal_word(word: str) -> bool:
+    """'corportion' for 'corporation': a legal suffix with a typo says nothing about the company."""
+    return len(word) >= 6 and any(abs(len(word) - len(t)) <= 1 and edit_distance_within(word, t, 1)
+                                  for t in _LEGAL_LONG)
 
 
 def typo_budget(word: str) -> int:
@@ -150,6 +219,24 @@ class Resolution:
         return tuple(m for m in self.matches if m.company_key != self.match.company_key)
 
 
+@dataclass
+class _Ranked:
+    """The matches of one query and how each was reached (internal)."""
+
+    query: str = ""                                         # the query without decoration, cut to MAX_QUERY_CHARS
+    rows: list[int] = field(default_factory=list)           # matching company rows, best first
+    tier_of: dict[int, int] = field(default_factory=dict)   # row -> best tier
+    typed: dict[int, str] = field(default_factory=dict)     # row -> the listing the user typed (tier 0)
+    by_name: dict[int, int] = field(default_factory=dict)   # row -> best tier reached through the company NAME
+    roots: set[int] = field(default_factory=set)            # rows reached as a ticker without exchange suffix
+    full: list[int] = field(default_factory=list)           # rows whose complete name is the query
+    full_wins: bool = False                                 # the query spells more than the short name
+    note: str = ""                                          # how the query was read, for the user
+    digits: bool = False                                    # the query is a number alone
+    numbers: bool = False                                   # the query has digit words, which never match names
+    too_long: bool = False                                  # more than MAX_WORDS words or MAX_QUERY_CHARS characters
+
+
 class NameIndex:
     """Normalized names and tickers of every company in the universe, built once."""
 
@@ -157,36 +244,55 @@ class NameIndex:
         comp = universe.companies
         self.symbols: list[str] = [str(s) for s in comp.index]
         self.names: list[str] = [str(n) for n in comp["name"]]
-        self.exchanges = [None if pd.isna(v) else str(v) for v in comp["market"]]
-        self.countries = [None if pd.isna(v) else str(v) for v in comp["country"]]
-        self.sizes = [None if pd.isna(v) else str(v) for v in comp["market_cap_category"]]
+        # Exchange, country and size repeat across thousands of rows: one string object each.
+        self.exchanges = [None if pd.isna(v) else sys.intern(str(v)) for v in comp["market"]]
+        self.countries = [None if pd.isna(v) else sys.intern(str(v)) for v in comp["country"]]
+        self.sizes = [None if pd.isna(v) else sys.intern(str(v)) for v in comp["market_cap_category"]]
         self.keys: list[str] = [str(k) for k in comp["company_key"]]
         self._size_rank = [_SIZE_RANK.get(s or "", -1) for s in self.sizes]
 
-        self._tokens: list[tuple[str, ...]] = [tuple(search_tokens(n)) for n in self.names]
-        self._norm: list[str] = [" ".join(t) for t in self._tokens]
+        self._tokens: list[tuple[str, ...]] = []        # words of the name, brackets left out
+        self._norm: list[str] = []
         self._row_of_symbol = {s: i for i, s in enumerate(self.symbols)}
         self._row_of_key = {k: i for i, k in enumerate(self.keys)}
 
         self._exact: dict[str, list[int]] = {}          # name, with and without spaces -> rows
-        self._by_token: dict[str, list[int]] = {}       # word -> rows whose name has it
+        self._by_token: dict[str, list[int]] = {}       # word (bracket words too) -> rows whose name has it
         self._by_root: dict[str, list[int]] = {}        # ticker without exchange suffix -> rows
-        for i, toks in enumerate(self._tokens):
-            for form in {self._norm[i], "".join(toks)}:
-                if form:
-                    self._exact.setdefault(form, []).append(i)
-            for t in set(toks):
+        self._by_full: dict[str, list[int]] = {}        # complete name, legal suffixes included -> rows
+        compact_pairs: list[tuple[str, int]] = []
+        for i, name in enumerate(self.names):
+            s = _clean(name)
+            self._by_full.setdefault(_key_of(s), []).append(i)
+            toks = tuple(sys.intern(t) for t in _words_of(re.sub(r"\(.*?\)", " ", s)))
+            with_brackets = tuple(sys.intern(t) for t in _words_of(re.sub(r"[()]", " ", s))) if "(" in s else toks
+            norm = " ".join(toks)
+            self._tokens.append(toks)
+            self._norm.append(sys.intern(norm))
+            if toks:
+                compact_pairs.append(("".join(toks), i))
+            for variant in {toks, with_brackets}:        # "nestle", and "nestle malaysia" for the bracket name
+                for form in {" ".join(variant), "".join(variant)}:
+                    if form:
+                        self._exact.setdefault(form, []).append(i)
+            for t in set(with_brackets):
                 self._by_token.setdefault(t, []).append(i)
-            self._by_root.setdefault(self.symbols[i].split(".", 1)[0], []).append(i)
+            sym = self.symbols[i]
+            for root in {sym.split(".", 1)[0], _ROOT_SPLIT.split(sym, 1)[0]}:     # NOVO-B and NOVO
+                self._by_root.setdefault(root, []).append(i)
         self._sorted_norm = sorted((n, i) for i, n in enumerate(self._norm) if n)
-        self._sorted_compact = sorted(("".join(t), i) for i, t in enumerate(self._tokens) if t)
+        self._sorted_compact = sorted(compact_pairs)
         self._vocab = sorted(self._by_token)
+        self._vocab_by_len: dict[int, list[str]] = {}
+        for v in self._vocab:
+            self._vocab_by_len.setdefault(len(v), []).append(v)
+        self._typo_cache: dict[str, tuple[str, ...]] = {}
 
         # Other listings of each company: every ticker resolves; the US line is offered as a suggestion.
         al = universe.aliases
-        self._alias_key = {str(s): str(k) for s, k in zip(al.index, al["company_key"])}
+        self._alias_key = {str(s): sys.intern(str(k)) for s, k in zip(al.index, al["company_key"])}
         self._alias_isin = {str(s): v for s, v in zip(al.index, al["isin"]) if isinstance(v, str)}
-        self._alias_market = ({str(s): v for s, v in zip(al.index, al["market"]) if isinstance(v, str)}
+        self._alias_market = ({str(s): sys.intern(v) for s, v in zip(al.index, al["market"]) if isinstance(v, str)}
                               if "market" in al else {})
         self._row_of_isin = {v: i for i, v in enumerate(comp["isin"]) if isinstance(v, str)}
         self._us_line: dict[int, str] = {}
@@ -255,18 +361,35 @@ class NameIndex:
 
     # ------------------------------------------------------------------------------ search
 
-    def _ranked(self, query: str) -> tuple[list[int], dict[int, int], dict[int, str], dict[int, int]]:
-        """Every matching company row, best first -> (rows, tier per row, listing typed, NAME tier per row).
+    def _near_words(self, w: str) -> tuple[str, ...]:
+        """Vocabulary words within the typo budget of `w` (itself included when it is one), memoised.
+        Only words of a nearby length are compared, so the scan is a small slice of the vocabulary."""
+        k = typo_budget(w)
+        if not k:
+            return (w,)
+        hit = self._typo_cache.get(w)
+        if hit is None:
+            hit = tuple(v for n in range(len(w) - k, len(w) + k + 1) for v in self._vocab_by_len.get(n, ())
+                        if edit_distance_within(w, v, k))
+            if len(self._typo_cache) >= TYPO_CACHE_SIZE:
+                self._typo_cache.clear()
+            self._typo_cache[w] = hit
+        return hit or (w,)
+
+    def _ranked(self, query: str) -> _Ranked:
+        """Every matching company row, best first, with how each was reached (see _Ranked).
 
         The name tier is kept apart from the overall tier because a company can match through its
         ticker and, less well, through its name ("ferr" = ticker FERR.BA, and the start of "Ferrum").
         """
-        q_raw = (query or "").strip()
-        tier_of: dict[int, int] = {}                # row -> best tier
-        typed_listing: dict[int, str] = {}          # row -> the listing the user typed (tier 0)
-        by_name: dict[int, int] = {}                # row -> best tier reached through the company NAME
+        out = _Ranked()
+        q_raw, out.note = _clean_query(query)
+        if len(q_raw) > MAX_QUERY_CHARS:
+            q_raw, out.too_long = q_raw[:MAX_QUERY_CHARS], True
+        out.query = q_raw
         if not q_raw:
-            return [], tier_of, typed_listing, by_name
+            return out
+        tier_of, typed_listing, by_name = out.tier_of, out.typed, out.by_name
 
         def add(rows, tier, name=True):
             for r in rows:
@@ -277,40 +400,76 @@ class NameIndex:
 
         ticker = q_raw.upper()
         row = self._row_of_ticker(ticker)
+        class_form = _CLASS_TICKER.match(ticker)
+        if row is None and class_form:                       # BRK.B, BRK B -> BRK-B
+            alt = f"{class_form[1]}-{class_form[2]}"
+            row = self._row_of_ticker(alt)
+            if row is not None:
+                ticker = alt
+                out.note = "; ".join(p for p in (out.note, f"read as the class ticker {alt}") if p)
         if row is not None:
             add([row], TIER_TICKER, name=False)
             typed_listing[row] = ticker
         if "." not in ticker and " " not in ticker:
-            add(self._by_root.get(ticker, ()), TIER_PREFIX, name=False)          # NESN -> NESN.SW
+            roots = self._by_root.get(ticker, ())
+            add(roots, TIER_PREFIX, name=False)              # NESN -> NESN.SW, BRK -> BRK-A
+            out.roots.update(roots)
+        out.digits = bool(_DIGITS.fullmatch(q_raw))
 
-        words = search_tokens(q_raw)
-        if words:
+        # The complete name as typed ("Metro AG", "1&1 AG"): exactly one company has it, or several do.
+        # This needs no "enough to go on" test: it is the whole name, not a generic word.
+        if not out.too_long and not out.digits:
+            fk = _key_of(_clean(q_raw))
+            out.full = self._by_full.get(fk, [])
+            add(out.full, TIER_EXACT)
+            out.full_wins = bool(out.full)
+
+        words_all = search_tokens(q_raw, parens=True)
+        # Enough to go on: a word of 2+ characters with a letter that is not a legal / generic word
+        # ("at&t" and "p&g" count through their letters together). Never digits, never "holdings".
+        real = [w for w in words_all if w not in _LEGAL_TOKENS and any(c.isalpha() for c in w)]
+        if any(len(w) >= 2 for w in real) or sum(c.isalpha() for w in real for c in w) >= 2:
+            out.numbers = bool(_DIGIT_WORD.search(fold(q_raw)))
+            out.too_long = out.too_long or len(words_all) > MAX_WORDS
+            words = words_all[:MAX_WORDS]
             norm, compact = " ".join(words), "".join(words)
+            # The short form of a name ("metro") is a weaker claim than the complete one ("Metro AG").
+            out.full_wins = out.full_wins and _key_of(_clean(q_raw)) != norm
+            # Initials ("p&g"): a name is only found if it is exactly that; anything looser is junk.
+            initials = len(words) > 1 and all(len(w) == 1 for w in words)
+
+            def primary(rows):
+                """A bracket word alone is no match: some word must be in the name proper."""
+                return [r for r in rows if any(t.startswith(w) for t in self._tokens[r] for w in words)]
+
             add(self._exact.get(norm, ()), TIER_EXACT)
             add(self._exact.get(compact, ()), TIER_EXACT)
-            add(self._prefix_rows(self._sorted_norm, norm + " "), TIER_PREFIX)
-            add(self._rows_with_all([[w] for w in words]), TIER_WORDS)
-            if len(compact) >= MIN_PARTIAL_CHARS:
+            if not initials:
+                add(self._prefix_rows(self._sorted_norm, norm + " "), TIER_PREFIX)
+                add(primary(self._rows_with_all([[w] for w in words])), TIER_WORDS)
+            if len(compact) >= MIN_PARTIAL_CHARS and not initials:
                 add(self._prefix_rows(self._sorted_norm, norm), TIER_PARTIAL)          # "ferr", "coca co"
                 if len(words) > 1:
                     add(self._prefix_rows(self._sorted_compact, compact), TIER_PARTIAL)  # "cocacola"
                 # every word present, the last one still being typed ("louis vuit")
                 last = self._vocab_prefix(words[-1]) if len(words[-1]) >= MIN_PARTIAL_CHARS else [words[-1]]
-                add(self._rows_with_all([[w] for w in words[:-1]] + [last]), TIER_PARTIAL)
-            if not by_name or min(by_name.values()) > TIER_WORDS:
-                # Typos: only when no name matched as typed, so a correct spelling is never "corrected".
-                options = []
-                for w in words:
-                    k = typo_budget(w)
-                    near = [v for v in self._vocab if abs(len(v) - len(w)) <= k and edit_distance_within(w, v, k)] \
-                        if k else [w]
-                    options.append(near or [w])
-                add(self._rows_with_all(options), TIER_TYPO)
+                add(primary(self._rows_with_all([[w] for w in words[:-1]] + [last])), TIER_PARTIAL)
+            if row is None and not initials and not out.too_long and (not by_name or min(by_name.values()) > TIER_WORDS):
+                # Typos: only when no name matched as typed and no ticker was typed exactly, so a
+                # correct spelling is never "corrected".
+                # A misspelled legal word ("corportion") says nothing about the company: it is skipped.
+                options = [list(self._near_words(w)) for w in words
+                           if w in self._by_token or not _misspelled_legal_word(w)]
+                if options:
+                    near = set().union(*options)
+                    # a bracket word alone is no match here either: one of the words is in the name proper
+                    add([r for r in self._rows_with_all(options) if near.intersection(self._tokens[r])], TIER_TYPO)
 
         def order(r: int):
             return (tier_of[r], -self._size_rank[r], len(self._norm[r]), self._norm[r], self.symbols[r])
 
-        return sorted(tier_of, key=order), tier_of, typed_listing, by_name
+        out.rows = sorted(tier_of, key=order)
+        return out
 
     def _suggestions(self, rows, tier_of, typed_listing, limit: int) -> list[Match]:
         out: list[Match] = []
@@ -329,23 +488,38 @@ class NameIndex:
 
     def search(self, query: str, limit: int = 8) -> list[Match]:
         """Ranked suggestions for a name or ticker (best tier first, then larger companies first)."""
-        rows, tier_of, typed, _ = self._ranked(query)
-        return self._suggestions(rows, tier_of, typed, limit)
+        rk = self._ranked(query)
+        return self._suggestions(rk.rows, rk.tier_of, rk.typed, limit)
 
     def resolve(self, query: str, limit: int = 8) -> Resolution:
         """Decide what to run for a query: see the resolution rule in the module docstring."""
         q = (query or "").strip()
-        rows, tier_of, typed, by_name = self._ranked(q)
-        matches = tuple(self._suggestions(rows, tier_of, typed, limit))
+        rk = self._ranked(q)
+        rows, tier_of, by_name, size = rk.rows, rk.tier_of, rk.by_name, self._size_rank
+
+        def listing(first: tuple[int, ...] = ()) -> tuple[Match, ...]:
+            order = [*first, *(r for r in rows if r not in first)]      # the rows to compare come first
+            return tuple(self._suggestions(order, tier_of, rk.typed, limit))
+
+        def why(text: str) -> str:
+            return f"{text}, {rk.note}" if rk.note else text
+
+        def ambiguous(reason: str, *first: int) -> Resolution:
+            return Resolution(q, "ambiguous", None, None, listing(first), reason)
+
+        def resolved(row: int, reason: str) -> Resolution:
+            matches = listing((row,))
+            return Resolution(q, "resolved", matches[0].symbol, matches[0], matches, why(reason))
+
         if not rows:
-            if TICKER_SHAPE.match(q.upper()):
+            if (TICKER_SHAPE.match(rk.query.upper()) and not rk.digits and not rk.too_long
+                    and not all(t in _LEGAL_TOKENS for t in _key_of(_clean(rk.query)).split())):
                 # Looks like a ticker we don't know: pass it on, the screen explains if it can't be used.
-                return Resolution(q, "resolved", q.upper(), None, (), "ticker not in the company list")
+                return Resolution(q, "resolved", rk.query.upper(), None, (), why("ticker not in the company list"))
             return Resolution(q, "none", reason=f"No company or ticker matches '{q}'. Try the company's "
                                                 "official name or its ticker.")
 
-        top, size = rows[0], self._size_rank
-        best = matches[0]
+        top = rows[0]
 
         def bigger_name_rival(worst_tier: int) -> int | None:
             """A different company whose NAME matches (at `worst_tier` or better) and that sits in a
@@ -354,36 +528,61 @@ class NameIndex:
                          and size[r] > size[top]), None)
 
         if tier_of[top] == TIER_TICKER:
-            # A ticker is used as typed, unless the same word names a clearly larger company.
+            # A ticker is used as typed, unless the same word names a larger company, or is the
+            # exact full name of an equally large one.
             rival = bigger_name_rival(TIER_PREFIX)
+            if rival is None and "." not in rk.query:      # "TOU.AX" is not the name "Touax"
+                rival = next((r for r in rk.full if r != top), None)
             if rival is not None:
-                return Resolution(q, "ambiguous", None, None, matches,
-                                  f"'{q}' is the ticker of {self.names[top]} and also the name of "
-                                  f"{self.names[rival]}.")
-            return Resolution(q, "resolved", best.symbol, best, matches, "ticker")
+                return ambiguous(f"'{q}' is the ticker of {self.names[top]} and also the name of "
+                                 f"{self.names[rival]}.", top, rival)
+            return resolved(top, "ticker")
+
+        if rk.digits:
+            # A number alone is at best the ticker root of one company (7203 -> 7203.T).
+            if len(rows) == 1:
+                return resolved(top, "matched as a ticker without its exchange suffix")
+            return ambiguous(f"'{q}' is the ticker (without exchange suffix) of several companies.")
 
         if tier_of[top] not in AUTO_RESOLVE_TIERS:
-            return Resolution(q, "ambiguous", None, None, matches,
-                              f"No exact match for '{q}'. Did you mean one of these?")
+            return ambiguous(f"No exact match for '{q}'. Did you mean one of these?")
+
         named = by_name.get(top, 99) <= TIER_WORDS
-        if not named:
+        if len(rk.full) > 1:
+            return ambiguous(f"Several companies are called exactly '{q}'.", *rk.full)
+        if rk.full_wins:
+            # The complete legal name typed in: the one company that has it, not a larger namesake.
+            top, named = rk.full[0], True
+        elif rk.too_long:
+            return ambiguous(f"'{q[:40]}...' is longer than a company name. Did you mean one of these?")
+        elif rk.numbers:
+            return ambiguous(f"Numbers are ignored when matching names, so '{q}' could mean several companies.")
+
+        if named:
+            # A company whose ticker (without suffix) is the same letters, in the same or a higher size
+            # bucket than the name hit ("VOW": a micro cap named Vow, or Volkswagen = VOW.DE).
+            rival = next((r for r in rows if r in rk.roots and r != top and size[r] >= size[top]), None)
+            if rival is not None:
+                return ambiguous(f"'{q}' is the name of {self.names[top]} and also the ticker of "
+                                 f"{self.names[rival]}.", top, rival)
+        else:
             # Matched only as a ticker without its exchange suffix: fine unless a larger company's
             # name starts with the same letters.
             rival = bigger_name_rival(TIER_PARTIAL)
             if rival is not None:
-                return Resolution(q, "ambiguous", None, None, matches,
-                                  f"'{q}' is the ticker of {self.names[top]}, and the name of "
-                                  f"{self.names[rival]} starts with it.")
-        elif bigger_name_rival(TIER_WORDS) is not None:
+                return ambiguous(f"'{q}' is the ticker of {self.names[top]}, and the name of "
+                                 f"{self.names[rival]} starts with it.", top, rival)
+        if rk.full_wins:
+            return resolved(top, "company name")
+        if named and bigger_name_rival(TIER_WORDS) is not None:
             # A larger company has the word elsewhere in its name ("porsche": the holding company's
             # name starts with it, the carmaker's contains it): the user decides.
-            return Resolution(q, "ambiguous", None, None, matches, f"Several companies match '{q}'.")
+            return ambiguous(f"Several companies match '{q}'.")
         same_tier = [r for r in rows if tier_of[r] == tier_of[top]]
         if len(same_tier) == 1 or size[top] > size[same_tier[1]]:
             # One company, or one clearly larger than every other at this level (rows are sorted by size).
-            return Resolution(q, "resolved", best.symbol, best, matches,
-                              "company name" if named else "ticker without exchange suffix")
-        return Resolution(q, "ambiguous", None, None, matches, f"Several companies match '{q}'.")
+            return resolved(top, "company name" if named else "ticker without exchange suffix")
+        return ambiguous(f"Several companies match '{q}'.")
 
 
 def format_matches(matches, numbered: bool = True) -> str:

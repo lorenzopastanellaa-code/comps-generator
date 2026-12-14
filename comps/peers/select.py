@@ -122,6 +122,9 @@ class PeerConfig:
     size_band: tuple[float, float] = DEFAULT_SIZE_BAND   # peer market cap / target market cap
     size_floor_usd: float = 50e9                   # with the default band, the lower edge in USD is
                                                    # never above this, so mega caps have peers (D-055)
+    size_min_candidates: int = 0                   # experiment, off by default. 0 = the fixed floor above.
+                                                   # N > 0: where the floor applies, lower the edge from
+                                                   # 0.1x only until N candidates pass, never below the floor
     region: str = "Global"
     min_peers: int = 10                            # warn when fewer candidates than this pass
     top_n: int = 15
@@ -143,6 +146,8 @@ class PeerConfig:
             raise ValueError("size_band must be (lower < 1 < upper), e.g. (0.1, 10.0)")
         if self.region not in REGION_CHOICES:
             raise ValueError(f"region must be one of {REGION_CHOICES}")
+        if self.size_min_candidates < 0:
+            raise ValueError("size_min_candidates must be 0 (fixed floor) or a positive number of candidates")
 
 
 @dataclass
@@ -157,6 +162,14 @@ class TargetProfile:
     screening: ScreeningData
     market_cap_usd: float
     symbol: str = ""          # primary listing in the universe (RACE -> RACE.MI); descriptions are keyed on it
+
+
+def _floor_note(mode: str, lo_x: float, target_cap: float, edge: float, floor: float, n: int, count: int) -> str:
+    """Plain-words note for the adaptive size floor (size_min_candidates > 0)."""
+    if mode == "adaptive":
+        return (f"size floor applied: lower edge lowered from {lo_x:g}x (${target_cap * lo_x / 1e9:,.0f}bn) to "
+                f"${edge / 1e9:,.0f}bn, the level at which {n} candidates pass (never below ${floor / 1e9:,.0f}bn)")
+    return f"size floor applied: lower edge ${edge / 1e9:,.0f}bn (limit); only {count} candidates pass"
 
 
 @dataclass
@@ -174,6 +187,9 @@ class PeerSelection:
     band_usd: tuple[float, float] = (0.0, 0.0)   # size band actually applied, in USD
     size_floor_applied: bool = False      # True when size_floor_usd replaced the lower edge (D-055)
     unreliable: tuple[str, ...] = ()      # in band, but market cap not reliable: not scored (D-054)
+    size_edge_mode: str = "fixed"         # how the lower edge was set when the floor applied:
+                                          # "fixed" (floor), "adaptive" (lowered until N pass), "limit" (N not reached)
+    size_edge_count: int = 0              # candidates that pass at the applied edge (automatic ones)
 
     @property
     def band_x(self) -> tuple[float, float]:
@@ -187,6 +203,9 @@ class PeerSelection:
         if not self.size_floor_applied:
             return ""
         lo_x = self.config.size_band[0]
+        if self.size_edge_mode != "fixed":
+            return _floor_note(self.size_edge_mode, lo_x, self.target.market_cap_usd, self.band_usd[0],
+                               self.config.size_floor_usd, self.config.size_min_candidates, self.size_edge_count)
         return (f"size floor applied: lower edge ${self.band_usd[0] / 1e9:,.0f}bn instead of "
                 f"${self.target.market_cap_usd * lo_x / 1e9:,.0f}bn ({lo_x:g}x the target), so that the "
                 "largest companies still have a peer pool")
@@ -425,12 +444,30 @@ def _screen_many(provider: DataProvider, tickers: list[str], workers: int) -> di
         return dict(pool.map(one, tickers))
 
 
-def _dedupe_live(passing: dict, companies: pd.DataFrame) -> tuple[dict, list[str]]:
+# Words that only say HOW a company is organised, on top of the ones normalize_name already drops
+# (Inc, Corporation, Limited, Holdings, Group ...). "Restaurant Brands International Inc." and
+# "Restaurant Brands International Limited Partnership" are one business with two listed lines.
+# Deliberately NOT here: "trust" (REIT and bank names), "international", place names (India, USA):
+# a listed subsidiary such as "Hyundai Motor India" must stay a company of its own.
+_PARTNERSHIP_FORMS = {"partnership", "partnerships", "lp", "llp", "lllp", "llc", "ulc"}
+
+
+def _company_key(name: str | None, country) -> str:
+    """Name without legal-form words + country: two lines with the same key are the same company."""
+    words = [w for w in normalize_name(name).split() if w not in _PARTNERSHIP_FORMS]
+    return " ".join(words) + "|" + str(country)
+
+
+def _dedupe_live(passing: dict, companies: pd.DataFrame, target_key: str | None = None) -> tuple[dict, list[str]]:
     """Second dedup pass on the provider's CURRENT company name.
 
     financedatabase can keep a stale ticker under an old name (DAI.F 'Daimler AG' is today's
     Mercedes-Benz Group, also present as MBG.DE). The live name exposes the duplicate.
     Keeps the listing with the best venue rank (.DE over .F), then the shorter ticker.
+
+    A further pass merges names that differ only by a partnership form (Inc vs Limited
+    Partnership) in the same country and keeps the line with the larger market cap.
+    `target_key` (from _company_key) drops a line that is the target company itself.
     """
     groups: dict[str, list[str]] = {}
     for sym, (scr, _) in passing.items():
@@ -441,7 +478,20 @@ def _dedupe_live(passing: dict, companies: pd.DataFrame) -> tuple[dict, list[str
         syms.sort(key=lambda s: (SUFFIX_RANK.get(suffix_of(s) or "", 0), len(s), s))
         keep[syms[0]] = passing[syms[0]]
         dropped += [f"{d} (= {syms[0]})" for d in syms[1:]]
-    return keep, dropped
+
+    # same company under a different legal form: keep the larger line
+    forms: dict[str, list[str]] = {}
+    for sym, (scr, _) in keep.items():
+        forms.setdefault(_company_key(scr.name or sym, companies.at[sym, "country"]), []).append(sym)
+    final = {}
+    for key, syms in forms.items():
+        if target_key and key == target_key:
+            dropped += [f"{d} (= the target company)" for d in syms]
+            continue
+        syms.sort(key=lambda s: (-keep[s][1], len(s), s))
+        final[syms[0]] = keep[syms[0]]
+        dropped += [f"{d} (= {syms[0]})" for d in syms[1:]]
+    return {s: keep[s] for s in keep if s in final}, dropped
 
 
 def build_target(ticker: str, universe: Universe, provider: DataProvider, usd: _UsdConverter) -> TargetProfile:
@@ -535,6 +585,7 @@ def select_peers(
     screened = _screen_many(provider, pool.symbols, config.workers)
     passing: dict[str, tuple[ScreeningData, float]] = {}
     unreliable: list[str] = []
+    unreliable_cap: dict[str, float] = {}
     with_data = 0
     for sym in pool.symbols:
         scr = screened.get(sym)
@@ -547,22 +598,51 @@ def select_peers(
         if lo_usd <= mcap_usd <= hi_usd:
             if scr.size_unreliable:          # we cannot say how big it is, so we cannot rank it on size
                 unreliable.append(sym)
+                unreliable_cap[sym] = mcap_usd
             else:
                 passing[sym] = (scr, mcap_usd)
     funnel.append({"step": "With market data", "count": with_data, "detail": "live market cap available"})
+
+    n_screened_in_band = len(passing)
+    in_band_caps = {s: m for s, (_, m) in passing.items()}
+    target_name_key = _company_key(t.screening.name, t.country)
+    passing, dupes = _dedupe_live(passing, universe.companies,
+                                  target_name_key if target_name_key.split("|")[0] else None)
+
+    # Experiment (off by default): lower the edge from 0.1x only as far as needed to leave N candidates,
+    # never below the absolute floor. Counted on distinct companies with a reliable market cap, using the
+    # market data already downloaded (no extra calls). The list below the edge is dropped.
+    edge_mode = "fixed"
+    n_min = config.size_min_candidates
+    if floor_applied and n_min > 0:
+        lo_floor, lo_rel = lo_usd, t.market_cap_usd * lo_x
+        caps = sorted((m for _, m in passing.values()), reverse=True)
+        if len(caps) >= n_min and caps[n_min - 1] >= lo_rel:
+            lo_usd, floor_applied = lo_rel, False        # 0.1x alone already leaves N: ordinary band
+        elif len(caps) >= n_min:
+            lo_usd, edge_mode = caps[n_min - 1], "adaptive"
+        else:
+            edge_mode = "limit"                          # fewer than N even at the floor: stay at the floor
+        passing = {s: v for s, v in passing.items() if v[1] >= lo_usd}
+        n_screened_in_band = sum(1 for m in in_band_caps.values() if m >= lo_usd)
+        unreliable = [s for s in unreliable if unreliable_cap[s] >= lo_usd]
+        band = (lo_usd / t.market_cap_usd, hi_x)
+    n_edge = len(passing)
+
     band_text = f"{band[0]:.2g}x–{hi_x:g}x target market cap (${lo_usd / 1e9:,.1f}bn–${hi_usd / 1e9:,.1f}bn)"
-    if floor_applied:
+    if floor_applied and edge_mode != "fixed":
+        band_text += "; " + _floor_note(edge_mode, lo_x, t.market_cap_usd, lo_usd, config.size_floor_usd, n_min, n_edge)
+    elif floor_applied:
         band_text += (f"; size floor applied: lower edge ${lo_usd / 1e9:,.0f}bn instead of "
                       f"${t.market_cap_usd * lo_x / 1e9:,.0f}bn ({lo_x:g}x), so the largest companies "
                       "still have a peer pool")
-    funnel.append({"step": "In size band", "count": len(passing) + len(unreliable), "detail": band_text})
+    funnel.append({"step": "In size band", "count": n_screened_in_band + len(unreliable), "detail": band_text})
     if unreliable:
-        funnel.append({"step": "Market cap reliable", "count": len(passing),
+        funnel.append({"step": "Market cap reliable", "count": n_screened_in_band,
                        "detail": "not scored (provider market cap does not reconcile with price x shares): "
                                  + ", ".join(unreliable)})
         warnings.append("Left out of the scoring because the market cap is not reliable: " + ", ".join(unreliable))
 
-    passing, dupes = _dedupe_live(passing, universe.companies)
     if dupes:
         warnings.append("Removed duplicate listings of the same company: " + ", ".join(dupes))
         funnel.append({"step": "After duplicate removal", "count": len(passing), "detail": ", ".join(dupes)})
@@ -607,6 +687,11 @@ def select_peers(
             sym = row.name if row is not None else x
             if sym == t.ticker or (row is not None and row.get("company_key") == t.company_key):
                 continue
+            # An explicit exclusion beats the curated list (by ticker or by company)
+            if (sym in excluded_keys or x.strip().upper() in excluded_keys
+                    or (row is not None and row.get("company_key") in excluded_keys)):
+                warnings.append(f"Curated peer {x} left out because it was excluded")
+                continue
             scr = provider.screen(sym)
             mcap_usd = usd(scr.market_cap, scr.currency) if scr else None
             if scr is None or mcap_usd is None:
@@ -621,6 +706,10 @@ def select_peers(
         row = universe.find(x)
         sym = row.name if row is not None else x.strip().upper()
         info = row if row is not None else {}
+        # The target can never be its own peer (same ticker or same company, e.g. another listing of it)
+        if sym in (t.ticker, t.symbol) or (row is not None and row.get("company_key") == t.company_key):
+            warnings.append(f"Manual peer {x} is the target company itself, not added")
+            continue
         scr = provider.screen(x) or (provider.screen(sym) if sym != x else None)
         mcap_usd = usd(scr.market_cap, scr.currency) if scr else None
         if scr is None or mcap_usd is None:
@@ -637,7 +726,8 @@ def select_peers(
     df["manual"] = df["manual"].astype(bool)
     df = df.set_index("ticker")
     return PeerSelection(t, df, funnel, config, as_of, warnings, curated, descriptions is not None,
-                         pool, frozenset(base.index), (lo_usd, hi_usd), floor_applied, tuple(unreliable))
+                         pool, frozenset(base.index), (lo_usd, hi_usd), floor_applied, tuple(unreliable),
+                         edge_mode, n_edge)
 
 
 # ============================================================================================

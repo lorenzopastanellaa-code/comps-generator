@@ -1,0 +1,196 @@
+{
+ "ticker": "ASML.AS",
+ "split": "tune",
+ "ref_type": "pay",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "ASML.AS",
+  "symbol": "ASML.AS",
+  "name": "ASML Holding N.V.",
+  "country": "Netherlands",
+  "sector": "Information Technology",
+  "industry_group": "Semiconductors",
+  "industry": "Semiconductors & Chip Equipment",
+  "company_key": "asml|Netherlands",
+  "market_cap_usd": 505184992963.0,
+  "ebitda_margin": 0.40992,
+  "revenue_growth": 0.552,
+  "band_usd": [
+   50000000000.0,
+   5051849929631.0
+  ],
+  "size_floor_applied": true
+ },
+ "pool": {
+  "sim_low": 0.60468286,
+  "sim_high": 0.81277579,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "peer-of-peer": 46,
+   "union": 107
+  }
+ },
+ "reference_keys": [
+  "abb|Switzerland",
+  "airbus|Netherlands",
+  "applied materials|United States",
+  "broadcom|United States",
+  "dassault systemes|France",
+  "infineon technologies|Germany",
+  "intel|United States",
+  "kla|United States",
+  "koninklijke philips|Netherlands",
+  "lam research|United States",
+  "medtronic|Ireland",
+  "micron technology|United States",
+  "novartis|Switzerland",
+  "nxp semiconductors|Netherlands",
+  "qualcomm|United States",
+  "safran|France",
+  "sap|Germany",
+  "schneider electric|France",
+  "siemens aktiengesellschaft|Germany",
+  "stmicroelectronics|Switzerland"
+ ],
+ "expected": {
+  "n_candidates": 23,
+  "top10": [
+   [
+    "LRCX",
+    71.51
+   ],
+   [
+    "KLAC",
+    69.37
+   ],
+   [
+    "AMAT",
+    65.96
+   ],
+   [
+    "8035.T",
+    59.5
+   ],
+   [
+    "3711.TW",
+    57.85
+   ],
+   [
+    "INTC",
+    52.9
+   ],
+   [
+    "NXPI",
+    52.48
+   ],
+   [
+    "0981.HK",
+    52.1
+   ],
+   [
+    "AMD",
+    50.37
+   ],
+   [
+    "MRVL",
+    50.25
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "000660.KS",
+    "688825.SS",
+    "AMD",
+    "INTC",
+    "TXN",
+    "AMAT",
+    "LRCX",
+    "KLAC",
+    "2330.TW",
+    "MRVL"
+   ],
+   "profile": [
+    "LRCX",
+    "AMAT",
+    "NXPI",
+    "MRVL",
+    "8035.T",
+    "APH",
+    "KLAC",
+    "KEYS",
+    "INTC",
+    "6857.T"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "000660.KS",
+    "688825.SS",
+    "AMD",
+    "INTC",
+    "TXN",
+    "AMAT",
+    "LRCX",
+    "KLAC",
+    "2330.TW",
+    "MRVL"
+   ],
+   "profile": [
+    "LRCX",
+    "AMAT",
+    "NXPI",
+    "MRVL",
+    "8035.T",
+    "APH",
+    "KLAC",
+    "KEYS",
+    "INTC",
+    "6857.T"
+   ],
+   "business": [
+    "3711.TW",
+    "0981.HK",
+    "KLAC",
+    "8035.T",
+    "LRCX",
+    "AMAT",
+    "2317.TW",
+    "6861.T",
+    "COHR",
+    "NXPI"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 5,
+  "returned": 10,
+  "reachable_ref": 20,
+  "precision": 0.5,
+  "recall": 0.25
+ },
+ "candidates": [
+  {"symbol": "LRCX", "name": "Lam Research Corporation", "company_key": "lam research|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 227536486400.0, "ebitda_margin": 0.38719, "revenue_growth": 0.544, "sim": 0.72032392, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KLAC", "name": "KLA Corporation", "company_key": "kla|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 185150963712.0, "ebitda_margin": 0.45359, "revenue_growth": 0.289, "sim": 0.75367749, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "AMAT", "name": "Applied Materials, Inc.", "company_key": "applied materials|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 245912027136.0, "ebitda_margin": 0.34602, "revenue_growth": 0.531, "sim": 0.7123611, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "8035.T", "name": "Tokyo Electron Limited", "company_key": "tokyo electron|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 107585785628.0, "ebitda_margin": 0.31402, "revenue_growth": 0.484, "sim": 0.73998535, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "3711.TW", "name": "ASE Technology Holding Co., Ltd.", "company_key": "ase technology|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 65470957288.0, "ebitda_margin": 0.20978, "revenue_growth": 0.448, "sim": 0.81277579, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INTC", "name": "Intel Corporation", "company_key": "intel|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 290464759808.0, "ebitda_margin": 0.31949, "revenue_growth": 0.209, "sim": 0.67611331, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "NXPI", "name": "NXP Semiconductors NV", "company_key": "nxp semiconductors|Netherlands", "country": "Netherlands", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 63517351936.0, "ebitda_margin": 0.39042, "revenue_growth": 0.193, "sim": 0.70551974, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0981.HK", "name": "Semiconductor Manufacturing International Corporation", "company_key": "semiconductor manufacturing international|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 54734607789.0, "ebitda_margin": 0.51926, "revenue_growth": 0.33, "sim": 0.75710261, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (1.4x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "AMD", "name": "Advanced Micro Devices, Inc.", "company_key": "advanced micro devices|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 695590977536.0, "ebitda_margin": 0.24525, "revenue_growth": 0.447, "sim": 0.67998922, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MRVL", "name": "Marvell Technology, Inc.", "company_key": "marvell technology|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 133970722816.0, "ebitda_margin": 0.29951, "revenue_growth": 0.521, "sim": 0.68726361, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TXN", "name": "Texas Instruments Incorporated", "company_key": "texas instruments|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 252063547392.0, "ebitda_margin": 0.51589, "revenue_growth": 0.277, "sim": 0.67689407, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "APH", "name": "Amphenol Corporation Class A", "company_key": "amphenol|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 184058740736.0, "ebitda_margin": 0.33037, "revenue_growth": 0.651, "sim": 0.68669653, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "000660.KS", "name": "SK hynix Inc.", "company_key": "sk hynix|South Korea", "country": "South Korea", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 620034372450.0, "ebitda_margin": 0.80282, "revenue_growth": 3.279, "sim": 0.68633765, "route": "description, peer-of-peer, industry", "flags": "extreme revenue growth +328% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "688825.SS", "name": "CXMT Corp.", "company_key": "cxmt|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 404620687158.0, "ebitda_margin": 0.8932, "revenue_growth": 6.132, "sim": 0.68099946, "route": "description", "flags": "extreme revenue growth +613% (IPO / M&A / base effect?)", "manual": false, "curated": false},
+  {"symbol": "6857.T", "name": "Advantest Corporation", "company_key": "advantest|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 114108257365.0, "ebitda_margin": 0.51472, "revenue_growth": 0.817, "sim": 0.6842519, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2330.TW", "name": "Taiwan Semiconductor Manufacturing Company Limited", "company_key": "taiwan semiconductor manufacturing|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 1577413618004.0, "ebitda_margin": 0.72808, "revenue_growth": 0.509, "sim": 0.6805861, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6861.T", "name": "Keyence Corporation", "company_key": "keyence|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 110775024084.0, "ebitda_margin": 0.55153, "revenue_growth": 0.368, "sim": 0.70803827, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KEYS", "name": "Keysight Technologies Inc", "company_key": "keysight technologies|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 50263216128.0, "ebitda_margin": 0.29649, "revenue_growth": 0.405, "sim": 0.70442116, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2317.TW", "name": "Hon Hai Precision Industry Co., Ltd.", "company_key": "hon hai precision industry|Taiwan", "country": "Taiwan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 87740536419.0, "ebitda_margin": 0.04532, "revenue_growth": 0.465, "sim": 0.71107578, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "IFX.DE", "name": "Infineon Technologies AG", "company_key": "infineon technologies|Germany", "country": "Germany", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 63734637002.0, "ebitda_margin": 0.24289, "revenue_growth": 0.193, "sim": 0.6795488, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "COHR", "name": "Coherent, Inc.", "company_key": "coherent|United States", "country": "United States", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 50387939328.0, "ebitda_margin": 0.21023, "revenue_growth": 0.499, "sim": 0.70795763, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MMM", "name": "3M Company", "company_key": "3m|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 96395902976.0, "ebitda_margin": 0.25738, "revenue_growth": 0.01, "sim": 0.68628275, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "002371.SZ", "name": "NAURA Technology Group Co., Ltd.", "company_key": "naura technology|China", "country": "China", "sector": "Information Technology", "industry_group": "Semiconductors", "industry": "Semiconductors & Chip Equipment", "market_cap_usd": 56949565607.0, "ebitda_margin": 0.18387, "revenue_growth": 0.013, "sim": 0.67625177, "route": "description", "flags": "", "manual": false, "curated": false}
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "ticker": "RACE.MI",
+ "split": "tune",
+ "ref_type": "industry",
+ "as_of": "2026-12-14",
+ "target": {
+  "ticker": "RACE.MI",
+  "symbol": "RACE.MI",
+  "name": "Ferrari N.V.",
+  "country": "Italy",
+  "sector": "Consumer Discretionary",
+  "industry_group": "Automotive",
+  "industry": "Automobiles",
+  "company_key": "ferrari|Italy",
+  "market_cap_usd": 71822115324.0,
+  "ebitda_margin": 0.33908,
+  "revenue_growth": 0.074,
+  "band_usd": [
+   7182211532.0,
+   718221153237.0
+  ],
+  "size_floor_applied": false
+ },
+ "pool": {
+  "sim_low": 0.57768041,
+  "sim_high": 0.76201695,
+  "counts": {
+   "description": 100,
+   "industry": 40,
+   "industry group": 20,
+   "peer-of-peer": 61,
+   "union": 140
+  }
+ },
+ "reference_keys": [
+  "aston martin lagonda global|United Kingdom",
+  "brunello cucinelli|Italy",
+  "burberry|United Kingdom",
+  "compagnie financiere richemont|Switzerland",
+  "dr ing hc f porsche|Germany",
+  "hermes international societe en commandite par actions|France",
+  "kering|France",
+  "lvmh mo t hennessy louis vuitton societe europeenne|France",
+  "moncler|Italy",
+  "prada|Italy"
+ ],
+ "expected": {
+  "n_candidates": 63,
+  "top10": [
+   [
+    "MARUTI.NS",
+    70.45
+   ],
+   [
+    "GM",
+    64.41
+   ],
+   [
+    "005380.KS",
+    59.61
+   ],
+   [
+    "1913.HK",
+    58.36
+   ],
+   [
+    "FWONA",
+    57.86
+   ],
+   [
+    "MONC.MI",
+    55.15
+   ],
+   [
+    "CCL",
+    53.66
+   ],
+   [
+    "MC.PA",
+    53.43
+   ],
+   [
+    "7203.T",
+    53.15
+   ],
+   [
+    "CFR.SW",
+    52.91
+   ]
+  ],
+  "alternatives": {
+   "industry": [
+    "GM",
+    "005380.KS",
+    "MARUTI.NS",
+    "F",
+    "7267.T",
+    "MBG.DE",
+    "BMW.DE",
+    "VOW.DE",
+    "BAJAJ-AUTO.NS",
+    "000270.KS"
+   ],
+   "profile": [
+    "ADP.PA",
+    "MONC.MI",
+    "CCL",
+    "2020.HK",
+    "1913.HK",
+    "CFR.SW",
+    "002602.SZ",
+    "FWONA",
+    "MC.PA",
+    "PM"
+   ]
+  },
+  "alternatives_all_rules": {
+   "industry": [
+    "GM",
+    "005380.KS",
+    "MARUTI.NS",
+    "F",
+    "7267.T",
+    "MBG.DE",
+    "BMW.DE",
+    "VOW.DE",
+    "BAJAJ-AUTO.NS",
+    "000270.KS"
+   ],
+   "profile": [
+    "ADP.PA",
+    "MONC.MI",
+    "CCL",
+    "2020.HK",
+    "1913.HK",
+    "CFR.SW",
+    "002602.SZ",
+    "FWONA",
+    "MC.PA",
+    "PM"
+   ],
+   "business": [
+    "MARUTI.NS",
+    "1913.HK",
+    "PIRC.MI",
+    "FWONA",
+    "GM",
+    "MONC.MI",
+    "005380.KS",
+    "7203.T",
+    "RNO.PA",
+    "CCH.L"
+   ]
+  },
+  "screen_level": "ok",
+  "hits": 4,
+  "returned": 10,
+  "reachable_ref": 10,
+  "precision": 0.4,
+  "recall": 0.4
+ },
+ "candidates": [
+  {"symbol": "MARUTI.NS", "name": "Maruti Suzuki India Limited", "company_key": "maruti suzuki india|India", "country": "India", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 46827652260.0, "ebitda_margin": 0.10027, "revenue_growth": 0.26, "sim": 0.76201695, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GM", "name": "General Motors Company", "company_key": "general motors|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 70967812096.0, "ebitda_margin": 0.10065, "revenue_growth": 0.029, "sim": 0.70338976, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "005380.KS", "name": "Hyundai Motor Company", "company_key": "hyundai motor|South Korea", "country": "South Korea", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 53840721528.0, "ebitda_margin": 0.07132, "revenue_growth": -0.034, "sim": 0.70030022, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (1.3x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "1913.HK", "name": "Prada S.p.A.", "company_key": "prada|Italy", "country": "Italy", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 11634582944.0, "ebitda_margin": 0.24582, "revenue_growth": 0.112, "sim": 0.73304898, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FWONA", "name": "Formula One Group", "company_key": "formula one|United States", "country": "United States", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 27964548366.0, "ebitda_margin": 0.2325, "revenue_growth": 0.137, "sim": 0.71911883, "route": "description", "flags": "market cap covers all share classes (10.3x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "MONC.MI", "name": "Moncler S.P.A.", "company_key": "moncler|Italy", "country": "Italy", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 11005194289.0, "ebitda_margin": 0.28476, "revenue_growth": 0.052, "sim": 0.70150369, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CCL", "name": "Carnival Corporation & plc", "company_key": "carnival|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 39612215296.0, "ebitda_margin": 0.26427, "revenue_growth": 0.035, "sim": 0.65498817, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MC.PA", "name": "LVMH Mo\u00ebt Hennessy - Louis Vuitton, Societe Europeenne", "company_key": "lvmh mo t hennessy louis vuitton societe europeenne|France", "country": "France", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 205399772276.0, "ebitda_margin": 0.2518, "revenue_growth": -0.029, "sim": 0.68501735, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7203.T", "name": "Toyota Motor Corporation", "company_key": "toyota motor|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 244662569188.0, "ebitda_margin": 0.11232, "revenue_growth": 0.086, "sim": 0.69893253, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CFR.SW", "name": "Compagnie Financiere Richemont SA", "company_key": "compagnie financiere richemont|Switzerland", "country": "Switzerland", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 116170015664.0, "ebitda_margin": 0.25516, "revenue_growth": 0.157, "sim": 0.65617293, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ADP.PA", "name": "Aeroports de Paris SA", "company_key": "aeroports de paris|France", "country": "France", "sector": "Industrials", "industry_group": "Transport & Logistics", "industry": "Transport Infrastructure", "market_cap_usd": 13183258115.0, "ebitda_margin": 0.31454, "revenue_growth": 0.016, "sim": 0.6881631, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BMW.DE", "name": "Bayerische Motoren Werke AG", "company_key": "bayerische motoren werke|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 36610999421.0, "ebitda_margin": 0.10563, "revenue_growth": -0.058, "sim": 0.68784231, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7267.T", "name": "Honda Motor Co., Ltd.", "company_key": "honda motor|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 43424618853.0, "ebitda_margin": 0.0447, "revenue_growth": 0.129, "sim": 0.67217022, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DG.PA", "name": "Vinci S.A.", "company_key": "vinci|France", "country": "France", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Construction & Engineering", "market_cap_usd": 70453782671.0, "ebitda_margin": 0.16872, "revenue_growth": 0.023, "sim": 0.68533576, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "F", "name": "Ford Motor Company", "company_key": "ford motor|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 46600847360.0, "ebitda_margin": 0.04192, "revenue_growth": -0.02, "sim": 0.67041254, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2020.HK", "name": "Anta Sports Products Ltd.", "company_key": "anta sports products|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 29157194134.0, "ebitda_margin": 0.26207, "revenue_growth": 0.129, "sim": 0.66160136, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PIRC.MI", "name": "Pirelli & C. S.p.A.", "company_key": "pirelli c|Italy", "country": "Italy", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Auto Parts", "market_cap_usd": 7269223576.0, "ebitda_margin": 0.19679, "revenue_growth": 0.037, "sim": 0.72926724, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "EICHERMOT.NS", "name": "Eicher Motors Limited", "company_key": "eicher motors|India", "country": "India", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 24686622136.0, "ebitda_margin": 0.23256, "revenue_growth": 0.203, "sim": 0.6537559, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7269.T", "name": "Suzuki Motor Corporation", "company_key": "suzuki motor|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 25711959011.0, "ebitda_margin": 0.13381, "revenue_growth": 0.168, "sim": 0.6795826, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MAR", "name": "Marriott International, Inc. Class A", "company_key": "marriott international|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 107590492160.0, "ebitda_margin": 0.65163, "revenue_growth": 0.113, "sim": 0.67558974, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VOW.DE", "name": "Volkswagen AG", "company_key": "volkswagen|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 34400493619.0, "ebitda_margin": 0.09104, "revenue_growth": -0.063, "sim": 0.66561711, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (1.7x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "MBG.DE", "name": "Mercedes-Benz Group AG", "company_key": "mercedes benz|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 37608774022.0, "ebitda_margin": 0.10212, "revenue_growth": -0.045, "sim": 0.65893424, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "BAJAJ-AUTO.NS", "name": "Bajaj Auto Limited", "company_key": "bajaj auto|India", "country": "India", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 31081015444.0, "ebitda_margin": 0.22434, "revenue_growth": 0.574, "sim": 0.63600123, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9766.T", "name": "Konami Holdings Corporation", "company_key": "konami|Japan", "country": "Japan", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 26729892284.0, "ebitda_margin": 0.39552, "revenue_growth": 0.396, "sim": 0.65931761, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "VOLV-A.ST", "name": "AB Volvo (publ)", "company_key": "volvo|Sweden", "country": "Sweden", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 66546265190.0, "ebitda_margin": 0.12115, "revenue_growth": 0.08, "sim": 0.66652322, "route": "description", "flags": "market cap covers all share classes (4.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "TITAN.NS", "name": "Titan Company Limited", "company_key": "titan|India", "country": "India", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 46248500823.0, "ebitda_margin": 0.10662, "revenue_growth": 0.101, "sim": 0.66880727, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0019.HK", "name": "Swire Pacific Limited", "company_key": "swire pacific|China", "country": "Hong Kong", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 49347799755.0, "ebitda_margin": 0.15642, "revenue_growth": 0.08, "sim": 0.66714108, "route": "description", "flags": "market cap covers all share classes (4.7x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "RNO.PA", "name": "Renault SA", "company_key": "renault|France", "country": "France", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 8305278848.0, "ebitda_margin": 0.10259, "revenue_growth": 0.094, "sim": 0.69698775, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "000270.KS", "name": "Kia Corporation", "company_key": "kia|South Korea", "country": "South Korea", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 28699401875.0, "ebitda_margin": 0.09561, "revenue_growth": 0.101, "sim": 0.64760935, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FEMSAUB.MX", "name": "Fomento Economico Mexicano, S.A.B. de C.V.", "company_key": "fomento economico mexicano de|Mexico", "country": "Mexico", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 37471037735.0, "ebitda_margin": 0.11333, "revenue_growth": 0.098, "sim": 0.67974365, "route": "description", "flags": "market cap covers all share classes (2.8x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "CCH.L", "name": "Coca-Cola HBC AG", "company_key": "coca cola hbc|Switzerland", "country": "Switzerland", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 22852692718.0, "ebitda_margin": 0.14717, "revenue_growth": 0.108, "sim": 0.6952008, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7270.T", "name": "Subaru Corporation", "company_key": "subaru|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 11755253268.0, "ebitda_margin": 0.07305, "revenue_growth": 0.078, "sim": 0.67353934, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "RL", "name": "Ralph Lauren Corporation Class A", "company_key": "ralph lauren|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 23087491604.0, "ebitda_margin": 0.19065, "revenue_growth": 0.091, "sim": 0.65301794, "route": "peer-of-peer", "flags": "market cap covers all share classes (1.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "HEROMOTOCO.NS", "name": "Hero MotoCorp Limited", "company_key": "hero motocorp|India", "country": "India", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 11930396938.0, "ebitda_margin": 0.136, "revenue_growth": 0.225, "sim": 0.67993784, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "ADS.DE", "name": "adidas AG", "company_key": "adidas|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 30071230526.0, "ebitda_margin": 0.11094, "revenue_growth": 0.094, "sim": 0.66227347, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "0175.HK", "name": "Geely Automobile Holdings Ltd.", "company_key": "geely automobile|China", "country": "Hong Kong", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 18612379674.0, "ebitda_margin": 0.05435, "revenue_growth": 0.11, "sim": 0.64885098, "route": "industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TVSMOTOR.NS", "name": "TVS Motor Company Limited", "company_key": "tvs motor|India", "country": "India", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 23061737142.0, "ebitda_margin": 0.14028, "revenue_growth": 0.394, "sim": 0.65715957, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "STLA", "name": "Stellantis N.V.", "company_key": "stellantis|Netherlands", "country": "Netherlands", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 9701352448.0, "ebitda_margin": 0.01605, "revenue_growth": 0.011, "sim": 0.67596763, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PM", "name": "Philip Morris International Inc.", "company_key": "philip morris international|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Tobacco", "market_cap_usd": 279716331520.0, "ebitda_margin": 0.46636, "revenue_growth": 0.055, "sim": 0.6590513, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "012330.KS", "name": "Hyundai Mobis Co.,Ltd", "company_key": "hyundai mobis|South Korea", "country": "South Korea", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Auto Parts", "market_cap_usd": 25199649079.0, "ebitda_margin": 0.07781, "revenue_growth": 0.046, "sim": 0.64814925, "route": "industry group", "flags": "", "manual": false, "curated": false},
+  {"symbol": "7202.T", "name": "Isuzu Motors Limited", "company_key": "isuzu motors|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 8736700827.0, "ebitda_margin": 0.10717, "revenue_growth": 0.047, "sim": 0.66912687, "route": "description, industry", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PAH3.DE", "name": "Porsche Automobil Holding SE", "company_key": "porsche automobil|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 7590162091.0, "ebitda_margin": 0.0, "revenue_growth": null, "sim": 0.69224548, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (2.0x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "002602.SZ", "name": "Zhejiang Century Huatong Group Co.,Ltd", "company_key": "zhejiang century huatong|China", "country": "China", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 12582179605.0, "ebitda_margin": 0.23535, "revenue_growth": 0.116, "sim": 0.65544224, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "HYUNDAI.NS", "name": "Hyundai Motor India Limited", "company_key": "hyundai motor india|India", "country": "India", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 17092601601.0, "ebitda_margin": 0.10257, "revenue_growth": 0.185, "sim": 0.64375144, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "WYNN", "name": "Wynn Resorts, Limited", "company_key": "wynn resorts|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 8686120960.0, "ebitda_margin": 0.23447, "revenue_growth": -0.079, "sim": 0.66309708, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "FALABELLA.SN", "name": "Falabella S.A.", "company_key": "falabella|Chile", "country": "Chile", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 16063572255.0, "ebitda_margin": 0.1239, "revenue_growth": 0.095, "sim": 0.66790247, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "2207.TW", "name": "Hotai Motor Co.,Ltd.", "company_key": "hotai motor|Taiwan", "country": "Taiwan", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 9104088812.0, "ebitda_margin": 0.17177, "revenue_growth": 0.166, "sim": 0.68266284, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "9973.HK", "name": "Chery Automobile Co., Ltd.", "company_key": "chery automobile|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 15261986200.0, "ebitda_margin": 0.0631, "revenue_growth": 0.338, "sim": 0.65387058, "route": "industry", "flags": "market cap covers all share classes (2.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "601689.SS", "name": "Ningbo Tuopu Group Co., Ltd.", "company_key": "ningbo tuopu|China", "country": "China", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Auto Parts", "market_cap_usd": 12767516505.0, "ebitda_margin": 0.16293, "revenue_growth": 0.053, "sim": 0.64310509, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GCARSOA1.MX", "name": "Grupo Carso, S.A.B. de C.V.", "company_key": "grupo carso de|Mexico", "country": "Mexico", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 20073886344.0, "ebitda_margin": 0.12062, "revenue_growth": 0.046, "sim": 0.66263747, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "TMCV.NS", "name": "Tata Motors Limited", "company_key": "tata motors|India", "country": "India", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 16994367883.0, "ebitda_margin": 0.09954, "revenue_growth": 0.351, "sim": 0.63808882, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CON.DE", "name": "Continental Aktiengesellschaft", "company_key": "continental aktiengesellschaft|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Auto Parts", "market_cap_usd": 16211102692.0, "ebitda_margin": 0.18948, "revenue_growth": -0.114, "sim": 0.63376147, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "DIE.BR", "name": "D'Ieteren Group SA/NV", "company_key": "d ieteren|Belgium", "country": "Belgium", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 9679852398.0, "ebitda_margin": 0.06445, "revenue_growth": -0.03, "sim": 0.67828441, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "CPR.MI", "name": "Davide Campari-Milano N.V.", "company_key": "davide campari milano|Italy", "country": "Italy", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 9402855327.0, "ebitda_margin": 0.21191, "revenue_growth": -0.01, "sim": 0.65514773, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "JAR.L", "name": "Jardine Matheson Holdings Limited", "company_key": "jardine matheson|Bermuda", "country": "Bermuda", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 18240727040.0, "ebitda_margin": 0.12166, "revenue_growth": -0.068, "sim": 0.66495651, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KER.PA", "name": "Kering SA", "company_key": "kering|France", "country": "France", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 22168803626.0, "ebitda_margin": 0.17411, "revenue_growth": -0.029, "sim": 0.61477137, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "MGM", "name": "MGM Resorts International", "company_key": "mgm resorts international|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 8415130112.0, "ebitda_margin": 0.12011, "revenue_growth": -0.009, "sim": 0.66685569, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KMX", "name": "CarMax, Inc.", "company_key": "carmax|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 7356895744.0, "ebitda_margin": 0.03826, "revenue_growth": 0.177, "sim": 0.67018247, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "INDT.ST", "name": "Indutrade AB (publ)", "company_key": "indutrade|Sweden", "country": "Sweden", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Industrial Distribution & Rental", "market_cap_usd": 9291087223.0, "ebitda_margin": 0.16039, "revenue_growth": 0.131, "sim": 0.66023064, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "KCHOL.IS", "name": "Ko\u00e7 Holding A.S.", "company_key": "ko|Turkey", "country": "Turkey", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 8845720210.0, "ebitda_margin": 0.08561, "revenue_growth": 0.153, "sim": 0.67098057, "route": "description", "flags": "", "manual": false, "curated": false},
+  {"symbol": "PAG", "name": "Penske Automotive Group, Inc.", "company_key": "penske automotive|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 13995141120.0, "ebitda_margin": 0.04265, "revenue_growth": 0.045, "sim": 0.63049525, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "GPC", "name": "Genuine Parts Company", "company_key": "genuine parts|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "Specialty Retail", "market_cap_usd": 16807085056.0, "ebitda_margin": 0.08142, "revenue_growth": 0.042, "sim": 0.61894178, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "JMT.LS", "name": "Jeronimo Martins, SGPS, S.A.", "company_key": "jeronimo martins sgps|Portugal", "country": "Portugal", "sector": "Consumer Staples", "industry_group": "Staples Retail", "industry": "Grocery & Drug Retail", "market_cap_usd": 12693448483.0, "ebitda_margin": 0.05377, "revenue_growth": 0.043, "sim": 0.64311427, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false}
+ ]
+}

@@ -1,0 +1,2712 @@
+{
+ "n": 10,
+ "companies": 32,
+ "precision_recall": {
+  "auto": {
+   "tune": {
+    "n": 16,
+    "precision": 0.406,
+    "recall": 0.357
+   },
+   "holdout": {
+    "n": 9,
+    "precision": 0.378,
+    "recall": 0.34
+   },
+   "all": {
+    "n": 25,
+    "precision": 0.396,
+    "recall": 0.351
+   }
+  },
+  "industry": {
+   "tune": {
+    "n": 16,
+    "precision": 0.35,
+    "recall": 0.306
+   },
+   "holdout": {
+    "n": 9,
+    "precision": 0.246,
+    "recall": 0.204
+   },
+   "all": {
+    "n": 25,
+    "precision": 0.312,
+    "recall": 0.269
+   }
+  },
+  "profile": {
+   "tune": {
+    "n": 16,
+    "precision": 0.312,
+    "recall": 0.298
+   },
+   "holdout": {
+    "n": 7,
+    "precision": 0.257,
+    "recall": 0.186
+   },
+   "all": {
+    "n": 23,
+    "precision": 0.296,
+    "recall": 0.264
+   }
+  },
+  "business": {
+   "tune": {
+    "n": 16,
+    "precision": 0.312,
+    "recall": 0.255
+   },
+   "holdout": {
+    "n": 9,
+    "precision": 0.267,
+    "recall": 0.272
+   },
+   "all": {
+    "n": 25,
+    "precision": 0.296,
+    "recall": 0.261
+   }
+  }
+ },
+ "like_for_like_usable_only": {
+  "industry": {
+   "tune": {
+    "auto": {
+     "n": 14,
+     "precision": 0.4,
+     "recall": 0.371
+    },
+    "industry": {
+     "n": 14,
+     "precision": 0.329,
+     "recall": 0.309
+    }
+   },
+   "holdout": {
+    "auto": {
+     "n": 8,
+     "precision": 0.375,
+     "recall": 0.326
+    },
+    "industry": {
+     "n": 8,
+     "precision": 0.201,
+     "recall": 0.147
+    }
+   },
+   "all": {
+    "auto": {
+     "n": 22,
+     "precision": 0.391,
+     "recall": 0.355
+    },
+    "industry": {
+     "n": 22,
+     "precision": 0.282,
+     "recall": 0.25
+    }
+   }
+  },
+  "profile": {
+   "tune": {
+    "auto": {
+     "n": 15,
+     "precision": 0.407,
+     "recall": 0.364
+    },
+    "profile": {
+     "n": 15,
+     "precision": 0.307,
+     "recall": 0.301
+    }
+   },
+   "holdout": {
+    "auto": {
+     "n": 6,
+     "precision": 0.4,
+     "recall": 0.291
+    },
+    "profile": {
+     "n": 6,
+     "precision": 0.267,
+     "recall": 0.194
+    }
+   },
+   "all": {
+    "auto": {
+     "n": 21,
+     "precision": 0.405,
+     "recall": 0.343
+    },
+    "profile": {
+     "n": 21,
+     "precision": 0.295,
+     "recall": 0.27
+    }
+   }
+  },
+  "business": {
+   "tune": {
+    "auto": {
+     "n": 16,
+     "precision": 0.406,
+     "recall": 0.357
+    },
+    "business": {
+     "n": 16,
+     "precision": 0.312,
+     "recall": 0.255
+    }
+   },
+   "holdout": {
+    "auto": {
+     "n": 8,
+     "precision": 0.375,
+     "recall": 0.299
+    },
+    "business": {
+     "n": 8,
+     "precision": 0.25,
+     "recall": 0.223
+    }
+   },
+   "all": {
+    "auto": {
+     "n": 24,
+     "precision": 0.396,
+     "recall": 0.337
+    },
+    "business": {
+     "n": 24,
+     "precision": 0.292,
+     "recall": 0.244
+    }
+   }
+  }
+ },
+ "availability": {
+  "industry": {
+   "usable_share": 0.875,
+   "usable_n": 28,
+   "mean_names_new_vs_auto": 4.97,
+   "mean_overlap_with_auto": 4.81,
+   "mean_size": 9.78
+  },
+  "profile": {
+   "usable_share": 0.812,
+   "usable_n": 26,
+   "mean_names_new_vs_auto": 3.84,
+   "mean_overlap_with_auto": 5.53,
+   "mean_size": 9.38
+  },
+  "business": {
+   "usable_share": 0.969,
+   "usable_n": 31,
+   "mean_names_new_vs_auto": 4.44,
+   "mean_overlap_with_auto": 5.56,
+   "mean_size": 10.0
+  }
+ },
+ "fit_proxies": {
+  "auto": {
+   "median_margin_gap_pp": 4.0,
+   "median_growth_gap_pp": 5.8
+  },
+  "industry": {
+   "median_margin_gap_pp": 8.2,
+   "median_growth_gap_pp": 8.1
+  },
+  "profile": {
+   "median_margin_gap_pp": 3.2,
+   "median_growth_gap_pp": 4.5
+  },
+  "business": {
+   "median_margin_gap_pp": 11.5,
+   "median_growth_gap_pp": 7.5
+  }
+ },
+ "default_offer_count": {
+  "0": 1,
+  "1": 8,
+  "2": 23
+ },
+ "industry_vs_profile_mean_overlap_when_both": 2.7,
+ "unusable_reasons": {
+  "industry": [
+   {
+    "target": "PLD",
+    "size": 10,
+    "new": 2
+   },
+   {
+    "target": "TSLA",
+    "size": 5,
+    "new": 1
+   },
+   {
+    "target": "ULVR.L",
+    "size": 10,
+    "new": 2
+   },
+   {
+    "target": "NOVO-B.CO",
+    "size": 10,
+    "new": 2
+   }
+  ],
+  "profile": [
+   {
+    "target": "NVDA",
+    "size": 10,
+    "new": 2
+   },
+   {
+    "target": "JPM",
+    "size": 0,
+    "new": 0
+   },
+   {
+    "target": "TSLA",
+    "size": 10,
+    "new": 2
+   },
+   {
+    "target": "BRK-B",
+    "size": 10,
+    "new": 2
+   },
+   {
+    "target": "UNP",
+    "size": 10,
+    "new": 2
+   },
+   {
+    "target": "CBA.AX",
+    "size": 0,
+    "new": 0
+   }
+  ]
+ },
+ "examples": {
+  "RACE.MI": {
+   "auto": {
+    "label": "Automatic (similarity score)",
+    "how": "Companies ranked by one similarity score: business description, classification, EBITDA margin, size and growth.",
+    "top10": [
+     "MARUTI.NS",
+     "GM",
+     "005380.KS",
+     "1913.HK",
+     "FWONA",
+     "MONC.MI",
+     "CCL",
+     "MC.PA",
+     "7203.T",
+     "CFR.SW"
+    ]
+   },
+   "industry": {
+    "label": "Same industry, closest size",
+    "how": "Companies in the same industry as the target, nearest market cap first; companies of the same industry group fill the list when there are too few.",
+    "top10": [
+     "GM",
+     "005380.KS",
+     "MARUTI.NS",
+     "F",
+     "7267.T",
+     "MBG.DE",
+     "BMW.DE",
+     "VOW.DE",
+     "BAJAJ-AUTO.NS",
+     "000270.KS"
+    ]
+   },
+   "profile": {
+    "label": "Similar margins and growth",
+    "how": "Companies ranked by how close their EBITDA margin (twice the weight) and revenue growth are to the target's, from any sector, among those with a business description closer than the typical company.",
+    "top10": [
+     "ADP.PA",
+     "MONC.MI",
+     "CCL",
+     "2020.HK",
+     "1913.HK",
+     "CFR.SW",
+     "002602.SZ",
+     "FWONA",
+     "MC.PA",
+     "PM"
+    ]
+   },
+   "business": {
+    "label": "Closest business description",
+    "how": "Companies ranked only by how similar their business description is to the target's.",
+    "top10": [
+     "MARUTI.NS",
+     "1913.HK",
+     "PIRC.MI",
+     "FWONA",
+     "GM",
+     "MONC.MI",
+     "005380.KS",
+     "7203.T",
+     "RNO.PA",
+     "CCH.L"
+    ]
+   },
+   "_usable": {
+    "auto": true,
+    "industry": true,
+    "profile": true,
+    "business": true
+   }
+  },
+  "TSLA": {
+   "auto": {
+    "label": "Automatic (similarity score)",
+    "how": "Companies ranked by one similarity score: business description, classification, EBITDA margin, size and growth.",
+    "top10": [
+     "7203.T",
+     "GM",
+     "005380.KS",
+     "1211.HK",
+     "CAT",
+     "0300.HK",
+     "CVNA",
+     "PWR",
+     "AIR.DE",
+     "UPS"
+    ]
+   },
+   "business": {
+    "label": "Closest business description",
+    "how": "Companies ranked only by how similar their business description is to the target's.",
+    "top10": [
+     "1211.HK",
+     "GM",
+     "7203.T",
+     "005380.KS",
+     "CAT",
+     "373220.KS",
+     "EMR",
+     "3750.HK",
+     "ABBN.SW",
+     "PH"
+    ]
+   },
+   "_usable": {
+    "auto": true,
+    "industry": false,
+    "profile": false,
+    "business": true
+   }
+  },
+  "ULVR.L": {
+   "auto": {
+    "label": "Automatic (similarity score)",
+    "how": "Companies ranked by one similarity score: business description, classification, EBITDA margin, size and growth.",
+    "top10": [
+     "HINDUNILVR.NS",
+     "CL",
+     "KMB",
+     "PG",
+     "RKT.L",
+     "OR.PA",
+     "NESN.SW",
+     "HEN.DE",
+     "CDI.PA",
+     "CHD"
+    ]
+   },
+   "profile": {
+    "label": "Similar margins and growth",
+    "how": "Companies ranked by how close their EBITDA margin (twice the weight) and revenue growth are to the target's, from any sector, among those with a business description closer than the typical company.",
+    "top10": [
+     "KMB",
+     "CHD",
+     "OR.PA",
+     "CL",
+     "NESN.SW",
+     "GIS",
+     "HLN.L",
+     "CDI.PA",
+     "BN.PA",
+     "BAYN.DE"
+    ]
+   },
+   "business": {
+    "label": "Closest business description",
+    "how": "Companies ranked only by how similar their business description is to the target's.",
+    "top10": [
+     "HINDUNILVR.NS",
+     "PG",
+     "RKT.L",
+     "CL",
+     "NESN.SW",
+     "KMB",
+     "KRZ.IR",
+     "BEI.DE",
+     "4452.T",
+     "ESSITY-A.ST"
+    ]
+   },
+   "_usable": {
+    "auto": true,
+    "industry": false,
+    "profile": true,
+    "business": true
+   }
+  },
+  "AAPL": {
+   "auto": {
+    "label": "Automatic (similarity score)",
+    "how": "Companies ranked by one similarity score: business description, classification, EBITDA margin, size and growth.",
+    "top10": [
+     "GOOG",
+     "INTC",
+     "T",
+     "AMD",
+     "BRK-A",
+     "CSCO",
+     "MSFT",
+     "NFLX",
+     "ADBE",
+     "VZ"
+    ]
+   },
+   "industry": {
+    "label": "Same industry, closest size",
+    "how": "Companies in the same industry as the target, nearest market cap first; companies of the same industry group fill the list when there are too few.",
+    "top10": [
+     "DELL",
+     "STX",
+     "WDC",
+     "SNDK",
+     "1810.HK",
+     "CSCO",
+     "ANET",
+     "MSI",
+     "HPE"
+    ]
+   },
+   "profile": {
+    "label": "Similar margins and growth",
+    "how": "Companies ranked by how close their EBITDA margin (twice the weight) and revenue growth are to the target's, from any sector, among those with a business description closer than the typical company.",
+    "top10": [
+     "ADBE",
+     "T",
+     "INTU",
+     "NFLX",
+     "TMUS",
+     "BRK-A",
+     "EMR",
+     "VZ",
+     "MSI",
+     "INTC"
+    ]
+   },
+   "business": {
+    "label": "Closest business description",
+    "how": "Companies ranked only by how similar their business description is to the target's.",
+    "top10": [
+     "INTC",
+     "GOOG",
+     "1810.HK",
+     "AXP",
+     "AMD",
+     "T",
+     "ARM",
+     "SHOP.TO",
+     "BAC",
+     "MSFT"
+    ]
+   },
+   "_usable": {
+    "auto": true,
+    "industry": true,
+    "profile": true,
+    "business": true
+   }
+  },
+  "NKE": {
+   "auto": {
+    "label": "Automatic (similarity score)",
+    "how": "Companies ranked by one similarity score: business description, classification, EBITDA margin, size and growth.",
+    "top10": [
+     "ADS.DE",
+     "2020.HK",
+     "RL",
+     "VFC",
+     "AS",
+     "LEVI",
+     "HM-B.ST",
+     "TITAN.NS",
+     "7936.T",
+     "000333.SZ"
+    ]
+   },
+   "industry": {
+    "label": "Same industry, closest size",
+    "how": "Companies in the same industry as the target, nearest market cap first; companies of the same industry group fill the list when there are too few.",
+    "top10": [
+     "TITAN.NS",
+     "CDI.PA",
+     "ADS.DE",
+     "2020.HK",
+     "HM-B.ST",
+     "TPR",
+     "RL",
+     "KER.PA",
+     "7936.T",
+     "AS"
+    ]
+   },
+   "profile": {
+    "label": "Similar margins and growth",
+    "how": "Companies ranked by how close their EBITDA margin (twice the weight) and revenue growth are to the target's, from any sector, among those with a business description closer than the typical company.",
+    "top10": [
+     "000333.SZ",
+     "VFC",
+     "HM-B.ST",
+     "ORK.OL",
+     "GAP",
+     "POOL",
+     "SKY",
+     "OSK",
+     "7203.T",
+     "ADS.DE"
+    ]
+   },
+   "business": {
+    "label": "Closest business description",
+    "how": "Companies ranked only by how similar their business description is to the target's.",
+    "top10": [
+     "ADS.DE",
+     "2020.HK",
+     "7936.T",
+     "DECK",
+     "LEVI",
+     "LULU.NE",
+     "VFC",
+     "AS",
+     "RL",
+     "FRAS.L"
+    ]
+   },
+   "_usable": {
+    "auto": true,
+    "industry": true,
+    "profile": true,
+    "business": true
+   }
+  }
+ },
+ "full_comps": {
+  "RACE.MI": {
+   "auto": {
+    "target_ev_ebitda_ltm": 23.243527080465913,
+    "median_ev_ebitda_ltm": 8.696746155997264,
+    "n_ev_ebitda_ltm": 7,
+    "lr_ev_ebitda_ltm": 0.9830777374847912,
+    "target_ev_revenue_ltm": 9.080928237855328,
+    "median_ev_revenue_ltm": 2.6838331767297388,
+    "n_ev_revenue_ltm": 7,
+    "lr_ev_revenue_ltm": 1.2189303537697957,
+    "target_pe_ntm": 34.35244249012596,
+    "median_pe_ntm": 14.192162158482075,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 0.8839832705615212,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "industry": {
+    "target_ev_ebitda_ltm": 23.243527080465913,
+    "median_ev_ebitda_ltm": 18.48163731537298,
+    "n_ev_ebitda_ltm": 3,
+    "lr_ev_ebitda_ltm": 0.22924902652463836,
+    "target_ev_revenue_ltm": 9.080928237855328,
+    "median_ev_revenue_ltm": 2.097670100174516,
+    "n_ev_revenue_ltm": 3,
+    "lr_ev_revenue_ltm": 1.4653491635291063,
+    "target_pe_ntm": 34.35244249012596,
+    "median_pe_ntm": 6.702112516023181,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 1.6342503445130718,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "profile": {
+    "target_ev_ebitda_ltm": 23.243527080465913,
+    "median_ev_ebitda_ltm": 8.696746155997264,
+    "n_ev_ebitda_ltm": 9,
+    "lr_ev_ebitda_ltm": 0.9830777374847912,
+    "target_ev_revenue_ltm": 9.080928237855328,
+    "median_ev_revenue_ltm": 2.9433667876488787,
+    "n_ev_revenue_ltm": 10,
+    "lr_ev_revenue_ltm": 1.126622324211596,
+    "target_pe_ntm": 34.35244249012596,
+    "median_pe_ntm": 15.929258068651599,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 0.7685155737473522,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "business": {
+    "target_ev_ebitda_ltm": 23.243527080465913,
+    "median_ev_ebitda_ltm": 10.519611500449747,
+    "n_ev_ebitda_ltm": 6,
+    "lr_ev_ebitda_ltm": 0.7927854111176027,
+    "target_ev_revenue_ltm": 9.080928237855328,
+    "median_ev_revenue_ltm": 2.3284377061099595,
+    "n_ev_revenue_ltm": 6,
+    "lr_ev_revenue_ltm": 1.3609788859424066,
+    "target_pe_ntm": 34.35244249012596,
+    "median_pe_ntm": 12.137422175907712,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 1.0403797003868662,
+    "peers_used": 10,
+    "failures": {}
+   }
+  },
+  "TSLA": {
+   "auto": {
+    "target_ev_ebitda_ltm": 130.85690011661055,
+    "median_ev_ebitda_ltm": 21.44800980018323,
+    "n_ev_ebitda_ltm": 4,
+    "lr_ev_ebitda_ltm": 1.8084725027518718,
+    "target_ev_revenue_ltm": 13.054103427680024,
+    "median_ev_revenue_ltm": 1.6914080921203443,
+    "n_ev_revenue_ltm": 6,
+    "lr_ev_revenue_ltm": 2.0435411506177084,
+    "target_pe_ntm": 163.0861841178788,
+    "median_pe_ntm": 13.587709565925689,
+    "n_pe_ntm": 9,
+    "lr_pe_ntm": 2.4851131222305702,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "business": {
+    "target_ev_ebitda_ltm": 130.85690011661055,
+    "median_ev_ebitda_ltm": 21.48951659835376,
+    "n_ev_ebitda_ltm": 4,
+    "lr_ev_ebitda_ltm": 1.806539144471555,
+    "target_ev_revenue_ltm": 13.054103427680024,
+    "median_ev_revenue_ltm": 3.7792142609834967,
+    "n_ev_revenue_ltm": 6,
+    "lr_ev_revenue_ltm": 1.239586402686458,
+    "target_pe_ntm": 163.0861841178788,
+    "median_pe_ntm": 14.22379892385666,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 2.439362255721801,
+    "peers_used": 10,
+    "failures": {}
+   }
+  },
+  "AAPL": {
+   "auto": {
+    "target_ev_ebitda_ltm": 28.83449631048599,
+    "median_ev_ebitda_ltm": 12.024742415695718,
+    "n_ev_ebitda_ltm": 8,
+    "lr_ev_ebitda_ltm": 0.8746060638938004,
+    "target_ev_revenue_ltm": 10.326569195796456,
+    "median_ev_revenue_ltm": 5.155949566077565,
+    "n_ev_revenue_ltm": 10,
+    "lr_ev_revenue_ltm": 0.694568804091199,
+    "target_pe_ntm": 34.997358618865064,
+    "median_pe_ntm": 18.686913189954023,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 0.6274491411577284,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "industry": {
+    "target_ev_ebitda_ltm": 28.83449631048599,
+    "median_ev_ebitda_ltm": 18.018475209485995,
+    "n_ev_ebitda_ltm": 9,
+    "lr_ev_ebitda_ltm": 0.47017482688973,
+    "target_ev_revenue_ltm": 10.326569195796456,
+    "median_ev_revenue_ltm": 7.131334958328529,
+    "n_ev_revenue_ltm": 9,
+    "lr_ev_revenue_ltm": 0.3702216594389332,
+    "target_pe_ntm": 34.997358618865064,
+    "median_pe_ntm": 10.02890936100734,
+    "n_pe_ntm": 9,
+    "lr_pe_ntm": 1.2498007322338658,
+    "peers_used": 9,
+    "failures": {}
+   },
+   "profile": {
+    "target_ev_ebitda_ltm": 28.83449631048599,
+    "median_ev_ebitda_ltm": 8.27559819791892,
+    "n_ev_ebitda_ltm": 9,
+    "lr_ev_ebitda_ltm": 1.2482612504949653,
+    "target_ev_revenue_ltm": 10.326569195796456,
+    "median_ev_revenue_ltm": 3.2660793551914753,
+    "n_ev_revenue_ltm": 10,
+    "lr_ev_revenue_ltm": 1.1511298159043928,
+    "target_pe_ntm": 34.997358618865064,
+    "median_pe_ntm": 14.03111210810944,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 0.9139954331992992,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "business": {
+    "target_ev_ebitda_ltm": 28.83449631048599,
+    "median_ev_ebitda_ltm": 15.876346642689631,
+    "n_ev_ebitda_ltm": 5,
+    "lr_ev_ebitda_ltm": 0.5967420898569986,
+    "target_ev_revenue_ltm": 10.326569195796456,
+    "median_ev_revenue_ltm": 5.875085930350108,
+    "n_ev_revenue_ltm": 10,
+    "lr_ev_revenue_ltm": 0.5639994211558605,
+    "target_pe_ntm": 34.997358618865064,
+    "median_pe_ntm": 18.686913189954023,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 0.6274491411577284,
+    "peers_used": 10,
+    "failures": {}
+   }
+  },
+  "V": {
+   "auto": {
+    "target_ev_ebitda_ltm": 25.866453721418292,
+    "median_ev_ebitda_ltm": 19.81718140490949,
+    "n_ev_ebitda_ltm": 4,
+    "lr_ev_ebitda_ltm": 0.26639759691998594,
+    "target_ev_revenue_ltm": 17.624666645857566,
+    "median_ev_revenue_ltm": 2.788731262316625,
+    "n_ev_revenue_ltm": 9,
+    "lr_ev_revenue_ltm": 1.843712687093087,
+    "target_pe_ntm": 27.796222361237717,
+    "median_pe_ntm": 10.04440334661054,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 1.0178845267217678,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "industry": {
+    "target_ev_ebitda_ltm": 25.866453721418292,
+    "median_ev_ebitda_ltm": 19.81718140490949,
+    "n_ev_ebitda_ltm": 4,
+    "lr_ev_ebitda_ltm": 0.26639759691998594,
+    "target_ev_revenue_ltm": 17.624666645857566,
+    "median_ev_revenue_ltm": 7.222567752280168,
+    "n_ev_revenue_ltm": 9,
+    "lr_ev_revenue_ltm": 0.892088900770853,
+    "target_pe_ntm": 27.796222361237717,
+    "median_pe_ntm": 14.165786863248194,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 0.6740704436137737,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "profile": {
+    "target_ev_ebitda_ltm": 25.866453721418292,
+    "median_ev_ebitda_ltm": 16.48041550392417,
+    "n_ev_ebitda_ltm": 9,
+    "lr_ev_ebitda_ltm": 0.45077416928753,
+    "target_ev_revenue_ltm": 17.624666645857566,
+    "median_ev_revenue_ltm": 5.063042643424831,
+    "n_ev_revenue_ltm": 9,
+    "lr_ev_revenue_ltm": 1.247331819296253,
+    "target_pe_ntm": 27.796222361237717,
+    "median_pe_ntm": 21.28988333425825,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 0.26666812612399127,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "business": {
+    "target_ev_ebitda_ltm": 25.866453721418292,
+    "median_ev_ebitda_ltm": 16.88703696665815,
+    "n_ev_ebitda_ltm": 3,
+    "lr_ev_ebitda_ltm": 0.42640062186006333,
+    "target_ev_revenue_ltm": 17.624666645857566,
+    "median_ev_revenue_ltm": 2.5641139459683115,
+    "n_ev_revenue_ltm": 8,
+    "lr_ev_revenue_ltm": 1.9276864560330225,
+    "target_pe_ntm": 27.796222361237717,
+    "median_pe_ntm": 13.716298238466393,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 0.7063153469756587,
+    "peers_used": 10,
+    "failures": {}
+   }
+  },
+  "NKE": {
+   "auto": {
+    "target_ev_ebitda_ltm": 11.722340337495062,
+    "median_ev_ebitda_ltm": 11.991917469984612,
+    "n_ev_ebitda_ltm": 9,
+    "lr_ev_ebitda_ltm": -0.022736426973722693,
+    "target_ev_revenue_ltm": 1.1645453269407944,
+    "median_ev_revenue_ltm": 1.914904186492441,
+    "n_ev_revenue_ltm": 10,
+    "lr_ev_revenue_ltm": -0.49733685468207595,
+    "target_pe_ntm": 26.603984444038936,
+    "median_pe_ntm": 16.661651086433295,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 0.4679512590432992,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "industry": {
+    "target_ev_ebitda_ltm": 11.722340337495062,
+    "median_ev_ebitda_ltm": 10.44290176764712,
+    "n_ev_ebitda_ltm": 10,
+    "lr_ev_ebitda_ltm": 0.1155739607865586,
+    "target_ev_revenue_ltm": 1.1645453269407944,
+    "median_ev_revenue_ltm": 2.3423711931800195,
+    "n_ev_revenue_ltm": 10,
+    "lr_ev_revenue_ltm": -0.698833013180115,
+    "target_pe_ntm": 26.603984444038936,
+    "median_pe_ntm": 18.95492174377373,
+    "n_pe_ntm": 9,
+    "lr_pe_ntm": 0.33899737526643076,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "profile": {
+    "target_ev_ebitda_ltm": 11.722340337495062,
+    "median_ev_ebitda_ltm": 10.573051964401156,
+    "n_ev_ebitda_ltm": 8,
+    "lr_ev_ebitda_ltm": 0.1031879551543594,
+    "target_ev_revenue_ltm": 1.1645453269407944,
+    "median_ev_revenue_ltm": 1.3919667287858002,
+    "n_ev_revenue_ltm": 9,
+    "lr_ev_revenue_ltm": -0.17838692635662132,
+    "target_pe_ntm": 26.603984444038936,
+    "median_pe_ntm": 14.204416170712804,
+    "n_pe_ntm": 10,
+    "lr_pe_ntm": 0.6275080815044636,
+    "peers_used": 10,
+    "failures": {}
+   },
+   "business": {
+    "target_ev_ebitda_ltm": 11.722340337495062,
+    "median_ev_ebitda_ltm": 9.493969038565629,
+    "n_ev_ebitda_ltm": 10,
+    "lr_ev_ebitda_ltm": 0.2108396927477752,
+    "target_ev_revenue_ltm": 1.1645453269407944,
+    "median_ev_revenue_ltm": 1.6018047914003908,
+    "n_ev_revenue_ltm": 10,
+    "lr_ev_revenue_ltm": -0.31880025462743095,
+    "target_pe_ntm": 26.603984444038936,
+    "median_pe_ntm": 13.576026756763344,
+    "n_pe_ntm": 9,
+    "lr_pe_ntm": 0.6727554968822772,
+    "peers_used": 10,
+    "failures": {}
+   }
+  }
+ },
+ "per_company": [
+  {
+   "target": "AAPL",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.5,
+   "r": 0.35714285714285715,
+   "mgap": 0.037965,
+   "ggap": 0.08149999999999999
+  },
+  {
+   "target": "AAPL",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 9,
+   "new": 8,
+   "overlap": 1,
+   "p": 0.1111111111111111,
+   "r": 0.07142857142857142,
+   "mgap": 0.08796999999999999,
+   "ggap": 0.43800000000000006
+  },
+  {
+   "target": "AAPL",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.2,
+   "r": 0.14285714285714285,
+   "mgap": 0.03351999,
+   "ggap": 0.02600000000000001
+  },
+  {
+   "target": "AAPL",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.3,
+   "r": 0.21428571428571427,
+   "mgap": 0.13231,
+   "ggap": 0.11099999999999999
+  },
+  {
+   "target": "NVDA",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.3,
+   "r": 0.21428571428571427,
+   "mgap": 0.14897499999999997,
+   "ggap": 0.7625
+  },
+  {
+   "target": "NVDA",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.2,
+   "r": 0.14285714285714285,
+   "mgap": 0.24164,
+   "ggap": 0.792
+  },
+  {
+   "target": "NVDA",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": false,
+   "size": 10,
+   "new": 2,
+   "overlap": 8,
+   "p": 0.2,
+   "r": 0.14285714285714285,
+   "mgap": 0.14897499999999997,
+   "ggap": 0.656
+  },
+  {
+   "target": "NVDA",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.2,
+   "r": 0.14285714285714285,
+   "mgap": 0.39003,
+   "ggap": 0.704
+  },
+  {
+   "target": "MSFT",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.9,
+   "r": 0.6923076923076923,
+   "mgap": 0.20532500000000004,
+   "ggap": 0.0755
+  },
+  {
+   "target": "MSFT",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 7,
+   "overlap": 3,
+   "p": 0.3,
+   "r": 0.23076923076923078,
+   "mgap": 0.293665,
+   "ggap": 0.086
+  },
+  {
+   "target": "MSFT",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.6,
+   "r": 0.46153846153846156,
+   "mgap": 0.23708000000000004,
+   "ggap": 0.056499999999999995
+  },
+  {
+   "target": "MSFT",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.5,
+   "r": 0.38461538461538464,
+   "mgap": 0.25517501500000006,
+   "ggap": 0.127
+  },
+  {
+   "target": "ADBE",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.3,
+   "r": 0.13043478260869565,
+   "mgap": 0.08423001,
+   "ggap": 0.0585
+  },
+  {
+   "target": "ADBE",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 7,
+   "overlap": 3,
+   "p": 0.6,
+   "r": 0.2608695652173913,
+   "mgap": 0.20982,
+   "ggap": 0.0775
+  },
+  {
+   "target": "ADBE",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.3,
+   "r": 0.13043478260869565,
+   "mgap": 0.05549499000000002,
+   "ggap": 0.029500000000000005
+  },
+  {
+   "target": "ADBE",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 6,
+   "overlap": 4,
+   "p": 0.1,
+   "r": 0.043478260869565216,
+   "mgap": 0.191629995,
+   "ggap": 0.04
+  },
+  {
+   "target": "V",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.5,
+   "r": 0.23809523809523808,
+   "mgap": 0.03660000000000002,
+   "ggap": 0.03300000000000001
+  },
+  {
+   "target": "V",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.5,
+   "r": 0.23809523809523808,
+   "mgap": 0.05549000000000004,
+   "ggap": 0.021500000000000005
+  },
+  {
+   "target": "V",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 7,
+   "overlap": 3,
+   "p": 0.4,
+   "r": 0.19047619047619047,
+   "mgap": 0.35038499,
+   "ggap": 0.0175
+  },
+  {
+   "target": "V",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.5,
+   "r": 0.23809523809523808,
+   "mgap": 0.2849900000000001,
+   "ggap": 0.042
+  },
+  {
+   "target": "JPM",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.4,
+   "r": 0.6666666666666666,
+   "mgap": null,
+   "ggap": 0.02699999999999999
+  },
+  {
+   "target": "JPM",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.2,
+   "r": 0.3333333333333333,
+   "mgap": null,
+   "ggap": 0.0315
+  },
+  {
+   "target": "JPM",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "profile",
+   "usable": false,
+   "size": 0,
+   "new": 0,
+   "overlap": 0,
+   "p": null,
+   "r": 0.0,
+   "mgap": null,
+   "ggap": null
+  },
+  {
+   "target": "JPM",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "business",
+   "usable": false,
+   "size": 10,
+   "new": 2,
+   "overlap": 8,
+   "p": 0.4,
+   "r": 0.6666666666666666,
+   "mgap": null,
+   "ggap": 0.03699999999999999
+  },
+  {
+   "target": "PLD",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.1,
+   "r": 0.05,
+   "mgap": 0.08022002,
+   "ggap": 0.06549999999999999
+  },
+  {
+   "target": "PLD",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": false,
+   "size": 10,
+   "new": 2,
+   "overlap": 8,
+   "p": 0.2,
+   "r": 0.1,
+   "mgap": 0.06390500000000005,
+   "ggap": 0.08549999999999999
+  },
+  {
+   "target": "PLD",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.0,
+   "r": 0.0,
+   "mgap": 0.061429990000000045,
+   "ggap": 0.04599999999999999
+  },
+  {
+   "target": "PLD",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.1,
+   "r": 0.05,
+   "mgap": 0.184905015,
+   "ggap": 0.06549999999999999
+  },
+  {
+   "target": "KO",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.5,
+   "r": 0.29411764705882354,
+   "mgap": 0.03642999999999999,
+   "ggap": 0.032
+  },
+  {
+   "target": "KO",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.2,
+   "r": 0.11764705882352941,
+   "mgap": 0.10242499000000001,
+   "ggap": 0.0645
+  },
+  {
+   "target": "KO",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.3,
+   "r": 0.17647058823529413,
+   "mgap": 0.09058999000000001,
+   "ggap": 0.045
+  },
+  {
+   "target": "KO",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.4,
+   "r": 0.23529411764705882,
+   "mgap": 0.12825499999999998,
+   "ggap": 0.0445
+  },
+  {
+   "target": "TSLA",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": null,
+   "r": null,
+   "mgap": 0.016574997999999994,
+   "ggap": 0.0785
+  },
+  {
+   "target": "TSLA",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "industry",
+   "usable": false,
+   "size": 5,
+   "new": 1,
+   "overlap": 4,
+   "p": null,
+   "r": null,
+   "mgap": 0.02743000000000001,
+   "ggap": 0.076
+  },
+  {
+   "target": "TSLA",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "profile",
+   "usable": false,
+   "size": 10,
+   "new": 2,
+   "overlap": 8,
+   "p": null,
+   "r": null,
+   "mgap": 0.014200000999999997,
+   "ggap": 0.05500000000000001
+  },
+  {
+   "target": "TSLA",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": null,
+   "r": null,
+   "mgap": 0.082515,
+   "ggap": 0.14150000000000001
+  },
+  {
+   "target": "BRK-B",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": null,
+   "r": null,
+   "mgap": 0.06132499500000001,
+   "ggap": 0.068
+  },
+  {
+   "target": "BRK-B",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "industry",
+   "usable": true,
+   "size": 9,
+   "new": 3,
+   "overlap": 6,
+   "p": null,
+   "r": null,
+   "mgap": 0.07499998999999999,
+   "ggap": 0.107
+  },
+  {
+   "target": "BRK-B",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "profile",
+   "usable": false,
+   "size": 10,
+   "new": 2,
+   "overlap": 8,
+   "p": null,
+   "r": null,
+   "mgap": 0.04220999000000003,
+   "ggap": 0.102
+  },
+  {
+   "target": "BRK-B",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": null,
+   "r": null,
+   "mgap": 0.05459499499999999,
+   "ggap": 0.102
+  },
+  {
+   "target": "NKE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.0,
+   "r": 0.0,
+   "mgap": 0.028175,
+   "ggap": 0.1355
+  },
+  {
+   "target": "NKE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.0,
+   "r": 0.0,
+   "mgap": 0.07575999999999998,
+   "ggap": 0.1405
+  },
+  {
+   "target": "NKE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 6,
+   "overlap": 4,
+   "p": 0.0,
+   "r": 0.0,
+   "mgap": 0.006704997999999997,
+   "ggap": 0.0705
+  },
+  {
+   "target": "NKE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.0,
+   "r": 0.0,
+   "mgap": 0.06945000499999998,
+   "ggap": 0.124
+  },
+  {
+   "target": "CAT",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.3,
+   "r": 0.16666666666666666,
+   "mgap": 0.030674999999999994,
+   "ggap": 0.052999999999999985
+  },
+  {
+   "target": "CAT",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.3,
+   "r": 0.16666666666666666,
+   "mgap": 0.06202999999999999,
+   "ggap": 0.06799999999999999
+  },
+  {
+   "target": "CAT",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.1,
+   "r": 0.05555555555555555,
+   "mgap": 0.016735,
+   "ggap": 0.019000000000000003
+  },
+  {
+   "target": "CAT",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 6,
+   "overlap": 4,
+   "p": 0.2,
+   "r": 0.1111111111111111,
+   "mgap": 0.058285000000000003,
+   "ggap": 0.10749999999999998
+  },
+  {
+   "target": "XOM",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.4,
+   "r": 1.0,
+   "mgap": 0.044615,
+   "ggap": 0.08649999999999997
+  },
+  {
+   "target": "XOM",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.4,
+   "r": 1.0,
+   "mgap": 0.039645009999999994,
+   "ggap": 0.07549999999999998
+  },
+  {
+   "target": "XOM",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.4,
+   "r": 1.0,
+   "mgap": 0.021524990000000008,
+   "ggap": 0.05449999999999999
+  },
+  {
+   "target": "XOM",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.1,
+   "r": 0.25,
+   "mgap": 0.17057498999999998,
+   "ggap": 0.1195
+  },
+  {
+   "target": "HON",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.3,
+   "r": 0.16666666666666666,
+   "mgap": 0.02045999500000001,
+   "ggap": 0.056
+  },
+  {
+   "target": "HON",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 9,
+   "overlap": 1,
+   "p": 0.1,
+   "r": 0.05555555555555555,
+   "mgap": 0.08147,
+   "ggap": 0.0685
+  },
+  {
+   "target": "HON",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 6,
+   "overlap": 4,
+   "p": 0.1,
+   "r": 0.05555555555555555,
+   "mgap": 0.014949994999999994,
+   "ggap": 0.0385
+  },
+  {
+   "target": "HON",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 6,
+   "overlap": 4,
+   "p": 0.0,
+   "r": 0.0,
+   "mgap": 0.026830005000000004,
+   "ggap": 0.0795
+  },
+  {
+   "target": "UNP",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.4,
+   "r": 0.25,
+   "mgap": 0.04147501000000006,
+   "ggap": 0.025999999999999995
+  },
+  {
+   "target": "UNP",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.5,
+   "r": 0.3125,
+   "mgap": 0.10061499999999998,
+   "ggap": 0.0495
+  },
+  {
+   "target": "UNP",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": false,
+   "size": 10,
+   "new": 2,
+   "overlap": 8,
+   "p": 0.4,
+   "r": 0.25,
+   "mgap": 0.024930010000000002,
+   "ggap": 0.027999999999999997
+  },
+  {
+   "target": "UNP",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.5,
+   "r": 0.3125,
+   "mgap": 0.20215500000000006,
+   "ggap": 0.03
+  },
+  {
+   "target": "JNJ",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.6,
+   "r": 0.3157894736842105,
+   "mgap": 0.050394999999999995,
+   "ggap": 0.015499999999999996
+  },
+  {
+   "target": "JNJ",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.8,
+   "r": 0.42105263157894735,
+   "mgap": 0.06488,
+   "ggap": 0.019000000000000003
+  },
+  {
+   "target": "JNJ",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.4,
+   "r": 0.21052631578947367,
+   "mgap": 0.04103000000000001,
+   "ggap": 0.009000000000000008
+  },
+  {
+   "target": "JNJ",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.4,
+   "r": 0.21052631578947367,
+   "mgap": 0.06461000000000003,
+   "ggap": 0.018999999999999996
+  },
+  {
+   "target": "RACE.MI",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.4,
+   "r": 0.4,
+   "mgap": 0.09991999999999998,
+   "ggap": 0.054000000000000006
+  },
+  {
+   "target": "RACE.MI",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 7,
+   "overlap": 3,
+   "p": 0.0,
+   "r": 0.0,
+   "mgap": 0.24114,
+   "ggap": 0.11349999999999999
+  },
+  {
+   "target": "RACE.MI",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.4,
+   "r": 0.4,
+   "mgap": 0.08559999999999998,
+   "ggap": 0.04850000000000001
+  },
+  {
+   "target": "RACE.MI",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.2,
+   "r": 0.2,
+   "mgap": 0.209334997,
+   "ggap": 0.037500000000000006
+  },
+  {
+   "target": "P911.DE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.3,
+   "r": 0.23076923076923078,
+   "mgap": 0.04280500000000001,
+   "ggap": 0.040999999999999995
+  },
+  {
+   "target": "P911.DE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.2,
+   "r": 0.15384615384615385,
+   "mgap": 0.048535000000000016,
+   "ggap": 0.1295
+  },
+  {
+   "target": "P911.DE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 6,
+   "overlap": 4,
+   "p": 0.2,
+   "r": 0.15384615384615385,
+   "mgap": 0.021910005000000003,
+   "ggap": 0.047
+  },
+  {
+   "target": "P911.DE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.3,
+   "r": 0.23076923076923078,
+   "mgap": 0.04922000000000001,
+   "ggap": 0.045
+  },
+  {
+   "target": "MC.PA",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": null,
+   "r": null,
+   "mgap": 0.045515005000000025,
+   "ggap": 0.0395
+  },
+  {
+   "target": "MC.PA",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 6,
+   "overlap": 4,
+   "p": null,
+   "r": null,
+   "mgap": 0.09994000000000003,
+   "ggap": 0.1215
+  },
+  {
+   "target": "MC.PA",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": null,
+   "r": null,
+   "mgap": 0.033424999999999996,
+   "ggap": 0.043500000000000004
+  },
+  {
+   "target": "MC.PA",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": null,
+   "r": null,
+   "mgap": 0.06832000000000002,
+   "ggap": 0.07050000000000001
+  },
+  {
+   "target": "NESN.SW",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.2,
+   "r": 0.05555555555555555,
+   "mgap": 0.03099998999999999,
+   "ggap": 0.0435
+  },
+  {
+   "target": "NESN.SW",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.0,
+   "r": 0.0,
+   "mgap": 0.05548500000000001,
+   "ggap": 0.043
+  },
+  {
+   "target": "NESN.SW",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.1,
+   "r": 0.027777777777777776,
+   "mgap": 0.02456499999999999,
+   "ggap": 0.0325
+  },
+  {
+   "target": "NESN.SW",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.1,
+   "r": 0.027777777777777776,
+   "mgap": 0.04066499,
+   "ggap": 0.051500000000000004
+  },
+  {
+   "target": "ULVR.L",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.8,
+   "r": 0.47058823529411764,
+   "mgap": 0.025715000000000002,
+   "ggap": 0.0345
+  },
+  {
+   "target": "ULVR.L",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "industry",
+   "usable": false,
+   "size": 10,
+   "new": 2,
+   "overlap": 8,
+   "p": 0.8,
+   "r": 0.47058823529411764,
+   "mgap": 0.030925015,
+   "ggap": 0.038500000000000006
+  },
+  {
+   "target": "ULVR.L",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.8,
+   "r": 0.47058823529411764,
+   "mgap": 0.02883498999999999,
+   "ggap": 0.0315
+  },
+  {
+   "target": "ULVR.L",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.6,
+   "r": 0.35294117647058826,
+   "mgap": 0.04153001499999999,
+   "ggap": 0.041499999999999995
+  },
+  {
+   "target": "ASML.AS",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.5,
+   "r": 0.25,
+   "mgap": 0.093165,
+   "ggap": 0.10450000000000004
+  },
+  {
+   "target": "ASML.AS",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.4,
+   "r": 0.2,
+   "mgap": 0.10818999999999998,
+   "ggap": 0.18400000000000005
+  },
+  {
+   "target": "ASML.AS",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.5,
+   "r": 0.25,
+   "mgap": 0.08499001,
+   "ggap": 0.123
+  },
+  {
+   "target": "ASML.AS",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.4,
+   "r": 0.2,
+   "mgap": 0.10262000000000002,
+   "ggap": 0.09550000000000003
+  },
+  {
+   "target": "SAP.DE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.4,
+   "r": 0.21052631578947367,
+   "mgap": 0.03430498499999998,
+   "ggap": 0.063
+  },
+  {
+   "target": "SAP.DE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 7,
+   "overlap": 3,
+   "p": 0.4,
+   "r": 0.21052631578947367,
+   "mgap": 0.170595,
+   "ggap": 0.11849999999999998
+  },
+  {
+   "target": "SAP.DE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.2,
+   "r": 0.10526315789473684,
+   "mgap": 0.01714500999999999,
+   "ggap": 0.04800000000000001
+  },
+  {
+   "target": "SAP.DE",
+   "split": "tune",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.3,
+   "r": 0.15789473684210525,
+   "mgap": 0.097324995,
+   "ggap": 0.064
+  },
+  {
+   "target": "SIE.DE",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": null,
+   "r": null,
+   "mgap": 0.02691500000000001,
+   "ggap": 0.043
+  },
+  {
+   "target": "SIE.DE",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 7,
+   "overlap": 3,
+   "p": null,
+   "r": null,
+   "mgap": 0.06801,
+   "ggap": 0.046
+  },
+  {
+   "target": "SIE.DE",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": null,
+   "r": null,
+   "mgap": 0.017685000000000006,
+   "ggap": 0.0345
+  },
+  {
+   "target": "SIE.DE",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": null,
+   "r": null,
+   "mgap": 0.0572000075,
+   "ggap": 0.081
+  },
+  {
+   "target": "NOVO-B.CO",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.4,
+   "r": 0.4444444444444444,
+   "mgap": 0.157865,
+   "ggap": 0.022000000000000002
+  },
+  {
+   "target": "NOVO-B.CO",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "industry",
+   "usable": false,
+   "size": 10,
+   "new": 2,
+   "overlap": 8,
+   "p": 0.6,
+   "r": 0.6666666666666666,
+   "mgap": 0.18253,
+   "ggap": 0.013500000000000002
+  },
+  {
+   "target": "NOVO-B.CO",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.3,
+   "r": 0.3333333333333333,
+   "mgap": 0.136445,
+   "ggap": 0.022000000000000002
+  },
+  {
+   "target": "NOVO-B.CO",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.3,
+   "r": 0.3333333333333333,
+   "mgap": 0.25806,
+   "ggap": 0.013000000000000001
+  },
+  {
+   "target": "SHEL.L",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.4,
+   "r": 1.0,
+   "mgap": 0.03103998999999999,
+   "ggap": 0.057999999999999996
+  },
+  {
+   "target": "SHEL.L",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.4,
+   "r": 1.0,
+   "mgap": 0.044615,
+   "ggap": 0.0665
+  },
+  {
+   "target": "SHEL.L",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": 0.4,
+   "r": 1.0,
+   "mgap": 0.02440999499999999,
+   "ggap": 0.05149999999999999
+  },
+  {
+   "target": "SHEL.L",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.3,
+   "r": 0.75,
+   "mgap": 0.044615,
+   "ggap": 0.15300000000000002
+  },
+  {
+   "target": "BHP.AX",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.6,
+   "r": 0.6666666666666666,
+   "mgap": 0.10440999999999995,
+   "ggap": 0.089
+  },
+  {
+   "target": "BHP.AX",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.4,
+   "r": 0.4444444444444444,
+   "mgap": 0.156564985,
+   "ggap": 0.10250000000000001
+  },
+  {
+   "target": "BHP.AX",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.4,
+   "r": 0.4444444444444444,
+   "mgap": 0.05729000000000001,
+   "ggap": 0.056499999999999995
+  },
+  {
+   "target": "BHP.AX",
+   "split": "tune",
+   "ref_type": "industry",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.7,
+   "r": 0.7777777777777778,
+   "mgap": 0.14908498500000003,
+   "ggap": 0.159
+  },
+  {
+   "target": "CBA.AX",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.3,
+   "r": 0.42857142857142855,
+   "mgap": null,
+   "ggap": 0.019499999999999997
+  },
+  {
+   "target": "CBA.AX",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": 0.0,
+   "r": 0.0,
+   "mgap": null,
+   "ggap": 0.0225
+  },
+  {
+   "target": "CBA.AX",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "profile",
+   "usable": false,
+   "size": 0,
+   "new": 0,
+   "overlap": 0,
+   "p": null,
+   "r": 0.0,
+   "mgap": null,
+   "ggap": null
+  },
+  {
+   "target": "CBA.AX",
+   "split": "holdout",
+   "ref_type": "industry",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.4,
+   "r": 0.5714285714285714,
+   "mgap": null,
+   "ggap": 0.011999999999999997
+  },
+  {
+   "target": "7974.T",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": null,
+   "r": null,
+   "mgap": 0.030109999999999984,
+   "ggap": 0.2695
+  },
+  {
+   "target": "7974.T",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": null,
+   "r": null,
+   "mgap": 0.08913,
+   "ggap": 0.3055
+  },
+  {
+   "target": "7974.T",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": null,
+   "r": null,
+   "mgap": 0.012810000000000002,
+   "ggap": 0.1575
+  },
+  {
+   "target": "7974.T",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": null,
+   "r": null,
+   "mgap": 0.13384000000000001,
+   "ggap": 0.30100000000000005
+  },
+  {
+   "target": "6758.T",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": null,
+   "r": null,
+   "mgap": 0.037104999999999985,
+   "ggap": 0.07100000000000001
+  },
+  {
+   "target": "6758.T",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 8,
+   "overlap": 2,
+   "p": null,
+   "r": null,
+   "mgap": 0.06793,
+   "ggap": 0.08850000000000001
+  },
+  {
+   "target": "6758.T",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 6,
+   "overlap": 4,
+   "p": null,
+   "r": null,
+   "mgap": 0.034345,
+   "ggap": 0.0355
+  },
+  {
+   "target": "6758.T",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 4,
+   "overlap": 6,
+   "p": null,
+   "r": null,
+   "mgap": 0.056944999999999996,
+   "ggap": 0.05750000000000001
+  },
+  {
+   "target": "0700.HK",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": null,
+   "r": null,
+   "mgap": 0.045215000000000005,
+   "ggap": 0.057499999999999996
+  },
+  {
+   "target": "0700.HK",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 9,
+   "overlap": 1,
+   "p": null,
+   "r": null,
+   "mgap": 0.166905,
+   "ggap": 0.179
+  },
+  {
+   "target": "0700.HK",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 3,
+   "overlap": 7,
+   "p": null,
+   "r": null,
+   "mgap": 0.03134501999999997,
+   "ggap": 0.020999999999999998
+  },
+  {
+   "target": "0700.HK",
+   "split": "tune",
+   "ref_type": "none",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": null,
+   "r": null,
+   "mgap": 0.19959000000000002,
+   "ggap": 0.118
+  },
+  {
+   "target": "6723.T",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "auto",
+   "usable": true,
+   "size": 10,
+   "new": 0,
+   "overlap": 10,
+   "p": 0.1,
+   "r": 0.06666666666666667,
+   "mgap": 0.02549499999999999,
+   "ggap": 0.121
+  },
+  {
+   "target": "6723.T",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "industry",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.2,
+   "r": 0.13333333333333333,
+   "mgap": 0.082505005,
+   "ggap": 0.155
+  },
+  {
+   "target": "6723.T",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "profile",
+   "usable": true,
+   "size": 10,
+   "new": 5,
+   "overlap": 5,
+   "p": 0.1,
+   "r": 0.06666666666666667,
+   "mgap": 0.017095,
+   "ggap": 0.09750000000000002
+  },
+  {
+   "target": "6723.T",
+   "split": "holdout",
+   "ref_type": "pay",
+   "key": "business",
+   "usable": true,
+   "size": 10,
+   "new": 8,
+   "overlap": 2,
+   "p": 0.1,
+   "r": 0.06666666666666667,
+   "mgap": 0.176579995,
+   "ggap": 0.13
+  }
+ ],
+ "shipped_by_default": [
+  "industry",
+  "profile"
+ ],
+ "dropped_by_default": {
+  "business": "No signal beyond the automatic score (description already carries the largest weight), worst margin gap (11.5pp); kept behind max_sets=3."
+ },
+ "tuned_on_tune_split": {
+  "profile_margin_weight": 2,
+  "profile_business_floor": 0.25,
+  "grid": "margin weight 1,2,3,6 x floor none,0,0.25,0.5"
+ }
+}

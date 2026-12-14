@@ -306,3 +306,162 @@ def test_multi_class_company_uses_total_shares():
 def test_single_class_company_ignores_tiny_share_count_differences():
     c = normalize_yfinance(make_raw(info={"sharesOutstanding": 100.0, "impliedSharesOutstanding": 102.0}))
     assert c.shares_outstanding == 100
+
+
+# --- Year-to-date (cumulative) quarters --------------------------------------------------------
+# Some Japanese filers (March year-end) report Q3 as nine months to date. Summing that as a
+# single quarter inflated Konami's LTM revenue by 39%. The annual statement is the anchor.
+
+_MARCH_Q = pd.to_datetime(["2026-09-30", "2026-06-30", "2026-03-31", "2025-12-31", "2025-09-30"])
+_MARCH_Y = pd.to_datetime(["2026-03-31", "2025-03-31"])
+
+
+def _march_fy_raw(q_rev: list[float], q_ebit: list[float]) -> RawCompanyData:
+    q_income = frame({"Total Revenue": q_rev, "Operating Income": q_ebit,
+                      "Net Income Common Stockholders": [v / 2 for v in q_ebit]}, _MARCH_Q)
+    q_cf = frame({"Depreciation And Amortization": [5, 5, 5, 5, 5]}, _MARCH_Q)
+    a_income = frame({"Total Revenue": [400, 360], "Operating Income": [80, 70],
+                      "Net Income Common Stockholders": [40, 35]}, _MARCH_Y)
+    a_cf = frame({"Depreciation And Amortization": [20, 18]}, _MARCH_Y)
+    return make_raw(frames={"q_income": q_income, "q_cashflow": q_cf, "a_income": a_income,
+                            "a_cashflow": a_cf, "q_balance": None, "a_balance": None})
+
+
+def test_nine_month_ytd_quarter_is_not_summed_as_a_quarter():
+    # FY to Mar-26 = 400: Q4 = 100, Q3 column holds 9M = 300 (Q1+Q2+Q3), Sep-25 = 100 standalone.
+    raw = _march_fy_raw([110, 105, 100, 300, 100], [22, 21, 20, 60, 20])
+    c = normalize_yfinance(raw)
+    assert c.revenue_ltm == 400                      # the fiscal year, not 110+105+100+300 = 615
+    assert c.ebit_ltm == 80
+    assert c.ltm_period_end == date(2026, 3, 31)
+    assert any("year-to-date" in w for w in c.warnings)
+
+
+def test_standalone_quarters_in_a_march_year_are_still_summed():
+    # Same company, but Q3 is a true standalone quarter (Q1 + Q2 + Q3 + Q4 = 400 with Q1 = Q2 = 100).
+    raw = _march_fy_raw([110, 105, 100, 100, 100], [22, 21, 20, 20, 20])
+    c = normalize_yfinance(raw)
+    assert c.revenue_ltm == 110 + 105 + 100 + 100
+    assert "4 quarters" in c.ltm_basis
+    assert not any("year-to-date" in w for w in c.warnings)
+
+
+# --- Year-to-date detection: the identity must not fire on honest companies --------------------
+
+def _ytd_raw(q_rev, q_dates, a_rev, a_dates):
+    q_income = frame({"Total Revenue": q_rev, "Operating Income": [v / 5 for v in q_rev]},
+                     pd.to_datetime(q_dates))
+    q_cf = frame({"Depreciation And Amortization": [1] * len(q_rev)}, pd.to_datetime(q_dates))
+    a_income = frame({"Total Revenue": a_rev, "Operating Income": [v / 5 for v in a_rev]},
+                     pd.to_datetime(a_dates))
+    a_cf = frame({"Depreciation And Amortization": [4] * len(a_rev)}, pd.to_datetime(a_dates))
+    return make_raw(frames={"q_income": q_income, "q_cashflow": q_cf, "a_income": a_income,
+                            "a_cashflow": a_cf, "q_balance": None, "a_balance": None})
+
+
+def test_ramp_up_company_is_not_mistaken_for_year_to_date():
+    # Revenue ramp-up: H1 is tiny, Q3 = 190 and Q4 = 205 add up to the year (400) without any
+    # cumulation: the Q3 column is not out of line with Q4.
+    raw = _march_fy_raw([110, 105, 205, 190, 3], [22, 21, 41, 38, 1])
+    c = normalize_yfinance(raw)
+    assert c.revenue_ltm == 110 + 105 + 205 + 190
+    assert "4 quarters" in c.ltm_basis
+    assert not any("year-to-date" in w for w in c.warnings)
+
+
+def test_strongly_seasonal_q4_is_not_year_to_date():
+    raw = _march_fy_raw([110, 105, 250, 60, 45], [22, 21, 50, 12, 9])
+    c = normalize_yfinance(raw)
+    assert c.revenue_ltm == 110 + 105 + 250 + 60
+    assert not any("year-to-date" in w for w in c.warnings)
+
+
+def test_stub_year_after_a_fiscal_year_change_is_not_year_to_date():
+    # The company moved its year-end from December to September: the "year" to Sep-25 is a
+    # nine-month stub (300) that three real quarters (150 + 50 + 100) add up to.
+    raw = _ytd_raw([110, 100, 50, 150, 100],
+                   ["2025-12-31", "2025-09-30", "2025-06-30", "2025-03-31", "2024-12-31"],
+                   [300, 400], ["2025-09-30", "2024-12-31"])
+    c = normalize_yfinance(raw)
+    assert c.revenue_ltm == 110 + 100 + 50 + 150     # four real quarters, not the nine-month stub
+    assert c.revenue_ltm != 300
+    assert "4 quarters" in c.ltm_basis
+    assert not any("year-to-date" in w for w in c.warnings)
+
+
+def test_year_to_date_match_only_in_an_old_year_is_ignored():
+    # FY to Mar-25 had a nine-month Dec-24 column (260 + 100 = 360), the latest year is clean.
+    raw = _ytd_raw([110, 105, 100, 100, 100, 100, 100, 260],
+                   ["2026-09-30", "2026-06-30", "2026-03-31", "2025-12-31", "2025-09-30",
+                    "2025-06-30", "2025-03-31", "2024-12-31"],
+                   [400, 360, 300], ["2026-03-31", "2025-03-31", "2024-03-31"])
+    c = normalize_yfinance(raw)
+    assert c.revenue_ltm == 110 + 105 + 100 + 100
+    assert not any("year-to-date" in w for w in c.warnings)
+
+
+def test_year_to_date_detection_still_needs_the_arithmetic_identity():
+    # Konami-like column that is out of line but where nothing adds up to the year: not flagged.
+    raw = _march_fy_raw([110, 105, 100, 300, 100], [22, 21, 20, 60, 20])
+    raw.frames["a_income"] = frame({"Total Revenue": [900, 360], "Operating Income": [80, 70],
+                                    "Net Income Common Stockholders": [40, 35]}, _MARCH_Y)
+    assert not any("year-to-date" in w for w in normalize_yfinance(raw).warnings)
+
+
+# --- Flags for distorted LTM profit (flag only, numbers untouched) -----------------------------
+
+def _one_off_raw(op_income):
+    q = make_raw().frames["q_income"].copy()
+    q.loc["Operating Income"] = op_income
+    return make_raw(frames={"q_income": q})
+
+
+def test_operating_income_above_gross_profit_is_flagged_but_not_corrected():
+    c = normalize_yfinance(_one_off_raw([30, 25, 20, 150, 10]))   # Dec-2025 quarter: 150 > GP 45
+    assert any("Operating income exceeds gross profit in the quarter ending Dec-2025" in w
+               and "one-off" in w for w in c.warnings)
+    assert c.ebit_ltm == 30 + 25 + 20 + 150                       # as reported, no adjustment
+
+
+def test_operating_income_below_gross_profit_is_not_flagged(raw):
+    assert not any("exceeds gross profit" in w for w in normalize_yfinance(raw).warnings)
+
+
+def test_one_off_flag_ignores_quarters_outside_ltm_and_rounding_noise():
+    # Sep-2025 (the fifth quarter) is outside the four LTM quarters; +1 on revenue 130 is noise.
+    c = normalize_yfinance(_one_off_raw([61, 25, 20, 15, 400]))
+    assert [w for w in c.warnings if "exceeds gross profit" in w] == []
+
+
+def test_one_off_flag_needs_reported_gross_profit():
+    q = make_raw().frames["q_income"].drop(index=["Gross Profit", "Cost Of Revenue"])
+    q.loc["Total Revenue"] = [130, 120, 110, 100, 90]
+    c = normalize_yfinance(make_raw(frames={"q_income": q}))
+    assert not any("exceeds gross profit" in w for w in c.warnings)
+
+
+def test_ebitda_margin_far_from_provider_margin_is_flagged():
+    # Default company: LTM EBITDA 114 on revenue 460 = 25%; the provider says 50%.
+    c = normalize_yfinance(make_raw(info={"ebitdaMargins": 0.50}))
+    msg = [w for w in c.warnings if w.startswith("LTM EBITDA margin")]
+    assert len(msg) == 1 and "(25%)" in msg[0] and "(50%)" in msg[0] and "25 points" in msg[0]
+    assert c.ebitda_ltm == 114                                    # untouched
+
+
+def test_ebitda_margin_close_to_provider_margin_is_not_flagged():
+    c = normalize_yfinance(make_raw(info={"ebitdaMargins": 0.30}))
+    assert not any(w.startswith("LTM EBITDA margin") for w in c.warnings)
+
+
+@pytest.mark.parametrize("provider_margin", [None, 0, 0.0, float("nan")])
+def test_ebitda_margin_flag_needs_a_provider_margin(provider_margin):
+    c = normalize_yfinance(make_raw(info={"ebitdaMargins": provider_margin}))
+    assert not any(w.startswith("LTM EBITDA margin") for w in c.warnings)
+
+
+def test_ebitda_margin_flag_skipped_when_company_has_no_ebitda():
+    cf = make_raw().frames["q_cashflow"].drop(index="Depreciation And Amortization")
+    q = make_raw().frames["q_income"].drop(index="Reconciled Depreciation")
+    c = normalize_yfinance(make_raw(info={"ebitdaMargins": 0.9}, frames={"q_cashflow": cf, "q_income": q}))
+    assert c.ebitda_ltm is None
+    assert not any(w.startswith("LTM EBITDA margin") for w in c.warnings)

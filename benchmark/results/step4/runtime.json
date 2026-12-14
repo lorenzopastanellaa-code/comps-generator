@@ -1,0 +1,3827 @@
+{
+ "meta": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "cpu": "Apple M1",
+  "cores": 8,
+  "ram_gb": 8.0,
+  "python": "3.14.8",
+  "packages": {
+   "pandas": "3.1.2",
+   "numpy": "2.5.5",
+   "yfinance": "1.8.0",
+   "streamlit": "1.68.0",
+   "playwright": "1.66.0"
+  },
+  "measured_at_utc": "2026-12-14T01:08:08+00:00"
+ },
+ "startup": {
+  "import_pipeline_s": 0.03771995901479386,
+  "load_universe_s": 0.1609644159907475,
+  "universe_companies": 39842,
+  "load_descriptions_s": 0.11467845799052157,
+  "descriptions_loaded": true,
+  "build_name_index_s": 1.1368257499998435,
+  "name_index_size": 39842,
+  "total_startup_s": 1.4124686239811126,
+  "note": "Measured once in a fresh process; the parquet / npz files were in the OS page cache (read before). A truly cold disk read, or a re-download of the files, is slower.",
+  "repeat_fresh_processes": {
+   "load_universe_s": [
+    0.1609644159907475,
+    0.06925458298064768,
+    0.060096917004557326
+   ],
+   "load_descriptions_s": [
+    0.11467845799052157,
+    0.11472658300772309,
+    0.10293737502070144
+   ],
+   "build_name_index_s": [
+    1.1368257499998435,
+    1.0413354169868398,
+    1.0579042500176001
+   ],
+   "total_startup_s": [
+    1.4124686239811126,
+    1.2253165829752106,
+    1.220938542042859
+   ]
+  }
+ },
+ "warm": {
+  "config": {
+   "peers": 10,
+   "region": "Global",
+   "size_band": [
+    0.1,
+    10.0
+   ],
+   "workers": 6,
+   "max_screen": 150,
+   "passes": 3,
+   "companies": 32
+  },
+  "cache_state_before": {
+   "entries_by_prefix": {
+    "fx:AED": 2,
+    "fx:ARS": 2,
+    "fx:AUD": 3,
+    "fx:BRL": 3,
+    "fx:CAD": 3,
+    "fx:CHF": 4,
+    "fx:CLP": 2,
+    "fx:CNY": 5,
+    "fx:CZK": 1,
+    "fx:DKK": 3,
+    "fx:EUR": 4,
+    "fx:GBP": 4,
+    "fx:HKD": 4,
+    "fx:HUF": 2,
+    "fx:IDR": 2,
+    "fx:ILS": 3,
+    "fx:INR": 4,
+    "fx:JPY": 4,
+    "fx:KRW": 4,
+    "fx:MXN": 3,
+    "fx:MYR": 2,
+    "fx:NOK": 3,
+    "fx:NZD": 1,
+    "fx:PLN": 2,
+    "fx:QAR": 2,
+    "fx:RON": 1,
+    "fx:SAR": 2,
+    "fx:SEK": 3,
+    "fx:SGD": 3,
+    "fx:THB": 3,
+    "fx:TRY": 2,
+    "fx:TWD": 3,
+    "fx:USD": 2,
+    "fx:ZAR": 2,
+    "yf:inf": 4303,
+    "yf:raw": 476
+   },
+   "oldest_entry_utc": "2026-12-13T20:07:40.038324+00:00",
+   "newest_entry_utc": "2026-12-14T01:00:04.955281+00:00"
+  },
+  "screens": [
+   {
+    "ticker": "AAPL",
+    "pass": 1,
+    "total_s": 0.28287487500347197,
+    "target_s": 0.003763708984479308,
+    "stage1_s": 0.21592825002153404,
+    "pool_build_s": 0.19770720801898278,
+    "screen_fetch_s": 0.050310708000324667,
+    "scoring_s": 0.012872207997133955,
+    "pool_size": 150,
+    "cache_hits": 161,
+    "cache_misses": 84,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 57
+   },
+   {
+    "ticker": "NVDA",
+    "pass": 1,
+    "total_s": 0.26220666599692777,
+    "target_s": 0.000768416008213535,
+    "stage1_s": 0.19803654198767617,
+    "pool_build_s": 0.18602295898017474,
+    "screen_fetch_s": 0.051910542009864,
+    "scoring_s": 0.011491165991174057,
+    "pool_size": 139,
+    "cache_hits": 151,
+    "cache_misses": 75,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 53
+   },
+   {
+    "ticker": "MSFT",
+    "pass": 1,
+    "total_s": 0.26759870900423266,
+    "target_s": 0.0009055839909706265,
+    "stage1_s": 0.2087619160010945,
+    "pool_build_s": 0.19643162499414757,
+    "screen_fetch_s": 0.046792542008915916,
+    "scoring_s": 0.011138667003251612,
+    "pool_size": 150,
+    "cache_hits": 169,
+    "cache_misses": 90,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 56
+   },
+   {
+    "ticker": "ADBE",
+    "pass": 1,
+    "total_s": 0.2798312080267351,
+    "target_s": 0.0006079160084482282,
+    "stage1_s": 0.2202812500181608,
+    "pool_build_s": 0.2079973749932833,
+    "screen_fetch_s": 0.041975249972892925,
+    "scoring_s": 0.01696679202723317,
+    "pool_size": 148,
+    "cache_hits": 162,
+    "cache_misses": 108,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 79
+   },
+   {
+    "ticker": "V",
+    "pass": 1,
+    "total_s": 0.25802508398192003,
+    "target_s": 0.0007090419821906835,
+    "stage1_s": 0.2025785830046516,
+    "pool_build_s": 0.19058591598877683,
+    "screen_fetch_s": 0.04470599998603575,
+    "scoring_s": 0.01003145900904201,
+    "pool_size": 131,
+    "cache_hits": 147,
+    "cache_misses": 92,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 42
+   },
+   {
+    "ticker": "JPM",
+    "pass": 1,
+    "total_s": 0.22844420801266097,
+    "target_s": 0.0007998330111149698,
+    "stage1_s": 0.1763737500004936,
+    "pool_build_s": 0.16501320799579844,
+    "screen_fetch_s": 0.04081025000778027,
+    "scoring_s": 0.010460374993272126,
+    "pool_size": 107,
+    "cache_hits": 128,
+    "cache_misses": 81,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 43
+   },
+   {
+    "ticker": "PLD",
+    "pass": 1,
+    "total_s": 0.2627110419853125,
+    "target_s": 0.0006394169759005308,
+    "stage1_s": 0.20446112501667812,
+    "pool_build_s": 0.1917367080168333,
+    "screen_fetch_s": 0.045237791986437514,
+    "scoring_s": 0.012372708006296307,
+    "pool_size": 119,
+    "cache_hits": 134,
+    "cache_misses": 108,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 26
+   },
+   {
+    "ticker": "KO",
+    "pass": 1,
+    "total_s": 0.215539249998983,
+    "target_s": 0.0007913330045994371,
+    "stage1_s": 0.17315824999241158,
+    "pool_build_s": 0.16114229199592955,
+    "screen_fetch_s": 0.031146916997386143,
+    "scoring_s": 0.010442750004585832,
+    "pool_size": 102,
+    "cache_hits": 122,
+    "cache_misses": 55,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 47
+   },
+   {
+    "ticker": "TSLA",
+    "pass": 1,
+    "total_s": 0.22991108300630003,
+    "target_s": 0.000622207997366786,
+    "stage1_s": 0.18055887499940582,
+    "pool_build_s": 0.16883679199963808,
+    "screen_fetch_s": 0.03983108399552293,
+    "scoring_s": 0.008898916014004499,
+    "pool_size": 129,
+    "cache_hits": 142,
+    "cache_misses": 78,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 38
+   },
+   {
+    "ticker": "BRK-B",
+    "pass": 1,
+    "total_s": 0.5053185830183793,
+    "target_s": 0.00114991600275971,
+    "stage1_s": 0.45439345901831985,
+    "pool_build_s": 0.4355363749782555,
+    "screen_fetch_s": 0.038513290986884385,
+    "scoring_s": 0.011261917010415345,
+    "pool_size": 132,
+    "cache_hits": 149,
+    "cache_misses": 103,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 38
+   },
+   {
+    "ticker": "NKE",
+    "pass": 1,
+    "total_s": 0.3028119999798946,
+    "target_s": 0.0006800410046707839,
+    "stage1_s": 0.231178916990757,
+    "pool_build_s": 0.21812587502063252,
+    "screen_fetch_s": 0.053030042006867006,
+    "scoring_s": 0.01792299997759983,
+    "pool_size": 129,
+    "cache_hits": 146,
+    "cache_misses": 86,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 75
+   },
+   {
+    "ticker": "CAT",
+    "pass": 1,
+    "total_s": 0.25239091701223515,
+    "target_s": 0.002956000011181459,
+    "stage1_s": 0.18506824999349192,
+    "pool_build_s": 0.17096208399743773,
+    "screen_fetch_s": 0.0523602920002304,
+    "scoring_s": 0.012006375007331371,
+    "pool_size": 126,
+    "cache_hits": 140,
+    "cache_misses": 84,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 62
+   },
+   {
+    "ticker": "XOM",
+    "pass": 1,
+    "total_s": 0.2543453749967739,
+    "target_s": 0.0006611669959966093,
+    "stage1_s": 0.19782741702510975,
+    "pool_build_s": 0.185944707976887,
+    "screen_fetch_s": 0.04579824997927062,
+    "scoring_s": 0.010058540996396914,
+    "pool_size": 107,
+    "cache_hits": 125,
+    "cache_misses": 83,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 39
+   },
+   {
+    "ticker": "HON",
+    "pass": 1,
+    "total_s": 0.26797200000146404,
+    "target_s": 0.0007548329886049032,
+    "stage1_s": 0.21039154200116172,
+    "pool_build_s": 0.1978855420020409,
+    "screen_fetch_s": 0.040241583017632365,
+    "scoring_s": 0.016584041994065046,
+    "pool_size": 150,
+    "cache_hits": 171,
+    "cache_misses": 116,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 81
+   },
+   {
+    "ticker": "UNP",
+    "pass": 1,
+    "total_s": 0.2843988749955315,
+    "target_s": 0.0014700839819852263,
+    "stage1_s": 0.21576962500694208,
+    "pool_build_s": 0.20320550000178628,
+    "screen_fetch_s": 0.046753666014410555,
+    "scoring_s": 0.020405499992193654,
+    "pool_size": 150,
+    "cache_hits": 171,
+    "cache_misses": 130,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 36
+   },
+   {
+    "ticker": "JNJ",
+    "pass": 1,
+    "total_s": 0.23737666697707027,
+    "target_s": 0.0015927089843899012,
+    "stage1_s": 0.19089895801153034,
+    "pool_build_s": 0.17592733399942517,
+    "screen_fetch_s": 0.03526395800872706,
+    "scoring_s": 0.009621041972422972,
+    "pool_size": 124,
+    "cache_hits": 138,
+    "cache_misses": 84,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 43
+   },
+   {
+    "ticker": "RACE.MI",
+    "pass": 1,
+    "total_s": 0.24969245799002238,
+    "target_s": 0.0007517079939134419,
+    "stage1_s": 0.19523004200891592,
+    "pool_build_s": 0.18324395900708623,
+    "screen_fetch_s": 0.03985408300650306,
+    "scoring_s": 0.013856624980689958,
+    "pool_size": 140,
+    "cache_hits": 159,
+    "cache_misses": 98,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 63
+   },
+   {
+    "ticker": "P911.DE",
+    "pass": 1,
+    "total_s": 0.2407553750090301,
+    "target_s": 0.0007263750012498349,
+    "stage1_s": 0.18736479201470502,
+    "pool_build_s": 0.17555041698506102,
+    "screen_fetch_s": 0.03417779199662618,
+    "scoring_s": 0.018486415996449068,
+    "pool_size": 128,
+    "cache_hits": 149,
+    "cache_misses": 95,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 92
+   },
+   {
+    "ticker": "MC.PA",
+    "pass": 1,
+    "total_s": 0.25393850001273677,
+    "target_s": 0.0007548750145360827,
+    "stage1_s": 0.20375320900348015,
+    "pool_build_s": 0.19197970800451003,
+    "screen_fetch_s": 0.03602345800027251,
+    "scoring_s": 0.013406957994448021,
+    "pool_size": 135,
+    "cache_hits": 153,
+    "cache_misses": 78,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 77
+   },
+   {
+    "ticker": "NESN.SW",
+    "pass": 1,
+    "total_s": 0.21948045899625868,
+    "target_s": 0.0006686249980702996,
+    "stage1_s": 0.17315420898376033,
+    "pool_build_s": 0.16191733299638145,
+    "screen_fetch_s": 0.033572291024029255,
+    "scoring_s": 0.012085333990398794,
+    "pool_size": 117,
+    "cache_hits": 140,
+    "cache_misses": 71,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 62
+   },
+   {
+    "ticker": "ULVR.L",
+    "pass": 1,
+    "total_s": 0.24553520799963735,
+    "target_s": 0.0006630409916397184,
+    "stage1_s": 0.1918184999958612,
+    "pool_build_s": 0.1801265410031192,
+    "screen_fetch_s": 0.04065029200864956,
+    "scoring_s": 0.012403375003486872,
+    "pool_size": 136,
+    "cache_hits": 159,
+    "cache_misses": 111,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 39
+   },
+   {
+    "ticker": "ASML.AS",
+    "pass": 1,
+    "total_s": 0.3129295840044506,
+    "target_s": 0.0008472920162603259,
+    "stage1_s": 0.2710300000035204,
+    "pool_build_s": 0.25914458397892304,
+    "screen_fetch_s": 0.03377141698729247,
+    "scoring_s": 0.007280874997377396,
+    "pool_size": 107,
+    "cache_hits": 120,
+    "cache_misses": 77,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 23
+   },
+   {
+    "ticker": "SAP.DE",
+    "pass": 1,
+    "total_s": 0.3306483750056941,
+    "target_s": 0.0008049170137383044,
+    "stage1_s": 0.2528101250063628,
+    "pool_build_s": 0.23865158300031908,
+    "screen_fetch_s": 0.06083662499440834,
+    "scoring_s": 0.016196707991184667,
+    "pool_size": 150,
+    "cache_hits": 170,
+    "cache_misses": 98,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 81
+   },
+   {
+    "ticker": "SIE.DE",
+    "pass": 1,
+    "total_s": 0.2721678329980932,
+    "target_s": 0.0010519160132389516,
+    "stage1_s": 0.2148621669912245,
+    "pool_build_s": 0.1989823339972645,
+    "screen_fetch_s": 0.04292741700191982,
+    "scoring_s": 0.013326332991709933,
+    "pool_size": 139,
+    "cache_hits": 153,
+    "cache_misses": 94,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 76
+   },
+   {
+    "ticker": "NOVO-B.CO",
+    "pass": 1,
+    "total_s": 0.23919454199494794,
+    "target_s": 0.0008302500064019114,
+    "stage1_s": 0.19013104200712405,
+    "pool_build_s": 0.17756349997944199,
+    "screen_fetch_s": 0.03705229199840687,
+    "scoring_s": 0.011180957983015105,
+    "pool_size": 119,
+    "cache_hits": 133,
+    "cache_misses": 103,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 39
+   },
+   {
+    "ticker": "SHEL.L",
+    "pass": 1,
+    "total_s": 0.2718250409816392,
+    "target_s": 0.0008822079980745912,
+    "stage1_s": 0.2217815000039991,
+    "pool_build_s": 0.20688570899073966,
+    "screen_fetch_s": 0.03670758299995214,
+    "scoring_s": 0.012453749979613349,
+    "pool_size": 110,
+    "cache_hits": 132,
+    "cache_misses": 85,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 59
+   },
+   {
+    "ticker": "BHP.AX",
+    "pass": 1,
+    "total_s": 0.26349229097831994,
+    "target_s": 0.0007802500040270388,
+    "stage1_s": 0.200762249995023,
+    "pool_build_s": 0.18801033298950642,
+    "screen_fetch_s": 0.04857549999724142,
+    "scoring_s": 0.01337429098202847,
+    "pool_size": 142,
+    "cache_hits": 159,
+    "cache_misses": 122,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 38
+   },
+   {
+    "ticker": "CBA.AX",
+    "pass": 1,
+    "total_s": 0.25476945799891837,
+    "target_s": 0.0017359999765176326,
+    "stage1_s": 0.19713841599877924,
+    "pool_build_s": 0.1816747499979101,
+    "screen_fetch_s": 0.04024516700883396,
+    "scoring_s": 0.01564987501478754,
+    "pool_size": 110,
+    "cache_hits": 135,
+    "cache_misses": 92,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 44
+   },
+   {
+    "ticker": "7974.T",
+    "pass": 1,
+    "total_s": 0.3777285830001347,
+    "target_s": 0.0015435829991474748,
+    "stage1_s": 0.3101583340030629,
+    "pool_build_s": 0.2929616250039544,
+    "screen_fetch_s": 0.05142274999525398,
+    "scoring_s": 0.014603916002670303,
+    "pool_size": 137,
+    "cache_hits": 150,
+    "cache_misses": 109,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 64
+   },
+   {
+    "ticker": "6758.T",
+    "pass": 1,
+    "total_s": 0.33285795798292384,
+    "target_s": 0.0009867920016404241,
+    "stage1_s": 0.2529390410054475,
+    "pool_build_s": 0.24054608299047686,
+    "screen_fetch_s": 0.06471583398524672,
+    "scoring_s": 0.014216290990589187,
+    "pool_size": 150,
+    "cache_hits": 166,
+    "cache_misses": 117,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 44
+   },
+   {
+    "ticker": "0700.HK",
+    "pass": 1,
+    "total_s": 0.280443583993474,
+    "target_s": 0.0008799999777693301,
+    "stage1_s": 0.2200507500092499,
+    "pool_build_s": 0.2079842500097584,
+    "screen_fetch_s": 0.04852725000819191,
+    "scoring_s": 0.010985583998262882,
+    "pool_size": 140,
+    "cache_hits": 155,
+    "cache_misses": 104,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 44
+   },
+   {
+    "ticker": "6723.T",
+    "pass": 1,
+    "total_s": 0.29863733300589956,
+    "target_s": 0.0008140410063788295,
+    "stage1_s": 0.2347730839974247,
+    "pool_build_s": 0.2204368329839781,
+    "screen_fetch_s": 0.04491120798047632,
+    "scoring_s": 0.018139000021619722,
+    "pool_size": 139,
+    "cache_hits": 153,
+    "cache_misses": 122,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 56
+   },
+   {
+    "ticker": "AAPL",
+    "pass": 2,
+    "total_s": 0.3075421660032589,
+    "target_s": 0.001709207979729399,
+    "stage1_s": 0.24377437500515953,
+    "pool_build_s": 0.22900483300327323,
+    "screen_fetch_s": 0.05068462502094917,
+    "scoring_s": 0.011373957997420803,
+    "pool_size": 150,
+    "cache_hits": 161,
+    "cache_misses": 84,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 57
+   },
+   {
+    "ticker": "NVDA",
+    "pass": 2,
+    "total_s": 0.2533202079939656,
+    "target_s": 0.0006952499970793724,
+    "stage1_s": 0.19333141701645218,
+    "pool_build_s": 0.1816664999932982,
+    "screen_fetch_s": 0.048641790985129774,
+    "scoring_s": 0.010651749995304272,
+    "pool_size": 139,
+    "cache_hits": 151,
+    "cache_misses": 75,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 53
+   },
+   {
+    "ticker": "MSFT",
+    "pass": 2,
+    "total_s": 0.2755918749899138,
+    "target_s": 0.0007547089771833271,
+    "stage1_s": 0.21463016601046547,
+    "pool_build_s": 0.20246374999987893,
+    "screen_fetch_s": 0.04790529201272875,
+    "scoring_s": 0.012301707989536226,
+    "pool_size": 150,
+    "cache_hits": 169,
+    "cache_misses": 90,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 56
+   },
+   {
+    "ticker": "ADBE",
+    "pass": 2,
+    "total_s": 0.27558970800600946,
+    "target_s": 0.0006760410033166409,
+    "stage1_s": 0.21080879200599156,
+    "pool_build_s": 0.19752600000356324,
+    "screen_fetch_s": 0.04782241699285805,
+    "scoring_s": 0.016282458003843203,
+    "pool_size": 148,
+    "cache_hits": 162,
+    "cache_misses": 108,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 79
+   },
+   {
+    "ticker": "V",
+    "pass": 2,
+    "total_s": 0.2514755000011064,
+    "target_s": 0.0008231249812524766,
+    "stage1_s": 0.1982212500006426,
+    "pool_build_s": 0.1850556670106016,
+    "screen_fetch_s": 0.042262583010597154,
+    "scoring_s": 0.010168542008614168,
+    "pool_size": 131,
+    "cache_hits": 147,
+    "cache_misses": 92,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 42
+   },
+   {
+    "ticker": "JPM",
+    "pass": 2,
+    "total_s": 0.2498724589822814,
+    "target_s": 0.0006308339943643659,
+    "stage1_s": 0.19340904100681655,
+    "pool_build_s": 0.18121316700126044,
+    "screen_fetch_s": 0.04379691698704846,
+    "scoring_s": 0.012035666994052008,
+    "pool_size": 107,
+    "cache_hits": 128,
+    "cache_misses": 81,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 43
+   },
+   {
+    "ticker": "PLD",
+    "pass": 2,
+    "total_s": 0.268281916010892,
+    "target_s": 0.000984082987997681,
+    "stage1_s": 0.21304379199864343,
+    "pool_build_s": 0.19907329199486412,
+    "screen_fetch_s": 0.042624666006304324,
+    "scoring_s": 0.011629375017946586,
+    "pool_size": 119,
+    "cache_hits": 134,
+    "cache_misses": 108,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 26
+   },
+   {
+    "ticker": "KO",
+    "pass": 2,
+    "total_s": 0.31525970800430514,
+    "target_s": 0.0008190409862436354,
+    "stage1_s": 0.24199529201723635,
+    "pool_build_s": 0.22959579198504798,
+    "screen_fetch_s": 0.057805332995485514,
+    "scoring_s": 0.014640042005339637,
+    "pool_size": 102,
+    "cache_hits": 122,
+    "cache_misses": 55,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 47
+   },
+   {
+    "ticker": "TSLA",
+    "pass": 2,
+    "total_s": 0.37287312498665415,
+    "target_s": 0.0014200409932527691,
+    "stage1_s": 0.30727541699889116,
+    "pool_build_s": 0.2896545419935137,
+    "screen_fetch_s": 0.05329949999577366,
+    "scoring_s": 0.01087816699873656,
+    "pool_size": 129,
+    "cache_hits": 142,
+    "cache_misses": 78,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 38
+   },
+   {
+    "ticker": "BRK-B",
+    "pass": 2,
+    "total_s": 0.30227587500121444,
+    "target_s": 0.0021334579796530306,
+    "stage1_s": 0.23531066701980308,
+    "pool_build_s": 0.2207431249844376,
+    "screen_fetch_s": 0.05357437499333173,
+    "scoring_s": 0.011257375008426607,
+    "pool_size": 132,
+    "cache_hits": 149,
+    "cache_misses": 103,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 38
+   },
+   {
+    "ticker": "NKE",
+    "pass": 2,
+    "total_s": 0.5918326249811798,
+    "target_s": 0.0010404589993413538,
+    "stage1_s": 0.47222920798230916,
+    "pool_build_s": 0.45885187498060986,
+    "screen_fetch_s": 0.05986554201808758,
+    "scoring_s": 0.058697415981441736,
+    "pool_size": 129,
+    "cache_hits": 146,
+    "cache_misses": 86,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 75
+   },
+   {
+    "ticker": "CAT",
+    "pass": 2,
+    "total_s": 0.35393570800079033,
+    "target_s": 0.0020451660093385726,
+    "stage1_s": 0.2614483749784995,
+    "pool_build_s": 0.24064691600506194,
+    "screen_fetch_s": 0.07599300000583753,
+    "scoring_s": 0.014449167007114738,
+    "pool_size": 126,
+    "cache_hits": 140,
+    "cache_misses": 84,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 62
+   },
+   {
+    "ticker": "XOM",
+    "pass": 2,
+    "total_s": 0.30168745800619945,
+    "target_s": 0.0012024579918943346,
+    "stage1_s": 0.25201379202189855,
+    "pool_build_s": 0.23898112500319257,
+    "screen_fetch_s": 0.03698712500045076,
+    "scoring_s": 0.011484082991955802,
+    "pool_size": 107,
+    "cache_hits": 125,
+    "cache_misses": 83,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 39
+   },
+   {
+    "ticker": "HON",
+    "pass": 2,
+    "total_s": 0.3026967090263497,
+    "target_s": 0.0007186670263763517,
+    "stage1_s": 0.23628391698002815,
+    "pool_build_s": 0.2223541249986738,
+    "screen_fetch_s": 0.04851325001800433,
+    "scoring_s": 0.017180875001940876,
+    "pool_size": 150,
+    "cache_hits": 171,
+    "cache_misses": 116,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 81
+   },
+   {
+    "ticker": "UNP",
+    "pass": 2,
+    "total_s": 0.2788449999934528,
+    "target_s": 0.001597958995262161,
+    "stage1_s": 0.21305920800659806,
+    "pool_build_s": 0.19977583299623802,
+    "screen_fetch_s": 0.0517470000195317,
+    "scoring_s": 0.012440832972060889,
+    "pool_size": 150,
+    "cache_hits": 171,
+    "cache_misses": 130,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 36
+   },
+   {
+    "ticker": "JNJ",
+    "pass": 2,
+    "total_s": 0.24545149999903515,
+    "target_s": 0.0014946250012144446,
+    "stage1_s": 0.19087424999452196,
+    "pool_build_s": 0.17836129100760445,
+    "screen_fetch_s": 0.043343583995010704,
+    "scoring_s": 0.00973904100828804,
+    "pool_size": 124,
+    "cache_hits": 138,
+    "cache_misses": 84,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 43
+   },
+   {
+    "ticker": "RACE.MI",
+    "pass": 2,
+    "total_s": 0.2638253750046715,
+    "target_s": 0.000843334011733532,
+    "stage1_s": 0.2027757079922594,
+    "pool_build_s": 0.19042062500375323,
+    "screen_fetch_s": 0.0459164580097422,
+    "scoring_s": 0.014289874990936369,
+    "pool_size": 140,
+    "cache_hits": 159,
+    "cache_misses": 98,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 63
+   },
+   {
+    "ticker": "P911.DE",
+    "pass": 2,
+    "total_s": 0.26265837499522604,
+    "target_s": 0.0007551669841632247,
+    "stage1_s": 0.19984766701236367,
+    "pool_build_s": 0.18694112499360926,
+    "screen_fetch_s": 0.043794541008537635,
+    "scoring_s": 0.01826099999016151,
+    "pool_size": 128,
+    "cache_hits": 149,
+    "cache_misses": 95,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 92
+   },
+   {
+    "ticker": "MC.PA",
+    "pass": 2,
+    "total_s": 0.288471459003631,
+    "target_s": 0.0008204170153476298,
+    "stage1_s": 0.21337779198074713,
+    "pool_build_s": 0.2014174160140101,
+    "screen_fetch_s": 0.05860670801484957,
+    "scoring_s": 0.01566654199268669,
+    "pool_size": 135,
+    "cache_hits": 153,
+    "cache_misses": 78,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 77
+   },
+   {
+    "ticker": "NESN.SW",
+    "pass": 2,
+    "total_s": 0.24288850001175888,
+    "target_s": 0.0008157500124070793,
+    "stage1_s": 0.1901907499996014,
+    "pool_build_s": 0.17713170900242403,
+    "screen_fetch_s": 0.0393184169952292,
+    "scoring_s": 0.012563583004521206,
+    "pool_size": 117,
+    "cache_hits": 140,
+    "cache_misses": 71,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 62
+   },
+   {
+    "ticker": "ULVR.L",
+    "pass": 2,
+    "total_s": 0.25875662500038743,
+    "target_s": 0.0006642079970333725,
+    "stage1_s": 0.19944729199050926,
+    "pool_build_s": 0.1872654579929076,
+    "screen_fetch_s": 0.04638212500140071,
+    "scoring_s": 0.012263000011444092,
+    "pool_size": 136,
+    "cache_hits": 159,
+    "cache_misses": 111,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 39
+   },
+   {
+    "ticker": "ASML.AS",
+    "pass": 2,
+    "total_s": 0.22798679198604077,
+    "target_s": 0.0014883749827276915,
+    "stage1_s": 0.18075687502278015,
+    "pool_build_s": 0.16878187499241903,
+    "screen_fetch_s": 0.0384653749933932,
+    "scoring_s": 0.007276166987139732,
+    "pool_size": 107,
+    "cache_hits": 120,
+    "cache_misses": 77,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 23
+   },
+   {
+    "ticker": "SAP.DE",
+    "pass": 2,
+    "total_s": 0.2736641660158057,
+    "target_s": 0.0013304580061230808,
+    "stage1_s": 0.2073034580098465,
+    "pool_build_s": 0.1952162500238046,
+    "screen_fetch_s": 0.050622374983504415,
+    "scoring_s": 0.014407875016331673,
+    "pool_size": 150,
+    "cache_hits": 170,
+    "cache_misses": 98,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 81
+   },
+   {
+    "ticker": "SIE.DE",
+    "pass": 2,
+    "total_s": 0.25645149999763817,
+    "target_s": 0.0008016249921638519,
+    "stage1_s": 0.19410783401690423,
+    "pool_build_s": 0.1822893749922514,
+    "screen_fetch_s": 0.04683883299003355,
+    "scoring_s": 0.014703207998536527,
+    "pool_size": 139,
+    "cache_hits": 153,
+    "cache_misses": 94,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 76
+   },
+   {
+    "ticker": "NOVO-B.CO",
+    "pass": 2,
+    "total_s": 0.2435411250044126,
+    "target_s": 0.0008457910153083503,
+    "stage1_s": 0.1909953749855049,
+    "pool_build_s": 0.17781125000328757,
+    "screen_fetch_s": 0.04001895900000818,
+    "scoring_s": 0.01168100000359118,
+    "pool_size": 119,
+    "cache_hits": 133,
+    "cache_misses": 103,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 39
+   },
+   {
+    "ticker": "SHEL.L",
+    "pass": 2,
+    "total_s": 0.2970432090223767,
+    "target_s": 0.0008618750143796206,
+    "stage1_s": 0.2323984999966342,
+    "pool_build_s": 0.22036383399972692,
+    "screen_fetch_s": 0.04764504201011732,
+    "scoring_s": 0.016137792001245543,
+    "pool_size": 110,
+    "cache_hits": 132,
+    "cache_misses": 85,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 59
+   },
+   {
+    "ticker": "BHP.AX",
+    "pass": 2,
+    "total_s": 0.33694704101071693,
+    "target_s": 0.0008842910174280405,
+    "stage1_s": 0.26713370898505673,
+    "pool_build_s": 0.2523865409893915,
+    "screen_fetch_s": 0.05532104099984281,
+    "scoring_s": 0.013608000008389354,
+    "pool_size": 142,
+    "cache_hits": 159,
+    "cache_misses": 122,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 38
+   },
+   {
+    "ticker": "CBA.AX",
+    "pass": 2,
+    "total_s": 0.2937187499774154,
+    "target_s": 0.0012258749920874834,
+    "stage1_s": 0.2276545829954557,
+    "pool_build_s": 0.2117134169966448,
+    "screen_fetch_s": 0.043145583011209965,
+    "scoring_s": 0.021692708978662267,
+    "pool_size": 110,
+    "cache_hits": 135,
+    "cache_misses": 92,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 44
+   },
+   {
+    "ticker": "7974.T",
+    "pass": 2,
+    "total_s": 0.29198258300311863,
+    "target_s": 0.0018041250004898757,
+    "stage1_s": 0.2252592500008177,
+    "pool_build_s": 0.20761641699937172,
+    "screen_fetch_s": 0.047964290977688506,
+    "scoring_s": 0.01695491702412255,
+    "pool_size": 137,
+    "cache_hits": 150,
+    "cache_misses": 109,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 64
+   },
+   {
+    "ticker": "6758.T",
+    "pass": 2,
+    "total_s": 0.3608289170078933,
+    "target_s": 0.0010089589923154563,
+    "stage1_s": 0.2830147909990046,
+    "pool_build_s": 0.2676083340193145,
+    "screen_fetch_s": 0.06349904200760648,
+    "scoring_s": 0.013306125008966774,
+    "pool_size": 150,
+    "cache_hits": 166,
+    "cache_misses": 117,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 44
+   },
+   {
+    "ticker": "0700.HK",
+    "pass": 2,
+    "total_s": 0.381740249984432,
+    "target_s": 0.0008717500022612512,
+    "stage1_s": 0.28239358399878256,
+    "pool_build_s": 0.26947858300991356,
+    "screen_fetch_s": 0.05896716599818319,
+    "scoring_s": 0.03950774998520501,
+    "pool_size": 140,
+    "cache_hits": 155,
+    "cache_misses": 104,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 44
+   },
+   {
+    "ticker": "6723.T",
+    "pass": 2,
+    "total_s": 0.6685165830131155,
+    "target_s": 0.004529708006884903,
+    "stage1_s": 0.5689068339997903,
+    "pool_build_s": 0.5358632499992382,
+    "screen_fetch_s": 0.06315741600701585,
+    "scoring_s": 0.03192262499942444,
+    "pool_size": 139,
+    "cache_hits": 153,
+    "cache_misses": 122,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 56
+   },
+   {
+    "ticker": "AAPL",
+    "pass": 3,
+    "total_s": 0.8049585839908104,
+    "target_s": 0.001682709000306204,
+    "stage1_s": 0.6979689159779809,
+    "pool_build_s": 0.6803933329938445,
+    "screen_fetch_s": 0.08878575000562705,
+    "scoring_s": 0.016521209006896242,
+    "pool_size": 150,
+    "cache_hits": 161,
+    "cache_misses": 84,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 57
+   },
+   {
+    "ticker": "NVDA",
+    "pass": 3,
+    "total_s": 0.38120020797941834,
+    "target_s": 0.0013187080039642751,
+    "stage1_s": 0.2780512919998728,
+    "pool_build_s": 0.25589654201758094,
+    "screen_fetch_s": 0.08393499997328036,
+    "scoring_s": 0.017895208002300933,
+    "pool_size": 139,
+    "cache_hits": 151,
+    "cache_misses": 75,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 53
+   },
+   {
+    "ticker": "MSFT",
+    "pass": 3,
+    "total_s": 0.41231858398532495,
+    "target_s": 0.0011059170064982027,
+    "stage1_s": 0.3209862920048181,
+    "pool_build_s": 0.30253337501198985,
+    "screen_fetch_s": 0.06950449998839758,
+    "scoring_s": 0.020721874985611066,
+    "pool_size": 150,
+    "cache_hits": 169,
+    "cache_misses": 90,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 56
+   },
+   {
+    "ticker": "ADBE",
+    "pass": 3,
+    "total_s": 0.3002420419943519,
+    "target_s": 0.001265457976842299,
+    "stage1_s": 0.22908591700252146,
+    "pool_build_s": 0.21235016602440737,
+    "screen_fetch_s": 0.05195533300866373,
+    "scoring_s": 0.01793533400632441,
+    "pool_size": 148,
+    "cache_hits": 162,
+    "cache_misses": 108,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 79
+   },
+   {
+    "ticker": "V",
+    "pass": 3,
+    "total_s": 0.26204925001366064,
+    "target_s": 0.0009717920038383454,
+    "stage1_s": 0.19672704199911095,
+    "pool_build_s": 0.18286554198130034,
+    "screen_fetch_s": 0.04964454099535942,
+    "scoring_s": 0.014705875015351921,
+    "pool_size": 131,
+    "cache_hits": 147,
+    "cache_misses": 92,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 42
+   },
+   {
+    "ticker": "JPM",
+    "pass": 3,
+    "total_s": 0.2855222919897642,
+    "target_s": 0.0015651249850634485,
+    "stage1_s": 0.23566587499226443,
+    "pool_build_s": 0.2214011249889154,
+    "screen_fetch_s": 0.036530250014038756,
+    "scoring_s": 0.011761041998397559,
+    "pool_size": 107,
+    "cache_hits": 128,
+    "cache_misses": 81,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 43
+   },
+   {
+    "ticker": "PLD",
+    "pass": 3,
+    "total_s": 0.2631275840103626,
+    "target_s": 0.0012534590205177665,
+    "stage1_s": 0.21200883298297413,
+    "pool_build_s": 0.1991593339771498,
+    "screen_fetch_s": 0.03800833300920203,
+    "scoring_s": 0.011856958997668698,
+    "pool_size": 119,
+    "cache_hits": 134,
+    "cache_misses": 108,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 26
+   },
+   {
+    "ticker": "KO",
+    "pass": 3,
+    "total_s": 0.24948045899509452,
+    "target_s": 0.0015980000025592744,
+    "stage1_s": 0.19763199999579228,
+    "pool_build_s": 0.18480079201981425,
+    "screen_fetch_s": 0.03750491701066494,
+    "scoring_s": 0.012745541986078024,
+    "pool_size": 102,
+    "cache_hits": 122,
+    "cache_misses": 55,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 47
+   },
+   {
+    "ticker": "TSLA",
+    "pass": 3,
+    "total_s": 0.309470541018527,
+    "target_s": 0.0012635000166483223,
+    "stage1_s": 0.21547408300102688,
+    "pool_build_s": 0.20193870802177116,
+    "screen_fetch_s": 0.06685120798647404,
+    "scoring_s": 0.025881750014377758,
+    "pool_size": 129,
+    "cache_hits": 142,
+    "cache_misses": 78,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 38
+   },
+   {
+    "ticker": "BRK-B",
+    "pass": 3,
+    "total_s": 0.3453792920045089,
+    "target_s": 0.00486254200222902,
+    "stage1_s": 0.26677754102274776,
+    "pool_build_s": 0.23475979201612063,
+    "screen_fetch_s": 0.06155587499961257,
+    "scoring_s": 0.012183333979919553,
+    "pool_size": 132,
+    "cache_hits": 149,
+    "cache_misses": 103,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 38
+   },
+   {
+    "ticker": "NKE",
+    "pass": 3,
+    "total_s": 0.40106991698849015,
+    "target_s": 0.0009389999904669821,
+    "stage1_s": 0.300781541998731,
+    "pool_build_s": 0.2866225830221083,
+    "screen_fetch_s": 0.07082162500591949,
+    "scoring_s": 0.02852774999337271,
+    "pool_size": 129,
+    "cache_hits": 146,
+    "cache_misses": 86,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 75
+   },
+   {
+    "ticker": "CAT",
+    "pass": 3,
+    "total_s": 0.38370625002426095,
+    "target_s": 0.0023422910016961396,
+    "stage1_s": 0.2710474590130616,
+    "pool_build_s": 0.2570138750015758,
+    "screen_fetch_s": 0.0846706659940537,
+    "scoring_s": 0.02564583401544951,
+    "pool_size": 126,
+    "cache_hits": 140,
+    "cache_misses": 84,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 62
+   },
+   {
+    "ticker": "XOM",
+    "pass": 3,
+    "total_s": 0.3123030829883646,
+    "target_s": 0.002103291015373543,
+    "stage1_s": 0.2320756249828264,
+    "pool_build_s": 0.21362850000150502,
+    "screen_fetch_s": 0.06419620901579037,
+    "scoring_s": 0.013927957974374294,
+    "pool_size": 107,
+    "cache_hits": 125,
+    "cache_misses": 83,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 39
+   },
+   {
+    "ticker": "HON",
+    "pass": 3,
+    "total_s": 0.495475332980277,
+    "target_s": 0.0008173329988494515,
+    "stage1_s": 0.3531260000017937,
+    "pool_build_s": 0.3376429580093827,
+    "screen_fetch_s": 0.09881670898175798,
+    "scoring_s": 0.042715290997875854,
+    "pool_size": 150,
+    "cache_hits": 171,
+    "cache_misses": 116,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 81
+   },
+   {
+    "ticker": "UNP",
+    "pass": 3,
+    "total_s": 0.506935915997019,
+    "target_s": 0.0013303750019986182,
+    "stage1_s": 0.42637116598780267,
+    "pool_build_s": 0.4109632080071606,
+    "screen_fetch_s": 0.06057037500431761,
+    "scoring_s": 0.01866400000290014,
+    "pool_size": 150,
+    "cache_hits": 171,
+    "cache_misses": 130,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 36
+   },
+   {
+    "ticker": "JNJ",
+    "pass": 3,
+    "total_s": 0.3184525829856284,
+    "target_s": 0.0013854169810656458,
+    "stage1_s": 0.2538452500011772,
+    "pool_build_s": 0.24016445799497887,
+    "screen_fetch_s": 0.0517859999963548,
+    "scoring_s": 0.011435916007030755,
+    "pool_size": 124,
+    "cache_hits": 138,
+    "cache_misses": 84,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 43
+   },
+   {
+    "ticker": "RACE.MI",
+    "pass": 3,
+    "total_s": 0.348171249992447,
+    "target_s": 0.0017034579941537231,
+    "stage1_s": 0.2724341250141151,
+    "pool_build_s": 0.2558794580108952,
+    "screen_fetch_s": 0.056423667003400624,
+    "scoring_s": 0.017609999980777502,
+    "pool_size": 140,
+    "cache_hits": 159,
+    "cache_misses": 98,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 63
+   },
+   {
+    "ticker": "P911.DE",
+    "pass": 3,
+    "total_s": 0.3125030829978641,
+    "target_s": 0.00165891699725762,
+    "stage1_s": 0.23724275000859052,
+    "pool_build_s": 0.2210252090007998,
+    "screen_fetch_s": 0.05272825001156889,
+    "scoring_s": 0.020873165980447084,
+    "pool_size": 128,
+    "cache_hits": 149,
+    "cache_misses": 95,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 92
+   },
+   {
+    "ticker": "MC.PA",
+    "pass": 3,
+    "total_s": 0.401860875019338,
+    "target_s": 0.0009512910037301481,
+    "stage1_s": 0.3383408750232775,
+    "pool_build_s": 0.32455674998345785,
+    "screen_fetch_s": 0.04674837499624118,
+    "scoring_s": 0.015820333996089175,
+    "pool_size": 135,
+    "cache_hits": 153,
+    "cache_misses": 78,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 77
+   },
+   {
+    "ticker": "NESN.SW",
+    "pass": 3,
+    "total_s": 0.3232371670019347,
+    "target_s": 0.0010099999781232327,
+    "stage1_s": 0.25945658402633853,
+    "pool_build_s": 0.24647995797568,
+    "screen_fetch_s": 0.04751862498233095,
+    "scoring_s": 0.015251958015142009,
+    "pool_size": 117,
+    "cache_hits": 140,
+    "cache_misses": 71,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 62
+   },
+   {
+    "ticker": "ULVR.L",
+    "pass": 3,
+    "total_s": 0.32805933302734047,
+    "target_s": 0.0008542080176994205,
+    "stage1_s": 0.2653097919828724,
+    "pool_build_s": 0.2511404169781599,
+    "screen_fetch_s": 0.04812983301235363,
+    "scoring_s": 0.01376550001441501,
+    "pool_size": 136,
+    "cache_hits": 159,
+    "cache_misses": 111,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 39
+   },
+   {
+    "ticker": "ASML.AS",
+    "pass": 3,
+    "total_s": 0.2522558330092579,
+    "target_s": 0.0018161250045523047,
+    "stage1_s": 0.18941016600001603,
+    "pool_build_s": 0.17692745800013654,
+    "screen_fetch_s": 0.04631199999130331,
+    "scoring_s": 0.014717542013386264,
+    "pool_size": 107,
+    "cache_hits": 120,
+    "cache_misses": 77,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 23
+   },
+   {
+    "ticker": "SAP.DE",
+    "pass": 3,
+    "total_s": 0.3928545830131043,
+    "target_s": 0.002079916012007743,
+    "stage1_s": 0.3257801669824403,
+    "pool_build_s": 0.30475495802238584,
+    "screen_fetch_s": 0.04930279200198129,
+    "scoring_s": 0.015691708016674966,
+    "pool_size": 150,
+    "cache_hits": 170,
+    "cache_misses": 98,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 81
+   },
+   {
+    "ticker": "SIE.DE",
+    "pass": 3,
+    "total_s": 0.272766459005652,
+    "target_s": 0.0009317089861724526,
+    "stage1_s": 0.20751145799295045,
+    "pool_build_s": 0.19540225001401268,
+    "screen_fetch_s": 0.049763333023292944,
+    "scoring_s": 0.014559959003236145,
+    "pool_size": 139,
+    "cache_hits": 153,
+    "cache_misses": 94,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 76
+   },
+   {
+    "ticker": "NOVO-B.CO",
+    "pass": 3,
+    "total_s": 0.2805856670020148,
+    "target_s": 0.000988124986179173,
+    "stage1_s": 0.21797400002833456,
+    "pool_build_s": 0.20364779199007899,
+    "screen_fetch_s": 0.04853749999892898,
+    "scoring_s": 0.013086041988572106,
+    "pool_size": 119,
+    "cache_hits": 133,
+    "cache_misses": 103,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 39
+   },
+   {
+    "ticker": "SHEL.L",
+    "pass": 3,
+    "total_s": 0.2636375830043107,
+    "target_s": 0.0017811660072766244,
+    "stage1_s": 0.20597812498454005,
+    "pool_build_s": 0.19227533298544586,
+    "screen_fetch_s": 0.042015999992145225,
+    "scoring_s": 0.013862292020348832,
+    "pool_size": 110,
+    "cache_hits": 132,
+    "cache_misses": 85,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 59
+   },
+   {
+    "ticker": "BHP.AX",
+    "pass": 3,
+    "total_s": 0.308045250014402,
+    "target_s": 0.001139833009801805,
+    "stage1_s": 0.23780033399816602,
+    "pool_build_s": 0.22390920799807645,
+    "screen_fetch_s": 0.053953624999849126,
+    "scoring_s": 0.015151458006585017,
+    "pool_size": 142,
+    "cache_hits": 159,
+    "cache_misses": 122,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 38
+   },
+   {
+    "ticker": "CBA.AX",
+    "pass": 3,
+    "total_s": 0.30833450000500306,
+    "target_s": 0.001450667012250051,
+    "stage1_s": 0.24638924997998402,
+    "pool_build_s": 0.23292354098521173,
+    "screen_fetch_s": 0.045018833014182746,
+    "scoring_s": 0.015475749998586252,
+    "pool_size": 110,
+    "cache_hits": 135,
+    "cache_misses": 92,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 44
+   },
+   {
+    "ticker": "7974.T",
+    "pass": 3,
+    "total_s": 0.30309820899856277,
+    "target_s": 0.0016427499940618873,
+    "stage1_s": 0.22982837501331232,
+    "pool_build_s": 0.21603758400306106,
+    "screen_fetch_s": 0.05028004199266434,
+    "scoring_s": 0.02134704199852422,
+    "pool_size": 137,
+    "cache_hits": 150,
+    "cache_misses": 109,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 64
+   },
+   {
+    "ticker": "6758.T",
+    "pass": 3,
+    "total_s": 0.3944169169990346,
+    "target_s": 0.0011987920152023435,
+    "stage1_s": 0.32582995799020864,
+    "pool_build_s": 0.31283333300962113,
+    "screen_fetch_s": 0.053475916996831074,
+    "scoring_s": 0.013912249996792525,
+    "pool_size": 150,
+    "cache_hits": 166,
+    "cache_misses": 117,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 44
+   },
+   {
+    "ticker": "0700.HK",
+    "pass": 3,
+    "total_s": 0.3363236669974867,
+    "target_s": 0.0008454170019831508,
+    "stage1_s": 0.25421149999601766,
+    "pool_build_s": 0.24155312500079162,
+    "screen_fetch_s": 0.06858704198384658,
+    "scoring_s": 0.012679708015639335,
+    "pool_size": 140,
+    "cache_hits": 155,
+    "cache_misses": 104,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 44
+   },
+   {
+    "ticker": "6723.T",
+    "pass": 3,
+    "total_s": 0.3472012919955887,
+    "target_s": 0.0020104169961996377,
+    "stage1_s": 0.27465145802125335,
+    "pool_build_s": 0.2568867919908371,
+    "screen_fetch_s": 0.0476949589792639,
+    "scoring_s": 0.022844457998871803,
+    "pool_size": 139,
+    "cache_hits": 153,
+    "cache_misses": 122,
+    "cache_writes": 0,
+    "yahoo_downloads": 0,
+    "n_candidates_scored": 56
+   }
+  ],
+  "n_screens": 96,
+  "n_errors": 0,
+  "n_fully_warm": 96,
+  "n_with_live_calls": 0,
+  "summary_fully_warm": {
+   "total_s": {
+    "n": 96,
+    "min": 0.215539249998983,
+    "p50": 0.28496058349264786,
+    "p95": 0.4979361454898026,
+    "max": 0.8049585839908104,
+    "mean": 0.31183801562504715
+   },
+   "target_s": {
+    "n": 96,
+    "min": 0.0006079160084482282,
+    "p50": 0.0009854374948190525,
+    "p95": 0.002185666235163808,
+    "max": 0.00486254200222902,
+    "mean": 0.0012474856345458345
+   },
+   "stage1_s": {
+    "n": 96,
+    "min": 0.17315420898376033,
+    "p50": 0.22016600001370534,
+    "p95": 0.37143729149829596,
+    "max": 0.6979689159779809,
+    "mean": 0.2448174050120239
+   },
+   "pool_build_s": {
+    "n": 96,
+    "min": 0.16114229199592955,
+    "p50": 0.2072510629950557,
+    "p95": 0.3559730205088272,
+    "max": 0.6803933329938445,
+    "mean": 0.2304621019990615
+   },
+   "screen_fetch_s": {
+    "n": 96,
+    "min": 0.031146916997386143,
+    "p50": 0.04793479149520863,
+    "p95": 0.072114468755899,
+    "max": 0.09881670898175798,
+    "mean": 0.05015428731257998
+   },
+   "scoring_s": {
+    "n": 96,
+    "min": 0.007276166987139732,
+    "p50": 0.013887271008570679,
+    "p95": 0.026543250009126496,
+    "max": 0.058697415981441736,
+    "mean": 0.015618837665897445
+   }
+  },
+  "summary_all_screens": {
+   "total_s": {
+    "n": 96,
+    "min": 0.215539249998983,
+    "p50": 0.28496058349264786,
+    "p95": 0.4979361454898026,
+    "max": 0.8049585839908104,
+    "mean": 0.31183801562504715
+   },
+   "target_s": {
+    "n": 96,
+    "min": 0.0006079160084482282,
+    "p50": 0.0009854374948190525,
+    "p95": 0.002185666235163808,
+    "max": 0.00486254200222902,
+    "mean": 0.0012474856345458345
+   },
+   "stage1_s": {
+    "n": 96,
+    "min": 0.17315420898376033,
+    "p50": 0.22016600001370534,
+    "p95": 0.37143729149829596,
+    "max": 0.6979689159779809,
+    "mean": 0.2448174050120239
+   },
+   "pool_build_s": {
+    "n": 96,
+    "min": 0.16114229199592955,
+    "p50": 0.2072510629950557,
+    "p95": 0.3559730205088272,
+    "max": 0.6803933329938445,
+    "mean": 0.2304621019990615
+   },
+   "screen_fetch_s": {
+    "n": 96,
+    "min": 0.031146916997386143,
+    "p50": 0.04793479149520863,
+    "p95": 0.072114468755899,
+    "max": 0.09881670898175798,
+    "mean": 0.05015428731257998
+   },
+   "scoring_s": {
+    "n": 96,
+    "min": 0.007276166987139732,
+    "p50": 0.013887271008570679,
+    "p95": 0.026543250009126496,
+    "max": 0.058697415981441736,
+    "mean": 0.015618837665897445
+   }
+  },
+  "summary_by_pass": {
+   "1": {
+    "n": 32,
+    "min": 0.215539249998983,
+    "p50": 0.2631016664818162,
+    "p95": 0.3530497392406687,
+    "max": 0.5053185830183793,
+    "mean": 0.2761204101234398
+   },
+   "2": {
+    "n": 32,
+    "min": 0.22798679198604077,
+    "p50": 0.2836582294985419,
+    "p95": 0.4762818187329684,
+    "max": 0.6685165830131155,
+    "mean": 0.30923602468828904
+   },
+   "3": {
+    "n": 32,
+    "min": 0.24948045899509452,
+    "p50": 0.32084487499378156,
+    "p95": 0.5006325953378109,
+    "max": 0.8049585839908104,
+    "mean": 0.35015761206341267
+   }
+  },
+  "slowest": [
+   {
+    "ticker": "AAPL",
+    "pass": 3,
+    "total_s": 0.8049585839908104,
+    "yahoo_downloads": 0
+   },
+   {
+    "ticker": "6723.T",
+    "pass": 2,
+    "total_s": 0.6685165830131155,
+    "yahoo_downloads": 0
+   },
+   {
+    "ticker": "NKE",
+    "pass": 2,
+    "total_s": 0.5918326249811798,
+    "yahoo_downloads": 0
+   },
+   {
+    "ticker": "UNP",
+    "pass": 3,
+    "total_s": 0.506935915997019,
+    "yahoo_downloads": 0
+   },
+   {
+    "ticker": "BRK-B",
+    "pass": 1,
+    "total_s": 0.5053185830183793,
+    "yahoo_downloads": 0
+   }
+  ],
+  "screens_with_live_calls": []
+ },
+ "switch": {
+  "reps_per_company": 5,
+  "build_alternatives_incl_auto_option": {
+   "n": 160,
+   "min": 0.0036037079989910126,
+   "p50": 0.006150833505671471,
+   "p95": 0.010159395857772324,
+   "max": 0.0608682080055587,
+   "mean": 0.007042984375402739
+  },
+  "switch_to_alternative_choose_peer_set": {
+   "n": 160,
+   "min": 4.1996827349066734e-08,
+   "p50": 0.0007503122396883555,
+   "p95": 0.0011712854022334776,
+   "max": 0.0018088329961756244,
+   "mean": 0.0007927450401439273
+  },
+  "assess_screen_comparability_line": {
+   "n": 430,
+   "min": 0.0003112079866696149,
+   "p50": 0.0003732084878720343,
+   "p95": 0.0009402559473528451,
+   "max": 0.0016231249901466072,
+   "mean": 0.0004533851831247164
+  },
+  "companies_with_alternatives": 31,
+  "per_company": [
+   {
+    "ticker": "AAPL",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "NVDA",
+    "alternatives_available": 1,
+    "keys": [
+     "industry"
+    ]
+   },
+   {
+    "ticker": "MSFT",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "ADBE",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "V",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "JPM",
+    "alternatives_available": 1,
+    "keys": [
+     "industry"
+    ]
+   },
+   {
+    "ticker": "PLD",
+    "alternatives_available": 1,
+    "keys": [
+     "profile"
+    ]
+   },
+   {
+    "ticker": "KO",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "TSLA",
+    "alternatives_available": 0,
+    "keys": []
+   },
+   {
+    "ticker": "BRK-B",
+    "alternatives_available": 1,
+    "keys": [
+     "industry"
+    ]
+   },
+   {
+    "ticker": "NKE",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "CAT",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "XOM",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "HON",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "UNP",
+    "alternatives_available": 1,
+    "keys": [
+     "industry"
+    ]
+   },
+   {
+    "ticker": "JNJ",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "RACE.MI",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "P911.DE",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "MC.PA",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "NESN.SW",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "ULVR.L",
+    "alternatives_available": 1,
+    "keys": [
+     "profile"
+    ]
+   },
+   {
+    "ticker": "ASML.AS",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "SAP.DE",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "SIE.DE",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "NOVO-B.CO",
+    "alternatives_available": 1,
+    "keys": [
+     "profile"
+    ]
+   },
+   {
+    "ticker": "SHEL.L",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "BHP.AX",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "CBA.AX",
+    "alternatives_available": 1,
+    "keys": [
+     "industry"
+    ]
+   },
+   {
+    "ticker": "7974.T",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "6758.T",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "0700.HK",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   },
+   {
+    "ticker": "6723.T",
+    "alternatives_available": 2,
+    "keys": [
+     "industry",
+     "profile"
+    ]
+   }
+  ]
+ },
+ "build": {
+  "config": {
+   "peers": 10,
+   "passes_warm": 3,
+   "companies": 32
+  },
+  "partial": null,
+  "builds": [
+   {
+    "ticker": "AAPL",
+    "pass": 0,
+    "total_s": 0.515418333990965,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NVDA",
+    "pass": 0,
+    "total_s": 0.4492423339979723,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "MSFT",
+    "pass": 0,
+    "total_s": 0.5644279159896541,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ADBE",
+    "pass": 0,
+    "total_s": 0.5421720410231501,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "V",
+    "pass": 0,
+    "total_s": 0.517949041997781,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "JPM",
+    "pass": 0,
+    "total_s": 0.42033475000062026,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "PLD",
+    "pass": 0,
+    "total_s": 0.39495970800635405,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "KO",
+    "pass": 0,
+    "total_s": 0.3803970839944668,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "TSLA",
+    "pass": 0,
+    "total_s": 0.3954650420055259,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "BRK-B",
+    "pass": 0,
+    "total_s": 0.4329463749891147,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NKE",
+    "pass": 0,
+    "total_s": 0.39963804100989364,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "CAT",
+    "pass": 0,
+    "total_s": 0.38912304100813344,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "XOM",
+    "pass": 0,
+    "total_s": 0.4031842919939663,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "HON",
+    "pass": 0,
+    "total_s": 0.43006012501427904,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "UNP",
+    "pass": 0,
+    "total_s": 0.5207001660019159,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "JNJ",
+    "pass": 0,
+    "total_s": 0.6886102500138804,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "RACE.MI",
+    "pass": 0,
+    "total_s": 0.6018075000029057,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "P911.DE",
+    "pass": 0,
+    "total_s": 0.5479910410067532,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "MC.PA",
+    "pass": 0,
+    "total_s": 0.4291032500041183,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NESN.SW",
+    "pass": 0,
+    "total_s": 0.6769375420117285,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ULVR.L",
+    "pass": 0,
+    "total_s": 0.5008413750038017,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ASML.AS",
+    "pass": 0,
+    "total_s": 0.5739657500234898,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SAP.DE",
+    "pass": 0,
+    "total_s": 0.5487984170031268,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SIE.DE",
+    "pass": 0,
+    "total_s": 0.5249466669920366,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NOVO-B.CO",
+    "pass": 0,
+    "total_s": 0.4500137499999255,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SHEL.L",
+    "pass": 0,
+    "total_s": 0.5719577919808216,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "BHP.AX",
+    "pass": 0,
+    "total_s": 0.4000614169926848,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "CBA.AX",
+    "pass": 0,
+    "total_s": 0.42246699999668635,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "7974.T",
+    "pass": 0,
+    "total_s": 0.4631143750157207,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "6758.T",
+    "pass": 0,
+    "total_s": 0.49560929101426154,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "0700.HK",
+    "pass": 0,
+    "total_s": 0.48651170899393037,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "6723.T",
+    "pass": 0,
+    "total_s": 0.7328072079981212,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "AAPL",
+    "pass": 1,
+    "total_s": 0.6411630419897847,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NVDA",
+    "pass": 1,
+    "total_s": 0.4480402080225758,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "MSFT",
+    "pass": 1,
+    "total_s": 0.5092773750075139,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ADBE",
+    "pass": 1,
+    "total_s": 0.5276901249890216,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "V",
+    "pass": 1,
+    "total_s": 0.4886973329994362,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "JPM",
+    "pass": 1,
+    "total_s": 0.4291878330113832,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "PLD",
+    "pass": 1,
+    "total_s": 0.44960641697980464,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "KO",
+    "pass": 1,
+    "total_s": 0.4151641660137102,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "TSLA",
+    "pass": 1,
+    "total_s": 0.45374658302171156,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "BRK-B",
+    "pass": 1,
+    "total_s": 0.45568833299330436,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NKE",
+    "pass": 1,
+    "total_s": 0.5271605830057524,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "CAT",
+    "pass": 1,
+    "total_s": 0.444312625011662,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "XOM",
+    "pass": 1,
+    "total_s": 0.44365429200115614,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "HON",
+    "pass": 1,
+    "total_s": 0.4814037919859402,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "UNP",
+    "pass": 1,
+    "total_s": 0.4717498749960214,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "JNJ",
+    "pass": 1,
+    "total_s": 0.43608191699604504,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "RACE.MI",
+    "pass": 1,
+    "total_s": 0.488258915982442,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "P911.DE",
+    "pass": 1,
+    "total_s": 0.5808229160029441,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "MC.PA",
+    "pass": 1,
+    "total_s": 0.4997776249947492,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NESN.SW",
+    "pass": 1,
+    "total_s": 0.44289524998748675,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ULVR.L",
+    "pass": 1,
+    "total_s": 0.4944809169974178,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ASML.AS",
+    "pass": 1,
+    "total_s": 0.5132149170094635,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SAP.DE",
+    "pass": 1,
+    "total_s": 0.536302834021626,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SIE.DE",
+    "pass": 1,
+    "total_s": 0.5676416250062175,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NOVO-B.CO",
+    "pass": 1,
+    "total_s": 0.6849544160068035,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SHEL.L",
+    "pass": 1,
+    "total_s": 0.795267415989656,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "BHP.AX",
+    "pass": 1,
+    "total_s": 0.7146936659992207,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "CBA.AX",
+    "pass": 1,
+    "total_s": 0.5803799589921255,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "7974.T",
+    "pass": 1,
+    "total_s": 0.6390814580081496,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "6758.T",
+    "pass": 1,
+    "total_s": 0.6619127919839229,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "0700.HK",
+    "pass": 1,
+    "total_s": 0.5678027919784654,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "6723.T",
+    "pass": 1,
+    "total_s": 0.8026776659826282,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "AAPL",
+    "pass": 2,
+    "total_s": 0.6064710000064224,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NVDA",
+    "pass": 2,
+    "total_s": 0.6751609170169104,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "MSFT",
+    "pass": 2,
+    "total_s": 0.6045612090092618,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ADBE",
+    "pass": 2,
+    "total_s": 0.5952149589720648,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "V",
+    "pass": 2,
+    "total_s": 0.5309729999862611,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "JPM",
+    "pass": 2,
+    "total_s": 0.5809887089999393,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "PLD",
+    "pass": 2,
+    "total_s": 0.568217416992411,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "KO",
+    "pass": 2,
+    "total_s": 0.46252337499754503,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "TSLA",
+    "pass": 2,
+    "total_s": 0.5205543330230284,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "BRK-B",
+    "pass": 2,
+    "total_s": 0.4479585829831194,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NKE",
+    "pass": 2,
+    "total_s": 0.45464120799442753,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "CAT",
+    "pass": 2,
+    "total_s": 0.44651691601029597,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "XOM",
+    "pass": 2,
+    "total_s": 0.5601578339992557,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "HON",
+    "pass": 2,
+    "total_s": 0.5040002909954637,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "UNP",
+    "pass": 2,
+    "total_s": 0.6089908749854658,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "JNJ",
+    "pass": 2,
+    "total_s": 0.6924468330107629,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "RACE.MI",
+    "pass": 2,
+    "total_s": 0.6882937080226839,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "P911.DE",
+    "pass": 2,
+    "total_s": 0.4088315419794526,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "MC.PA",
+    "pass": 2,
+    "total_s": 0.3691060830024071,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NESN.SW",
+    "pass": 2,
+    "total_s": 0.3655818330007605,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ULVR.L",
+    "pass": 2,
+    "total_s": 0.37662691599689424,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ASML.AS",
+    "pass": 2,
+    "total_s": 0.36489399999845773,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SAP.DE",
+    "pass": 2,
+    "total_s": 0.4590259579999838,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SIE.DE",
+    "pass": 2,
+    "total_s": 0.4080788750143256,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NOVO-B.CO",
+    "pass": 2,
+    "total_s": 0.3907099170028232,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SHEL.L",
+    "pass": 2,
+    "total_s": 0.38563495900598355,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "BHP.AX",
+    "pass": 2,
+    "total_s": 0.4256717079842929,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "CBA.AX",
+    "pass": 2,
+    "total_s": 0.38963299998431467,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "7974.T",
+    "pass": 2,
+    "total_s": 0.4931360839982517,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "6758.T",
+    "pass": 2,
+    "total_s": 0.5539470840012655,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "0700.HK",
+    "pass": 2,
+    "total_s": 0.4352243329922203,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "6723.T",
+    "pass": 2,
+    "total_s": 0.5163445829821285,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "AAPL",
+    "pass": 3,
+    "total_s": 0.454460167005891,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NVDA",
+    "pass": 3,
+    "total_s": 0.5300682500237599,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "MSFT",
+    "pass": 3,
+    "total_s": 0.6574475000088569,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ADBE",
+    "pass": 3,
+    "total_s": 0.663028334005503,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "V",
+    "pass": 3,
+    "total_s": 1.2450614590197802,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "JPM",
+    "pass": 3,
+    "total_s": 0.46709754201583564,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "PLD",
+    "pass": 3,
+    "total_s": 0.46268329201848246,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "KO",
+    "pass": 3,
+    "total_s": 0.4326601669890806,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "TSLA",
+    "pass": 3,
+    "total_s": 0.43956208298914135,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "BRK-B",
+    "pass": 3,
+    "total_s": 0.43585241699474864,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NKE",
+    "pass": 3,
+    "total_s": 0.47771074998308904,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "CAT",
+    "pass": 3,
+    "total_s": 0.5163076669850852,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "XOM",
+    "pass": 3,
+    "total_s": 0.40743462499813177,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "HON",
+    "pass": 3,
+    "total_s": 0.408435916993767,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "UNP",
+    "pass": 3,
+    "total_s": 0.41515254200203344,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "JNJ",
+    "pass": 3,
+    "total_s": 0.4640482910035644,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "RACE.MI",
+    "pass": 3,
+    "total_s": 0.43954708299133927,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "P911.DE",
+    "pass": 3,
+    "total_s": 0.4623446250043344,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "MC.PA",
+    "pass": 3,
+    "total_s": 0.4203116249991581,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NESN.SW",
+    "pass": 3,
+    "total_s": 0.40961758300545625,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ULVR.L",
+    "pass": 3,
+    "total_s": 0.41876741699525155,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "ASML.AS",
+    "pass": 3,
+    "total_s": 0.43277979199774563,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SAP.DE",
+    "pass": 3,
+    "total_s": 0.46968275000108406,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SIE.DE",
+    "pass": 3,
+    "total_s": 0.5027550829981919,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "NOVO-B.CO",
+    "pass": 3,
+    "total_s": 0.4054679580149241,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "SHEL.L",
+    "pass": 3,
+    "total_s": 0.3906439580023289,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "BHP.AX",
+    "pass": 3,
+    "total_s": 0.3811758339870721,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "CBA.AX",
+    "pass": 3,
+    "total_s": 0.3226496250135824,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "7974.T",
+    "pass": 3,
+    "total_s": 0.36184724999475293,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "6758.T",
+    "pass": 3,
+    "total_s": 0.42522212499170564,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "0700.HK",
+    "pass": 3,
+    "total_s": 0.3583019170037005,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   },
+   {
+    "ticker": "6723.T",
+    "pass": 3,
+    "total_s": 0.40158283300115727,
+    "yahoo_downloads": 0,
+    "cache_writes": 0,
+    "n_peers_built": 10,
+    "error": null,
+    "yf_errors": []
+   }
+  ],
+  "prime_pass_0": {
+   "total": {
+    "n": 32,
+    "min": 0.3803970839944668,
+    "p50": 0.49106050000409596,
+    "p95": 0.6821902606126968,
+    "max": 0.7328072079981212,
+    "mean": 0.4959863320336808
+   },
+   "builds_needing_live_calls": 0,
+   "yahoo_downloads": 0,
+   "errors": []
+  },
+  "warm_fully_cached": {
+   "n": 96,
+   "min": 0.3226496250135824,
+   "p50": 0.4633657915110234,
+   "p95": 0.6893319892697036,
+   "max": 1.2450614590197802,
+   "mean": 0.501693918405787
+  },
+  "warm_all_incl_live_calls": {
+   "n": 96,
+   "min": 0.3226496250135824,
+   "p50": 0.4633657915110234,
+   "p95": 0.6893319892697036,
+   "max": 1.2450614590197802,
+   "mean": 0.501693918405787
+  },
+  "n_warm_builds_with_live_calls": 0,
+  "n_build_errors": 0,
+  "slowest_warm": [
+   {
+    "ticker": "V",
+    "pass": 3,
+    "total_s": 1.2450614590197802
+   },
+   {
+    "ticker": "6723.T",
+    "pass": 1,
+    "total_s": 0.8026776659826282
+   },
+   {
+    "ticker": "SHEL.L",
+    "pass": 1,
+    "total_s": 0.795267415989656
+   },
+   {
+    "ticker": "BHP.AX",
+    "pass": 1,
+    "total_s": 0.7146936659992207
+   },
+   {
+    "ticker": "JNJ",
+    "pass": 2,
+    "total_s": 0.6924468330107629
+   }
+  ]
+ },
+ "cold": {
+  "config": {
+   "companies_requested": [
+    "ULVR.L",
+    "AAPL",
+    "RACE.MI",
+    "SAP.DE",
+    "7203.T"
+   ],
+   "pause_between_s": 60.0,
+   "peers": 10,
+   "cache": "empty temporary sqlite file, recreated for every company; market data AND FX both cold"
+  },
+  "partial": "Yahoo rate limit after ULVR.L (1 of 5 companies measured); cold test stopped",
+  "screens": [
+   {
+    "ticker": "ULVR.L",
+    "error": "PeerSelectionError: ULVR.L: no market data available to size the peer search",
+    "yf_errors": [
+     "YFRateLimitError: Too Many Requests. Rate limited. Try after a while.",
+     "YFRateLimitError: Too Many Requests. Rate limited. Try after a while."
+    ]
+   }
+  ],
+  "total": {
+   "n": 0
+  },
+  "screen_fetch": {
+   "n": 0
+  },
+  "second_run_same_process": {
+   "n": 0
+  }
+ },
+ "resolve": {
+  "search_py_state": {
+   "file": "comps/peers/search.py",
+   "sha256": "95848b3880d8e8c7",
+   "mtime_utc": "2026-12-14T01:04:00+00:00",
+   "bytes": 33127
+  },
+  "name_index_build_s_this_process": 1.0088587499922141,
+  "queries": 20,
+  "reps_per_query": 5,
+  "all_calls": {
+   "n": 100,
+   "min": 1.6417005099356174e-05,
+   "p50": 2.5895496946759522e-05,
+   "p95": 7.808481750544159e-05,
+   "max": 0.024542292027035728,
+   "mean": 0.00027859040041221304
+  },
+  "first_call_per_query": {
+   "n": 20,
+   "min": 3.170900163240731e-05,
+   "p50": 5.179150321055204e-05,
+   "p95": 0.0013864770982763904,
+   "max": 0.024542292027035728,
+   "mean": 0.001285477053897921
+  },
+  "per_query": [
+   {
+    "query": "apple",
+    "first_call_s": 0.00016774999676272273,
+    "median_s": 3.679099609144032e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "AAPL",
+    "first_call_s": 4.141699173487723e-05,
+    "median_s": 1.837499439716339e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "ferrari",
+    "first_call_s": 7.149999146349728e-05,
+    "median_s": 2.445801510475576e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "porsche",
+    "first_call_s": 6.554101128131151e-05,
+    "median_s": 2.3290980607271194e-05,
+    "outcome": "ambiguous"
+   },
+   {
+    "query": "unilever",
+    "first_call_s": 6.891699740663171e-05,
+    "median_s": 2.4874985683709383e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "ULVR.L",
+    "first_call_s": 3.170900163240731e-05,
+    "median_s": 1.8165999790653586e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "lvmh",
+    "first_call_s": 4.2041996493935585e-05,
+    "median_s": 2.129198401235044e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "nestle",
+    "first_call_s": 5.025000427849591e-05,
+    "median_s": 2.429200685583055e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "samsung electronics",
+    "first_call_s": 7.79160181991756e-05,
+    "median_s": 3.3083982998505235e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "toyota",
+    "first_call_s": 6.079199374653399e-05,
+    "median_s": 2.7875008527189493e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "sap",
+    "first_call_s": 9.320801473222673e-05,
+    "median_s": 4.208300379104912e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "shell",
+    "first_call_s": 5.3333002142608166e-05,
+    "median_s": 2.6249996153637767e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "microsft",
+    "first_call_s": 0.024542292027035728,
+    "median_s": 3.8124999264255166e-05,
+    "outcome": "ambiguous"
+   },
+   {
+    "query": "tesla",
+    "first_call_s": 4.2832980398088694e-05,
+    "median_s": 1.7874990589916706e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "novo nordisk",
+    "first_call_s": 4.675000673159957e-05,
+    "median_s": 2.3125001462176442e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "hsbc",
+    "first_call_s": 4.395801806822419e-05,
+    "median_s": 2.0082981791347265e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "alibaba",
+    "first_call_s": 4.5208027586340904e-05,
+    "median_s": 2.1791987819597125e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "volkswagen",
+    "first_call_s": 3.6667013773694634e-05,
+    "median_s": 1.8082995666190982e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "coca cola",
+    "first_call_s": 8.445800631307065e-05,
+    "median_s": 4.279098357073963e-05,
+    "outcome": "resolved"
+   },
+   {
+    "query": "bnp paribas",
+    "first_call_s": 4.299997817724943e-05,
+    "median_s": 2.5957997422665358e-05,
+    "outcome": "resolved"
+   }
+  ]
+ },
+ "browser_local": {
+  "url": "http://localhost:8793",
+  "tickers": [
+   "ULVR.L",
+   "AAPL",
+   "RACE.MI",
+   "SAP.DE",
+   "NESN.SW",
+   "7974.T"
+  ],
+  "repeats": 2,
+  "measured_at_utc": "2026-12-14T01:07:40+00:00",
+  "browser": "headless Chromium (Playwright)",
+  "machine": {
+   "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+   "cpu": "Apple M1",
+   "cores": 8,
+   "ram_gb": 8.0,
+   "python": "3.14.8",
+   "packages": {
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "yfinance": "1.8.0",
+    "streamlit": "1.68.0",
+    "playwright": "1.66.0"
+   },
+   "measured_at_utc": "2026-12-14T01:07:41+00:00"
+  },
+  "runs": [
+   {
+    "ticker": "ULVR.L",
+    "first_load_s": 0.5766680410015397,
+    "woke_sleeping_app": false,
+    "screen_s": 0.8066742499941029,
+    "heading": "1 \u00b7 Peers for Unilever PLC",
+    "build_s": 0.2690316249791067,
+    "build_heading": "2 \u00b7 Comps for Unilever PLC (USD)",
+    "run": 1
+   },
+   {
+    "ticker": "AAPL",
+    "first_load_s": 0.35306179098552093,
+    "woke_sleeping_app": false,
+    "screen_s": 0.8005509170179721,
+    "heading": "1 \u00b7 Peers for Apple Inc.",
+    "build_s": 0.3406975000107195,
+    "build_heading": "2 \u00b7 Comps for Apple Inc. (USD)",
+    "run": 1
+   },
+   {
+    "ticker": "RACE.MI",
+    "first_load_s": 0.3900581659981981,
+    "woke_sleeping_app": false,
+    "screen_s": 0.3038982090074569,
+    "heading": "1 \u00b7 Peers for Ferrari N.V.",
+    "build_s": 0.354213874990819,
+    "build_heading": "2 \u00b7 Comps for Ferrari N.V. (USD)",
+    "run": 1
+   },
+   {
+    "ticker": "SAP.DE",
+    "first_load_s": 0.3538216669985559,
+    "woke_sleeping_app": false,
+    "screen_s": 0.7949053329939488,
+    "heading": "1 \u00b7 Peers for SAP SE",
+    "build_s": 0.3395001669996418,
+    "build_heading": "2 \u00b7 Comps for SAP SE (USD)",
+    "run": 1
+   },
+   {
+    "ticker": "NESN.SW",
+    "first_load_s": 0.3541364170087036,
+    "woke_sleeping_app": false,
+    "screen_s": 0.29394337499979883,
+    "heading": "1 \u00b7 Peers for Nestle S.A.",
+    "build_s": 0.35514529200736433,
+    "build_heading": "2 \u00b7 Comps for Nestl\u00e9 S.A. (USD)",
+    "run": 1
+   },
+   {
+    "ticker": "7974.T",
+    "first_load_s": 0.6455933329998516,
+    "woke_sleeping_app": false,
+    "screen_s": 0.805927834007889,
+    "heading": "1 \u00b7 Peers for Nintendo Co., Ltd.",
+    "build_s": 0.385626165982103,
+    "build_heading": "2 \u00b7 Comps for Nintendo Co., Ltd. (USD)",
+    "run": 1
+   },
+   {
+    "ticker": "ULVR.L",
+    "first_load_s": 0.4002652910130564,
+    "woke_sleeping_app": false,
+    "screen_s": 0.7959392079792451,
+    "heading": "1 \u00b7 Peers for Unilever PLC",
+    "build_s": 0.23659841599874198,
+    "build_heading": "2 \u00b7 Comps for Unilever PLC (USD)",
+    "run": 2
+   },
+   {
+    "ticker": "AAPL",
+    "first_load_s": 0.3598016670148354,
+    "woke_sleeping_app": false,
+    "screen_s": 0.2989213329856284,
+    "heading": "1 \u00b7 Peers for Apple Inc.",
+    "build_s": 0.34280916600255296,
+    "build_heading": "2 \u00b7 Comps for Apple Inc. (USD)",
+    "run": 2
+   },
+   {
+    "ticker": "RACE.MI",
+    "first_load_s": 0.36722187499981374,
+    "woke_sleeping_app": false,
+    "screen_s": 0.7993788750027306,
+    "heading": "1 \u00b7 Peers for Ferrari N.V.",
+    "build_s": 0.3408785829960834,
+    "build_heading": "2 \u00b7 Comps for Ferrari N.V. (USD)",
+    "run": 2
+   },
+   {
+    "ticker": "SAP.DE",
+    "first_load_s": 0.3517604999942705,
+    "woke_sleeping_app": false,
+    "screen_s": 0.30837341700680554,
+    "heading": "1 \u00b7 Peers for SAP SE",
+    "build_s": 0.32561374999932013,
+    "build_heading": "2 \u00b7 Comps for SAP SE (USD)",
+    "run": 2
+   },
+   {
+    "ticker": "NESN.SW",
+    "first_load_s": 0.3494094159977976,
+    "woke_sleeping_app": false,
+    "screen_s": 0.29401179202250205,
+    "heading": "1 \u00b7 Peers for Nestle S.A.",
+    "build_s": 0.25022291601635516,
+    "build_heading": "2 \u00b7 Comps for Nestl\u00e9 S.A. (USD)",
+    "run": 2
+   },
+   {
+    "ticker": "7974.T",
+    "first_load_s": 0.3692024579795543,
+    "woke_sleeping_app": false,
+    "screen_s": 0.30130625001038425,
+    "heading": "1 \u00b7 Peers for Nintendo Co., Ltd.",
+    "build_s": 0.3546247500053141,
+    "build_heading": "2 \u00b7 Comps for Nintendo Co., Ltd. (USD)",
+    "run": 2
+   }
+  ],
+  "summary": {
+   "first_load_s": {
+    "n": 12,
+    "min": 0.3494094159977976,
+    "p50": 0.36351177100732457,
+    "p95": 0.60768442240078,
+    "max": 0.6455933329998516,
+    "mean": 0.40591671849930816
+   },
+   "first_load_of_first_run_s": [
+    0.5766680410015397
+   ],
+   "screen_run1_s": {
+    "n": 6,
+    "min": 0.29394337499979883,
+    "p50": 0.7977281250059605,
+    "p95": 0.8064876459975494,
+    "max": 0.8066742499941029,
+    "mean": 0.6343166530035281
+   },
+   "screen_run2_s": {
+    "n": 6,
+    "min": 0.29401179202250205,
+    "p50": 0.3048398335085949,
+    "p95": 0.7985189582468593,
+    "max": 0.7993788750027306,
+    "mean": 0.466321812501216
+   },
+   "build_run1_s": {
+    "n": 6,
+    "min": 0.2690316249791067,
+    "p50": 0.3474556875007693,
+    "p95": 0.3780059474884183,
+    "max": 0.385626165982103,
+    "mean": 0.34070243749495904
+   },
+   "build_run2_s": {
+    "n": 6,
+    "min": 0.23659841599874198,
+    "p50": 0.3332461664977018,
+    "p95": 0.35167085400462383,
+    "max": 0.3546247500053141,
+    "mean": 0.30845793016972795
+   },
+   "screen_all_s": {
+    "n": 12,
+    "min": 0.29394337499979883,
+    "p50": 0.5516393750003772,
+    "p95": 0.8062637212016852,
+    "max": 0.8066742499941029,
+    "mean": 0.550319232752372
+   },
+   "build_all_s": {
+    "n": 12,
+    "min": 0.23659841599874198,
+    "p50": 0.3407880415034015,
+    "p95": 0.3688616852959967,
+    "max": 0.385626165982103,
+    "mean": 0.3245801838323435
+   },
+   "errors": [],
+   "warnings": []
+  }
+ }
+}
