@@ -9,10 +9,16 @@ import pytest
 from comps.data.fetch import screening_from_info
 from comps.data.fx import FxQuote
 from comps.data.models import ScreeningData
+import numpy as np
+
+from comps.peers.embeddings import DescriptionIndex
 from comps.peers.select import (
     PeerConfig,
     PeerSelectionError,
+    ScoreWeights,
+    business_closeness,
     gap_closeness,
+    match_level,
     score_candidate,
     select_peers,
     size_closeness,
@@ -87,6 +93,22 @@ DATA = {
 }
 
 
+def descriptions(vecs: dict[str, list[float]]) -> DescriptionIndex:
+    """Tiny description index: 2-D 'business' vectors, normalised to unit length."""
+    syms = list(vecs)
+    v = np.array([vecs[s] for s in syms], dtype=np.float32)
+    v /= np.linalg.norm(v, axis=1, keepdims=True)
+    return DescriptionIndex(np.array(syms), v, "test", "2026-12-14")
+
+
+# Axis 0 = "mass-market cars", axis 1 = "luxury goods". The target describes itself as a luxury carmaker.
+DESC = descriptions({
+    "TGT": [0.6, 0.8], "AUT1": [1, 0.05], "AUT2": [1, 0.1], "AUT3": [1, 0.0], "EUAUTO.DE": [1, 0.05],
+    "HUGE": [1, 0.1], "TINY": [1, 0.1], "PART1": [1, -0.3], "PART2": [1, -0.4],
+    "LUX1": [0.55, 0.83], "FOOD": [-0.5, 0.5],
+})
+
+
 def run(**kw):
     cfg = kw.pop("config", PeerConfig(min_peers=3))
     provider = kw.pop("provider", StubProvider(DATA))
@@ -111,64 +133,79 @@ def test_gap_closeness():
     assert gap_closeness(0.20, 0.10, 0.20) == pytest.approx(0.5)
     assert gap_closeness(0.50, 0.10, 0.20) == 0.0
     assert gap_closeness(None, 0.10, 0.20) is None
+    assert gap_closeness(float("nan"), 0.10, 0.20) is None
+
+
+def test_business_closeness_rescales_per_target():
+    assert business_closeness(0.9, 0.5, 0.9) == 1.0            # as close as the nearest neighbour
+    assert business_closeness(0.7, 0.5, 0.9) == pytest.approx(0.5)
+    assert business_closeness(0.3, 0.5, 0.9) == 0.0            # below the median company: nothing
+    assert business_closeness(None, 0.5, 0.9) is None
+    assert business_closeness(0.7, 0.9, 0.9) is None           # degenerate scale
 
 
 def test_score_components_sum_to_100_for_perfect_match():
-    s = score_candidate("industry", 1.0, 0.1, 0.2, 0.1, 0.2, PeerConfig())
-    assert s == {"pts_industry": 40, "pts_size": 20, "pts_growth": 20, "pts_margin": 20, "score": 100}
+    s = score_candidate(1.0, "industry", 1.0, 0.1, 0.2, 0.1, 0.2, PeerConfig())
+    assert s["score"] == pytest.approx(100)
+    w = ScoreWeights()
+    assert w.total == pytest.approx(100)
+    assert s == {"pts_business": w.business, "pts_class": w.classification, "pts_margin": w.margin,
+                 "pts_growth": w.growth, "pts_size": w.size, "score": pytest.approx(100)}
 
 
-def test_score_industry_levels_and_missing_data():
+def test_score_classification_levels_and_missing_data():
     cfg = PeerConfig()
-    assert score_candidate("industry_group", 1, 0.1, 0.2, 0.1, 0.2, cfg)["pts_industry"] == 25
-    assert score_candidate("sector", 1, 0.1, 0.2, 0.1, 0.2, cfg)["pts_industry"] == 10
-    assert score_candidate(None, 1, 0.1, 0.2, 0.1, 0.2, cfg)["pts_industry"] == 0
-    s = score_candidate("industry", 1, None, 0.2, 0.1, 0.2, cfg)
-    assert s["pts_growth"] == 0 and s["score"] == 80
+    c = cfg.weights.classification
+    assert score_candidate(1, "industry_group", 1, 0.1, 0.2, 0.1, 0.2, cfg)["pts_class"] == pytest.approx(0.6 * c)
+    assert score_candidate(1, "sector", 1, 0.1, 0.2, 0.1, 0.2, cfg)["pts_class"] == pytest.approx(0.3 * c)
+    assert score_candidate(1, "adjacent", 1, 0.1, 0.2, 0.1, 0.2, cfg)["pts_class"] == 0
+    s = score_candidate(None, "industry", 1, None, 0.2, 0.1, 0.2, cfg)
+    assert s["pts_growth"] == 0 and s["pts_business"] == 0        # missing data never earns points
+    assert s["score"] == pytest.approx(100 - cfg.weights.growth - cfg.weights.business)
 
 
-# --- selection funnel -----------------------------------------------------------------------------
+def test_match_level_marks_adjacent_sectors():
+    from comps.peers.select import TargetProfile
 
-def test_industry_first_stops_when_enough_peers():
-    sel = run()   # min_peers=3: AUT1, AUT2, AUT3, EUAUTO.DE pass at industry level
-    assert sel.levels_used == ["industry"]
-    assert set(sel.candidates.index) == {"AUT1", "AUT2", "AUT3", "EUAUTO.DE"}
-    assert "TGT" not in sel.candidates.index         # target never its own peer
-    assert "HUGE" not in sel.candidates.index        # outside 0.25x-4x
+    t = TargetProfile("T", "T", "US", CD, AUTO_G, AUTOS, "t", None, 1.0)
+    assert match_level({"sector": CD, "industry_group": AUTO_G, "industry": "Auto Parts"}, t) == "industry_group"
+    assert match_level({"sector": "Consumer Staples", "industry_group": "x", "industry": "y"}, t) == "adjacent"
+    assert match_level({"sector": "Utilities", "industry_group": "x", "industry": "y"}, t) is None
+
+
+# --- stage 1 + 2 without descriptions (classification and financials only) ---------------------------
+
+def test_without_descriptions_pool_is_classification_based():
+    sel = run()
+    c = sel.candidates
+    assert {"AUT1", "AUT2", "AUT3", "EUAUTO.DE", "PART1", "PART2", "LUX1", "HUGE"} == set(c.index)
+    assert "TGT" not in c.index                       # target never its own peer
+    assert "FOOD" not in c.index                      # other sector: only reachable by description
+    assert not sel.uses_descriptions
+    assert any("unavailable" in w for w in sel.warnings)
+    assert c.loc["AUT1", "route"] == "industry" and c.loc["PART1", "route"] == "industry group"
+    assert c.loc["LUX1", "route"] == "sector"
 
 
 def test_ranking_and_breakdown():
     sel = run()
     c = sel.candidates
-    assert c.index[0] == "AUT1"                       # identical twin ranks first
-    assert c.loc["AUT1", "score"] == pytest.approx(100)
+    w = sel.config.weights
+    assert c.index[0] == "AUT1"                       # identical twin (no description) ranks first
+    assert c.loc["AUT1", "score"] == pytest.approx(100 - w.business)
     assert c.loc["AUT3", "pts_growth"] == 0           # missing growth earns nothing
-    assert c.loc["AUT3", "pts_size"] == pytest.approx(20 * (1 - math.log(2) / math.log(4)))
+    assert c.loc["AUT3", "pts_size"] == pytest.approx(w.size * (1 - math.log(2) / math.log(10)))
     assert list(c["score"]) == sorted(c["score"], reverse=True)
     assert "same industry" in c.loc["AUT1", "rationale"]
+    steps = [f["step"] for f in sel.funnel]
+    assert steps[:3] == ["Universe", "Region and size pre-filter", "Candidate pool"]
+    assert "In size band" in steps
 
 
 def test_fx_applied_before_size_comparison():
     sel = run()
     assert sel.candidates.loc["EUAUTO.DE", "market_cap_usd"] == pytest.approx(110e9)
     assert sel.candidates.loc["EUAUTO.DE", "size_x"] == pytest.approx(1.1)
-
-
-def test_widens_to_industry_group_then_sector():
-    sel = run(config=PeerConfig(min_peers=7))
-    assert sel.levels_used == ["industry", "industry_group", "sector"]
-    c = sel.candidates
-    assert c.loc["PART1", "match"] == "Industry group" and c.loc["PART1", "pts_industry"] == 25
-    assert c.loc["LUX1", "match"] == "Sector" and c.loc["LUX1", "pts_industry"] == 10
-    assert "FOOD" not in c.index                       # other sector never included automatically
-    assert len(c) == 7 and not any("Only" in w for w in sel.warnings)
-    assert any(w.startswith("Search widened to sector level: just 4 same-industry") for w in sel.warnings)
-
-
-def test_no_widening_warning_when_industry_suffices():
-    sel = run(config=PeerConfig(min_peers=3))
-    assert sel.levels_used == ["industry"]
-    assert not any("widened" in w for w in sel.warnings)
 
 
 def test_bucket_prefilter_avoids_screening_tiny_companies():
@@ -184,19 +221,61 @@ def test_region_filter():
 
 def test_custom_size_band():
     sel = run(config=PeerConfig(min_peers=2, size_band=(0.8, 1.25)))
-    assert set(sel.candidates.index) == {"AUT1", "EUAUTO.DE"}     # AUT2 (0.5x), AUT3 (2x) out
-    # Same band, but 2 automakers < min_peers=3 -> widens to industry group (parts makers in band)
-    sel = run(config=PeerConfig(min_peers=3, size_band=(0.8, 1.25)))
-    assert sel.levels_used == ["industry", "industry_group"]
-    assert set(sel.candidates.index) == {"AUT1", "EUAUTO.DE", "PART1", "PART2"}
+    assert set(sel.candidates.index) == {"AUT1", "EUAUTO.DE", "PART1", "PART2", "LUX1"}   # AUT2 0.5x, AUT3 2x out
+    sel = run(config=PeerConfig(min_peers=10, size_band=(0.8, 1.25)))
+    assert any(w.startswith("Only 5 candidates passed") for w in sel.warnings)
 
+
+def test_pool_cap_limits_market_data_calls():
+    provider = StubProvider(DATA)
+    sel = run(provider=provider, config=PeerConfig(max_screen=3))
+    assert len(sel.pool.symbols) == 3
+    assert len([c for c in provider.calls if c != "TGT"]) == 3
+    assert sel.pool.symbols[:2] == ["AUT1", "AUT2"] or set(sel.pool.symbols) <= {"AUT1", "AUT2", "AUT3", "EUAUTO.DE"}
+    assert any(f["step"] == "Screened (cap)" for f in sel.funnel)
+
+
+# --- with business descriptions --------------------------------------------------------------------
+
+def test_descriptions_pull_in_the_business_model_peer():
+    sel = run(descriptions=DESC)
+    c = sel.candidates
+    assert sel.uses_descriptions
+    assert c.index[0] == "LUX1"                       # luxury-goods description outweighs the industry label
+    assert c.loc["LUX1", "pts_business"] == pytest.approx(sel.config.weights.business)
+    assert "description" in c.loc["LUX1", "route"]
+    assert c.loc["AUT1", "pts_business"] < c.loc["LUX1", "pts_business"]
+    assert "business description" in c.loc["LUX1", "rationale"]
+
+
+def test_adjacent_sector_reachable_by_description():
+    sel = run(descriptions=DESC)
+    c = sel.candidates
+    assert "FOOD" in c.index                          # Consumer Staples is adjacent to Consumer Discretionary
+    assert c.loc["FOOD", "match"] == "Adjacent sector" and c.loc["FOOD", "pts_class"] == 0
+
+
+def test_peer_of_peer_route_is_recorded():
+    sel = run(descriptions=DESC, config=PeerConfig(pool_description=1, pool_seeds=1, pool_seed_neighbours=2))
+    routes = sel.pool.routes
+    assert routes["LUX1"][0] == "description"
+    assert any("peer-of-peer" in r for r in routes.values())
+
+
+def test_target_without_description_falls_back_with_warning():
+    sel = run(descriptions=descriptions({"AUT1": [1, 0], "AUT2": [1, 0.1]}))
+    assert not sel.uses_descriptions
+    assert any("no business description" in w for w in sel.warnings)
+
+
+# --- manual overrides ------------------------------------------------------------------------------
 
 def test_manual_include_and_exclude():
     sel = run(include=["FOOD"], exclude=["AUT1"])
     c = sel.candidates
     assert "AUT1" not in c.index
-    assert c.loc["FOOD", "manual"] and c.loc["FOOD", "match"] == "Manual"
-    assert c.loc["FOOD", "pts_industry"] == 0
+    assert c.loc["FOOD", "manual"] and c.loc["FOOD", "match"] == "Manually added"
+    assert c.loc["FOOD", "rationale"].startswith("manually added")
     assert sel.top(2).index[0] == "FOOD"              # manual peers always kept in the final list
 
 
@@ -238,12 +317,112 @@ def test_live_name_dedupe():
 
 # --- screening data flags -------------------------------------------------------------------------
 
-def test_screening_flags_multi_class_and_extreme_growth():
-    info = {"currency": "CHF", "marketCap": 93.7e9, "currentPrice": 86300.0, "sharesOutstanding": 133905,
-            "revenueGrowth": 1.5, "ebitda": 1e9, "ebitdaMargins": 0.2, "longName": "Lindt"}
+def test_screening_flags_share_classes_and_extreme_growth():
+    # Lindt: registered shares + participation certificates. The provider's market cap covers both.
+    info = {"currency": "CHF", "marketCap": 23.3e9, "currentPrice": 86300.0, "sharesOutstanding": 133905,
+            "impliedSharesOutstanding": 270000, "revenueGrowth": 1.5, "ebitda": 1e9, "ebitdaMargins": 0.2,
+            "longName": "Lindt"}
     s = screening_from_info("LISN.SW", info)
-    assert any("multi-class" in f for f in s.flags)
+    assert any("covers all share classes" in f for f in s.flags)
+    assert s.market_cap == pytest.approx(86300.0 * 270000) and not s.size_unreliable
     assert any("extreme revenue growth" in f for f in s.flags)
+
+
+@pytest.mark.parametrize("provider, price, listed, total, expected, flag, unreliable", [
+    (1000.0, 10.0, 100.0, None, 1000.0, None, False),             # consistent: provider figure, no flag
+    (1200.0, 10.0, 100.0, 100.0, 1200.0, None, False),            # within 25%: no flag
+    (10340.0, 10.0, 100.0, 1034.0, 10340.0, "all share classes", False),   # tracking stock: 10.3x, explained
+    (1290.0, 10.0, 100.0, 129.0, 1290.0, "all share classes", False),      # preferred shares: 1.3x, explained
+    (1500.0, 10.0, 100.0, 100.0, 1000.0, "price x shares used", False),    # 1.5x unexplained: our own figure
+    (1500.0, 10.0, 100.0, None, 1000.0, "price x shares used", False),
+    (5000.0, 10.0, 100.0, 120.0, 5000.0, "not reliable", True),            # 5x unexplained: not scored
+    (300.0, 10.0, 100.0, None, 300.0, "not reliable", True),               # 0.3x unexplained
+    (1000.0, None, 100.0, None, 1000.0, None, False),             # nothing to check against
+    (None, 10.0, 100.0, None, None, None, False),
+])
+def test_reconcile_market_cap(provider, price, listed, total, expected, flag, unreliable):
+    from comps.data.fetch import reconcile_market_cap
+
+    mcap, note, bad = reconcile_market_cap(provider, price, listed, total)
+    assert mcap == (pytest.approx(expected) if expected is not None else None)
+    assert (flag in note) if flag else note is None
+    assert bad is unreliable
+
+
+def test_unreliable_market_cap_is_listed_but_not_scored():
+    provider = StubProvider(DATA)
+    orig = provider.screen
+
+    def screen(t, refresh=False):
+        s = orig(t)
+        if s and t == "AUT1":
+            return ScreeningData(t, t, s.currency, s.market_cap, s.revenue_growth, s.ebitda_margin, "stub",
+                                 ("market cap not reliable: provider figure is 5.0x price x shares",), True)
+        return s
+
+    provider.screen = screen
+    sel = run(provider=provider, descriptions=DESC)
+    assert "AUT1" not in sel.candidates.index and sel.unreliable == ("AUT1",)
+    step = next(f for f in sel.funnel if f["step"] == "Market cap reliable")
+    assert "AUT1" in step["detail"]
+    assert any("not reliable" in w and "AUT1" in w for w in sel.warnings)
+    # an explicit manual addition is still honoured, with its flag visible
+    sel = run(provider=provider, descriptions=DESC, include=["AUT1"])
+    assert sel.candidates.loc["AUT1", "manual"] and "not reliable" in sel.candidates.loc["AUT1", "flags"]
+
+
+# --- absolute size floor for the largest companies (D-055) -------------------------------------------
+
+MEGA = dict(DATA, TGT=(3000e9, 0.10, 0.20), HUGE=(1000e9, 0.10, 0.20))
+
+
+def mega_universe() -> Universe:
+    rows = {
+        "TGT": row("Target Motors", CD, AUTO_G, AUTOS, "United States", cap="Mega Cap"),
+        "HUGE": row("Huge Auto", CD, AUTO_G, AUTOS, "United States", cap="Mega Cap"),
+        "AUT1": row("Auto One", CD, AUTO_G, AUTOS, "United States"),
+        "AUT2": row("Auto Two", CD, AUTO_G, AUTOS, "United States"),
+        "PART1": row("Parts One", CD, AUTO_G, "Auto Parts", "United States"),
+        "TINY": row("Tiny Auto", CD, AUTO_G, AUTOS, "United States", cap="Mid Cap"),
+    }
+    return Universe.from_raw(pd.DataFrame.from_dict(rows, orient="index", columns=COLS))
+
+
+def run_mega(**kw):
+    cfg = kw.pop("config", PeerConfig(min_peers=3))
+    data = dict(MEGA, TINY=(20e9, 0.10, 0.20))
+    return select_peers("TGT", cfg, universe=mega_universe(), provider=StubProvider(data), fx_provider=StubFx(),
+                        as_of=date(2026, 12, 11), **kw)
+
+
+def test_size_floor_gives_mega_caps_a_peer_pool():
+    sel = run_mega()
+    # 0.1x of $3tn is $300bn: only HUGE would pass. The $50bn floor lets the $50bn-$300bn companies in.
+    assert set(sel.candidates.index) == {"HUGE", "AUT1", "AUT2", "PART1"}        # TINY ($20bn) stays out
+    assert sel.size_floor_applied and sel.band_usd == (50e9, 30000e9)
+    assert sel.band_x[0] == pytest.approx(50 / 3000)
+    step = next(f for f in sel.funnel if f["step"] == "In size band")
+    assert "size floor applied: lower edge $50bn instead of $300bn" in step["detail"]
+    assert "size floor applied" in sel.size_floor_note
+
+
+def test_size_points_use_the_applied_band():
+    c = run_mega().candidates
+    # 0 at the applied lower edge ($50bn), more for the larger companies inside the widened zone
+    assert c.loc["AUT2", "pts_size"] == pytest.approx(0.0, abs=1e-6)             # exactly $50bn
+    assert 0 < c.loc["PART1", "pts_size"] < c.loc["AUT1", "pts_size"] < c.loc["HUGE", "pts_size"]
+    expected = 21 * (1 - math.log(3000 / 100) / math.log(3000 / 50))
+    assert c.loc["AUT1", "pts_size"] == pytest.approx(expected)
+
+
+def test_no_size_floor_below_the_threshold_or_with_a_tighter_band():
+    sel = run()                                                 # $100bn target: 0.1x = $10bn, under the floor
+    assert not sel.size_floor_applied and sel.size_floor_note == ""
+    assert sel.band_usd == (10e9, 1000e9)
+    sel = run_mega(config=PeerConfig(min_peers=3, size_band=(0.25, 4.0)))        # the user tightened the band
+    assert not sel.size_floor_applied and set(sel.candidates.index) == {"HUGE"}
+    sel = run_mega(config=PeerConfig(min_peers=3, size_floor_usd=250e9))         # the floor is a setting
+    assert set(sel.candidates.index) == {"HUGE"} and sel.band_usd[0] == 250e9
 
 
 def test_screening_pence_and_bank_margin():
@@ -255,20 +434,20 @@ def test_screening_pence_and_bank_margin():
     assert s.flags == ()                           # 12.184 GBP x 17.07bn ~ 208bn: consistent
 
 
-# --- curated peer sets (D-045) -----------------------------------------------------------------------
+# --- curated peer sets (D-045): only when explicitly requested ---------------------------------------
 
-def test_curated_peers_ranked_first_marked_and_used_by_default():
+def test_curated_peers_ranked_first_and_marked():
     from comps.reference import CuratedPeers
 
     cur = CuratedPeers("TGT", "Luxury peers", "Classified as an automaker but priced as luxury.", ("LUX1", "FOOD"))
     sel = run(curated=cur)
     c = sel.candidates
-    assert set(c.index[:2]) == {"LUX1", "FOOD"}                        # curated first (by score within)
+    assert set(c.index[:2]) == {"LUX1", "FOOD"}
     assert c.loc["LUX1", "curated"] and c.loc["LUX1", "match"] == "Curated"
     assert not c.loc["AUT1", "curated"]                                 # automatic candidates still listed
-    assert set(sel.top(10).index) == {"LUX1", "FOOD"}                   # default list = curated set only
+    assert set(sel.top(10).index) == {"LUX1", "FOOD"}                   # list = the requested curated set
     assert "curated" in c.loc["LUX1", "rationale"]
-    assert any("Luxury peers" in w for w in sel.warnings)
+    assert any("Luxury peers" in w and "by hand" in w for w in sel.warnings)
 
 
 def test_curated_peer_without_data_is_left_out_with_warning():

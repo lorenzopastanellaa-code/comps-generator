@@ -33,14 +33,14 @@ jobs:
         id: week
         run: echo "key=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
 
-      # The ~42k-company universe changes slowly: download it at most once a week.
+      # The ~40k-company universe changes slowly: download it at most once a week.
       - name: Cache equity universe
         uses: actions/cache@v6
         with:
           path: |
-            cache/universe.parquet
-            cache/universe_aliases.parquet
-          key: universe-${{ steps.week.outputs.key }}
+            cache/universe_v2.parquet
+            cache/universe_aliases_v2.parquet
+          key: universe-v2-${{ steps.week.outputs.key }}
 
       - name: Refresh watchlist
         # Exits non-zero only if EVERY ticker failed; single failures are retried, logged and skipped.

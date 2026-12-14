@@ -650,8 +650,50 @@ def normalize_yfinance(raw: RawCompanyData, source: str = "yfinance") -> Company
     )
 
 
-SHARE_CLASS_TOLERANCE = 0.25   # provider mcap vs price x shares: >25% gap suggests several share classes
+SHARE_CLASS_TOLERANCE = 0.25   # provider mcap vs price x listed shares: a larger gap needs an explanation
+RECONCILE_TOLERANCE = 0.05     # price x total shares must match the provider's figure this closely
+EXTREME_MCAP_GAP = 2.0         # unexplained gap of 2x or more either way: the size cannot be trusted
 EXTREME_GROWTH = 1.0           # >100% YoY revenue growth
+
+
+def reconcile_market_cap(provider_mcap: float | None, price: float | None, listed_shares: float | None,
+                         total_shares: float | None) -> tuple[float | None, str | None, bool]:
+    """Market cap for screening, checked against price x shares -> (market cap, flag, unreliable).
+
+    Yahoo's ``sharesOutstanding`` counts only the listed line; ``impliedSharesOutstanding`` counts every
+    share class (Alphabet A+C, a Chinese bank's A and H shares, a Swedish company's A and B shares).
+    The comps value ALL classes at the listed line's price (D-007), so the screen must size a company
+    the same way, or a peer could pass the size band on one number and be valued on another (D-054).
+
+      1. provider figure within 25% of price x listed shares     -> provider figure, no flag
+      2. else, provider figure = price x total shares (within 5%) -> the gap IS the other share classes:
+                                                                     keep it (= price x total shares), say so
+      3. else, unexplained gap below 2x                           -> price x listed shares (our own
+                                                                     computation, as in the comps), flagged
+      4. else (unexplained, 2x or more)                           -> unreliable: not scored, flagged
+    Missing price or share count: nothing to check against, provider figure as is.
+    """
+    def ok(v) -> bool:
+        return _is_num(v) and v > 0
+
+    if not ok(provider_mcap):
+        return None, None, False
+    if not ok(price) or not ok(listed_shares):
+        return float(provider_mcap), None, False
+    listed = float(price) * float(listed_shares)
+    ratio = provider_mcap / listed
+    if abs(ratio - 1) <= SHARE_CLASS_TOLERANCE:
+        return float(provider_mcap), None, False
+    if ok(total_shares):
+        total = float(price) * float(total_shares)
+        if abs(provider_mcap / total - 1) <= RECONCILE_TOLERANCE:
+            return total, (f"market cap covers all share classes ({ratio:.1f}x the listed line), each valued "
+                           "at this line's price"), False
+    if 1 / EXTREME_MCAP_GAP < ratio < EXTREME_MCAP_GAP:
+        return listed, (f"provider market cap is {ratio:.1f}x price x shares and the share count does not "
+                        "explain it: price x shares used"), False
+    return float(provider_mcap), (f"market cap not reliable: provider figure is {ratio:.1f}x price x shares, "
+                                  "unexplained by the share count; left out of the scoring"), True
 
 
 def screening_from_info(ticker: str, info: dict[str, Any], source: str = "yfinance") -> ScreeningData:
@@ -671,13 +713,14 @@ def screening_from_info(ticker: str, info: dict[str, Any], source: str = "yfinan
     growth = float(growth) if _is_num(growth) else None
 
     flags = []
+    unreliable = False
     price = _first(info, "currentPrice", "regularMarketPrice", "previousClose")
-    shares = info.get("sharesOutstanding")
-    if mcap and _is_num(price) and _is_num(shares) and shares > 0 and ccy:
-        implied = float(price) * normalize_currency(ccy)[1] * float(shares)
-        ratio = mcap / implied
-        if abs(ratio - 1) > SHARE_CLASS_TOLERANCE:
-            flags.append(f"multi-class shares? provider market cap = {ratio:.1f}x price x shares")
+    if mcap and _is_num(price) and ccy:
+        major_price = float(price) * normalize_currency(ccy)[1]      # pence -> pounds
+        mcap, note, unreliable = reconcile_market_cap(mcap, major_price, info.get("sharesOutstanding"),
+                                                      info.get("impliedSharesOutstanding"))
+        if note:
+            flags.append(note)
     if growth is not None and abs(growth) > EXTREME_GROWTH:
         flags.append(f"extreme revenue growth {growth:+.0%} (IPO / M&A / base effect?)")
 
@@ -690,6 +733,7 @@ def screening_from_info(ticker: str, info: dict[str, Any], source: str = "yfinan
         ebitda_margin=float(margin) if margin is not None else None,
         source=source,
         flags=tuple(flags),
+        size_unreliable=unreliable,
     )
 
 

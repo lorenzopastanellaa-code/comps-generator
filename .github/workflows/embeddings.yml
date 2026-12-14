@@ -1,0 +1,65 @@
+name: embeddings
+
+# Weekly rebuild of the business-description vectors used by the peer screen (D-051).
+# Only new or changed descriptions are embedded; the result is published as the release asset
+# "data-embeddings/embeddings.npz", which the app and the daily refresh download on first use.
+on:
+  schedule:
+    - cron: "0 5 * * 0"          # Sundays 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write                 # needed to update the release asset
+
+concurrency:
+  group: embeddings
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      HF_HOME: ${{ github.workspace }}/cache/hf
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies (CPU-only PyTorch)
+        run: |
+          pip install -r requirements.txt
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install sentence-transformers
+
+      - name: Week number (cache key for the equity universe)
+        id: week
+        run: echo "key=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache equity universe and model
+        uses: actions/cache@v6
+        with:
+          path: |
+            cache/universe_v2.parquet
+            cache/universe_aliases_v2.parquet
+            cache/hf
+          key: embeddings-${{ steps.week.outputs.key }}
+          restore-keys: embeddings-
+
+      - name: Fetch last week's vectors (only changed descriptions are re-embedded)
+        run: python -m comps.peers.embeddings download || echo "No published vectors yet: full build"
+
+      - name: Build vectors
+        run: python -m comps.peers.embeddings build
+
+      - name: Publish release asset
+        run: |
+          gh release view data-embeddings >/dev/null 2>&1 || \
+            gh release create data-embeddings --title "Data: business-description vectors" \
+              --notes "Sentence-embedding vectors of company business descriptions (financedatabase), rebuilt weekly by the embeddings workflow. Used by the peer screen; not a software release." --latest=false
+          gh release upload data-embeddings cache/embeddings.npz --clobber

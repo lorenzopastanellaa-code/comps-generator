@@ -128,6 +128,47 @@ def miss_reason(*, listed: bool, in_universe: bool, selected: bool, in_candidate
     return "other filter"
 
 
+# Two-stage selection (Step 2 onwards, D-051): the steps a reference peer can be lost at, in order.
+POOL_REASONS = (
+    "selected",
+    "not listed",
+    "not in universe",
+    "ranked below top 10",   # screened, in band, scored lower than 10 others
+    "size pre-filter",       # region filter or size bucket far outside the relaxed band
+    "outside sector scope",  # neither the target's sector nor an adjacent one, and not same industry
+    "not in pool",           # in scope, but not close enough on description/classification to be pooled
+    "pool cap",              # pooled, but beyond the cap on market-data calls
+    "no market data",
+    "outside size band",     # live market cap outside the relaxed band
+    "other filter",          # duplicate listing removed, etc.
+)
+
+
+def pool_miss_reason(*, listed: bool, in_universe: bool, selected: bool, in_candidates: bool,
+                     prefiltered: bool, in_scope: bool, pooled: bool, screened: bool,
+                     has_data: bool | None, in_band: bool | None) -> str:
+    """Which step of the two-stage selection lost a reference peer (first failing step wins)."""
+    if selected:
+        return "selected"
+    if not listed:
+        return "not listed"
+    if not in_universe:
+        return "not in universe"
+    if in_candidates:
+        return "ranked below top 10"
+    if not prefiltered:
+        return "size pre-filter"
+    if not pooled:
+        return "not in pool" if in_scope else "outside sector scope"
+    if not screened:
+        return "pool cap"
+    if has_data is False:
+        return "no market data"
+    if in_band is False:
+        return "outside size band"
+    return "other filter"
+
+
 def summarize(rows: list[dict]) -> dict:
     """Benchmark-level summary: mean overlap, median |log ratio|, how often the fit is off by > 2x."""
     df = pd.DataFrame(rows)
@@ -224,55 +265,71 @@ def _fit(run, keys=FIT_KEYS) -> dict:
     return out
 
 
-def run_one(entry: RefEntry, universe: Universe, provider, fx_provider, n_peers: int = K) -> dict:
-    from comps.pipeline import build_from_tickers, peer_config_for
-    from comps.peers.select import select_peers
+def run_one(entry: RefEntry, universe: Universe, provider, fx_provider, n_peers: int = K,
+            descriptions=None, config=None) -> dict:
+    from comps.pipeline import build_from_tickers
+    from comps.peers.select import ADJACENT_SECTORS, PeerConfig, select_peers
 
+    config = config or PeerConfig(top_n=n_peers, min_peers=n_peers)
     t0 = time.perf_counter()
-    sel = select_peers(entry.ticker, peer_config_for(n_peers), universe=universe, provider=provider,
-                       fx_provider=fx_provider, curated=None)
+    sel = select_peers(entry.ticker, config, universe=universe, provider=provider,
+                       fx_provider=fx_provider, curated=None, descriptions=descriptions)
     screen_seconds = time.perf_counter() - t0
     top = list(sel.top(n_peers).index)
     comp = universe.companies
     top_keys = [comp.at[s, "company_key"] if s in comp.index else s for s in top]
     cand_keys = {comp.at[s, "company_key"] if s in comp.index else s for s in sel.candidates.index}
-    tgt = {"industry": sel.target.industry, "industry_group": sel.target.industry_group, "sector": sel.target.sector}
-    lo, hi = sel.config.size_band
+    t = sel.target
+    tgt = {"industry": t.industry, "industry_group": t.industry_group, "sector": t.sector}
+    scope_sectors = {t.sector, *ADJACENT_SECTORS.get(t.sector, ())}
+    pooled = set(sel.pool.routes) if sel.pool else set()
+    screened = set(sel.pool.symbols) if sel.pool else set()
+    lo, hi = sel.band_x            # the band actually applied (size floor included, D-055)
 
     ref_rows, reachable, ref_tickers = [], set(), []
     for p in entry.peers:
         key, row = _key(universe, p.ticker) if p.listed else (None, None)
-        if key == sel.target.company_key:
+        if key == t.company_key:
             continue
+        sym = None
+        if row is not None:
+            hit = comp.index[comp["company_key"] == key]
+            sym = hit[0] if len(hit) else None
         scr: ScreeningData | None = provider.screen(p.ticker) if (p.listed and p.ticker) else None
         ratio = None
         if scr is not None and scr.market_cap:
             from comps.data.fx import FxError, get_fx_rate
             try:
                 usd = scr.market_cap * get_fx_rate(scr.currency, "USD", sel.as_of, fx_provider).rate
-                ratio = usd / sel.target.market_cap_usd
+                ratio = usd / t.market_cap_usd
             except FxError:
                 pass
         match = coarsest_match(row, tgt) if row else None
-        reason = miss_reason(
+        in_scope = bool(row) and (row.get("sector") in scope_sectors or row.get("industry") == t.industry)
+        reason = pool_miss_reason(
             listed=p.listed and bool(p.ticker), in_universe=key is not None, selected=key in top_keys,
-            in_candidates=key in cand_keys, match=match, last_level=sel.levels_used[-1],
-            has_data=scr is not None, in_band=None if ratio is None else lo <= ratio <= hi)
+            in_candidates=key in cand_keys, prefiltered=sym in sel.prefiltered, in_scope=in_scope,
+            pooled=sym in pooled, screened=sym in screened, has_data=scr is not None,
+            in_band=None if ratio is None else lo <= ratio <= hi)
         if key is not None:
             reachable.add(key)
         if p.listed and p.ticker and scr is not None:
             ref_tickers.append(p.ticker)
+        cand = sel.candidates.loc[sym] if sym in sel.candidates.index else None
         ref_rows.append({"name": p.name, "ticker": p.ticker, "listed": p.listed,
                          "industry": row.get("industry") if row else None, "match": match,
                          "size_x": ratio, "in_band": None if ratio is None else lo <= ratio <= hi,
-                         "ebitda_margin": scr.ebitda_margin if scr else None, "reason": reason})
+                         "ebitda_margin": scr.ebitda_margin if scr else None, "reason": reason,
+                         "route": sel.pool.routes.get(sym) if sel.pool and sym else None,
+                         "score": None if cand is None else float(cand["score"])})
 
     ov = overlap(top_keys, reachable)
     out = {
         "ticker": entry.ticker, "case": entry.case, "split": entry.split, "ref_type": entry.ref_type,
-        "name": sel.target.name,
-        "industry": sel.target.industry, "sector": sel.target.sector, "tier": sel.levels_used[-1],
-        "target_margin": sel.target.screening.ebitda_margin,
+        "name": t.name, "industry": t.industry, "sector": t.sector,
+        "tier": "pool " + ", ".join(f"{k} {v}" for k, v in (sel.pool.counts.items() if sel.pool else [])),
+        "uses_descriptions": sel.uses_descriptions,
+        "target_margin": t.screening.ebitda_margin,
         "algo_peers": top, "ref_listed": len([p for p in entry.peers if p.listed]),
         **ov, "screen_seconds": round(screen_seconds, 1), "ref_detail": ref_rows,
         "algo_peer_margin_median": (pd.to_numeric(sel.top(n_peers)["ebitda_margin"], errors="coerce").median()),
@@ -292,11 +349,14 @@ def run_benchmark(entries: list[RefEntry], out_dir: Path, merge: bool = False) -
     from comps.data.fx import YFinanceFxProvider
     from comps.peers.universe import load_universe
 
+    from comps.peers.embeddings import load_descriptions
+
     universe, provider, fx = load_universe(), YFinanceProvider(), YFinanceFxProvider()
+    descriptions = load_descriptions()
     rows = []
     for e in entries:
         try:
-            r = run_one(e, universe, provider, fx)
+            r = run_one(e, universe, provider, fx, descriptions=descriptions)
         except Exception as exc:
             r = {"ticker": e.ticker, "case": e.case, "split": e.split, "ref_type": e.ref_type, "error": str(exc)[:300]}
         rows.append(r)

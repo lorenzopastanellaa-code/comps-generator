@@ -5,7 +5,9 @@ Launch from the project folder:   streamlit run app.py
 Shareable links reproduce a view, e.g.  ?ticker=RACE.MI&peers=8&region=Europe&ccy=EUR&build=1
 
 Flow (each step is a button, so nothing slow runs on every click):
-  1. Sidebar: ticker, reporting currency, region, size band, number of peers -> "Find peers"
+  1. Sidebar: company name or ticker, region, size band, number of peers -> "Find peers".
+     A name is looked up in the universe already in memory (comps/peers/search.py); if it could mean
+     several companies the matches are listed and the user picks one.
   2. Ranked candidates with a 'Use' tick box; untick to remove, type tickers to add
   3. "Build comps" -> EV build-up, multiples, statistics, implied valuation, Excel download
 """
@@ -20,10 +22,14 @@ import comps.refresh as refresh
 from comps import style as S
 from comps.calc.multiples import CompsConfig
 from comps.output.excel import default_filename, workbook_bytes
-from comps.peers.select import select_peers
+from comps.peers.embeddings import load_descriptions
+from comps.peers.select import score_method_text, select_peers
 from comps.peers.universe import REGION_CHOICES
-from comps.reference import curated_peers_for
+from comps.peers.search import NameIndex, Resolution
+from comps.reference import case_studies, curated_peers_for
 from comps.ui.view import (
+    DEFAULT_TICKER,
+    SCORE_COLUMNS,
     STAT_INDEX,
     candidates_frame,
     chosen_from_editor,
@@ -54,12 +60,27 @@ def shared_universe():
     return pipeline.load_universe()
 
 
+@st.cache_resource(show_spinner="Loading business-description vectors…")
+def shared_descriptions():
+    """Description vectors for the business-model similarity (D-051); None if they can't be loaded."""
+    return load_descriptions()
+
+
+@st.cache_resource(show_spinner="Indexing company names…")
+def shared_name_index() -> NameIndex:
+    """Name and ticker lookup, built once from the shared universe (no network call, D-056)."""
+    return NameIndex(shared_universe())
+
+
 def services() -> pipeline.Services:
     """One data layer per browser session (yfinance by default; swappable, D-001)."""
     if "services" not in ss:
         svc = pipeline.default_services()
         if svc._universe is None:
             svc._universe = shared_universe()
+            svc._name_index = shared_name_index()
+        if svc._descriptions is pipeline._NOT_LOADED:      # tests inject their own (or None)
+            svc._descriptions = shared_descriptions()
         ss.services = svc
     return ss.services
 
@@ -73,13 +94,13 @@ def show_error(prefix: str, exc: Exception) -> None:
 
 def run_selection(ticker: str, params: dict, include: list[str], chosen: list[str] | None,
                   peer_set: str = "default") -> None:
-    """Screen peers. peer_set: default (curated set if peers_overrides.yaml has one) | auto | curated."""
+    """Screen peers. peer_set: default/auto = automatic screen | curated = the hand-picked set, if any."""
     svc = services()
     cfg = pipeline.peer_config_for(params["n_peers"], params["band"], params["region"])
     curated = pipeline.resolve_curated(ticker, peer_set if curated_peers_for(ticker) else "auto")
     with st.spinner(f"Screening peers for {ticker}… (first run for a sector can take a minute or two)"):
         sel = select_peers(ticker, cfg, include=include, universe=svc.universe, provider=svc.provider,
-                           fx_provider=svc.fx_provider, curated=curated)
+                           fx_provider=svc.fx_provider, curated=curated, descriptions=svc.descriptions)
     ss.selection, ss.ticker, ss.params, ss.include = sel, ticker, params, include
     ss.peer_set = "curated" if curated else "auto"
     ss.base_chosen = chosen
@@ -134,6 +155,49 @@ def render_daily_comps() -> None:
         st.caption("Not available today: " + ", ".join(failed))
 
 
+def match_buttons(matches, prefix: str, limit: int = 6) -> str | None:
+    """One button per suggestion ("Company — TICKER · Exchange · Country · size"); returns the ticker clicked."""
+    clicked = None
+    for i, m in enumerate(matches[:limit]):
+        if st.button(m.label, key=f"{prefix}_{i}_{m.symbol}", width="stretch"):
+            clicked = m.symbol
+    return clicked
+
+
+def render_lookup(prefix: str) -> str | None:
+    """Show what the last search resolved to, or the companies to choose from (never a silent guess)."""
+    res: Resolution | None = ss.get("lookup")
+    if res is None:
+        return None
+    if res.status == "none":
+        st.error(res.reason)
+        return None
+    if res.status == "ambiguous":
+        st.warning(f"{res.reason} Choose a company:")
+        return match_buttons(res.matches, f"{prefix}_pick")
+    if res.match is None:
+        return None
+    typed_ticker = res.reason == "ticker"
+    if typed_ticker and res.query.strip().upper() == res.match.symbol and res.match.primary:
+        return None                                          # a plain primary ticker needs no explanation
+    st.caption(f"'{res.query}' → **{res.match.label}**")
+    others = () if typed_ticker else res.alternatives
+    if others:
+        with st.expander(f"Other matches ({min(len(others), 5)})"):
+            return match_buttons(others, f"{prefix}_alt", limit=5)
+    return None
+
+
+def case_study_buttons(prefix: str) -> str | None:
+    """One-click examples defined in peers_overrides.yaml (case_study); returns the ticker clicked."""
+    clicked = None
+    for cs in case_studies():
+        if st.button(f"Case study: {cs.case_study}", key=f"{prefix}_case_{cs.ticker}", width="stretch",
+                     help=f"Opens {cs.ticker} on the automatic screen, with the '{cs.label}' set one click away."):
+            clicked = cs.ticker
+    return clicked
+
+
 link = parse_link(st.query_params.to_dict(), REGION_CHOICES, CURRENCIES)
 # A link is acted on only when the session opens; later the app itself keeps the URL in sync.
 open_from_link = bool(link["ticker"]) and "session_started" not in ss
@@ -143,8 +207,10 @@ ss.session_started = True
 with st.sidebar:
     st.header("Target & filters")
     with st.form("setup"):
-        ticker_in = st.text_input("Ticker (Yahoo format)", value=ss.get("ticker", link["ticker"] or "RACE.MI"),
-                                  help="Examples: AAPL, RACE.MI (Milan), NESN.SW (Swiss), 7203.T (Tokyo), HSBA.L")
+        ticker_in = st.text_input("Company or ticker", value=ss.get("ticker", link["ticker"] or DEFAULT_TICKER),
+                                  help="Type a company name (Ferrari, Nestle, LVMH) or a Yahoo ticker "
+                                       "(AAPL, RACE.MI, NESN.SW, 7203.T). Names are matched ignoring case, "
+                                       "accents and legal suffixes.")
         region = st.selectbox("Peer region", REGION_CHOICES, index=REGION_CHOICES.index(link["region"]))
         c1, c2 = st.columns(2)
         band_lo = c1.number_input("Size band low (x)", min_value=0.05, max_value=0.95, value=link["band"][0],
@@ -153,6 +219,18 @@ with st.sidebar:
                                   step=0.5, format="%.1f")
         n_peers = st.slider("Number of peers", min_value=3, max_value=25, value=link["n_peers"])
         submitted = st.form_submit_button("Find peers", type="primary", width="stretch")
+    # What should be screened on this run: (ticker, peer set), set by the form or by a button below.
+    request: tuple[str, str] | None = None
+    if submitted:
+        if not ticker_in.strip():
+            ss.pop("lookup", None)
+            st.error("Enter a company name or a ticker")
+        else:
+            ss.lookup = services().name_index.resolve(ticker_in)
+            if ss.lookup.status == "resolved":
+                request = (ss.lookup.ticker, "default")
+    picked = render_lookup("side")
+    example = case_study_buttons("side")
     st.header("Valuation settings")
     currency = st.selectbox("Reporting currency", CURRENCIES, index=CURRENCIES.index(link["currency"]),
                             help="Every figure is converted to this currency at one FX date.")
@@ -178,17 +256,26 @@ with st.sidebar:
 # Valuation settings apply at build time, so they can change without re-screening.
 ss.currency, ss.include_leases = currency, include_leases
 
-if submitted:
-    tk = ticker_in.strip().upper()
-    if not tk:
-        st.sidebar.error("Enter a ticker")
-    else:
-        try:
-            run_selection(tk, {"n_peers": n_peers, "band": (band_lo, band_hi), "region": region},
-                          include=[], chosen=None)
-        except Exception as exc:
-            ss.pop("selection", None)
-            show_error(f"Could not screen peers for {tk}", exc)
+form_params = {"n_peers": n_peers, "band": (band_lo, band_hi), "region": region}
+
+
+def screen_request(ticker: str, peer_set: str, rerun: bool) -> None:
+    """Screen `ticker` with the sidebar settings; rerun so the search box shows the resolved ticker."""
+    try:
+        run_selection(ticker, form_params, include=[], chosen=None, peer_set=peer_set)
+    except Exception as exc:
+        ss.pop("selection", None)
+        show_error(f"Could not screen peers for {ticker}", exc)
+        return
+    if rerun:
+        st.rerun()
+
+
+if picked or example:
+    ss.pop("lookup", None)                                    # the user has chosen: nothing left to ask
+    screen_request(picked or example, "auto" if example else "default", rerun=True)
+elif request:
+    screen_request(request[0], request[1], rerun=ticker_in.strip().upper() != request[0])
 elif open_from_link:
     # Opened from a shareable link: run the same steps a user would click through.
     try:
@@ -202,15 +289,21 @@ elif open_from_link:
 st.title("Global Trading Comps")
 
 if "selection" not in ss:
+    main_pick = render_lookup("main")
     st.markdown(
-        "Enter a ticker on the left and press **Find peers**.\n\n"
-        "1. Peers are picked from the same industry first (widening to industry group, then sector), within the "
-        "size band and region, and ranked by a transparent 0–100 similarity score.\n"
+        "Type a company name or a ticker on the left and press **Find peers**.\n\n"
+        "1. Candidates are found by business description (what the company says it does), by industry, and "
+        "through the neighbours of the closest matches, within the size band and region. They are ranked by a "
+        "transparent 0–100 score: business similarity, classification, EBITDA margin, growth and size.\n"
         "2. You can untick peers or add your own.\n"
         "3. **Build comps** fetches the financials, converts everything to one currency at one date, builds "
         "EV = market cap + debt + preferred + minority interest − cash, and computes EV/Revenue, EV/EBITDA, "
         "EV/EBIT and P/E (LTM and NTM). You can download it as a formatted Excel file with live formulas."
     )
+    main_example = case_study_buttons("main")
+    if main_pick or main_example:
+        ss.pop("lookup", None)
+        screen_request(main_pick or main_example, "auto" if main_example else "default", rerun=True)
     st.stop()
 
 sel = ss.selection
@@ -227,12 +320,13 @@ if sel.target.screening.flags:
 curated_set = curated_peers_for(ss.ticker)
 if curated_set:
     # Show the peer-selection judgment, not just the automatic result (D-045).
-    options = {curated_set.label: "curated", "Auto-selected": "auto"}
-    current = curated_set.label if ss.get("peer_set") == "curated" else "Auto-selected"
+    curated_label = f"{curated_set.label} (curated)"
+    options = {"Auto-selected": "auto", curated_label: "curated"}
+    current = curated_label if ss.get("peer_set") == "curated" else "Auto-selected"
     picked = st.segmented_control(
         "Peer set", list(options), default=current, key=f"peer_set_{ss.editor_version}",
-        help="The industry classification puts this company in the wrong group, so a curated peer set "
-             "(peers_overrides.yaml) is the default. Switch to see what the automatic screen picks.")
+        help="Auto-selected is the default for every company. A hand-picked alternative exists for this one "
+             "(peers_overrides.yaml, with its rationale); choose it to compare.")
     if picked and options[picked] != ss.get("peer_set"):
         try:
             run_selection(ss.ticker, params, include=ss.include, chosen=None, peer_set=options[picked])
@@ -241,13 +335,13 @@ if curated_set:
             show_error("Could not switch the peer set", exc)
 
 with st.expander("Selection funnel and scoring method"):
-    st.dataframe(pd.DataFrame(sel.funnel).rename(columns={
-        "tier": "Tier", "value": "Classification", "in_classification": "In class",
-        "in_size_buckets": "In size buckets", "with_market_data": "With market data",
-        "cumulative_in_size_band": "In size band (cumulative)"}), hide_index=True, width="stretch")
-    st.markdown("**Score (0–100)** = industry match (same industry 40 / industry group 25 / sector 10) "
-                "+ size closeness 20 (log scale) + revenue growth similarity 20 + EBITDA margin similarity 20. "
-                "Missing data scores 0, so a peer is never rewarded for gaps.")
+    st.dataframe(pd.DataFrame(sel.funnel).rename(columns={"step": "Step", "count": "Companies",
+                                                         "detail": "Detail"}), hide_index=True, width="stretch")
+    st.markdown(score_method_text(sel.config))
+    st.caption("Business similarity compares the companies' own business descriptions (sentence embeddings); "
+               "1 = as close as the target's nearest neighbour, 0 = the median company in its sector. "
+               "'Found via' shows how each candidate entered the pool: description, industry, industry group "
+               "or peer-of-peer (neighbour of a close match).")
 
 base = candidates_frame(sel, params["n_peers"], ss.get("base_chosen"))
 num = st.column_config.NumberColumn
@@ -263,10 +357,7 @@ edited = st.data_editor(
         "Size vs target": num(format="%.2fx"),
         "Rev. growth": num(format="%.1f%%", help="Last quarter YoY (screening data)"),
         "EBITDA margin": num(format="%.1f%%"),
-        "Industry pts": num(format="%.0f"),
-        "Size pts": num(format="%.1f"),
-        "Growth pts": num(format="%.1f"),
-        "Margin pts": num(format="%.1f"),
+        **{c: num(format="%.1f") for c in SCORE_COLUMNS},
         "Score": num(format="%.1f"),
         "Why / flags": st.column_config.TextColumn(width="large"),
     },

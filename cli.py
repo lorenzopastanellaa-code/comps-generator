@@ -1,6 +1,7 @@
 """Command-line interface: ticker -> peers -> comps preview -> Excel.
 
     python cli.py RACE.MI
+    python cli.py ferrari                         # a company name works too; several matches are listed
     python cli.py RACE.MI --peers 8 --region Europe --band 0.2 5 --currency EUR
     python cli.py RACE.MI --include RMS.PA MC.PA --exclude STLAM.MI
     python cli.py NESN.SW --peers-only            # just show the ranked candidates
@@ -19,6 +20,7 @@ from comps.calc.multiples import CompsConfig
 from comps.data.fetch import DataFetchError
 from comps.data.fx import FxError
 from comps.output.excel import export_comps
+from comps.peers.search import format_matches
 from comps.peers.select import PeerSelectionError, format_selection, select_peers
 from comps.peers.universe import REGION_CHOICES
 from comps.pipeline import PEER_SETS, Services, build_from_tickers, default_services, peer_config_for, resolve_curated
@@ -30,17 +32,20 @@ def build_parser() -> argparse.ArgumentParser:
         prog="python cli.py",
         description="Global trading comps: find peers, compute multiples, export a bank-style Excel.",
     )
-    p.add_argument("ticker", help="Yahoo ticker of the target, e.g. AAPL, RACE.MI, NESN.SW, 7203.T")
+    p.add_argument("ticker", nargs="+", metavar="COMPANY",
+                   help="Yahoo ticker (AAPL, RACE.MI, NESN.SW, 7203.T) or company name (ferrari, louis vuitton). "
+                        "If the name could mean several companies they are listed and nothing is run "
+                        "(exit code 3)")
     p.add_argument("--peers", type=int, default=10, help="number of peers in the comps (default 10)")
     p.add_argument("--region", default="Global", choices=REGION_CHOICES, help="peer region (default Global)")
-    p.add_argument("--band", type=float, nargs=2, default=(0.25, 4.0), metavar=("LOW", "HIGH"),
-                   help="market-cap size band vs target (default 0.25 4)")
+    p.add_argument("--band", type=float, nargs=2, default=(0.1, 10.0), metavar=("LOW", "HIGH"),
+                   help="market-cap size band vs target (default 0.1 10)")
     p.add_argument("--currency", default="USD", help="reporting currency (default USD)")
     p.add_argument("--include", nargs="*", default=[], metavar="TICKER", help="peers to add manually")
     p.add_argument("--exclude", nargs="*", default=[], metavar="TICKER", help="peers to remove")
     p.add_argument("--peer-set", default="default", choices=PEER_SETS,
-                   help="default = curated set from peers_overrides.yaml when one exists, else the automatic "
-                        "screen; auto = always the automatic screen; curated = require the curated set")
+                   help="default/auto = the automatic screen; curated = the hand-picked set from "
+                        "peers_overrides.yaml (error if the ticker has none)")
     p.add_argument("--exclude-leases", action="store_true", help="leave lease liabilities out of debt")
     p.add_argument("--refresh", action="store_true", help="ignore the 24h cache and re-download")
     p.add_argument("--peers-only", action="store_true", help="show the ranked candidates and stop")
@@ -57,7 +62,7 @@ def _print_table(title: str, df: pd.DataFrame) -> None:
 
 def main(argv: list[str] | None = None, services: Services | None = None) -> int:
     args = build_parser().parse_args(argv)
-    ticker = args.ticker.strip().upper()
+    query = " ".join(args.ticker).strip()
     if args.peers < 1:
         print("error: --peers must be at least 1", file=sys.stderr)
         return 2
@@ -68,11 +73,25 @@ def main(argv: list[str] | None = None, services: Services | None = None) -> int
         return 2
     services = services or default_services()
 
+    # Name or ticker -> ticker (same lookup as the app, D-056). Never a silent guess.
+    res = services.name_index.resolve(query)
+    if res.status == "none":
+        print(f"error: {res.reason}", file=sys.stderr)
+        return 1
+    if res.status == "ambiguous":
+        print(f"{res.reason} Run again with one of these tickers:")
+        print(format_matches(res.matches))
+        return 3
+    ticker = res.ticker
+    if res.match is not None and query.upper() != ticker:
+        print(f"'{query}' -> {res.match.label}")
+
     try:
         curated = resolve_curated(ticker, args.peer_set)
         sel = select_peers(ticker, cfg, include=[t.upper() for t in args.include],
                            exclude=[t.upper() for t in args.exclude], universe=services.universe,
-                           provider=services.provider, fx_provider=services.fx_provider, curated=curated)
+                           provider=services.provider, fx_provider=services.fx_provider, curated=curated,
+                           descriptions=services.descriptions)
     except (PeerSelectionError, DataFetchError, FxError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

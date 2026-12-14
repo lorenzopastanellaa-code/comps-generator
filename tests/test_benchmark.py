@@ -103,3 +103,52 @@ def test_reference_file_is_complete_and_cited():
             assert e.url.startswith("http") and e.excerpt and e.document, e.ticker
             assert e.peers and all(p.ticker or not p.listed for p in e.peers), e.ticker
     assert sum(e.split == "holdout" and e.ref_type != "none" for e in entries) >= 6
+
+
+# --- two-stage selection (Step 2) -----------------------------------------------------------------
+
+from comps.peers.benchmark import pool_miss_reason  # noqa: E402
+
+POOL_BASE = dict(listed=True, in_universe=True, selected=False, in_candidates=False, prefiltered=True,
+                 in_scope=True, pooled=True, screened=True, has_data=True, in_band=True)
+
+
+@pytest.mark.parametrize("change, reason", [
+    ({"selected": True}, "selected"),
+    ({"listed": False}, "not listed"),
+    ({"in_universe": False}, "not in universe"),
+    ({"in_candidates": True}, "ranked below top 10"),
+    ({"prefiltered": False}, "size pre-filter"),
+    ({"pooled": False}, "not in pool"),
+    ({"pooled": False, "in_scope": False}, "outside sector scope"),
+    ({"screened": False}, "pool cap"),
+    ({"has_data": False}, "no market data"),
+    ({"in_band": False}, "outside size band"),
+    ({}, "other filter"),
+])
+def test_pool_miss_reason_follows_funnel_order(change, reason):
+    assert pool_miss_reason(**{**POOL_BASE, **change}) == reason
+
+
+def test_tuning_rescore_matches_selection_score_and_ranks():
+    import pandas as pd
+
+    from comps.peers.select import PeerConfig, score_candidate, business_closeness
+    from comps.peers.tune import evaluate, rescore
+
+    meta = {"T": {"split": "tune", "ref_type": "industry", "refs": ["b|X"], "sim_low": 0.5, "sim_high": 0.9,
+                  "target_growth": 0.1, "target_margin": 0.3}}
+    cands = pd.DataFrame([
+        {"target": "T", "symbol": "A", "company_key": "a|X", "level": "industry", "sim": 0.55, "size_x": 1.0,
+         "growth": 0.1, "margin": 0.1},
+        {"target": "T", "symbol": "B", "company_key": "b|X", "level": "sector", "sim": 0.9, "size_x": 0.5,
+         "growth": 0.1, "margin": 0.3},
+    ])
+    cfg = PeerConfig()
+    s = rescore(cands, meta, cfg)
+    expected_b = score_candidate(business_closeness(0.9, 0.5, 0.9), "sector", 0.5, 0.1, 0.3, 0.1, 0.3, cfg)["score"]
+    assert s.iloc[1] == pytest.approx(expected_b)       # same formula as the live selection
+    assert s.iloc[1] > s.iloc[0]                        # business model + margin beat the industry label
+    r = evaluate(cands, meta, cfg, split="tune")
+    assert r["n"] == 1 and r["industry_precision"] == 0.5 and r["industry_recall"] == 1.0
+    assert evaluate(cands, meta, cfg, split="holdout") == {"n": 0}

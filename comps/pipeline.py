@@ -15,11 +15,14 @@ from comps.calc.multiples import CompsConfig, CompsResult, build_comps
 from comps.data.fetch import DataFetchError, DataProvider, YFinanceProvider
 from comps.data.fx import DEFAULT_REPORTING_CURRENCY, FxError, FxProvider, YFinanceFxProvider, convert_company
 from comps.data.models import CompanyData
+from comps.peers.embeddings import DescriptionIndex, load_descriptions
+from comps.peers.search import NameIndex
 from comps.peers.select import PeerConfig, PeerSelection, select_peers
 from comps.peers.universe import Universe, load_universe
 from comps.reference import CuratedPeers, curated_peers_for
 
 PEER_SETS = ("default", "auto", "curated")
+_NOT_LOADED = object()
 
 
 @dataclass
@@ -36,12 +39,28 @@ class Services:
     provider: DataProvider
     fx_provider: FxProvider
     _universe: Universe | None = None
+    _descriptions: DescriptionIndex | None | object = _NOT_LOADED
+    _name_index: NameIndex | None = None
 
     @property
     def universe(self) -> Universe:
         if self._universe is None:
             self._universe = load_universe()
         return self._universe
+
+    @property
+    def name_index(self) -> NameIndex:
+        """Company-name lookup over the universe, built once (no network call, D-056)."""
+        if self._name_index is None:
+            self._name_index = NameIndex(self.universe)
+        return self._name_index
+
+    @property
+    def descriptions(self) -> DescriptionIndex | None:
+        """Business-description vectors (downloaded once); None if unavailable (screen still works)."""
+        if self._descriptions is _NOT_LOADED:
+            self._descriptions = load_descriptions()
+        return self._descriptions
 
 
 def default_services() -> Services:
@@ -51,13 +70,14 @@ def default_services() -> Services:
 def resolve_curated(ticker: str, peer_set: str = "default") -> CuratedPeers | None:
     """Which peer set to use (D-045).
 
-    default -> the curated set if peers_overrides.yaml has one for this ticker, else the automatic screen
-    auto    -> always the automatic screen
-    curated -> the curated set (error if there is none)
+    default -> the automatic screen (same as auto). A curated set is never applied silently: per-ticker
+               choices must be an explicit, labelled user action (D-051).
+    auto    -> the automatic screen
+    curated -> the curated set from peers_overrides.yaml (error if there is none)
     """
     if peer_set not in PEER_SETS:
         raise ValueError(f"peer_set must be one of {PEER_SETS}")
-    if peer_set == "auto":
+    if peer_set in ("auto", "default"):
         return None
     cur = curated_peers_for(ticker)
     if peer_set == "curated" and cur is None:
@@ -65,8 +85,9 @@ def resolve_curated(ticker: str, peer_set: str = "default") -> CuratedPeers | No
     return cur
 
 
-def peer_config_for(n_peers: int, size_band: tuple[float, float] = (0.25, 4.0), region: str = "Global") -> PeerConfig:
-    """Widen industry -> group -> sector until at least n_peers pass the filters (D-038)."""
+def peer_config_for(n_peers: int, size_band: tuple[float, float] | None = None, region: str = "Global") -> PeerConfig:
+    """Peer screen settings for a list of n_peers (default size band: the relaxed 0.1x-10x, D-051)."""
+    size_band = size_band or PeerConfig().size_band
     return PeerConfig(size_band=tuple(size_band), region=region, min_peers=n_peers, top_n=n_peers)
 
 
@@ -129,14 +150,18 @@ def run_comps(
     refresh: bool = False,
     universe: Universe | None = None,
     peer_set: str = "default",
+    descriptions: DescriptionIndex | None | str = "auto",
 ) -> CompsRun:
+    """Select peers and build the comps. descriptions="auto" loads them unless a test universe is passed."""
     provider = provider or YFinanceProvider()
     fx_provider = fx_provider or YFinanceFxProvider()
     peer_config = peer_config or PeerConfig(top_n=max_peers)
 
+    if isinstance(descriptions, str):
+        descriptions = load_descriptions() if universe is None else None
     selection = select_peers(ticker, peer_config, include=include, exclude=exclude, universe=universe,
                              provider=provider, fx_provider=fx_provider,
-                             curated=resolve_curated(ticker, peer_set))
+                             curated=resolve_curated(ticker, peer_set), descriptions=descriptions)
     peer_tickers = list(selection.top(max_peers).index)
     run = build_from_tickers(ticker, peer_tickers, reporting_currency, comps_config, provider, fx_provider, refresh)
     run.selection = selection

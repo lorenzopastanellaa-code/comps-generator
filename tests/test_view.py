@@ -70,7 +70,9 @@ def test_candidates_frame_ticks_top_n_first():
     assert df["Ticker"].tolist()[:3] == list(sel.top(3).index)
     assert chosen_from_editor(df) == list(sel.top(3).index)
     aut1 = df.set_index("Ticker").loc["AUT1"]
-    assert aut1["Rev. growth"] == pytest.approx(10.0) and aut1["Score"] == pytest.approx(100.0)
+    # identical twin, no description vectors in this test: full marks except the business component
+    assert aut1["Rev. growth"] == pytest.approx(10.0)
+    assert aut1["Score"] == pytest.approx(100.0 - sel.config.weights.business)
 
 
 def test_candidates_frame_keeps_user_choice():
