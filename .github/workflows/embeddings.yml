@@ -52,7 +52,8 @@ jobs:
           restore-keys: embeddings-
 
       - name: Fetch last week's vectors (only changed descriptions are re-embedded)
-        run: python -m comps.peers.embeddings download || echo "No published vectors yet: full build"
+        run: |
+          python -m comps.peers.embeddings download || echo "No published vectors yet, full build"
 
       - name: Build vectors
         run: python -m comps.peers.embeddings build

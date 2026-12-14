@@ -173,3 +173,12 @@ def test_snapshots_not_gitignored():
     import subprocess
     r = subprocess.run(["git", "check-ignore", "-q", "snapshots/latest/AAPL_comps.xlsx"], cwd=ROOT)
     assert r.returncode == 1                               # 1 = not ignored
+
+
+@pytest.mark.parametrize("path", sorted((ROOT / ".github/workflows").glob("*.yml")), ids=lambda p: p.name)
+def test_every_workflow_file_parses(path):
+    """GitHub rejects a workflow file that is not valid YAML without running it (an unquoted ': '
+    inside a `run:` line is enough). Every workflow must parse and have triggers and jobs."""
+    wf = yaml.safe_load(path.read_text())
+    assert wf.get("on", wf.get(True)), f"{path.name}: no triggers"     # YAML reads a bare `on` as True
+    assert wf["jobs"]
