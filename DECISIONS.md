@@ -877,3 +877,22 @@ companies is not enough to change a default; the switch stays in the code so the
 re-opened with a larger sample.
 **In short:** duplicates and self-matches are out by rule; the adaptive floor helps Apple and not much else, so it stays off.
 
+## D-064 — The app reloads its own modules when a deploy changes them   (2026-12-14)
+**Decision:** at the top of every run `app.py` compares the newest modification time of the project's
+Python files with the one this server process saw last (`comps/freshness.py`). If it changed, the
+project's loaded modules and the shared caches built from them are dropped, so the imports that
+follow read the new files; a browser session started on older code is reset (a link still rebuilds
+its view from the query string). If an import still fails because an old module is in memory, the
+app reloads once and runs again; a second failure is shown as a real error.
+
+**Why:** the hosting service updates the app by pulling new files into a server that keeps running.
+The script is read again from disk, but modules imported earlier stay in memory in their old
+version. The deploy of the comparability check hit exactly this: the new `app.py` asked the old
+`comps/ui/view.py` for a name it did not have, and the live site showed an ImportError for about
+twelve minutes, while every test passed on a clean checkout. The quieter variant is worse: an old
+rule keeps running with no error at all. Reproduced locally (old code running without a file
+watcher, new files swapped in underneath: same error) and fixed under the same conditions; on the
+live site the next deploy came up without a restart. The check costs about forty `stat` calls per
+run.
+**In short:** new code on disk now means new code in memory, without waiting for someone to restart the server.
+

@@ -779,7 +779,7 @@ def render_md(d: dict, browser: dict | None, live: dict | None) -> str:
         L += [f"| {r['ticker']} | {r['run']} | {f(r.get('first_load_s'))} | {f(r.get('screen_s'))} | {f(r.get('build_s'))} | "
               f"{r.get('heading', r.get('error', ''))} |" for r in browser["runs"]]
         L.append("")
-    L += ["## Live site (to be filled after deploy)", ""]
+    L += ["## Live site" if live else "## Live site (to be filled after deploy)", ""]
     if live:
         s = live["summary"]
         L += [f"URL {live['url']}, measured {live['measured_at_utc']}, tickers {', '.join(live['tickers'])}.", "", HDR,
