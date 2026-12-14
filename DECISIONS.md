@@ -1076,8 +1076,9 @@ nothing, because the reason was swallowed.
   nothing is cached, the reason is kept (`failure_reason`) and the next run asks again.
 * An empty entry under the old key is ignored and asked again, because old caches cannot tell the
   two cases apart. Cost: each ticker that was truly unknown is asked once more.
-* The error for the target says which it is: "the data provider did not answer (HTTP 401 ...). This
-  is usually temporary: try again in a minute." against "no market data available".
+* The error for the target says which it is: "the data provider refused the request (HTTP 401
+  Invalid Crumb). Nothing is wrong with the ticker and nothing was stored; this is usually
+  temporary, so try again in a few minutes." against "no market data available".
 * A refusal is written to the server log, at most once a minute per kind, so the cause is visible
   on the host without flooding the log during a screen of hundreds of companies.
 * After a refusal, at most once every ten minutes, a **session check** asks Yahoo for a cookie and a
@@ -1088,6 +1089,12 @@ nothing, because the reason was swallowed.
 **Stricter on purpose:** with errors visible, a company for which one of the provider's two summary
 requests fails is now "did not answer" instead of a half-filled record. A half-filled record could
 pass the size screen with fields silently missing, which is not a number anyone can defend.
+**What the check showed on the hosted app (2026-12-14, 14:17 UTC):** the cookie request succeeds and
+the token request is answered with HTTP 429 "Too Many Requests". Yahoo limits token requests per
+address, and the host's address is shared with other apps. A server that already holds a token keeps
+working (the previous machine did, with one obtained overnight); a freshly started one has to wait
+until a token request gets through. The app asks again on every search.
 **Limit:** this does not make a blocked server work; it makes the block visible, short-lived in its
-effect, and impossible to mistake for missing companies.
+effect, and impossible to mistake for missing companies. Live screening on the hosted app depends
+on Yahoo accepting the host's address; the daily comps do not (they are built elsewhere).
 **In short:** no answer is not the same as "no", and only "no" is remembered.

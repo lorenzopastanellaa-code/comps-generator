@@ -17,6 +17,7 @@ import argparse
 import logging
 import math
 import numbers
+import re
 import statistics
 import time
 from dataclasses import dataclass, field
@@ -117,7 +118,11 @@ def describe_refusal(exc: BaseException) -> str:
     response = getattr(exc, "response", None)
     status = getattr(response, "status_code", None)
     if status is not None:
-        body = " ".join(str(getattr(response, "text", "") or "").split())[:120]
+        body = " ".join(str(getattr(response, "text", "") or "").split())
+        # Yahoo wraps its reason in JSON ({"finance": {"error": {"description": "Invalid Crumb"}}});
+        # the description alone is what a reader needs.
+        found = re.search(r'"description"\s*:\s*"([^"]+)"', body)
+        body = (found.group(1) if found else body)[:120]
         return f"HTTP {status}" + (f" {body}" if body else "")
     text = " ".join(str(exc).split())[:160]
     return type(exc).__name__ + (f": {text}" if text else "")

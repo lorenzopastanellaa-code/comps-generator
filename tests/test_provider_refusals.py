@@ -58,7 +58,7 @@ def test_a_refusal_is_not_cached_and_the_reason_is_kept(cache, yahoo):
     assert p.screen("ULVR.L") is None
     assert yahoo.calls == ["ULVR.L", "ULVR.L"]                 # asked again: nothing was remembered
     assert cache.get("yf:info:ULVR.L") is None and cache.get(f"{UNKNOWN_KEY}ULVR.L") is None
-    assert "HTTP 401" in p.failure_reason("ulvr.l") and "Invalid Crumb" in p.failure_reason("ULVR.L")
+    assert p.failure_reason("ulvr.l") == "HTTP 401 Invalid Crumb"   # the reason, not the JSON around it
 
     yahoo.answers["ULVR.L"] = GOOD                              # the provider answers again
     assert p.get_info("ULVR.L") == GOOD
@@ -211,12 +211,12 @@ class OneCompanyUniverse:
         return SimpleNamespace(name="Test plc")
 
 
-def test_target_error_says_the_provider_did_not_answer():
+def test_target_error_says_the_provider_refused():
     refused = SimpleNamespace(screen=lambda _t: None, failure_reason=lambda _t: "HTTP 401 Invalid Crumb")
     with pytest.raises(PeerSelectionError) as err:
         build_target("ULVR.L", OneCompanyUniverse(), refused, usd=lambda v, c: v)
-    assert "the data provider did not answer (HTTP 401 Invalid Crumb)" in str(err.value)
-    assert "try again in a minute" in str(err.value)
+    assert "the data provider refused the request (HTTP 401 Invalid Crumb)" in str(err.value)
+    assert "Nothing is wrong with the ticker" in str(err.value) and "try again in a few minutes" in str(err.value)
 
 
 def test_target_error_for_a_company_without_market_data_is_unchanged():

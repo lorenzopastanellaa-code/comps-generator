@@ -638,8 +638,8 @@ def build_target(ticker: str, universe: Universe, provider: DataProvider, usd: _
         why = getattr(provider, "failure_reason", lambda _t: None)(ticker)
         if why:
             raise PeerSelectionError(
-                f"{ticker}: the data provider did not answer ({why}). This is usually temporary: "
-                "try again in a minute.")
+                f"{ticker}: the data provider refused the request ({why}). Nothing is wrong with the "
+                "ticker and nothing was stored; this is usually temporary, so try again in a few minutes.")
         raise PeerSelectionError(f"{ticker}: no market data available to size the peer search")
     mcap_usd = usd(scr.market_cap, scr.currency)
     if mcap_usd is None:
