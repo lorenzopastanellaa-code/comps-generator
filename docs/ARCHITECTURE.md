@@ -1,4 +1,155 @@
-# Architecture (Phase 9B plan) — NOT PURSUED
+# Architecture
+
+This page explains how the code is organised and how data flows from a ticker to a comps table, an
+Excel file and a verdict on the peers. For what the numbers mean, see the Methodology section of the
+[README](../README.md); every design choice has an entry in [DECISIONS.md](../DECISIONS.md).
+
+## Layers
+
+One engine, three front ends. `app.py` (Streamlit), `cli.py` and the Excel module all call the same
+functions in `comps/pipeline.py`, so a number cannot differ between them.
+
+| Layer | Module | Does |
+|---|---|---|
+| Data | `comps/data/fetch.py`, `fx.py`, `cache.py`, `models.py` | Downloads from the provider (yfinance), normalises into `CompanyData`, caches 24 hours. LTM, NTM, balance sheet and the data-quality flags are built here. Nothing downstream sees the provider. |
+| Peers | `comps/peers/universe.py`, `search.py`, `embeddings.py`, `select.py`, `alternatives.py` | The listed universe, name lookup, business-description vectors, the two-stage screen and the alternative peer sets. |
+| Calculation | `comps/calc/multiples.py`, `comparability.py` | EV bridge, multiples, statistics, implied valuation; then the ok / caution / poor verdict. |
+| Output | `comps/output/excel.py`, `comps/ui/view.py`, `comps/ui/theme.py` | The workbook; the display tables shared by app and CLI; the app's look. |
+| Orchestration | `comps/pipeline.py`, `comps/refresh.py` | select, fetch, FX, comps, verdict; and the daily watchlist refresh. |
+
+## Data flow: from a name to a verdict
+
+```
+name or ticker ──► NameIndex (in memory, no network) ──► ticker
+                                                           │
+                    select_peers  (one screen, ≤150 market-data calls)
+                    pool → size band → score → ranked candidates  (PeerSelection)
+                                                           │
+            ┌──────────────────────────────────────────────┤  no further market-data calls
+            ▼                                              ▼
+   auto_option(selection, n)               build_alternatives(selection, n)
+   the automatic top n                     "industry" and "profile", only if usable
+            └───────────────┬──────────────────────────────┘
+                            ▼  the user picks one set, edits it, presses Build comps
+        build_from_tickers: fetch each company ► one FX date ► convert ► multiples ► statistics
+                            ▼
+                         CompsRun ──► comparability  (assess_comps) ──► banner / CLI block / Excel line
+                            ▼
+                    workbook_bytes (Excel)
+```
+
+## Peer-set switching: screen once
+
+The expensive step is the screen: up to 150 market-data calls. The alternative peer sets do not repeat it.
+
+1. `select_peers` scores every candidate that passes the size band and returns a `PeerSelection` that holds the
+   whole scored table (`selection.candidates`).
+2. `pipeline.peer_set_options(selection, n)` returns the automatic list and the alternatives. Each alternative
+   in `comps/peers/alternatives.py` is a different sort and filter of that same table (same industry and
+   nearest market cap; or closest EBITDA margin and growth). It reads columns that are already there, so it
+   makes no market-data call, and it is only offered when it has enough peers and differs enough from the
+   automatic list.
+3. The app computes the alternatives once per screen (`run_selection` in `app.py`) and keeps them in the
+   session. Switching calls `pipeline.choose_peer_set` and only changes which rows are ticked, so it is
+   instant (about a millisecond, see `benchmark/results/step4/runtime.md`).
+4. The one exception is the hand-picked (curated) set. It comes from a different screen, so switching to or from
+   it screens again.
+5. The CLI does the same with `--peer-set`: one screen, then `choose_peer_set`. `--peers-only` lists the sets
+   available for the company.
+
+A run records which set it used (`CompsRun.peer_set`). If the user edits the list by hand, the run is
+labelled as a custom list, so a rule is never credited with peers it did not choose.
+
+## Comparability verdict
+
+- **Computed in** `comps/calc/comparability.py`. `assess_comps(result)` takes a finished `CompsResult` and
+  returns a `ComparabilityCheck` (level ok, caution or poor, with its reasons). `CompsRun.comparability` in
+  `pipeline.py` calls it and adds the names of the other peer sets available.
+- **A lighter version on screening data.** `assess_screen`, called from `comps/ui/view.py`, uses only the
+  margin and growth gaps of the screened candidates. It produces the one-line note under the peer-set
+  switch, before any comps are built.
+- **Shown in three places, from the same object:** the banner above the figures in `app.py`, the
+  `COMPARABILITY` block printed by `cli.py`, and the verdict line on the Comps and Implied Valuation
+  sheets in `comps/output/excel.py` (assessed at export through `CompsRun.export_options`). The Excel file
+  also keeps its own live formula for the implied-price gap (D-046), which uses the same threshold.
+- **Thresholds** live in `ComparabilityConfig`; the rules are in README (Comparability check) and D-058.
+
+## The app's look
+
+`comps/ui/theme.py` holds the design system: colour and spacing tokens, one three-stop gradient accent, the
+CSS for the sidebar, cards, controls and tables, and small functions that return HTML (`hero`, `steps`,
+`banner`, `kpi_row`, `pill`, `bank_table_html`). `app.py` calls `theme.inject_theme()` once per run. Streamlit's
+own solid colours are set in the `[theme]` section of `.streamlit/config.toml`; a test (`tests/test_theme.py`)
+checks that they match the tokens. The icon, favicon and wordmark are in `assets/`. Nothing in the theme
+touches the numbers.
+
+## Deploys: new files under a running server
+
+The hosting service updates the app by pulling new files into a server that keeps running. The script is
+read again from disk, but modules imported earlier would stay in memory in their old version. So `app.py`
+starts every run by asking `comps/freshness.py` whether the project's Python files changed since the
+process last looked; if they did, the loaded modules and the shared caches are dropped and re-imported,
+and a browser session started on older code is reset (a link rebuilds its view from the query string).
+If an import still fails because an old module is in memory, the app reloads once and runs again
+(DECISIONS D-064).
+
+## Tests and measurement
+
+- `tests/` holds the offline suite (synthetic or recorded data, no network) and a few live tests.
+- `tests/test_regression_benchmark.py` replays recorded inputs for the 32 benchmark companies and pins the
+  automatic top 10, the alternative sets and the verdicts. The recorded inputs are in
+  `tests/fixtures/regression/`; `scripts/build_regression_fixtures.py` rebuilds them on purpose.
+- `scripts/measure_runtime.py` times the screen, the build, a peer-set switch and the verdict; its output is in
+  `benchmark/results/step4/runtime.md`. The before and after peer-selection results are in
+  `benchmark/results/step4/report.md`.
+
+## Automated daily refresh
+
+Every weekday at **18:30 UTC** (after the European close), a GitHub Actions workflow
+([`daily-refresh.yml`](../.github/workflows/daily-refresh.yml)) rebuilds the comps for every company in
+[`watchlist.yaml`](../watchlist.yaml) and commits the Excel files to the repo:
+
+```
+snapshots/
+├── 2026-12-14/            one folder per run day: RACE.MI_comps.xlsx, AAPL_comps.xlsx, … + manifest.json
+├── 2026-12-15/
+└── latest/                the most recent good file for each company + manifest.json
+```
+
+- **Watchlist:** edit `watchlist.yaml` to change the tickers. Peers, currency, retention and retry
+  delay are set there too.
+- **One ticker failing doesn't stop the run.** Each ticker runs `python cli.py TICKER --refresh` in its
+  own process.
+  - A failure (missing data, Yahoo rate limit) is logged and retried once after 60 seconds, then the
+    run moves on.
+  - If it still fails, `latest/` keeps the previous good file, marked as stale in the manifest.
+  - The job only fails if *no* ticker could be refreshed.
+- **Retention:** dated folders older than 30 days are deleted on each run, so the working tree stays
+  small. Git history keeps old versions; each file is about 25 KB.
+- **In the app:** the sidebar's *Daily comps* section shows the time of the latest refresh, with a
+  download button per company.
+- **Run it by hand:** on GitHub, open **Actions → daily-refresh → Run workflow**. Locally:
+  `python -m comps.refresh`.
+
+## Keeping the live app awake
+
+Streamlit Community Cloud puts a free app to sleep when nobody has visited it for a while, and the
+next visitor then sees a "This app has gone to sleep" screen. A second workflow
+([`keep-awake.yml`](../.github/workflows/keep-awake.yml)) prevents that:
+
+- Every 4 hours it opens the live app in headless Chromium (Playwright), using
+  [`scripts/keep_awake.py`](../scripts/keep_awake.py). A plain HTTP ping is not enough, because only a
+  real browser session counts as a visit.
+- If the sleep screen is showing, it presses **"Yes, get this app back up!"**, then waits for the
+  *Global Trading Comps* heading.
+- If the app has not loaded within 3 minutes the job fails, and GitHub's failure email is the alert.
+  A screenshot is kept for 7 days only in that case.
+- Run it by hand: **Actions → keep-awake → Run workflow**, or locally
+  `python scripts/keep_awake.py` (needs `pip install playwright && playwright install chromium`).
+
+---
+
+# Considered and not pursued: a separate API and site (Phase 9B plan)
 
 > **Status: not pursued (2026-12-14).** We stay on Streamlit Community Cloud: free, and a single deploy
 > instead of an API plus a separate site. Kept as a record of the option that was considered.

@@ -156,20 +156,17 @@ URL http://localhost:8793, tickers ULVR.L, AAPL, RACE.MI, SAP.DE, NESN.SW, 7974.
 | NESN.SW | 2 | 0.35 | 0.29 | 0.25 | 1 · Peers for Nestle S.A. |
 | 7974.T | 2 | 0.37 | 0.30 | 0.35 | 1 · Peers for Nintendo Co., Ltd. |
 
-## Live site (to be filled after deploy)
+## Live site
 
-Not measured yet. Run, from the repo root and with the venv active:
+URL https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app, measured 2026-12-14T02:08:17+00:00, tickers ULVR.L, AAPL, RACE.MI, SAP.DE, NESN.SW, 7974.T.
 
-```
-export PLAYWRIGHT_BROWSERS_PATH="$PWD/.venv/ms-playwright"
-python scripts/measure_runtime.py live --url <PUBLIC_URL> --tickers ULVR.L AAPL RACE.MI SAP.DE NESN.SW 7203.T \
-    --out benchmark/results/step4/live.json
-python scripts/measure_runtime.py report --json benchmark/results/step4/runtime.json \
-    --md benchmark/results/step4/runtime.md --browser-json /path/to/local_browser.json \
-    --live-json benchmark/results/step4/live.json
-```
-
-(The tool handles the Community Cloud iframe and clicks 'Yes, get this app back up' if the app sleeps; the wake-up time is part of the first load and is flagged `woke_sleeping_app` in the JSON.)
+| Measure | n | p50 (s) | p95 (s) | max (s) | min (s) |
+|---|---:|---:|---:|---:|---:|
+| first load | 12 | 3.76 | 6.55 | 9.56 | 3.39 |
+| screen, run 1 | 6 | 3.34 | 4.20 | 4.33 | 1.31 |
+| screen, run 2 | 6 | 1.81 | 1.85 | 1.85 | 1.80 |
+| build, run 1 | 6 | 3.93 | 6.15 | 6.48 | 2.59 |
+| build, run 2 | 6 | 1.35 | 1.71 | 1.75 | 0.89 |
 
 ## Caveats
 

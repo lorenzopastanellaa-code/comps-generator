@@ -1,0 +1,214 @@
+{
+ "url": "https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app",
+ "tickers": [
+  "ULVR.L",
+  "AAPL",
+  "RACE.MI",
+  "SAP.DE",
+  "NESN.SW",
+  "7974.T"
+ ],
+ "repeats": 2,
+ "measured_at_utc": "2026-12-14T02:08:17+00:00",
+ "browser": "headless Chromium (Playwright)",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "cpu": "Apple M1",
+  "cores": 8,
+  "ram_gb": 8.0,
+  "python": "3.14.8",
+  "packages": {
+   "pandas": "3.1.2",
+   "numpy": "2.5.5",
+   "yfinance": "1.8.0",
+   "streamlit": "1.68.0",
+   "playwright": "1.66.0"
+  },
+  "measured_at_utc": "2026-12-14T02:08:18+00:00"
+ },
+ "runs": [
+  {
+   "ticker": "ULVR.L",
+   "first_load_s": 9.563957250007661,
+   "woke_sleeping_app": false,
+   "screen_s": 1.3087752920109779,
+   "heading": "1 \u00b7 Peers for Unilever PLC",
+   "build_s": 2.5895380419970024,
+   "build_heading": "2 \u00b7 Comps for Unilever PLC (USD)",
+   "run": 1
+  },
+  {
+   "ticker": "AAPL",
+   "first_load_s": 3.8538760420051403,
+   "woke_sleeping_app": false,
+   "screen_s": 3.3478452500130516,
+   "heading": "1 \u00b7 Peers for Apple Inc.",
+   "build_s": 3.729366999992635,
+   "build_heading": "2 \u00b7 Comps for Apple Inc. (USD)",
+   "run": 1
+  },
+  {
+   "ticker": "RACE.MI",
+   "first_load_s": 4.084273750020657,
+   "woke_sleeping_app": false,
+   "screen_s": 1.8179673750128131,
+   "heading": "1 \u00b7 Peers for Ferrari N.V.",
+   "build_s": 2.642582125001354,
+   "build_heading": "2 \u00b7 Comps for Ferrari N.V. (USD)",
+   "run": 1
+  },
+  {
+   "ticker": "SAP.DE",
+   "first_load_s": 3.8541580000019167,
+   "woke_sleeping_app": false,
+   "screen_s": 3.8269951249822043,
+   "heading": "1 \u00b7 Peers for SAP SE",
+   "build_s": 5.163672958005918,
+   "build_heading": "2 \u00b7 Comps for SAP SE (USD)",
+   "run": 1
+  },
+  {
+   "ticker": "NESN.SW",
+   "first_load_s": 3.7449429589905776,
+   "woke_sleeping_app": false,
+   "screen_s": 3.3225137919944245,
+   "heading": "1 \u00b7 Peers for Nestle S.A.",
+   "build_s": 4.137610332982149,
+   "build_heading": "2 \u00b7 Comps for Nestl\u00e9 S.A. (USD)",
+   "run": 1
+  },
+  {
+   "ticker": "7974.T",
+   "first_load_s": 3.4938696669996716,
+   "woke_sleeping_app": false,
+   "screen_s": 4.330728541011922,
+   "heading": "1 \u00b7 Peers for Nintendo Co., Ltd.",
+   "build_s": 6.478993500000797,
+   "build_heading": "2 \u00b7 Comps for Nintendo Co., Ltd. (USD)",
+   "run": 1
+  },
+  {
+   "ticker": "ULVR.L",
+   "first_load_s": 3.390149625018239,
+   "woke_sleeping_app": false,
+   "screen_s": 1.8033920830057468,
+   "heading": "1 \u00b7 Peers for Unilever PLC",
+   "build_s": 1.0891852079948876,
+   "build_heading": "2 \u00b7 Comps for Unilever PLC (USD)",
+   "run": 2
+  },
+  {
+   "ticker": "AAPL",
+   "first_load_s": 3.813516875001369,
+   "woke_sleeping_app": false,
+   "screen_s": 1.833626917010406,
+   "heading": "1 \u00b7 Peers for Apple Inc.",
+   "build_s": 1.7496800000080839,
+   "build_heading": "2 \u00b7 Comps for Apple Inc. (USD)",
+   "run": 2
+  },
+  {
+   "ticker": "RACE.MI",
+   "first_load_s": 3.7828217089991085,
+   "woke_sleeping_app": false,
+   "screen_s": 1.8504068329930305,
+   "heading": "1 \u00b7 Peers for Ferrari N.V.",
+   "build_s": 1.5844070829916745,
+   "build_heading": "2 \u00b7 Comps for Ferrari N.V. (USD)",
+   "run": 2
+  },
+  {
+   "ticker": "SAP.DE",
+   "first_load_s": 3.632397499983199,
+   "woke_sleeping_app": false,
+   "screen_s": 1.8057541250018403,
+   "heading": "1 \u00b7 Peers for SAP SE",
+   "build_s": 1.593683457991574,
+   "build_heading": "2 \u00b7 Comps for SAP SE (USD)",
+   "run": 2
+  },
+  {
+   "ticker": "NESN.SW",
+   "first_load_s": 3.440408624999691,
+   "woke_sleeping_app": false,
+   "screen_s": 1.8070658750075381,
+   "heading": "1 \u00b7 Peers for Nestle S.A.",
+   "build_s": 0.8923957909864839,
+   "build_heading": "2 \u00b7 Comps for Nestl\u00e9 S.A. (USD)",
+   "run": 2
+  },
+  {
+   "ticker": "7974.T",
+   "first_load_s": 3.6235677499789745,
+   "woke_sleeping_app": false,
+   "screen_s": 1.7989797499903943,
+   "heading": "1 \u00b7 Peers for Nintendo Co., Ltd.",
+   "build_s": 1.1154837500071153,
+   "build_heading": "2 \u00b7 Comps for Nintendo Co., Ltd. (USD)",
+   "run": 2
+  }
+ ],
+ "summary": {
+  "first_load_s": {
+   "n": 12,
+   "min": 3.390149625018239,
+   "p50": 3.763882333994843,
+   "p95": 6.550131325014805,
+   "max": 9.563957250007661,
+   "mean": 4.189828312667184
+  },
+  "first_load_of_first_run_s": [
+   9.563957250007661
+  ],
+  "screen_run1_s": {
+   "n": 6,
+   "min": 1.3087752920109779,
+   "p50": 3.335179521003738,
+   "p95": 4.204795187004493,
+   "max": 4.330728541011922,
+   "mean": 2.9924708958375654
+  },
+  "screen_run2_s": {
+   "n": 6,
+   "min": 1.7989797499903943,
+   "p50": 1.8064100000046892,
+   "p95": 1.8462118539973744,
+   "max": 1.8504068329930305,
+   "mean": 1.8165375971681594
+  },
+  "build_run1_s": {
+   "n": 6,
+   "min": 2.5895380419970024,
+   "p50": 3.933488666487392,
+   "p95": 6.1501633645020775,
+   "max": 6.478993500000797,
+   "mean": 4.123627326329976
+  },
+  "build_run2_s": {
+   "n": 6,
+   "min": 0.8923957909864839,
+   "p50": 1.349945416499395,
+   "p95": 1.7106808645039564,
+   "max": 1.7496800000080839,
+   "mean": 1.3374725483299699
+  },
+  "screen_all_s": {
+   "n": 12,
+   "min": 1.3087752920109779,
+   "p50": 1.8257971460116096,
+   "p95": 4.053675162195577,
+   "max": 4.330728541011922,
+   "mean": 2.4045042465028623
+  },
+  "build_all_s": {
+   "n": 12,
+   "min": 0.8923957909864839,
+   "p50": 2.169609021002543,
+   "p95": 5.755567201903613,
+   "max": 6.478993500000797,
+   "mean": 2.730549937329973
+  },
+  "errors": [],
+  "warnings": []
+ }
+}
