@@ -646,7 +646,7 @@ def _legend(ws: Worksheet, row: int) -> int:
 
 def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], evb_rows: dict[str, int],
                  selection: PeerSelection | None, as_of: date, fx_date: date, failures: dict[str, str],
-                 comparability: ComparabilityCheck) -> _Layout:
+                 comparability: ComparabilityCheck, peer_set: PeerSetOption | None = None) -> _Layout:
     t, ccy, peers = result.target, result.currency, list(result.peers)
     for i, (_, _, w, _) in enumerate(COMPS_COLS):
         ws.column_dimensions[get_column_letter(i + 1)].width = w
@@ -670,7 +670,13 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
     _put(ws, "A3", f"Market data as of {as_of:%d-%b-%Y}", F_SUB)
     _put(ws, "A4", f"Reporting currency: {ccy} (in millions)", F_SUB)
     lines = [f"Per-share data in the local trading currency; multiples in x. FX: spot rates of {fx_date:%d-%b-%Y}."]
-    if selection is not None:
+    if selection is not None and peer_set is None:
+        lines.insert(0, f"Peers: custom list (edited by hand), {len(peers)} peers. Scores on 'Peer Selection'; "
+                        f"definitions on 'Notes'.")
+    elif selection is not None and peer_set.key != "auto":
+        lines.insert(0, f"Peers: the \"{peer_set.label}\" set, {len(peers)} peers. {peer_set.how.rstrip('.')}. "
+                        f"Scores on 'Peer Selection'; definitions on 'Notes'.")
+    elif selection is not None:
         cfg, cand = selection.config, selection.candidates
         manual = [p.ticker for p in peers if p.ticker in cand.index and bool(cand.loc[p.ticker, "manual"])]
         curated = [p.ticker for p in peers if p.ticker in cand.index and bool(cand.get("curated", {}).get(p.ticker))
@@ -1189,10 +1195,17 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
         f"P/E NTM) is at least {cc_.valuation_ratio:g}x the peer median or less than 1/{cc_.valuation_ratio:g} "
         f"of it, or the peer-implied share price is more than {result.config.sanity_threshold:.0%} from the "
         f"market price (the sanity check).",
-        f"POOR: a fundamentals gap and a valuation gap together, or a margin gap and a growth gap together, or "
-        f"the target at {cc_.valuation_ratio_extreme:g}x the peer median or more (no premium is plausible that "
-        f"far out). CAUTION: exactly one line of evidence, or too little data to judge. OK: nothing flagged "
-        f"and enough data to have looked.",
+        f"POOR: a fundamentals gap (EBITDA margin or revenue growth) together with a valuation gap (multiples or "
+        f"implied price), or an extreme valuation gap alone: the target at {cc_.valuation_ratio_extreme:g}x the "
+        f"peer median or more (no premium is plausible that far out), or a peer-implied share price at least "
+        f"{cc_.valuation_ratio_extreme:g}x away from the market price in either direction (or an implied equity "
+        f"value at or below zero). CAUTION: one line of evidence alone "
+        f"(a fundamentals gap alone, or a valuation gap alone), or too little data to judge. OK: enough data "
+        f"and nothing flagged. A margin gap and a growth gap together, with no valuation gap, are only "
+        f"CAUTION in the finished table (the stricter two-gap rule applies only to screening data, before the "
+        f"comps are built).",
+        "For financial companies (banks and insurers) the valuation line uses P/E only, because enterprise "
+        "value is not meaningful for them.",
         f"A median needs at least {cc_.min_obs} peers with data behind it; a set of fewer than "
         f"{cc_.min_peers} peers is flagged. A measure that cannot be computed is reported as not measurable, "
         f"never silently passed.",
@@ -1386,7 +1399,8 @@ def build_workbook(result: CompsResult, selection: PeerSelection | None = None,
     cd_ws = wb.create_sheet(CD_SHEET)
     notes_ws = wb.create_sheet(NT_SHEET)
     in_rows, evb_rows = _write_company_data(cd_ws, result, as_of)
-    lay = _write_comps(comps_ws, result, in_rows, evb_rows, selection, as_of, fx_date, failures, comparability)
+    lay = _write_comps(comps_ws, result, in_rows, evb_rows, selection, as_of, fx_date, failures, comparability,
+                       peer_set)
     if iv_ws is not None:
         _write_implied(iv_ws, result, lay, as_of, comparability, peer_set, alternatives)
     _write_notes(notes_ws, result, lay, as_of, fx_date, failures)

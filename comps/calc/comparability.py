@@ -16,12 +16,26 @@ Two kinds of evidence, treated differently on purpose:
 Rule (thresholds in ``ComparabilityConfig``, calibrated in benchmark/results/step3/comparability.md):
 
     "poor"     fundamentals gap AND valuation gap   (two independent lines of evidence agree), or
-               a margin gap AND a growth gap together, or
                an extreme valuation gap on its own (the target trades at 3x the peer median or more:
                no premium is plausible at that distance, so the peers are the likelier explanation)
-    "caution"  exactly one line of evidence: a fundamentals gap alone, or a valuation gap alone,
+    "caution"  exactly one line of evidence: a fundamentals gap alone (a margin gap and a growth gap
+               together included, in a finished comps table), or a valuation gap alone,
                or too little data to judge (said explicitly, never passed silently as "ok")
     "ok"       nothing flagged, and enough data to have looked
+
+One exception, on screening data only (``assess_screen``, no valuation exists yet): a margin gap AND a
+growth gap together count as "poor", because there is nothing else to confirm or contradict them. In a
+finished comps table (``assess_comps``) the same pair without a valuation-side gap stays "caution"
+(growth alone is a noisy measure; decision D-058).
+
+Financial targets (banks, insurers, brokers): enterprise value is not meaningful for them (deposits and
+policy liabilities are operating items, not financing), so the valuation finding uses the equity
+multiples only (P/E NTM, or P/E LTM when NTM is not measurable) and its text says so. See
+``_is_financial`` for how such a target is recognised. The implied-price finding is NOT changed: it
+stays flagged exactly when the D-046 sanity check is, and only gains a plain sentence of explanation.
+
+The check never raises on odd numbers: a zero, negative, missing, NaN or infinite input leaves that
+metric unmeasured, and a peer-implied share price at or below zero is reported as an extreme gap.
 
 A metric that cannot be measured (NM multiple, bank with no EBITDA, missing estimate) is absent from
 the findings: it is neither "ok" nor a problem, and the check says what it could not look at.
@@ -46,7 +60,15 @@ HEADLINE_MULTIPLES = (("ev_ebitda_ltm", "EV/EBITDA LTM"),
                       ("ev_revenue_ltm", "EV/Revenue LTM"),
                       ("pe_ntm", "P/E NTM"))
 
-_EPS = 1e-9   # so that a gap exactly at a threshold counts as reaching it despite float rounding
+# Equity multiples, used instead of the headline set for a financial target (P/E LTM only as fallback).
+_EQUITY_MULTIPLES = (("pe_ntm", "P/E NTM"), ("pe_ltm", "P/E LTM"))
+
+# Industry words that mark a balance-sheet financial, where EV means nothing. Payment networks,
+# exchanges and asset managers are NOT listed on purpose: they have a normal EBITDA and EV works.
+_FINANCIAL_INDUSTRY_WORDS = ("bank", "insurance", "insurer", "capital markets", "mortgage", "thrift")
+_FINANCIAL_SECTORS = ("financial services", "financials", "financial")
+
+_EPS = 1e-9  # so that a gap exactly at a threshold counts as reaching it despite float rounding
 
 
 # ============================================================================================
@@ -195,13 +217,40 @@ def _gap_finding(key: str, label: str, t: float | None, p: float | None, thresho
 
 def _ratio_text(lr: float) -> str:
     """The gap as a multiple of the peer median: 2.5x the median is a premium, 0.4x a discount."""
-    ratio = math.exp(lr)
+    ratio = math.exp(max(min(lr, 700.0), -700.0))   # clamp: a huge log ratio must not overflow
     if abs(lr) < 0.05:
         return "in line with the peer median"
     return f"{ratio:.1f}x the peer median" + (" (a discount)" if lr < 0 else "")
 
 
-def _valuation_finding(pairs: list[tuple[str, float, float, float]], cfg: ComparabilityConfig) -> Finding | None:
+_FIN_NOTE = " (financial company: enterprise value is not meaningful, so only P/E is used)"
+
+
+def _is_financial(result: CompsResult) -> bool:
+    """Is the target a bank, insurer or broker, where enterprise value does not mean anything?
+
+    Signal 1 (preferred): the provider's sector and industry already on the target. The sector must be a
+    financial one AND the industry a balance-sheet kind (bank, insurance, capital markets, mortgage);
+    payment networks, exchanges and asset managers share the sector but have an ordinary EBITDA, so
+    they keep the EV multiples.
+    Signal 2 (only when the target has no sector at all): the target has no EBITDA AND most peers have
+    none either, which is what a bank looks like in this data. A loss-making operating company does NOT
+    match: it still reports an EBITDA (negative), it is just not meaningful as a multiple, and
+    EV/Revenue is exactly what people use for it.
+    """
+    t = result.target.company
+    sector = (getattr(t, "sector", None) or "").strip().lower()
+    industry = (getattr(t, "industry", None) or "").strip().lower()
+    if sector:
+        return sector in _FINANCIAL_SECTORS and any(w in industry for w in _FINANCIAL_INDUSTRY_WORDS)
+    if _num(t.ebitda_ltm) is not None or not result.peers:
+        return False
+    without = sum(_num(p.company.ebitda_ltm) is None for p in result.peers)
+    return without * 2 > len(result.peers)
+
+
+def _valuation_finding(pairs: list[tuple[str, float, float, float]], cfg: ComparabilityConfig,
+                       note: str = "") -> Finding | None:
     """One valuation finding from (label, target multiple, peer median, log ratio) triples.
 
     The central gap is the MEDIAN log ratio across the measurable headline multiples, the same idea as
@@ -222,34 +271,58 @@ def _valuation_finding(pairs: list[tuple[str, float, float, float]], cfg: Compar
         sev = OK
     n = len(pairs)
     if n == 1:
-        text = f"{label} {t:.1f}x vs peer median {med:.1f}x: {_ratio_text(central)}"
+        text = f"{label} {t:.1f}x vs peer median {med:.1f}x: {_ratio_text(central)}{note}"
     else:
         text = (f"Median of {n} multiples: {_ratio_text(central)} "
-                f"(e.g. {label} {t:.1f}x vs peer median {med:.1f}x)")
+                f"(e.g. {label} {t:.1f}x vs peer median {med:.1f}x){note}")
     return Finding("valuation", "Valuation vs peers", t, med, central, sev, text)
 
 
-def _implied_finding(result: CompsResult, cfg: ComparabilityConfig) -> Finding | None:
+def _implied_finding(result: CompsResult, cfg: ComparabilityConfig, financial: bool = False) -> Finding | None:
     """The existing D-046 implied-price gap, folded in as one finding (not a second banner)."""
-    s = result.sanity
-    if s.gap is None or s.central_price is None or s.market_price is None:
+    try:
+        s = result.sanity
+    except (TypeError, ValueError, ZeroDivisionError, AttributeError):
         return None
-    mag = abs(s.gap)
+    central, market, gap = _num(s.central_price), _num(s.market_price), _num(s.gap)
+    if gap is None or central is None or market is None or not market > 0:
+        return None
+    ratio = central / market
     # Flagged exactly when the D-046 check is (|gap| > result.config.sanity_threshold, 50% by default),
-    # so this banner and the Excel live banner can never disagree about the same number.
+    # so this banner and the Excel live banner can never disagree about the same number. This also
+    # holds for a financial target: the severity is never changed by the company type.
     # "Extreme" (poor) is only used far beyond that line: an implied price at least 3x away from the
     # market price in either direction (+200% or -67%), which D-046 would also flag.
-    if s.triggered and abs(math.log1p(s.gap)) >= math.log(cfg.valuation_ratio_extreme) - _EPS:
+    # An implied price at or below zero (net debt larger than the peer-implied enterprise value) is by
+    # definition more than 3x below the market price, so it counts as extreme; no logarithm of a
+    # non-positive number is ever taken.
+    extreme = (ratio <= 0 or ratio >= cfg.valuation_ratio_extreme - _EPS
+               or ratio <= 1.0 / cfg.valuation_ratio_extreme + _EPS)
+    if s.triggered and extreme:
         sev = POOR
     elif s.triggered:
         sev = CAUTION
     else:
         sev = OK
-    direction = "above" if s.gap > 0 else "below"
-    text = (f"Peer-implied share price {s.central_price:,.2f} vs market price {s.market_price:,.2f}: "
-            f"{mag:.0%} {direction} the market")
-    return Finding("implied_price", "Implied share price vs market", s.market_price, s.central_price,
-                   s.gap, sev, text)
+    if ratio <= 0:
+        text = (f"The peer multiples imply an equity value at or below zero (peer-implied share price "
+                f"{central:,.2f} vs market price {market:,.2f}): net debt exceeds the peer-implied "
+                f"enterprise value")
+    else:
+        direction = "above" if gap > 0 else "below"
+        text = (f"Peer-implied share price {central:,.2f} vs market price {market:,.2f}: "
+                f"{abs(gap):.0%} {direction} the market")
+    if financial and sev != OK:
+        text += (". For a bank or insurer this price is the median across all implied multiples, including "
+                 "enterprise-value multiples that mean little for it, so read the P/E-implied value instead")
+        for key, label in _EQUITY_MULTIPLES:
+            iv = result.implied.get(key)
+            mid = getattr(iv, "mid", None) if iv is not None else None
+            pe_price = _num(getattr(mid, "share_price_local", None)) if mid is not None else None
+            if pe_price is not None:
+                text += f" ({label}-implied: {pe_price:,.2f})"
+                break
+    return Finding("implied_price", "Implied share price vs market", market, central, gap, sev, text)
 
 
 def _combine(margin: Finding | None, growth: Finding | None, valuation: Finding | None,
@@ -317,16 +390,24 @@ def assess_comps(result: CompsResult, config: ComparabilityConfig | None = None,
                             f"so few companies is not a reliable benchmark")
 
     # --- valuation: headline multiples vs peer medians --------------------------------------
+    # A bank or insurer is judged on equity multiples only: P/E NTM, with P/E LTM as the fallback.
+    financial = _is_financial(result)
     pairs = []
-    for key, label in HEADLINE_MULTIPLES:
-        tm = result.target.multiples[key]
-        st = result.stats[key]
-        if tm.is_nm or st.median is None or st.n < cfg.min_obs or not st.median > 0 or not tm.value > 0:
+    for key, label in (_EQUITY_MULTIPLES if financial else HEADLINE_MULTIPLES):
+        tm = result.target.multiples.get(key)
+        st = result.stats.get(key)
+        t_val = _num(getattr(tm, "value", None)) if tm is not None else None
+        med = _num(getattr(st, "median", None)) if st is not None else None
+        if (tm is None or tm.is_nm or st is None or med is None or st.n < cfg.min_obs
+                or not med > 0 or t_val is None or not t_val > 0):
             unmeasured.append(f"{label} (NM for the target or too few peers)")
             continue
-        pairs.append((label, tm.value, st.median, math.log(tm.value / st.median)))
-    valuation = _valuation_finding(pairs, cfg)
-    implied = _implied_finding(result, cfg)
+        pairs.append((label, t_val, med, math.log(t_val / med)))
+    if financial and any(p[0] == "P/E NTM" for p in pairs):
+        pairs = [p for p in pairs if p[0] == "P/E NTM"]       # LTM only when NTM is not measurable
+        unmeasured[:] = [u for u in unmeasured if not u.startswith("P/E LTM")]
+    valuation = _valuation_finding(pairs, cfg, _FIN_NOTE if financial else "")
+    implied = _implied_finding(result, cfg, financial)
 
     # --- fundamentals: margin and growth ----------------------------------------------------
     def margin(c):

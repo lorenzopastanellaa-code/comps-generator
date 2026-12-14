@@ -216,8 +216,23 @@ def test_link_keeps_any_set_word_and_writes_it_back():
     regions, ccys = ("Global",), ["USD"]
     assert parse_link({"ticker": "A", "set": "Industry"}, regions, ccys)["set"] == "industry"
     assert parse_link({"ticker": "A", "set": "profile"}, regions, ccys)["set"] == "profile"
-    assert parse_link({"ticker": "A", "set": "x y;drop"}, regions, ccys)["set"] == "default"   # not a plain word
+    assert parse_link({"ticker": "A", "set": "PROFILE"}, regions, ccys)["set"] == "profile"
+    assert parse_link({"ticker": "A", "set": "x y;drop"}, regions, ccys)["set"] == "x-y-drop"
     assert parse_link({"ticker": "A"}, regions, ccys)["set"] == "default"
+    assert parse_link({"ticker": "A", "set": "  "}, regions, ccys)["set"] == "default"
+
+
+def test_link_keeps_odd_set_values_in_a_safe_form_so_the_app_can_say_so():
+    import re
+
+    from comps.ui.view import parse_link
+
+    for raw in ("Ünïcode", "-auto", "<script>alert(1)</script>", "1", "x" * 400, "[a](javascript:alert(1))",
+                "a`b*c|d"):
+        got = parse_link({"ticker": "A", "set": raw}, ("Global",), ["USD"])["set"]
+        assert got != "default" and re.fullmatch(r"[a-z0-9_-]{1,20}", got), (raw, got)
+    assert parse_link({"ticker": "A", "set": "x" * 400}, ("Global",), ["USD"])["set"] == "x" * 20
+    assert parse_link({"ticker": "A", "set": "-auto"}, ("Global",), ["USD"])["set"] == "-auto"
     q = link_query("A", 10, (0.1, 10.0), "Global", "USD", True, False, "industry")
     assert q["set"] == "industry" and "set" not in link_query("A", 10, (0.1, 10.0), "Global", "USD", True, False)
 

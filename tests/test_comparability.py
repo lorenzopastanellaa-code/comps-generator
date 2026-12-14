@@ -361,3 +361,176 @@ def test_screen_alternatives_not_in_signature_but_message_accepts_them():
     c = assess_screen(0.40, 0.10, frame([0.2] * 4, [0.1] * 4))
     assert "Same industry" in c.message(("Same industry",))
     assert "Same industry" not in c.message()
+
+
+# =============================================================================================
+# Zero / negative / missing / non-finite inputs never raise
+# =============================================================================================
+
+def test_implied_price_at_or_below_zero_is_extreme_not_a_crash():
+    # Net debt of 5,000 against a market cap of 100: the peer-implied enterprise value is far below the
+    # debt, so the implied equity value is negative. Used to raise ValueError (log of a non-positive).
+    t = make_company("TGT", market_cap=100.0, price=1.0, total_debt=5000.0)
+    r = comps(t)
+    assert r.sanity.gap <= -1
+    c = assess_comps(r)
+    f = finding(c, "implied_price")
+    assert f.severity == POOR and c.level == POOR
+    assert "at or below zero" in f.text and "net debt exceeds" in f.text
+    assert "nan" not in f.text.lower()
+    assert c.message()   # the banner renders
+
+
+def test_implied_price_exactly_zero_is_extreme():
+    c = assess_comps(comps())
+    r = comps()
+    s = dataclasses.replace(r.sanity, central_price=0.0, gap=-1.0)
+    fake = type("R", (), {"sanity": s, "implied": {}})()
+    f = __import__("comps.calc.comparability", fromlist=["x"])._implied_finding(fake, ComparabilityConfig())
+    assert f.severity == POOR and "at or below zero" in f.text
+    assert c.level == OK
+
+
+def test_market_price_none_or_zero_or_nan_leaves_implied_price_out():
+    from comps.calc.comparability import _implied_finding
+    r = comps()
+    for market in (None, 0.0, -5.0, float("nan"), float("inf")):
+        s = dataclasses.replace(r.sanity, market_price=market, gap=0.2)
+        fake = type("R", (), {"sanity": s, "implied": {}})()
+        assert _implied_finding(fake, ComparabilityConfig()) is None
+    for gap in (None, float("nan"), float("inf")):
+        s = dataclasses.replace(r.sanity, gap=gap)
+        fake = type("R", (), {"sanity": s, "implied": {}})()
+        assert _implied_finding(fake, ComparabilityConfig()) is None
+
+
+def test_sanity_that_raises_is_tolerated():
+    from comps.calc.comparability import _implied_finding
+
+    class Bad:
+        @property
+        def sanity(self):
+            raise TypeError("price is None")
+    assert _implied_finding(Bad(), ComparabilityConfig()) is None
+
+
+def test_peer_median_zero_or_negative_leaves_multiple_out():
+    # Peers with negative earnings: P/E is NM for them, the other multiples still work.
+    ps = peers(4, net_income_ntm=-50.0, eps_ntm=-0.5)
+    c = assess_comps(comps(p=ps))
+    assert c.level in (OK, CAUTION, POOR)
+    assert any("P/E NTM" in u for u in c.unmeasured)
+    # Peers with zero EBITDA: EV/EBITDA median is not positive.
+    c0 = assess_comps(comps(p=peers(4, ebitda_ltm=0.0)))
+    assert any("EV/EBITDA" in u for u in c0.unmeasured)
+
+
+def test_target_negative_multiple_leaves_it_out():
+    c = assess_comps(comps(target(ebitda_ltm=-100.0, net_income_ntm=-50.0, eps_ntm=-0.5)))
+    assert any("EV/EBITDA" in u for u in c.unmeasured) and any("P/E NTM" in u for u in c.unmeasured)
+    assert finding(c, "valuation").text    # EV/Revenue still there
+
+
+def test_extreme_multiple_ratio_does_not_overflow():
+    from comps.calc.comparability import _ratio_text
+    assert "x the peer median" in _ratio_text(1500.0)
+    assert "x the peer median" in _ratio_text(-1500.0)
+
+
+def test_nan_and_inf_company_fields_do_not_raise():
+    t = target(revenue_ltm=float("nan"), ebitda_ltm=float("inf"))
+    c = assess_comps(comps(t))
+    assert c.level in (OK, CAUTION, POOR)
+
+
+# =============================================================================================
+# Financial targets: equity multiples only for the valuation finding
+# =============================================================================================
+
+BANK = dict(sector="Financial Services", industry="Banks - Diversified", ebitda_ltm=None, ebit_ltm=None)
+
+
+def bank_case():
+    # P/E in line with the peers (10x) but a revenue figure one fifth the size, so EV/Revenue is 5x the
+    # peers'. An operating company would be flagged on that; for a bank it must not be.
+    t = target(1000.0, revenue_ltm=250.0, revenue_ntm=275.0, **BANK)
+    ps = peers(4, **BANK)
+    return comps(t, ps)
+
+
+def test_financial_target_uses_pe_only():
+    c = assess_comps(bank_case())
+    v = finding(c, "valuation")
+    assert v.severity == OK
+    assert "P/E NTM" in v.text and "financial company" in v.text and "only P/E is used" in v.text
+    assert not any("EV/Revenue" in u for u in c.unmeasured)   # EV/Revenue was never a candidate
+
+
+def test_same_numbers_for_an_operating_company_do_flag_ev_revenue():
+    t = target(1000.0, revenue_ltm=250.0, revenue_ntm=275.0, ebitda_ltm=None, ebit_ltm=None)
+    c = assess_comps(comps(t, peers(4, ebitda_ltm=None, ebit_ltm=None)))
+    v = finding(c, "valuation")
+    assert v.severity != OK and "financial company" not in v.text    # no sector rule: EV/Revenue votes
+
+
+def test_financial_pe_ltm_fallback_when_ntm_not_measurable():
+    t = target(1000.0, **BANK)
+    ps = peers(4, net_income_ntm=None, eps_ntm=None, **BANK)
+    c = assess_comps(comps(t, ps))
+    v = finding(c, "valuation")
+    assert "P/E LTM" in v.text and "financial company" in v.text
+
+
+def test_financial_implied_price_flag_unchanged_and_explained():
+    # Severity follows D-046 exactly; only a plain sentence is added for a financial company.
+    t = target(5000.0, **BANK)
+    r = comps(t, peers(4, **BANK))
+    c = assess_comps(r)
+    f = finding(c, "implied_price")
+    assert (f.severity != OK) == r.sanity.triggered
+    if r.sanity.triggered:
+        assert "P/E-implied" in f.text
+    plain = assess_comps(comps(target(5000.0), peers(4)))
+    assert "P/E-implied" not in finding(plain, "implied_price").text
+
+
+def test_loss_making_tech_target_keeps_ev_revenue():
+    # Negative EBITDA and earnings: EV/EBITDA and P/E are NM, EV/Revenue is the multiple people use.
+    t = target(3000.0, sector="Technology", industry="Software - Application",
+               ebitda_ltm=-100.0, ebit_ltm=-150.0, net_income_ltm=-120.0, net_income_ntm=-50.0, eps_ntm=-0.5)
+    c = assess_comps(comps(t, peers(4)))
+    v = finding(c, "valuation")
+    assert "EV/Revenue" in v.text and "financial company" not in v.text
+
+
+def test_loss_making_target_without_sector_is_not_financial():
+    # Fallback signal needs NO EBITDA at all; a negative EBITDA is still an EBITDA.
+    t = target(3000.0, sector=None, industry=None, ebitda_ltm=-100.0, net_income_ntm=-50.0, eps_ntm=-0.5)
+    c = assess_comps(comps(t, peers(4, sector=None, industry=None)))
+    assert "financial company" not in finding(c, "valuation").text
+
+
+def test_normal_target_unaffected():
+    c = assess_comps(comps())
+    assert "financial company" not in finding(c, "valuation").text
+    assert c.level == OK
+
+
+def test_missing_sector_fallback_uses_no_ebitda_signal():
+    nosec = dict(sector=None, industry=None, ebitda_ltm=None, ebit_ltm=None)
+    t = target(1000.0, revenue_ltm=250.0, revenue_ntm=275.0, **nosec)
+    c = assess_comps(comps(t, peers(4, **nosec)))
+    assert "financial company" in finding(c, "valuation").text
+
+
+def test_payments_like_company_keeps_ev_multiples():
+    t = target(1000.0, sector="Financial Services", industry="Credit Services")
+    c = assess_comps(comps(t, peers(4)))
+    assert "financial company" not in finding(c, "valuation").text
+
+
+def test_insurer_and_capital_markets_are_financial():
+    for ind in ("Insurance - Diversified", "Insurance - Property & Casualty", "Capital Markets"):
+        t = target(1000.0, sector="Financial Services", industry=ind, ebitda_ltm=None, ebit_ltm=None)
+        c = assess_comps(comps(t, peers(4)))
+        assert "financial company" in finding(c, "valuation").text, ind

@@ -195,6 +195,32 @@ def test_hand_edited_list_is_not_credited_to_a_set(with_alternatives):
     assert ("auto", AUTO_SET_LABEL) in edited.other_sets and len(edited.other_sets) == 3   # all sets on offer
 
 
+def test_export_alternatives_always_match_the_sets_on_screen(with_alternatives):
+    def keys(run):
+        return [o.key for o in run.export_options()["alternatives"]]
+
+    auto = run_set("default")
+    assert keys(auto) == [k for k, _ in auto.other_sets] == ["industry", "profile"]
+    alt = run_set("industry")
+    assert keys(alt) == [k for k, _ in alt.other_sets] == ["auto", "profile"]
+    opt = alt.peer_set
+    edited = build_from_tickers("TGT", list(opt.tickers)[:-1], provider=FullStub(DATA), fx_provider=StubFx(),
+                                peer_set=None, alternatives=alt.alternatives)
+    edited.selection = alt.selection
+    assert keys(edited) == [k for k, _ in edited.other_sets] == ["auto", "industry", "profile"]
+    bare = build_from_tickers("TGT", ["PART1", "LUX1"], provider=FullStub(DATA), fx_provider=StubFx())
+    assert keys(bare) == [k for k, _ in bare.other_sets] == []
+
+
+def test_export_automatic_entry_has_the_requested_number_of_peers(with_alternatives):
+    # The alternative in use may be longer or shorter than n; the automatic entry must still be the top n.
+    run = run_set("industry")
+    run.peer_set = PeerSetOption(run.peer_set.key, run.peer_set.label, run.peer_set.how, run.peer_set.tickers[:2],
+                                 run.peer_set.frame.iloc[:2], run.peer_set.value_label)
+    auto = run.export_options()["alternatives"][0]
+    assert auto.key == "auto" and auto.tickers == tuple(run.selection.top(4).index) and len(auto.tickers) == 4
+
+
 def test_comparability_is_one_verdict_with_the_implied_price_check_inside(monkeypatch):
     seen = {}
 

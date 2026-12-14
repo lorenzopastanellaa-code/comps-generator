@@ -685,3 +685,77 @@ def test_new_text_fits_and_no_hash_marks(tmp_path, sets):
     _no_errors(book)
     for name in book.wb.sheetnames:
         assert "####" not in _text(book, name)
+
+
+# --- header describes the peer set actually used; Notes state the after-build rule --------------------------
+
+def _header(book):
+    return book.wb["Comps"]["C2"].value
+
+
+def test_comps_header_describes_the_peer_set_actually_used(tmp_path, sets):
+    sel, auto, alts = sets
+    alt = alts[0]
+    when = date(2026, 12, 11)
+    h_auto = _header(Book(export_comps(_set_result(auto), tmp_path / "a.xlsx", selection=sel, as_of=when,
+                                       peer_set=auto, alternatives=alts)))
+    assert h_auto.startswith("Peers: ") and "screened (ranked on" in h_auto
+    res = _set_result(alt)
+    h_alt = _header(Book(export_comps(res, tmp_path / "b.xlsx", selection=sel, as_of=when, peer_set=alt,
+                                      alternatives=(auto,))))
+    assert f'the "{alt.label}" set' in h_alt and alt.how.rstrip(".") in h_alt
+    assert f"{len(res.peers)} peers" in h_alt and "screened (ranked on" not in h_alt
+    h_custom = _header(Book(export_comps(_set_result(auto), tmp_path / "c.xlsx", selection=sel, as_of=when)))
+    assert "custom list (edited by hand)" in h_custom and "screened (ranked on" not in h_custom
+
+
+def test_comps_header_fits_for_every_peer_set(tmp_path, sets):
+    sel, auto, alts = sets
+    for name, opt in [("auto", auto), *[(o.key, o) for o in alts], ("custom", None)]:
+        res = _set_result(opt or auto)
+        book = Book(export_comps(res, tmp_path / f"{name}.xlsx", selection=sel, as_of=date(2026, 12, 11),
+                                 peer_set=opt))
+        ws = book.wb["Comps"]
+        v = ws["C2"].value
+        rng = next(r for r in ws.merged_cells.ranges if r.min_row == 2 and r.min_col == 3)
+        width = sum(ws.column_dimensions[get_column_letter(c)].width or 8.43
+                    for c in range(rng.min_col, rng.max_col + 1))
+        assert ws["C2"].alignment.wrap_text
+        height = sum(ws.row_dimensions[r].height or 15 for r in range(rng.min_row, rng.max_row + 1))
+        lines = sum(math.ceil(max(len(x), 1) / (width * 1.3)) for x in v.split("\n"))
+        assert height >= lines * 10, name
+        for sheet in book.wb.sheetnames:
+            assert "####" not in _text(book, sheet)
+        _no_errors(book)
+
+
+def test_other_sets_list_prints_what_the_caller_passes_including_the_automatic_one(tmp_path, sets):
+    """After a hand edit (peer_set None) the caller offers the automatic list too: it must be shown."""
+    sel, auto, alts = sets
+    res = _set_result(auto)
+    book = Book(export_comps(res, tmp_path / "edited.xlsx", selection=sel, as_of=date(2026, 12, 11),
+                             peer_set=None, alternatives=(auto, *alts), comparability=_check(OK)))
+    for sheet in (IV, "Peer Selection"):
+        text = _text(book, sheet)
+        assert f"{auto.label}: {auto.how}" in text, sheet
+        assert all(f"{o.label}: {o.how}" in text for o in alts), sheet
+    book2 = Book(export_comps(res, tmp_path / "auto.xlsx", selection=sel, as_of=date(2026, 12, 11),
+                              peer_set=auto, alternatives=(auto, *alts), comparability=_check(OK)))
+    assert f"- {auto.label}: {auto.how}" not in _text(book2, IV)
+
+
+def test_notes_state_the_after_build_rule_and_the_financials_sentence(built):
+    res, book = built
+    cfg = ComparabilityConfig()
+    text = _text(book, "Notes")
+    assert ("POOR: a fundamentals gap (EBITDA margin or revenue growth) together with a valuation gap "
+            "(multiples or implied price), or an extreme valuation gap alone") in text
+    assert f"the target at {cfg.valuation_ratio_extreme:g}x the peer median or more" in text
+    assert (f"a peer-implied share price at least {cfg.valuation_ratio_extreme:g}x away from the market price "
+            f"in either direction (or an implied equity value at or below zero)") in text
+    assert "CAUTION: one line of evidence alone" in text and "or too little data to judge" in text
+    assert "OK: enough data and nothing flagged" in text
+    assert "or a margin gap and a growth gap together, or" not in text
+    assert "only CAUTION in the finished table" in text
+    assert ("banks and insurers) the valuation line uses P/E only, because enterprise value is not "
+            "meaningful for them") in text

@@ -339,10 +339,12 @@ def parse_link(query: dict, regions: tuple[str, ...], currencies: list[str]) -> 
         out["currency"] = ccy
     out["leases"] = str(first("leases") or "1") not in ("0", "false", "no")
     out["build"] = str(first("build") or "0") in ("1", "true", "yes")
-    # Any plain word is kept: whether it exists for THIS company is only known after the screen, and the
-    # app then says so instead of dropping it silently.
-    peer_set = str(first("set") or "").strip().lower()
-    if re.fullmatch(r"[a-z][a-z0-9_-]{0,19}", peer_set):
+    # Any non-empty value is kept, so the app can say the set is not available instead of dropping it
+    # silently (whether it exists for THIS company is only known after the screen). The text is cleaned
+    # first because the app echoes it in a message: lower case, only a-z 0-9 _ - survive (every other
+    # character becomes "-", so no markup, link or quote gets through), and at most 20 characters.
+    peer_set = re.sub(r"[^a-z0-9_-]", "-", str(first("set") or "").strip().lower())[:20]
+    if peer_set:
         out["set"] = peer_set
     return out
 

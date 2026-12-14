@@ -59,10 +59,13 @@ class CompsRun:
     def export_options(self) -> dict:
         """Keyword arguments for the Excel export, so the workbook states which peer set was used,
         how it was built, the other sets on offer and the same comparability verdict as the screen."""
-        others = list(self.alternatives)
-        if self.selection is not None and self.peer_set is not None and self.peer_set.key != "auto":
-            # On an alternative, the automatic list is one of the "other sets" a reader can go back to.
-            others.insert(0, auto_option(self.selection, len(self.peer_set.tickers)))
+        # Same sets as other_sets: every set but the one in use, with the automatic list first whenever a
+        # screen sits behind the run (also after a hand edit). It is rebuilt with the number of peers the
+        # user asked for (the screen's top_n), not the size of the alternative in use.
+        used = self.peer_set.key if self.peer_set else None
+        others = [o for o in self.alternatives if o.key != used]
+        if self.selection is not None and used != "auto":
+            others.insert(0, auto_option(self.selection, self.selection.config.top_n))
         return {"peer_set": self.peer_set, "alternatives": tuple(others), "comparability": self.comparability}
 
 
