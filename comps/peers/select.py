@@ -633,6 +633,13 @@ def build_target(ticker: str, universe: Universe, provider: DataProvider, usd: _
         )
     scr = provider.screen(ticker) or provider.screen(row.name)
     if scr is None or scr.market_cap is None:
+        # A provider that did not answer (rate limit, blocked address) is a different problem from a
+        # company without market data, and the user can do something about only one of them (D-071).
+        why = getattr(provider, "failure_reason", lambda _t: None)(ticker)
+        if why:
+            raise PeerSelectionError(
+                f"{ticker}: the data provider did not answer ({why}). This is usually temporary: "
+                "try again in a minute.")
         raise PeerSelectionError(f"{ticker}: no market data available to size the peer search")
     mcap_usd = usd(scr.market_cap, scr.currency)
     if mcap_usd is None:

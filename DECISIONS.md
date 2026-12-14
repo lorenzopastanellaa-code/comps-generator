@@ -1056,3 +1056,34 @@ Choices worth recording:
 * The icon files were redrawn in the single accent.
 **Why:** the earlier three-colour gradient look was decoration; the brief was a calm, precise product.
 **In short:** fewer colours, real numbers on first paint, and charts you can act on.
+
+## D-071 — A data provider that does not answer is not an unknown ticker   (2026-12-14)
+**What went wrong:** the data library hides a failed request by default and returns an almost empty
+answer. A refusal (rate limit, blocked address, expired session) therefore looked exactly like a
+ticker that does not exist, and the app stored "not found" for 24 hours. After a restart of the
+hosted app, when the provider refused the new machine, every company searched during the block
+showed "no market data available" and would have kept showing it for a day. The server log said
+nothing, because the reason was swallowed.
+
+**Decision:**
+* The library is told to raise its HTTP errors (`_show_provider_errors`). The switch is process-wide,
+  so every other call to the library in this project sits in its own try/except; the FX history
+  call returns "no history" on an error, which is what the lookup order (direct pair, inverse pair,
+  cross via USD) expects.
+* `get_info` keeps three outcomes apart: an answer with a price is cached; **HTTP 404** or an answer
+  without any price means the provider says the symbol does not exist, and is remembered under its
+  own cache key (`yf:unknown:`); **anything else** (401, 403, 429, 5xx, network) is a refusal:
+  nothing is cached, the reason is kept (`failure_reason`) and the next run asks again.
+* An empty entry under the old key is ignored and asked again, because old caches cannot tell the
+  two cases apart. Cost: each ticker that was truly unknown is asked once more.
+* The error for the target says which it is: "the data provider did not answer (HTTP 401 ...). This
+  is usually temporary: try again in a minute." against "no market data available".
+* A refusal is written to the server log, at most once a minute per kind, so the cause is visible
+  on the host without flooding the log during a screen of hundreds of companies.
+
+**Stricter on purpose:** with errors visible, a company for which one of the provider's two summary
+requests fails is now "did not answer" instead of a half-filled record. A half-filled record could
+pass the size screen with fields silently missing, which is not a number anyone can defend.
+**Limit:** this does not make a blocked server work; it makes the block visible, short-lived in its
+effect, and impossible to mistake for missing companies.
+**In short:** no answer is not the same as "no", and only "no" is remembered.

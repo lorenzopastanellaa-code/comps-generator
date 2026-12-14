@@ -18,6 +18,7 @@ import logging
 import math
 import numbers
 import statistics
+import time
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Protocol
@@ -28,6 +29,10 @@ import pandas as pd
 from comps.data.cache import Cache, df_from_json, df_to_json
 from comps.data.fx import normalize_currency
 from comps.data.models import CompanyData, ScreeningData
+
+
+# Cache key for "the provider says this symbol does not exist" (see YFinanceProvider.get_info).
+UNKNOWN_KEY = "yf:unknown:"
 
 
 class DataFetchError(Exception):
@@ -77,6 +82,47 @@ class RawCompanyData:
 # yfinance provider
 # ============================================================================================
 
+log = logging.getLogger(__name__)
+
+# How often the same kind of refusal is written to the server log (seconds). A peer screen asks for
+# hundreds of companies; one line a minute says what is happening without flooding the log.
+REFUSAL_LOG_EVERY = 60.0
+
+
+def _show_provider_errors() -> bool:
+    """Make yfinance raise HTTP errors instead of hiding them; False if this version cannot.
+
+    By default the library swallows a failed request and returns an (almost) empty answer. A refusal
+    (rate limit, blocked address, expired session) then looks exactly like "this ticker does not
+    exist", and the app used to remember that for a day. With errors visible the two cases can be
+    told apart by the HTTP status (D-071). The switch is process-wide, so every other call to the
+    library in this project is wrapped in its own try/except.
+    """
+    try:
+        from yfinance.config import YfConfig
+
+        YfConfig.debug.hide_exceptions = False
+        return True
+    except Exception:           # an older yfinance without this switch: behaviour is as before D-071
+        return False
+
+
+def _unknown_symbol(exc: BaseException) -> bool:
+    """True when the provider itself answered "no such symbol" (HTTP 404)."""
+    return getattr(getattr(exc, "response", None), "status_code", None) == 404
+
+
+def describe_refusal(exc: BaseException) -> str:
+    """One short line for the log and the error message: 'HTTP 429 Too Many Requests', 'YFRateLimitError: ...'."""
+    response = getattr(exc, "response", None)
+    status = getattr(response, "status_code", None)
+    if status is not None:
+        body = " ".join(str(getattr(response, "text", "") or "").split())[:120]
+        return f"HTTP {status}" + (f" {body}" if body else "")
+    text = " ".join(str(exc).split())[:160]
+    return type(exc).__name__ + (f": {text}" if text else "")
+
+
 class YFinanceProvider:
     """Yahoo Finance via the unofficial ``yfinance`` package. Raw responses cached for 24h."""
 
@@ -86,6 +132,24 @@ class YFinanceProvider:
         self.cache = cache if cache is not None else Cache()
         # yfinance logs raw HTTP 404s for stale tickers; we handle those ourselves (cached as "not found").
         logging.getLogger("yfinance").setLevel(logging.CRITICAL)
+        _show_provider_errors()
+        # ticker -> why the provider did not answer on the last attempt (cleared by a good answer).
+        self.failures: dict[str, str] = {}
+        self._refusal_logged: dict[str, float] = {}
+
+    def failure_reason(self, ticker: str) -> str | None:
+        """Why the last request for this ticker got no answer, or None if it was answered."""
+        return self.failures.get(ticker.strip().upper())
+
+    def _refused(self, ticker: str, exc: BaseException) -> None:
+        """Remember and log a refusal. Nothing is cached, so the next run asks again."""
+        reason = describe_refusal(exc)
+        self.failures[ticker] = reason
+        kind = reason.split(":")[0][:40]
+        now = time.monotonic()
+        if now - self._refusal_logged.get(kind, -REFUSAL_LOG_EVERY) >= REFUSAL_LOG_EVERY:
+            self._refusal_logged[kind] = now
+            log.warning("Yahoo Finance did not answer for %s (%s); not cached, will be asked again", ticker, reason)
 
     def get_raw(self, ticker: str, refresh: bool = False) -> RawCompanyData:
         ticker = ticker.strip().upper()
@@ -104,10 +168,15 @@ class YFinanceProvider:
         tk = yf.Ticker(ticker)
         try:
             info = tk.info or {}
-        except Exception as exc:  # rate limit, network, unknown ticker
-            raise DataFetchError(f"{ticker}: could not download data from Yahoo Finance ({exc})") from exc
+        except Exception as exc:
+            if _unknown_symbol(exc):        # the provider answered: no such symbol
+                raise DataFetchError(f"{ticker}: ticker not found or no price available on Yahoo Finance") from exc
+            self._refused(ticker, exc)      # rate limit, blocked address, network
+            raise DataFetchError(
+                f"{ticker}: could not download data from Yahoo Finance ({describe_refusal(exc)})") from exc
         if not info or _first(info, "currentPrice", "regularMarketPrice", "previousClose") is None:
             raise DataFetchError(f"{ticker}: ticker not found or no price available on Yahoo Finance")
+        self.failures.pop(ticker, None)
 
         def safe(attr: str) -> pd.DataFrame | None:
             try:
@@ -132,25 +201,42 @@ class YFinanceProvider:
         return normalize_yfinance(self.get_raw(ticker, refresh=refresh), source=self.name)
 
     def get_info(self, ticker: str, refresh: bool = False) -> dict[str, Any] | None:
-        """Only the summary 'info' dict (1 HTTP call). Reuses a cached full download if present."""
+        """Only the summary 'info' dict (1 HTTP call). Reuses a cached full download if present.
+
+        Three outcomes, kept apart on purpose (D-071):
+          * an answer with a price: cached and returned;
+          * the provider says the symbol does not exist (HTTP 404), or answers without any price:
+            remembered as unknown for the cache's lifetime, so a screen does not ask again;
+          * the provider does not answer (rate limit, blocked address, network): nothing is cached,
+            the reason is kept for the error message, and the next run asks again.
+        """
         ticker = ticker.strip().upper()
         if not refresh:
             full = self.cache.get(f"yf:raw:{ticker}")
             if full is not None:
                 return full["info"]
             hit = self.cache.get(f"yf:info:{ticker}")
-            if hit is not None:
-                return hit or None          # {} = cached "not found"
+            if hit:
+                return hit
+            # An EMPTY entry under this key is from before D-071, when a refusal was stored the same
+            # way as an unknown ticker. It cannot be trusted, so it is ignored and asked again.
+            if self.cache.get(f"{UNKNOWN_KEY}{ticker}") is not None:
+                return None
         import yfinance as yf
 
         try:
             info = yf.Ticker(ticker).info or {}
-        except Exception:
-            return None                     # network / rate limit: not cached, retried next run
-        if _first(info, "currentPrice", "regularMarketPrice", "previousClose") is None:
+        except Exception as exc:
+            if not _unknown_symbol(exc):
+                self._refused(ticker, exc)
+                return None
             info = {}
+        self.failures.pop(ticker, None)
+        if _first(info, "currentPrice", "regularMarketPrice", "previousClose") is None:
+            self.cache.set(f"{UNKNOWN_KEY}{ticker}", {"unknown": True})
+            return None
         self.cache.set(f"yf:info:{ticker}", info)
-        return info or None
+        return info
 
     def screen(self, ticker: str, refresh: bool = False) -> ScreeningData | None:
         info = self.get_info(ticker, refresh=refresh)

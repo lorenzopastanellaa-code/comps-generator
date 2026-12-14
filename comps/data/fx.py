@@ -71,7 +71,13 @@ HistoryFn = Callable[[str, date, date], "pd.Series | None"]
 def _yf_history(symbol: str, start: date, end: date) -> pd.Series | None:
     import yfinance as yf
 
-    hist = yf.Ticker(symbol).history(start=start, end=end, auto_adjust=False)
+    try:
+        hist = yf.Ticker(symbol).history(start=start, end=end, auto_adjust=False)
+    except Exception:
+        # The data layer makes yfinance raise instead of returning an empty table (D-071). For FX a
+        # pair that does not exist is normal: the caller then tries the inverse pair or a cross via
+        # USD, so "no history" is the right answer here either way.
+        return None
     if hist is None or hist.empty or "Close" not in hist:
         return None
     closes = hist["Close"].dropna()

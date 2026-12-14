@@ -157,7 +157,8 @@ def notice(level: str, title: str, body: str = "") -> None:
 
 def show_error(prefix: str, exc: Exception) -> None:
     msg = str(exc)
-    if any(k in msg.lower() for k in ("too many requests", "rate limit", "ratelimit", "429")):
+    rate_limited = any(k in msg.lower() for k in ("too many requests", "rate limit", "ratelimit", "429"))
+    if rate_limited and "try again" not in msg.lower():
         msg += " (Yahoo Finance is rate-limiting this server: wait a minute and try again.)"
     st.error(f"{prefix}: {msg}")
 

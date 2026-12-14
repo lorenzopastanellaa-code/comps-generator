@@ -249,7 +249,7 @@ def load_fixtures(directory: Path = FIXTURE_DIR) -> dict[str, dict]:
 
 def _providers(allow_network: bool):
     from comps.data.cache import Cache
-    from comps.data.fetch import DataFetchError, YFinanceProvider
+    from comps.data.fetch import UNKNOWN_KEY, DataFetchError, YFinanceProvider
     from comps.data.fx import YFinanceFxProvider
 
     class CacheOnlyProvider(YFinanceProvider):
@@ -275,6 +275,8 @@ def _providers(allow_network: bool):
             hit = self.cache.get(f"yf:info:{t}")
             if hit is not None:
                 return hit or None
+            if self.cache.get(f"{UNKNOWN_KEY}{t}") is not None:     # the provider said: no such symbol
+                return None
             self.misses.append(ticker)
             return None
 
