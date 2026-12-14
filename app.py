@@ -14,42 +14,73 @@ Flow (each step is a button, so nothing slow runs on every click):
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
-import comps.pipeline as pipeline
-import comps.refresh as refresh
-from comps import style as S
-from comps.calc.multiples import CompsConfig
-from comps.output.excel import default_filename, workbook_bytes
-from comps.peers.embeddings import load_descriptions
-from comps.peers.select import score_method_text, select_peers
-from comps.peers.universe import REGION_CHOICES
-from comps.peers.search import NameIndex, Resolution
-from comps.reference import case_studies, curated_peers_for
-from comps.ui.view import (
-    CUSTOM_SET_LABEL,
-    DEFAULT_TICKER,
-    SCORE_COLUMNS,
-    STAT_INDEX,
-    banner_markdown,
-    candidates_frame,
-    chosen_from_editor,
-    ev_bridge_frame,
-    flags_list,
-    implied_css,
-    implied_frame,
-    link_query,
-    multiples_css,
-    multiples_frame,
-    parse_link,
-    parse_tickers,
-    screen_fit_text,
-    set_choices,
-    set_label,
-    table_footnotes,
-    target_line,
-)
+from comps import freshness
+
+# The hosted app is updated by pulling new files into a server that keeps running: this script is
+# read again from disk, but modules imported earlier stay in memory in their old version (D-064).
+# So on every run: if the project's files changed, forget its modules and the shared caches built
+# from them; and if this browser session was started on older code, start it afresh (its stored
+# objects belong to the old classes). Links keep working: the query string rebuilds the view.
+ROOT = Path(__file__).resolve().parent
+ss = st.session_state
+_stamp = freshness.code_stamp(ROOT)
+if freshness.code_changed(ROOT):
+    freshness.drop_project_modules()
+    st.cache_resource.clear()
+if ss.get("_code_stamp", _stamp) != _stamp:
+    ss.clear()
+ss["_code_stamp"] = _stamp
+
+try:
+    import comps.pipeline as pipeline
+    import comps.refresh as refresh
+    from comps import style as S
+    from comps.calc.multiples import CompsConfig
+    from comps.output.excel import default_filename, workbook_bytes
+    from comps.peers.embeddings import load_descriptions
+    from comps.peers.select import score_method_text, select_peers
+    from comps.peers.universe import REGION_CHOICES
+    from comps.peers.search import NameIndex, Resolution
+    from comps.reference import case_studies, curated_peers_for
+    from comps.ui.view import (
+        CUSTOM_SET_LABEL,
+        DEFAULT_TICKER,
+        SCORE_COLUMNS,
+        STAT_INDEX,
+        banner_markdown,
+        candidates_frame,
+        chosen_from_editor,
+        ev_bridge_frame,
+        flags_list,
+        implied_css,
+        implied_frame,
+        link_query,
+        multiples_css,
+        multiples_frame,
+        parse_link,
+        parse_tickers,
+        screen_fit_text,
+        set_choices,
+        set_label,
+        table_footnotes,
+        target_line,
+    )
+except ImportError:
+    # Old modules were still in memory (a deploy that this process had no stamp for yet): reload
+    # them once and run again. A second failure in a row is a real import error and is shown.
+    if ss.get("_reloaded"):
+        raise
+    freshness.drop_project_modules()
+    st.cache_resource.clear()
+    ss.clear()
+    ss["_reloaded"] = True
+    st.rerun()
+ss.pop("_reloaded", None)
 
 CURRENCIES = ["USD", "EUR", "GBP", "CHF", "JPY", "CNY", "HKD", "CAD", "AUD", "SEK", "NOK", "DKK", "INR", "KRW", "BRL"]
 TARGET_FILL = f"background-color: {S.css(S.TARGET_FILL)}"
