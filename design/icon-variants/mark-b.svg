@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Comps football field, mark B: floating ranges with gapped price line</title>
+  <rect width="512" height="512" rx="112.64" fill="#0A0D12"/>
+  <g fill="#C9A86A">
+    <rect x="112" y="134" width="252" height="52" rx="6"/>
+    <rect x="144" y="230" width="256" height="52" rx="6"/>
+    <rect x="128" y="326" width="224" height="52" rx="6"/>
+  </g>
+  <rect x="204" y="134" width="96" height="244" fill="#0A0D12"/>
+  <rect x="232" y="96" width="40" height="320" fill="#C9A86A"/>
+</svg>

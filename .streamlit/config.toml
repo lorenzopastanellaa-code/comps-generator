@@ -2,9 +2,31 @@
 [browser]
 gatherUsageStats = false
 
+# Dark base so native widgets (dataframes, charts, inputs) match the design system in comps/ui/theme.py.
+# The gradient accent, glass surfaces and motion live in that module's CSS; these keys only set the
+# solid colours Streamlit itself paints. Keep them in sync with the tokens there.
 [theme]
-primaryColor = "#1F3864"
-font = "sans serif"
+base = "dark"
+primaryColor = "#4D7CFF"
+backgroundColor = "#070B14"
+secondaryBackgroundColor = "#101728"
+textColor = "#E8ECF5"
+linkColor = "#7FD6F5"
+borderColor = "#25304A"
+dataframeBorderColor = "#25304A"
+dataframeHeaderBackgroundColor = "#151D32"
+codeBackgroundColor = "#0E1424"
+baseRadius = "large"
+buttonRadius = "full"
+showWidgetBorder = true
+showSidebarBorder = false
+font = "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+codeFont = "JetBrains Mono, ui-monospace, SF Mono, Menlo, Consolas, monospace"
+greenColor = "#4ADE80"
+redColor = "#FB7185"
+yellowColor = "#FBBF24"
+blueColor = "#4D7CFF"
+violetColor = "#A78BFA"
 
 [client]
 toolbarMode = "minimal"   # no developer "Deploy" button in the app's toolbar

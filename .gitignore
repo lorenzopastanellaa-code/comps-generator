@@ -27,3 +27,7 @@ htmlcov/
 .env.*
 *.pem
 *.key
+
+# Local design review screenshots (the published ones live in docs/screenshots)
+design/redesign-preview/
+design/redesign-final/
