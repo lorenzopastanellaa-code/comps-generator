@@ -1080,6 +1080,10 @@ nothing, because the reason was swallowed.
   is usually temporary: try again in a minute." against "no market data available".
 * A refusal is written to the server log, at most once a minute per kind, so the cause is visible
   on the host without flooding the log during a screen of hundreds of companies.
+* After a refusal, at most once every ten minutes, a **session check** asks Yahoo for a cookie and a
+  session token the way the library does and logs one line: the two HTTP status codes, the names of
+  the cookies received and the host that answered. "Invalid Crumb" on a summary request only says
+  that the session is missing; this line says which step failed. The token is never logged.
 
 **Stricter on purpose:** with errors visible, a company for which one of the provider's two summary
 requests fails is now "did not answer" instead of a half-filled record. A half-filled record could

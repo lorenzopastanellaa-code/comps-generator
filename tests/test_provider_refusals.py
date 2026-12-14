@@ -30,7 +30,7 @@ GOOD = {"currentPrice": 50.0, "marketCap": 1.0e11, "currency": "GBp", "shortName
 @pytest.fixture
 def yahoo(monkeypatch):
     """Stand-in for the data library. `answers[ticker]` is a dict to return or an exception to raise."""
-    state = SimpleNamespace(answers={}, calls=[])
+    state = SimpleNamespace(answers={}, calls=[], checks=[])
 
     class Ticker:
         def __init__(self, symbol):
@@ -45,6 +45,8 @@ def yahoo(monkeypatch):
             return answer
 
     monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(Ticker=Ticker))
+    # The session check makes two real requests; here it only records that it was asked.
+    monkeypatch.setattr(YFinanceProvider, "session_check", staticmethod(lambda: state.checks.append(1) or "stubbed"))
     return state
 
 
@@ -118,9 +120,55 @@ def test_refusals_are_logged_once_a_minute_per_kind(cache, yahoo, caplog):
     with caplog.at_level(logging.WARNING, logger="comps.data.fetch"):
         for ticker in ("A", "B", "C", "D"):
             p.get_info(ticker)
-    lines = [r.getMessage() for r in caplog.records]
+    lines = [r.getMessage() for r in caplog.records if "did not answer" in r.getMessage()]
     assert len(lines) == 2                                       # one per kind, not one per company
     assert "A" in lines[0] and "HTTP 403 Forbidden" in lines[0] and "ConnectionError" in lines[1]
+    # ...and ONE session check for the whole burst: it says why the provider refuses this server.
+    checks = [r.getMessage() for r in caplog.records if "session check" in r.getMessage()]
+    assert checks == ["Yahoo Finance session check: stubbed"] and len(yahoo.checks) == 1
+
+
+# --- the session check ---------------------------------------------------------------------------
+
+class FakeSession:
+    """Answers the cookie request and the token request with what the test sets."""
+
+    def __init__(self, token_status=200, token_text="AbC/dEf.123", cookie_names=("A3",), fail=None):
+        self.token_status, self.token_text, self.fail = token_status, token_text, fail
+        self.cookies = SimpleNamespace(jar=[SimpleNamespace(name=n) for n in cookie_names])
+        self.urls = []
+
+    def get(self, url, **_kwargs):
+        self.urls.append(url)
+        if self.fail:
+            raise self.fail
+        if "getcrumb" in url:
+            return SimpleNamespace(status_code=self.token_status, text=self.token_text, url=url)
+        return SimpleNamespace(status_code=404, text="", url="https://fc.yahoo.com/")
+
+
+def test_session_check_reports_a_working_session_without_the_token():
+    session = FakeSession()
+    line = fetch.session_check(session)
+    assert line == "cookie request HTTP 404 from fc.yahoo.com (cookies: A3); token request HTTP 200, token received"
+    assert "AbC" not in line                                     # the token is never written anywhere
+    assert session.urls == ["https://fc.yahoo.com", "https://query1.finance.yahoo.com/v1/test/getcrumb"]
+
+
+@pytest.mark.parametrize("status, text, expected", [
+    (429, "Too Many Requests", "token request HTTP 429, no token: 'Too Many Requests'"),
+    (401, '{"finance":{"error":{"description":"Invalid Cookie"}}}', "token request HTTP 401, no token: '{\"finance\""),
+    (200, "<html><body>consent</body></html>", "token request HTTP 200, no token: '<html>"),
+    (200, "", "token request HTTP 200, no token: ''"),
+])
+def test_session_check_says_why_there_is_no_token(status, text, expected):
+    line = fetch.session_check(FakeSession(token_status=status, token_text=text, cookie_names=()))
+    assert "(cookies: none)" in line and expected in line
+
+
+def test_session_check_never_raises():
+    line = fetch.session_check(FakeSession(fail=TimeoutError("timed out")))
+    assert line == "could not be completed (TimeoutError: timed out)"
 
 
 def test_describe_refusal_is_one_short_line():

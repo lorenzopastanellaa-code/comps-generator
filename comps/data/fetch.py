@@ -123,6 +123,40 @@ def describe_refusal(exc: BaseException) -> str:
     return type(exc).__name__ + (f": {text}" if text else "")
 
 
+# How often the session check below may run (seconds): two extra requests, only after a refusal.
+SESSION_CHECK_EVERY = 600.0
+_YAHOO_COOKIE_URL = "https://fc.yahoo.com"
+_YAHOO_TOKEN_URL = "https://query1.finance.yahoo.com/v1/test/getcrumb"
+
+
+def session_check(session: Any = None) -> str:
+    """Ask Yahoo for a session the way the data library does; one line on what came back.
+
+    Yahoo's company-summary requests need a cookie and a session token. When the summary is refused
+    with "Invalid Crumb", the cause is one step earlier: this server could not get a cookie, or was
+    refused a token (typically HTTP 429 for a shared address). The line goes to the server log so
+    the cause can be read there. Only status codes, cookie NAMES and the host that answered are
+    reported; the token itself is never written anywhere.
+    """
+    try:
+        if session is None:
+            from curl_cffi import requests as curl
+
+            session = curl.Session(impersonate="chrome")
+        cookie = session.get(_YAHOO_COOKIE_URL, timeout=15, allow_redirects=True)
+        names = sorted({c.name for c in session.cookies.jar})
+        host = str(getattr(cookie, "url", "")).split("/")[2:3]
+        token = session.get(_YAHOO_TOKEN_URL, timeout=15, allow_redirects=True)
+        body = " ".join(str(token.text or "").split())
+        # A token is a short opaque string; anything else (JSON error, HTML page, empty) is not one.
+        received = token.status_code == 200 and 0 < len(body) < 40 and not any(ch in body for ch in "<{ ")
+        said = "token received" if received else f"no token: {body[:100]!r}"
+        return (f"cookie request HTTP {cookie.status_code} from {host[0] if host else '?'} "
+                f"(cookies: {', '.join(names) or 'none'}); token request HTTP {token.status_code}, {said}")
+    except Exception as exc:
+        return f"could not be completed ({describe_refusal(exc)})"
+
+
 class YFinanceProvider:
     """Yahoo Finance via the unofficial ``yfinance`` package. Raw responses cached for 24h."""
 
@@ -136,6 +170,7 @@ class YFinanceProvider:
         # ticker -> why the provider did not answer on the last attempt (cleared by a good answer).
         self.failures: dict[str, str] = {}
         self._refusal_logged: dict[str, float] = {}
+        self._session_checked = -SESSION_CHECK_EVERY
 
     def failure_reason(self, ticker: str) -> str | None:
         """Why the last request for this ticker got no answer, or None if it was answered."""
@@ -150,6 +185,12 @@ class YFinanceProvider:
         if now - self._refusal_logged.get(kind, -REFUSAL_LOG_EVERY) >= REFUSAL_LOG_EVERY:
             self._refusal_logged[kind] = now
             log.warning("Yahoo Finance did not answer for %s (%s); not cached, will be asked again", ticker, reason)
+        if now - self._session_checked >= SESSION_CHECK_EVERY:
+            self._session_checked = now
+            log.warning("Yahoo Finance session check: %s", self.session_check())
+
+    # A seam for tests: the real check makes two requests.
+    session_check = staticmethod(session_check)
 
     def get_raw(self, ticker: str, refresh: bool = False) -> RawCompanyData:
         ticker = ticker.strip().upper()
