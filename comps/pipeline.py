@@ -8,6 +8,7 @@ run_comps() chains both with the automatic top-N list.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
@@ -46,7 +47,9 @@ class CompsRun:
     def comparability(self) -> ComparabilityCheck:
         """Is this peer set a fair yardstick for the target? One verdict with reasons (D-058).
         The banner names the other peer sets available, never the one already in use."""
-        return assess_comps(self.result, alternatives=tuple(label for _, label in self.other_sets))
+        related = dict(self.selection.related) if self.selection is not None else None
+        return assess_comps(self.result, alternatives=tuple(label for _, label in self.other_sets),
+                            related=related)
 
     @property
     def other_sets(self) -> tuple[tuple[str, str], ...]:
@@ -167,9 +170,12 @@ def build_from_tickers(
     refresh: bool = False,
     peer_set: PeerSetOption | None = None,
     alternatives: tuple[PeerSetOption, ...] = (),
+    progress: Callable[[str], None] | None = None,
 ) -> CompsRun:
     """Fetch the target and an explicit peer list, convert at ONE FX date and build the comps.
-    peer_set / alternatives are only recorded on the run (None = a list nobody labelled or edited)."""
+    peer_set / alternatives are only recorded on the run (None = a list nobody labelled or edited).
+    `progress` (optional) receives a short status line as companies are fetched, for a loading indicator."""
+    say = progress or (lambda _text: None)
     provider = provider or YFinanceProvider()
     fx_provider = fx_provider or YFinanceFxProvider()
     peer_tickers = list(dict.fromkeys(t for t in peer_tickers if t != ticker))   # dedupe, keep order
@@ -185,9 +191,18 @@ def build_from_tickers(
             failures[t] = str(exc)
             return None
 
+    total = len(peer_tickers) + 1
+    say(f"Fetching financials 0/{total}…")
     target = provider.fetch(ticker, refresh=refresh)
+    say(f"Fetching financials 1/{total}…")
+    peers = []
     with ThreadPoolExecutor(max_workers=4) as pool:
-        peers = [c for c in pool.map(fetch, peer_tickers) if c is not None]
+        # Results are read here, in the calling thread, so the status line can be updated from it.
+        for i, c in enumerate(pool.map(fetch, peer_tickers), 2):
+            say(f"Fetching financials {i}/{total}…")
+            if c is not None:
+                peers.append(c)
+    say("Converting currencies and computing multiples…")
 
     # One valuation date for ALL FX rates: the latest price date in the set (D-015).
     fx_date = max([target.data_date] + [p.data_date for p in peers])

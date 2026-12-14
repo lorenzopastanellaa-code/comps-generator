@@ -534,3 +534,308 @@ def test_insurer_and_capital_markets_are_financial():
         t = target(1000.0, sector="Financial Services", industry=ind, ebitda_ltm=None, ebit_ltm=None)
         c = assess_comps(comps(t, peers(4)))
         assert "financial company" in finding(c, "valuation").text, ind
+
+
+# =============================================================================================
+# Structural findings: ownership (D-065) and peer mix (D-068)
+#
+# These tests use peers with DIFFERENT revenue. The `peers()` helper above makes every peer an exact
+# clone of the target (same revenue to the unit, same EBITDA, same currency), and the ownership rule
+# reads "same consolidated revenue" as "one consolidates the other".
+# =============================================================================================
+
+from comps.calc.comparability import is_financial  # noqa: E402
+
+
+def distinct_peers(n=10, **kw):
+    """Peers that look like the target (20% EBITDA margin, +10% NTM growth, same multiples within a
+    few percent) but each report their own revenue, so no two companies look like one business."""
+    out = []
+    for i in range(n):
+        rev = 1260.0 + 37.0 * i
+        fields = dict(revenue_ltm=rev, ebitda_ltm=0.20 * rev, revenue_ntm=1.10 * rev)
+        fields.update(kw)
+        out.append(make_company(f"P{i}", **fields))
+    return out
+
+
+def with_changes(companies, changes):
+    """Copy of the list where companies[i] gets the field changes in changes[i]."""
+    return [dataclasses.replace(c, **changes[i]) if i in changes else c for i, c in enumerate(companies)]
+
+
+def mix_comps(changes, n=10, **target_kw):
+    t = target(**target_kw)
+    return comps(t, with_changes(distinct_peers(n), changes))
+
+
+def test_baseline_for_structural_tests_is_ok_with_no_structural_note():
+    c = assess_comps(comps(target(), distinct_peers()))
+    assert c.level == OK and c.notes == ()
+    assert "ownership" not in keys(c)
+    assert finding(c, "peer_mix").severity == OK and finding(c, "peer_mix").gap == 0
+
+
+# --- ownership --------------------------------------------------------------------------------------
+
+def test_clones_with_identical_revenue_are_not_flagged_by_the_comparability_check():
+    # The "same revenue" rule lives in build_comps and needs minority interest of at least 10% of the
+    # holder's market cap. The default company has 4%, so identical-revenue clones are not a holding.
+    c = assess_comps(comps())
+    assert "ownership" not in keys(c) and c.level == OK
+
+
+def test_holding_and_operating_pair_found_by_build_comps_is_listed():
+    hold = make_company("HOLD", name="Holding SE", market_cap=400.0, price=4.0, minority_interest=100.0)
+    opco = make_company("OPCO", name="Operating SA", market_cap=1200.0, price=12.0)
+    others = distinct_peers(3)
+    c = assess_comps(comps(target(revenue_ltm=1111.0, ebitda_ltm=222.2, revenue_ntm=1222.0),
+                           [hold, opco] + others))
+    own = finding(c, "ownership")
+    assert c.level == CAUTION
+    assert "HOLD (holding company of Operating SA" in own.text
+    assert "OPCO" not in own.text.replace("Operating SA", "")
+
+
+def test_shared_multi_word_name_closely_held_in_another_country_is_listed():
+    t = target(name="Tata Motors Limited", country="India")
+    peers_ = with_changes(distinct_peers(), {3: dict(name="Tata Motors Jaguar Land Rover", country="United Kingdom",
+                                                     insiders_held=0.70)})
+    c = assess_comps(comps(t, peers_))
+    assert "P3 (likely a listed subsidiary or affiliate of the target" in finding(c, "ownership").text
+
+
+def test_shared_single_word_name_is_not_enough_inside_the_table():
+    # No name-frequency function is available here, so a one-word name never links two companies.
+    t = target(name="Unilever PLC", country="United Kingdom")
+    peers_ = with_changes(distinct_peers(), {3: dict(name="Hindustan Unilever Limited", country="India",
+                                                     insiders_held=0.62)})
+    assert "ownership" not in keys(assess_comps(comps(t, peers_)))
+
+
+def test_same_pair_without_enough_minority_interest_is_not_listed():
+    hold = make_company("HOLD", name="Holding SE", market_cap=400.0, price=4.0, minority_interest=20.0)
+    opco = make_company("OPCO", name="Operating SA", market_cap=1200.0, price=12.0)
+    c = assess_comps(comps(target(revenue_ltm=1111.0, ebitda_ltm=222.2, revenue_ntm=1222.0),
+                           [hold, opco] + distinct_peers(3)))
+    assert "ownership" not in keys(c)
+
+
+def test_related_peer_makes_the_set_caution_even_when_everything_else_is_in_line():
+    reason = "listed subsidiary of the target (added by hand)"
+    c = assess_comps(comps(target(), distinct_peers()), related={"P3": reason})
+    own = finding(c, "ownership")
+    assert c.level == CAUTION and own.severity == CAUTION and own.gap == 1
+    assert "P3" in own.text and reason in own.text
+    assert [f.key for f in c.reasons] == ["ownership"]
+    assert "not independent companies" in c.headline
+    assert reason in c.message() and "Not independent" in c.message()
+
+
+def test_related_tickers_not_in_the_table_are_ignored():
+    c = assess_comps(comps(target(), distinct_peers()), related={"NOTHERE": "parent of the target"})
+    assert c.level == OK and "ownership" not in keys(c)
+
+
+def test_peer_naming_the_target_as_parent_is_found_without_related():
+    t = target(name="Target Motors Limited")
+    peers_ = with_changes(distinct_peers(), {2: dict(parent_name="Target Motors")})
+    c = assess_comps(comps(t, peers_))
+    own = finding(c, "ownership")
+    assert c.level == CAUTION
+    assert "P2" in own.text and "listed subsidiary of the target" in own.text
+
+
+def test_two_peers_linked_to_each_other_are_reported_as_a_pair():
+    peers_ = with_changes(distinct_peers(), {
+        1: dict(name="Hindustan Widgets Limited", parent_name="Global Widgets plc"),
+        4: dict(name="Global Widgets plc"),
+    })
+    c = assess_comps(comps(target(), peers_))
+    own = finding(c, "ownership")
+    assert c.level == CAUTION
+    assert "P1 and P4 (one is the parent or holding company of the other)" in own.text
+    assert own.gap == 1                                          # one item: the pair, not each alone
+
+
+def test_holding_structure_peer_is_listed_with_the_dagger_explanation():
+    # Minorities hold 50% of the market cap at book and take 60% of the profit.
+    peers_ = with_changes(distinct_peers(), {5: dict(minority_interest=500.0, minority_income_share=0.60)})
+    c = assess_comps(comps(target(), peers_))
+    own = finding(c, "ownership")
+    assert c.level == CAUTION
+    assert "P5 (holding structure" in own.text and "EV multiples are left out of the statistics" in own.text
+
+
+def test_a_target_that_is_a_holding_structure_is_mentioned():
+    c = assess_comps(comps(target(minority_interest=500.0, minority_income_share=0.60), distinct_peers()))
+    own = finding(c, "ownership")
+    assert c.level == CAUTION
+    assert "the target itself (holding structure" in own.text
+
+
+def test_named_peer_in_related_takes_the_given_reason_over_the_computed_one():
+    peers_ = with_changes(distinct_peers(), {0: dict(minority_interest=500.0, minority_income_share=0.60)})
+    c = assess_comps(comps(target(), peers_), related={"P0": "added by hand"})
+    own = finding(c, "ownership")
+    assert "P0 (added by hand)" in own.text and own.gap == 1
+
+
+# --- peer mix ---------------------------------------------------------------------------------------
+
+def test_three_of_ten_peers_in_another_sector_is_caution_and_names_them():
+    c = assess_comps(mix_comps({i: dict(sector="Technology") for i in (1, 4, 7)}))
+    mix = finding(c, "peer_mix")
+    assert c.level == CAUTION and mix.severity == CAUTION and mix.gap == 3
+    for tk in ("P1", "P4", "P7"):
+        assert f"{tk} (Technology)" in mix.text
+    assert "3 of 10 peers are a different kind of business" in mix.text
+    assert "mixes different kinds of business" in c.headline
+
+
+def test_two_of_ten_peers_in_another_sector_stays_ok_with_a_note():
+    c = assess_comps(mix_comps({i: dict(sector="Technology") for i in (2, 6)}))
+    mix = finding(c, "peer_mix")
+    assert c.level == OK and mix.severity == OK and mix.gap == 2
+    assert c.notes == (mix.text,)
+    assert "- Note: 2 of 10 peers are a different kind of business" in c.message()
+    assert not c.triggered
+
+
+def test_one_outsider_uses_singular_wording():
+    c = assess_comps(mix_comps({3: dict(sector="Technology")}))
+    assert "1 of 10 peers is a different kind of business" in finding(c, "peer_mix").text
+
+
+def test_share_threshold_is_30_percent_and_configurable():
+    changes = {i: dict(sector="Technology") for i in (0, 1)}
+    strict = ComparabilityConfig(mix_share=0.20)
+    c = assess_comps(mix_comps(changes), strict)
+    assert c.level == CAUTION and finding(c, "peer_mix").severity == CAUTION
+
+
+def test_different_industry_with_a_margin_gap_of_15_points_counts_as_different():
+    # Same sector, other industry, EBITDA margin 35% vs the target's 20%: two signals, so it counts.
+    odd = dict(industry="Specialty Retail", ebitda_ltm=0.35 * 1300.0, revenue_ltm=1300.0, revenue_ntm=1430.0)
+    c = assess_comps(mix_comps({8: odd}))
+    mix = finding(c, "peer_mix")
+    assert mix.gap == 1 and "P8 (Specialty Retail, EBITDA margin 35% vs 20%)" in mix.text
+
+
+def test_different_industry_with_a_small_margin_gap_does_not_count():
+    # Other industry but a margin only 10 points away: the provider's industries are narrow, this is fine.
+    odd = dict(industry="Specialty Retail", ebitda_ltm=0.30 * 1300.0, revenue_ltm=1300.0, revenue_ntm=1430.0)
+    c = assess_comps(mix_comps({8: odd}))
+    assert finding(c, "peer_mix").gap == 0 and c.notes == ()
+
+
+def test_same_industry_with_a_big_margin_gap_does_not_count():
+    # A margin gap alone is the margin finding's business, not the peer mix's.
+    odd = dict(ebitda_ltm=0.45 * 1300.0, revenue_ltm=1300.0, revenue_ntm=1430.0)
+    assert finding(assess_comps(mix_comps({8: odd})), "peer_mix").gap == 0
+
+
+def test_all_peers_in_the_same_business_is_an_ok_finding_without_a_note():
+    c = assess_comps(mix_comps({}))
+    mix = finding(c, "peer_mix")
+    assert mix.severity == OK and mix.gap == 0 and c.notes == ()
+    assert "All 10 peers are the same kind of business as the target (Machinery)" in mix.text
+
+
+def test_target_without_sector_gets_no_peer_mix_finding():
+    c = assess_comps(mix_comps({i: dict(sector="Technology") for i in range(5)}, sector=None))
+    assert "peer_mix" not in keys(c)
+
+
+def test_fewer_than_three_classified_peers_gives_no_peer_mix_finding():
+    # Eight of ten peers have no sector at all: only two can be classified.
+    changes = {i: dict(sector=None) for i in range(8)}
+    c = assess_comps(mix_comps(changes))
+    assert "peer_mix" not in keys(c)
+    c = assess_comps(comps(target(), distinct_peers(2)))
+    assert "peer_mix" not in keys(c)
+
+
+def test_unclassified_peers_are_not_counted_as_different():
+    changes = {0: dict(sector=None), 1: dict(sector=None), 2: dict(sector="Technology")}
+    mix = finding(assess_comps(mix_comps(changes)), "peer_mix")
+    assert "1 of 8 peers" in mix.text
+
+
+def test_peer_mix_names_at_most_six_and_counts_the_rest():
+    c = assess_comps(mix_comps({i: dict(sector="Technology") for i in range(8)}))
+    text = finding(c, "peer_mix").text
+    assert "8 of 10 peers are" in text and "and 2 more" in text and "P7" not in text
+
+
+# --- structural findings never decide "poor" ---------------------------------------------------------
+
+def test_structural_findings_alone_are_caution_never_poor():
+    changes = {i: dict(sector="Technology") for i in range(10)}          # every peer in another sector
+    c = assess_comps(mix_comps(changes), related={"P0": "listed subsidiary of the target"})
+    assert c.level == CAUTION
+    assert {f.key for f in c.reasons} == {"ownership", "peer_mix"}
+    assert "mixes different kinds of business and includes companies that are not independent" in c.headline
+
+
+def test_a_poor_verdict_stays_poor_with_structural_findings():
+    c = assess_comps(comps(target(5000.0), distinct_peers()), related={"P0": "added by hand"})
+    assert c.level == POOR
+    assert finding(c, "ownership").severity == CAUTION
+    assert "very different multiple" in c.headline
+
+
+def test_a_structural_finding_does_not_hide_a_valuation_caution():
+    c = assess_comps(comps(target(2200.0), distinct_peers()), related={"P0": "added by hand"})     # ~2.2x the peers
+    assert c.level == CAUTION
+    assert {"valuation", "ownership"} <= {f.key for f in c.reasons}
+    assert "premium or discount" in c.headline                 # the headline stays about the valuation gap
+    assert "Not independent" in c.message()                    # while the ownership line is still listed
+
+
+# --- screening-stage check -------------------------------------------------------------------------
+
+def screen_frame(n=5):
+    return pd.DataFrame({"ebitda_margin": [0.20] * n, "revenue_growth": [0.10] * n},
+                        index=[f"S{i}" for i in range(n)])
+
+
+def test_screen_reports_only_related_tickers_that_are_in_the_peers_frame():
+    related = {"S1": "listed subsidiary of the target", "ELSEWHERE": "parent of the target"}
+    c = assess_screen(0.20, 0.10, screen_frame(), related=related)
+    own = finding(c, "ownership")
+    assert c.level == CAUTION and own.gap == 1
+    assert "S1 (listed subsidiary of the target)" in own.text and "ELSEWHERE" not in own.text
+
+
+def test_screen_related_only_for_tickers_not_shown_gives_no_finding():
+    c = assess_screen(0.20, 0.10, screen_frame(), related={"ELSEWHERE": "parent of the target"})
+    assert c.level == OK and "ownership" not in keys(c)
+
+
+def test_screen_without_related_has_no_ownership_finding():
+    c = assess_screen(0.20, 0.10, screen_frame())
+    assert c.level == OK and "ownership" not in keys(c)
+
+
+def test_screen_ownership_alone_is_caution_not_poor():
+    c = assess_screen(0.20, 0.10, screen_frame(), related={"S0": "x", "S1": "y", "S2": "z"})
+    assert c.level == CAUTION and finding(c, "ownership").gap == 3
+
+
+# --- is_financial (public) -----------------------------------------------------------------------------
+
+def test_is_financial_true_for_a_bank_target():
+    res = comps(target(sector="Financial Services", industry="Banks - Diversified"), distinct_peers(4))
+    assert is_financial(res) is True
+
+
+def test_is_financial_false_for_an_operating_company_and_for_payment_networks():
+    assert is_financial(comps(target(), distinct_peers(4))) is False
+    pay = target(sector="Financial Services", industry="Credit Services")
+    assert is_financial(comps(pay, distinct_peers(4))) is False
+
+
+def test_is_financial_false_without_a_target():
+    res = build_comps(distinct_peers(4))
+    assert res.target is None and is_financial(res) is False

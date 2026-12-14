@@ -465,3 +465,122 @@ def test_ebitda_margin_flag_skipped_when_company_has_no_ebitda():
     c = normalize_yfinance(make_raw(info={"ebitdaMargins": 0.9}, frames={"q_cashflow": cf, "q_income": q}))
     assert c.ebitda_ltm is None
     assert not any(w.startswith("LTM EBITDA margin") for w in c.warnings)
+
+
+# --- Ownership context (D-065) and growth context (D-066) -------------------------------------
+
+from comps.data.fetch import minority_income_share, ownership_fields, screening_from_info  # noqa: E402
+from tests.conftest import YEARS  # noqa: E402
+
+_Y25, _Y24 = YEARS[0], YEARS[1]
+
+
+def _nci_frame(total, minorities):
+    """Annual income statement with the two rows the minority-share rule reads (2025 first, 2024 second)."""
+    return pd.DataFrame(
+        {_Y25: [total[0], minorities[0]], _Y24: [total[1], minorities[1]]},
+        index=["Net Income Including Noncontrolling Interests", "Minority Interests"],
+    )
+
+
+def test_insiders_held_is_taken_when_between_zero_and_one():
+    assert ownership_fields({"heldPercentInsiders": 0.62})["insiders_held"] == 0.62
+    assert ownership_fields({"heldPercentInsiders": 0.0})["insiders_held"] == 0.0     # 0% is a real value
+    assert ownership_fields({"heldPercentInsiders": 1.0})["insiders_held"] == 1.0
+
+
+@pytest.mark.parametrize("bad", [None, -0.1, 1.5, 62, float("nan"), "0.6", True])
+def test_insiders_held_outside_zero_one_or_not_a_number_is_none(bad):
+    # 62 would be a percentage in the wrong unit; reading it as 6200% would link everything.
+    # (True is a bool, not a share.)
+    got = ownership_fields({"heldPercentInsiders": bad})["insiders_held"]
+    assert got is None
+
+
+def test_ownership_fields_read_the_parent_from_the_description():
+    info = {"longBusinessSummary": "Maruti Suzuki India Limited makes cars. "
+                                   "It operates as a subsidiary of Suzuki Motor Corporation."}
+    assert ownership_fields(info)["parent_name"] == "Suzuki Motor Corporation"
+    assert ownership_fields({})["parent_name"] is None
+
+
+def test_minority_share_normal_year():
+    # Consolidated net income 100, minorities' deduction -59 -> 59% belongs to minority shareholders.
+    assert minority_income_share(_nci_frame([100.0, 90.0], [-59.0, -50.0])) == pytest.approx(0.59)
+
+
+def test_minority_share_uses_the_latest_year():
+    assert minority_income_share(_nci_frame([100.0, 100.0], [-10.0, -90.0])) == pytest.approx(0.10)
+
+
+def test_minority_share_loss_making_year_is_none():
+    # A share of a loss says nothing: no number, not an old year's number.
+    assert minority_income_share(_nci_frame([-20.0, 90.0], [5.0, -50.0])) is None
+    assert minority_income_share(_nci_frame([0.0, 90.0], [0.0, -50.0])) is None
+
+
+def test_minority_share_missing_rows_is_none():
+    assert minority_income_share(None) is None
+    only_total = pd.DataFrame({_Y25: [100.0]}, index=["Net Income Including Noncontrolling Interests"])
+    only_minor = pd.DataFrame({_Y25: [-5.0]}, index=["Minority Interests"])
+    assert minority_income_share(only_total) is None
+    assert minority_income_share(only_minor) is None
+
+
+def test_minority_share_is_clamped_to_zero_one():
+    assert minority_income_share(_nci_frame([100.0, 100.0], [-150.0, 0.0])) == 1.0    # more than all of it
+    assert minority_income_share(_nci_frame([100.0, 100.0], [+20.0, 0.0])) == 0.0     # positive = no deduction
+
+
+def test_minority_share_uses_latest_year_that_has_both_rows():
+    # 2025 has the total but no minority figure; 2024 has both -> the 2024 share (40%) is used.
+    df = pd.DataFrame({_Y25: [100.0, np.nan], _Y24: [100.0, -40.0]},
+                      index=["Net Income Including Noncontrolling Interests", "Minority Interests"])
+    assert minority_income_share(df) == pytest.approx(0.40)
+
+
+def test_normalize_fills_the_context_fields():
+    a_income = make_raw().frames["a_income"].copy()
+    a_income.loc["Net Income Including Noncontrolling Interests"] = [100.0, 90.0]
+    a_income.loc["Minority Interests"] = [-59.0, -50.0]
+    raw = make_raw(frames={"a_income": a_income},
+                   info={"revenueGrowth": 0.12, "heldPercentInsiders": 0.62,
+                         "longBusinessSummary": "Test Co operates as a subsidiary of Big Parent SE."})
+    c = normalize_yfinance(raw)
+    assert c.revenue_growth == pytest.approx(0.12)
+    assert c.insiders_held == pytest.approx(0.62)
+    assert c.parent_name == "Big Parent SE"
+    assert c.minority_income_share == pytest.approx(0.59)
+
+
+def test_normalize_leaves_context_fields_empty_when_provider_has_none(raw):
+    c = normalize_yfinance(raw)
+    assert c.revenue_growth is None and c.insiders_held is None
+    assert c.parent_name is None and c.minority_income_share is None
+
+
+def test_normalize_ignores_a_nan_revenue_growth():
+    assert normalize_yfinance(make_raw(info={"revenueGrowth": float("nan")})).revenue_growth is None
+
+
+def test_screening_fills_the_ownership_and_revenue_fields():
+    info = {"currency": "INR", "financialCurrency": "INR", "marketCap": 5.0e12, "longName": "Hindustan Unilever",
+            "totalRevenue": 6.0e11, "ebitda": 1.4e11, "ebitdaMargins": 0.23, "heldPercentInsiders": 0.62,
+            "longBusinessSummary": "It operates as a subsidiary of Unilever PLC."}
+    s = screening_from_info("HINDUNILVR.NS", info)
+    assert s.insiders_held == 0.62
+    assert s.parent_name == "Unilever PLC"
+    assert s.revenue == 6.0e11 and s.ebitda == 1.4e11
+    assert s.financial_currency == "INR"
+
+
+def test_screening_financial_currency_falls_back_to_trading_currency_and_normalizes_pence():
+    s = screening_from_info("X.L", {"currency": "GBp", "marketCap": 1e9})
+    assert s.financial_currency == "GBP"
+    s = screening_from_info("X.L", {"currency": "GBp", "financialCurrency": "USD", "marketCap": 1e9})
+    assert s.financial_currency == "USD"
+
+
+def test_screening_ownership_fields_default_to_none():
+    s = screening_from_info("X", {"currency": "USD", "marketCap": 1e9})
+    assert (s.insiders_held, s.parent_name, s.revenue, s.ebitda) == (None, None, None, None)

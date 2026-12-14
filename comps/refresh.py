@@ -6,6 +6,7 @@
 Layout written under ./snapshots/ (committed to the repo, NOT git-ignored):
     snapshots/2026-12-14/RACE.MI_comps.xlsx ... + manifest.json     one folder per run day
     snapshots/latest/RACE.MI_comps.xlsx ...     + manifest.json     what the app offers for download
+    snapshots/latest/RACE.MI_comps.json ...     headline numbers of the same run (landing-page preview)
 
 Each ticker runs `python cli.py TICKER --refresh ...` in its own process, so a crash or a data problem
 in one company cannot stop the others. A failed ticker is retried once after a delay (rate limits are
@@ -73,6 +74,11 @@ def file_name(ticker: str) -> str:
     return re.sub(r"[^A-Za-z0-9.&_-]", "_", ticker) + "_comps.xlsx"
 
 
+def summary_name(ticker: str) -> str:
+    """The headline numbers of the same run, as JSON (the app's landing-page preview reads it)."""
+    return file_name(ticker)[:-len(".xlsx")] + ".json"
+
+
 def _log_group(title: str, body: str) -> None:
     """Collapsible block in the GitHub Actions log (plain text elsewhere)."""
     print(f"::group::{title}")
@@ -83,7 +89,7 @@ def _log_group(title: str, body: str) -> None:
 def run_cli(ticker: str, out: Path, wl: Watchlist) -> tuple[bool, str]:
     """Run the CLI for one ticker in its own process. Returns (ok, message)."""
     cmd = [sys.executable, str(PROJECT_ROOT / "cli.py"), ticker, "--refresh", "--peers", str(wl.peers),
-           "--currency", wl.currency, "--out", str(out)]
+           "--currency", wl.currency, "--out", str(out), "--summary-json", str(out.with_suffix(".json"))]
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=CLI_TIMEOUT_SECONDS, cwd=PROJECT_ROOT)
     except subprocess.TimeoutExpired:
@@ -139,6 +145,8 @@ def refresh(
             attempts = 2
         if ok:
             shutil.copy2(out, latest / file_name(ticker))
+            if out.with_suffix(".json").exists():           # written by the CLI next to the workbook
+                shutil.copy2(out.with_suffix(".json"), latest / summary_name(ticker))
             results[ticker] = {"status": "ok", "file": file_name(ticker), "as_of": today.isoformat(),
                                "attempts": attempts, "error": None}
             print(f"[{ticker}] ok ({attempts} attempt{'s' if attempts > 1 else ''})", flush=True)
@@ -157,6 +165,7 @@ def refresh(
     for f in latest.glob("*_comps.xlsx"):
         if f.name not in keep:
             f.unlink()
+            f.with_suffix(".json").unlink(missing_ok=True)
 
     manifest = {
         "refreshed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -184,6 +193,15 @@ def load_latest(snapshots: Path = SNAPSHOTS_DIR) -> dict | None:
         path = latest / info["file"] if info.get("file") else None
         info["path"] = path if path is not None and path.exists() else None
     return manifest
+
+
+def load_summary(ticker: str, snapshots: Path = SNAPSHOTS_DIR) -> dict | None:
+    """Headline numbers of the latest refresh for one ticker, or None (not refreshed yet, unreadable)."""
+    try:
+        data = json.loads((snapshots / LATEST / summary_name(ticker)).read_text())
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) and data.get("ticker") else None
 
 
 def main(argv: list[str] | None = None) -> int:

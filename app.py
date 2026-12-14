@@ -1,19 +1,23 @@
-"""Streamlit UI: ticker -> editable peer list -> comps preview -> Excel download.
+"""Streamlit UI: search a company -> screen peers -> build comps -> peer-implied value -> Excel.
 
 Launch from the project folder:   streamlit run app.py
 
 Shareable links reproduce a view, e.g.  ?ticker=RACE.MI&peers=8&region=Europe&ccy=EUR&build=1
 
-Flow (each step is a button, so nothing slow runs on every click):
-  1. Sidebar: company name or ticker, region, size band, number of peers -> "Find peers".
-     A name is looked up in the universe already in memory (comps/peers/search.py); if it could mean
-     several companies the matches are listed and the user picks one.
-  2. Ranked candidates with a 'Use' tick box; untick to remove, type tickers to add
-  3. "Build comps" -> EV build-up, multiples, statistics, implied valuation, Excel download
+Page (top to bottom, the same on a phone and on a desktop):
+  * Search box with live suggestions, "Find peers", one-click example companies.
+  * Step strip: Screen -> Build -> Value (each step scrolls to its section once it exists).
+  * 1 Screen: ranked candidates with a 'Use' tick box; untick to remove, add companies by name or ticker.
+  * 2 Build:  headline figures, interactive charts (click a peer to leave it out), the multiples table.
+  * 3 Value:  the peer-implied target price with its range and weights, the football field, the Excel file.
+Filters (region, size band, number of peers), valuation settings and the daily workbooks are in the sidebar.
+
+Nothing here computes a finance number: the page only calls comps.pipeline, comps.calc and comps.ui.view.
 """
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -39,39 +43,47 @@ ss["_code_stamp"] = _stamp
 try:
     import comps.pipeline as pipeline
     import comps.refresh as refresh
-    from comps.calc.multiples import CompsConfig
+    from comps.calc.comparability import is_financial
+    from comps.calc.multiples import SPECS_BY_KEY, CompsConfig
+    from comps.calc.target_price import candidates as price_candidates
+    from comps.calc.target_price import equal_weights, is_equal_weights, rebalance_weights, target_price
     from comps.output.excel import default_filename, workbook_bytes
     from comps.peers.embeddings import load_descriptions
+    from comps.peers.search import NameIndex, Resolution
     from comps.peers.select import score_method_text, select_peers
     from comps.peers.universe import REGION_CHOICES
-    from comps.peers.search import NameIndex, Resolution
     from comps.reference import case_studies, curated_peers_for
     from comps.ui import theme
     from comps.ui.view import (
         CUSTOM_SET_LABEL,
         DEFAULT_TICKER,
+        EXAMPLES,
         SCORE_COLUMNS,
         STAT_INDEX,
         banner_markdown,
         candidates_frame,
+        cell_notes,
         chosen_from_editor,
+        cross_check_text,
         ev_bridge_frame,
         flags_list,
         fmt_m,
-        fmt_price,
+        fmt_premium,
         fmt_x,
+        hidden_note,
         implied_css,
         implied_frame,
         link_query,
         multiples_css,
         multiples_frame,
         parse_link,
-        parse_tickers,
+        premium_to_median,
         screen_fit_text,
         set_choices,
         set_label,
         table_footnotes,
         target_line,
+        target_price_frame,
     )
 except ImportError:
     # Old modules were still in memory (a deploy that this process had no stamp for yet): reload
@@ -86,12 +98,17 @@ except ImportError:
 ss.pop("_reloaded", None)
 
 CURRENCIES = ["USD", "EUR", "GBP", "CHF", "JPY", "CNY", "HKD", "CAD", "AUD", "SEK", "NOK", "DKK", "INR", "KRW", "BRL"]
-TEXT_COLS = {"Company", "Country", "Orig. ccy", "Data date", "FYE"}
-SUBTITLE = ("Screen comparable companies worldwide, build trading multiples and export a formatted "
-            "Excel comps table.")
+SUBTITLE = "Screen comparable companies worldwide, build trading multiples and read the peer-implied value."
+SEARCH_PLACEHOLDER = "Search a company or ticker"
+DISCLAIMER = ("Global Trading Comps · Data: Yahoo Finance via yfinance (unofficial, can be incomplete or delayed), "
+              "cached for 24 hours · Educational, not investment advice.")
+# Size band choices, as multiples of the target's market cap. Fixed labels with a "." decimal, so the
+# control reads the same in every browser language.
+BAND_LOW = (0.05, 0.1, 0.2, 0.25, 0.33, 0.5)
+BAND_HIGH = (2.0, 3.0, 5.0, 10.0, 20.0)
 
 st.set_page_config(**theme.page_config(), layout="wide")    # page title and the brand icon come from the theme
-theme.inject_theme()                                        # once per run: tokens, glass chrome, motion
+theme.inject_theme()                                        # once per run: tokens, components, motion
 ss = st.session_state
 
 
@@ -126,6 +143,13 @@ def services() -> pipeline.Services:
     return ss.services
 
 
+def suggestions() -> dict[str, str]:
+    """Search-box options: "Company (TICKER)" -> ticker for the largest companies, built once per session."""
+    if "suggestions" not in ss:
+        ss.suggestions = services().name_index.suggestions()
+    return ss.suggestions
+
+
 def notice(level: str, title: str, body: str = "") -> None:
     """Status banner (poor = red, caution = amber, ok = green). The theme helper escapes both texts."""
     st.html(theme.banner(level, title, body))
@@ -136,6 +160,11 @@ def show_error(prefix: str, exc: Exception) -> None:
     if any(k in msg.lower() for k in ("too many requests", "rate limit", "ratelimit", "429")):
         msg += " (Yahoo Finance is rate-limiting this server: wait a minute and try again.)"
     st.error(f"{prefix}: {msg}")
+
+
+def progress_in(slot):
+    """A progress callback that shows each status line in a skeleton placed in `slot`."""
+    return lambda message: slot.html(theme.skeleton(message))
 
 
 def run_selection(ticker: str, params: dict, include: list[str], chosen: list[str] | None,
@@ -156,9 +185,14 @@ def run_selection(ticker: str, params: dict, include: list[str], chosen: list[st
         note = f"There is no hand-picked peer set for {ticker}: showing the automatic set."
         wanted = "auto"
     curated = pipeline.resolve_curated(ticker, "curated") if wanted == "curated" else None
-    with st.spinner(f"Screening peers for {ticker}… (first run for a sector can take a minute or two)"):
+    say = progress_in(status_slot)
+    say(f"Screening peers for {ticker}…")
+    try:
         sel = select_peers(ticker, cfg, include=include, universe=svc.universe, provider=svc.provider,
-                           fx_provider=svc.fx_provider, curated=curated, descriptions=svc.descriptions)
+                           fx_provider=svc.fx_provider, curated=curated, descriptions=svc.descriptions,
+                           progress=say)
+    finally:
+        status_slot.empty()
     alternatives = pipeline.peer_set_options(sel, n)[1]
     available = {o.key: o for o in alternatives}
     if wanted in available:
@@ -174,6 +208,7 @@ def run_selection(ticker: str, params: dict, include: list[str], chosen: list[st
     ss.alternatives, ss.set_option, ss.set_note = alternatives, option, note
     ss.base_chosen = chosen if chosen is not None else (list(option.tickers) if option.key != "auto" else None)
     ss.editor_version = ss.get("editor_version", 0) + 1    # fresh editor for the new candidate list
+    ss.left_out = []
     ss.pop("run", None)
     _update_link(build=False)
 
@@ -181,32 +216,42 @@ def run_selection(ticker: str, params: dict, include: list[str], chosen: list[st
 def switch_peer_set(key: str) -> None:
     """Change the peer set. Between the automatic set and the alternatives nothing is screened again: the
     candidates are already scored, only the ticked peers and the table order change. The curated set
-    comes from a different screen, so going to or from it screens again."""
+    comes from a different screen, so going to or from it screens again. If comps were already built,
+    they are rebuilt for the new set straight away, so the charts move to the new peers."""
+    rebuild = "run" in ss
     if (key == "curated") != (ss.selection.curated is not None):
         run_selection(ss.ticker, ss.params, include=ss.include, chosen=None, peer_set=key)
-        return
-    option, _ = pipeline.choose_peer_set(ss.selection, key, ss.params["n_peers"], ss.alternatives)
-    ss.peer_set, ss.set_option, ss.set_note = key, option, None
-    ss.base_chosen = list(option.tickers)
-    ss.editor_version += 1
-    ss.pop("run", None)
-    _update_link(build=False)
+    else:
+        option, _ = pipeline.choose_peer_set(ss.selection, key, ss.params["n_peers"], ss.alternatives)
+        ss.peer_set, ss.set_option, ss.set_note = key, option, None
+        ss.base_chosen = list(option.tickers)
+        ss.editor_version += 1
+        ss.left_out = []
+        ss.pop("run", None)
+        _update_link(build=False)
+    ss.auto_build = rebuild
 
 
 def run_build(chosen: list[str]) -> None:
     # The run keeps its label only while the list is exactly the set's own peers; any hand edit makes it a
     # custom list (peer_set None), so the banner and the workbook never credit a rule with a list it did not make.
     used = pipeline.same_peers(ss.set_option, chosen)
-    with st.spinner(f"Fetching financials for {ss.ticker} and {len(chosen)} peers…"):
+    say = progress_in(status_slot)
+    say(f"Fetching financials for {ss.ticker} and {len(chosen)} peers…")
+    try:
         run = pipeline.build_from_tickers(ss.ticker, chosen, ss.currency,
                                           CompsConfig(include_leases=ss.include_leases),
                                           services().provider, services().fx_provider,
-                                          peer_set=used, alternatives=ss.alternatives)
+                                          peer_set=used, alternatives=ss.alternatives, progress=say)
+    finally:
+        status_slot.empty()
     run.selection = ss.selection
     ss.run, ss.run_peers = run, list(chosen)
     ss.run_check = run.comparability                       # worked out once, not on every rerun
     ss.run_set_label = set_label(used, ss.selection) if used else CUSTOM_SET_LABEL
     ss.run_settings = (ss.currency, ss.include_leases)
+    ss.run_id = ss.get("run_id", 0) + 1
+    ss.pop("xlsx", None)
     _update_link(build=True)
 
 
@@ -279,50 +324,110 @@ def render_lookup(prefix: str) -> str | None:
     return None
 
 
-def case_study_buttons(prefix: str) -> str | None:
-    """One-click examples defined in peers_overrides.yaml (case_study); returns the ticker clicked."""
-    clicked = None
-    for cs in case_studies():
-        if st.button(f"Case study: {cs.case_study}", key=f"{prefix}_case_{cs.ticker}", width="stretch",
-                     help=f"Opens {cs.ticker} on the automatic screen, with the '{cs.label}' set one click away."):
-            clicked = cs.ticker
-    return clicked
+def resolve_peers(text: str, target: str) -> tuple[list[str], list[str]]:
+    """Company names or tickers typed in "Add peers" -> (tickers, messages for what could not be used).
+
+    The same lookup as the main search (comps/peers/search.py): a name that could mean several companies
+    is never guessed, the user is told which tickers it could be. Entries are separated by commas,
+    semicolons or new lines; a group of plain tickers separated by spaces also works ("RMS.PA MC.PA").
+    """
+    index = services().name_index
+    tickers, problems = [], []
+    for part in (p.strip() for p in re.split(r"[,;\n]+", text or "")):
+        if not part:
+            continue
+        res = index.resolve(part)
+        if res.status != "resolved" and " " in part:        # several tickers separated by spaces
+            pieces = [index.resolve(w) for w in part.split()]
+            if all(r.status == "resolved" and r.reason == "ticker" for r in pieces):
+                tickers += [r.ticker for r in pieces]
+                continue
+        if res.status == "resolved":
+            tickers.append(res.ticker)
+        elif res.status == "ambiguous":
+            options = ", ".join(f"{m.symbol} ({m.name})" for m in res.matches[:5])
+            problems.append(f"'{part}' could mean several companies. Use the ticker of the one you mean: {options}.")
+        else:
+            problems.append(f"'{part}': {res.reason}")
+    return [t for t in dict.fromkeys(tickers) if t != target], problems
+
+
+# ============================================================================================ callbacks
+# A search, a chip or a button only records WHAT the user asked for; the page then acts on it once,
+# further down, with the filters currently set in the sidebar.
+
+def _ask(query: str | None) -> None:
+    if query and str(query).strip():
+        ss.pending_query = str(query).strip()
+
+
+def _on_search(key: str) -> None:
+    _ask(ss.get(key))
+
+
+def _on_example(key: str) -> None:
+    label = ss.get(key)
+    if label:
+        ss.pending_query = dict(EXAMPLES).get(label, label)
+        ss.pending_set = "auto"
+        ss[key] = None                                     # the chip is a button, not a lasting choice
+
+
+def _rebalance(changed: str, keys: dict[str, str]) -> None:
+    """One weight was edited: rescale the other inputs so that the weights add up to 100% again."""
+    new = rebalance_weights({k: ss[widget] for k, widget in keys.items()}, changed)
+    for k, widget in keys.items():
+        ss[widget] = round(new[k], 1)
+
+
+def _bring_back(key: str) -> None:
+    """A peer left out by a click on the chart is ticked again and the comps are rebuilt."""
+    ticker = ss.get(key)
+    if ticker and "run" in ss:
+        ss.left_out = [t for t in ss.get("left_out", []) if t != ticker]
+        ss.base_chosen = list(dict.fromkeys([*ss.run_peers, ticker]))
+        ss.editor_version += 1
+        ss.chart_version = ss.get("chart_version", 0) + 1  # a fresh chart: no old click left in it
+        ss.click_seen = None
+        ss.auto_build = True
+        ss[key] = None
 
 
 link = parse_link(st.query_params.to_dict(), REGION_CHOICES, CURRENCIES)
 # A link is acted on only when the session opens; later the app itself keeps the URL in sync.
 open_from_link = bool(link["ticker"]) and "session_started" not in ss
 ss.session_started = True
+ss.setdefault("search_version", 0)
+ss.setdefault("chart_version", 0)
+ss.setdefault("left_out", [])
+
+# ============================================================================================ page frame
+# Placeholders in page order; they are filled further down, once we know what to show.
+st.html(theme.header("Global Trading Comps", SUBTITLE))
+search_area = st.container(key="searchbox")
+lookup_area = st.container()
+steps_area = st.container(key="stepbar")
+steps_slot = steps_area.empty()
+status_slot = st.empty()                                    # skeleton + one-line status while data loads
 
 # ============================================================================================ sidebar
 with st.sidebar:
-    st.header("Target & filters")
-    with st.form("setup"):
-        ticker_in = st.text_input("Company or ticker", value=ss.get("ticker", link["ticker"] or DEFAULT_TICKER),
-                                  max_chars=80,     # a name or a ticker, never a pasted paragraph
-                                  help="Type a company name (Ferrari, Nestle, LVMH) or a Yahoo ticker "
-                                       "(AAPL, RACE.MI, NESN.SW, 7203.T). Names are matched ignoring case, "
-                                       "accents and legal suffixes.")
-        region = st.selectbox("Peer region", REGION_CHOICES, index=REGION_CHOICES.index(link["region"]))
-        c1, c2 = st.columns(2)
-        band_lo = c1.number_input("Size band low (x)", min_value=0.05, max_value=0.95, value=link["band"][0],
-                                  step=0.05, format="%.2f")
-        band_hi = c2.number_input("Size band high (x)", min_value=1.5, max_value=20.0, value=link["band"][1],
-                                  step=0.5, format="%.1f")
-        n_peers = st.slider("Number of peers", min_value=3, max_value=25, value=link["n_peers"])
-        submitted = st.form_submit_button("Find peers", type="primary", width="stretch")
-    # What should be screened on this run: (ticker, peer set), set by the form or by a button below.
-    request: tuple[str, str] | None = None
-    if submitted:
-        if not ticker_in.strip():
-            ss.pop("lookup", None)
-            st.error("Enter a company name or a ticker")
-        else:
-            ss.lookup = services().name_index.resolve(ticker_in)
-            if ss.lookup.status == "resolved":
-                request = (ss.lookup.ticker, "default")
-    picked = render_lookup("side")
-    example = case_study_buttons("side")
+    st.header("Filters")
+    region = st.selectbox("Peer region", REGION_CHOICES, index=REGION_CHOICES.index(link["region"]))
+    lows = sorted({*BAND_LOW, link["band"][0]})
+    highs = sorted({*BAND_HIGH, link["band"][1]})
+    c1, c2 = st.columns(2)
+    band_lo = c1.selectbox("Smallest peer", lows, index=lows.index(link["band"][0]), format_func=lambda v: f"{v:g}x",
+                           help="Smallest peer as a multiple of the target's market cap (0.1x = a tenth of its size).")
+    band_hi = c2.selectbox("Largest peer", highs, index=highs.index(link["band"][1]), format_func=lambda v: f"{v:g}x",
+                           help="Largest peer as a multiple of the target's market cap.")
+    n_peers = st.slider("Number of peers", min_value=3, max_value=25, value=link["n_peers"])
+    # The sidebar is drawn before this run's request is handled, so a company asked for in this very run
+    # (search, chip, link) counts as "there is something to screen again".
+    nothing_to_screen = "selection" not in ss and not ss.get("pending_query") and not open_from_link
+    apply_filters = st.button("Apply filters", width="stretch", disabled=nothing_to_screen,
+                              help="Screen the current company again with these filters.")
+    st.caption("Filters apply the next time peers are screened.")
     st.header("Valuation settings")
     currency = st.selectbox("Reporting currency", CURRENCIES, index=CURRENCIES.index(link["currency"]),
                             help="Every figure is converted to this currency at one FX date.")
@@ -338,36 +443,46 @@ with st.sidebar:
             "- **LTM** = last four reported quarters; **NTM** = time-weighted blend of current and next "
             "fiscal-year consensus\n"
             "- One reporting currency, one FX date for every figure\n"
-            "- Negative or missing denominators → **NM**; outliers above the cap are shown but excluded "
-            "from the statistics\n\n"
+            "- Negative or missing denominators → **NM**; values left out of the statistics are shown in "
+            "amber with the reason\n"
+            "- **Peer-implied price** = the price the target would have on its peers' multiples; not a "
+            "forecast or a recommendation\n\n"
             "Data: Yahoo Finance via `yfinance` (unofficial, can be incomplete or delayed), cached 24h. "
             "Size band = peer market cap ÷ target market cap in USD.\n\n"
-            "*Educational project, not investment advice.*"
+            "*Educational, not investment advice.*"
         )
 
 # Valuation settings apply at build time, so they can change without re-screening.
 ss.currency, ss.include_leases = currency, include_leases
+form_params = {"n_peers": n_peers, "band": (float(band_lo), float(band_hi)), "region": region}
 
-form_params = {"n_peers": n_peers, "band": (band_lo, band_hi), "region": region}
 
-
-def screen_request(ticker: str, peer_set: str, rerun: bool) -> None:
-    """Screen `ticker` with the sidebar settings; rerun so the search box shows the resolved ticker."""
+def screen_request(ticker: str, peer_set: str) -> bool:
+    """Screen `ticker` with the sidebar filters. False (with a visible error) if it could not be done."""
     try:
         run_selection(ticker, form_params, include=[], chosen=None, peer_set=peer_set)
     except Exception as exc:
         ss.pop("selection", None)
+        ss.pop("run", None)
         show_error(f"Could not screen peers for {ticker}", exc)
-        return
-    if rerun:
-        st.rerun()
+        return False
+    return True
 
 
-if picked or example:
-    ss.pop("lookup", None)                                    # the user has chosen: nothing left to ask
-    screen_request(picked or example, "auto" if example else "default", rerun=True)
-elif request:
-    screen_request(request[0], request[1], rerun=ticker_in.strip().upper() != request[0])
+# ============================================================================================ what was asked
+query = ss.pop("pending_query", None)
+asked_set = ss.pop("pending_set", "default")
+if query:
+    known = suggestions().get(query)                        # a suggestion picked from the list: no lookup needed
+    if known:
+        ss.pop("lookup", None)
+        screen_request(known, asked_set)
+    else:
+        ss.lookup = services().name_index.resolve(query)    # a name or ticker typed freely (D-056)
+        if ss.lookup.status == "resolved":
+            screen_request(ss.lookup.ticker, asked_set)
+elif apply_filters and "selection" in ss:
+    screen_request(ss.ticker, ss.get("peer_set", "default"))
 elif open_from_link:
     # Opened from a shareable link: run the same steps a user would click through.
     try:
@@ -378,36 +493,82 @@ elif open_from_link:
     except Exception as exc:
         show_error(f"Could not load {link['ticker']}", exc)
 
-st.html(theme.hero("Global Trading Comps", accent="Comps", eyebrow="Screen · Build · Value", subtitle=SUBTITLE))
-steps_slot = st.empty()                                     # filled once we know how far the user got
-steps_slot.html(theme.steps(1))
+# ============================================================================================ search
+with search_area:
+    options = suggestions()
+    search_key = f"search_{ss.search_version}"
+    c_box, c_go = st.columns([5, 1], vertical_alignment="bottom")
+    c_box.selectbox(
+        "Company", list(options), index=None, key=search_key, placeholder=SEARCH_PLACEHOLDER,
+        accept_new_options=True, label_visibility="collapsed", on_change=_on_search, args=(search_key,),
+        help="Start typing: the largest companies are suggested as you type. For any other listed company, "
+             "type its name or its Yahoo ticker (AAPL, RACE.MI, NESN.SW, 7203.T) and press Enter. Names are "
+             "matched ignoring case, accents and legal suffixes.")
+    if c_go.button("Find peers", type="primary", width="stretch"):
+        if ss.get(search_key):
+            _ask(ss[search_key])
+            st.rerun()
+        elif "selection" in ss:
+            ss.pending_query = ss.ticker                    # nothing typed: screen the current company again
+            st.rerun()
+        else:
+            st.error("Type a company name or a ticker first.")
 
+with lookup_area:
+    picked = render_lookup("main")
+    if picked:
+        ss.pop("lookup", None)                              # the user has chosen: nothing left to ask
+        ss.pending_query = picked
+        st.rerun()
+
+# ============================================================================================ landing
 if "selection" not in ss:
-    main_pick = render_lookup("main")
-    st.markdown(
-        "Type a company name or a ticker on the left and press **Find peers**.\n\n"
-        "1. Candidates are found by business description (what the company says it does), by industry, and "
-        "through the neighbours of the closest matches, within the size band and region. They are ranked by a "
-        "transparent 0–100 score: business similarity, classification, EBITDA margin, growth and size.\n"
-        "2. You can untick peers or add your own.\n"
-        "3. **Build comps** fetches the financials, converts everything to one currency at one date, builds "
-        "EV = market cap + debt + preferred + minority interest − cash, and computes EV/Revenue, EV/EBITDA, "
-        "EV/EBIT and P/E (LTM and NTM). You can download it as a formatted Excel file with live formulas."
-    )
-    main_example = case_study_buttons("main")
-    if main_pick or main_example:
-        ss.pop("lookup", None)
-        screen_request(main_pick or main_example, "auto" if main_example else "default", rerun=True)
+    # No step strip on the landing page: the three cards below say the same thing with more words.
+    st.pills("Examples", [label for label, _ in EXAMPLES], key="examples", on_change=_on_example,
+             args=("examples",), label_visibility="collapsed",
+             help="Runs the automatic peer screen for that company in one click.")
+    st.html(theme.how_it_works())
+    preview = refresh.load_summary(DEFAULT_TICKER)
+    if preview:
+        st.html(theme.preview_card(preview))
+    for cs in case_studies():
+        # One worked example per curated set (peers_overrides.yaml): opens the company on the automatic
+        # screen, with the hand-picked set one click away.
+        if st.button(f"Case study: {cs.case_study}", key=f"case_{cs.ticker}", type="tertiary",
+                     help=f"Opens {cs.ticker} on the automatic screen, with the '{cs.label}' set one click away."):
+            ss.pending_query, ss.pending_set = cs.ticker, "auto"
+            st.rerun()
+    with st.expander("How the method works"):
+        st.markdown(
+            "1. **Screen.** Candidates are found by business description (what the company says it does), "
+            "by industry, and through the neighbours of the closest matches, within the size band and "
+            "region. They are ranked by a transparent 0–100 score: business similarity, classification, "
+            "EBITDA margin, growth and size. Listed subsidiaries, parents and holding companies of the "
+            "target are left out, with the reason shown.\n"
+            "2. **Build.** Financials are fetched and converted to one currency at one date. "
+            "EV = market cap + debt + preferred + minority interest − cash. Multiples: EV/Revenue, "
+            "EV/EBITDA, EV/EBIT and P/E, on a last-twelve-month and a next-twelve-month basis. A value that "
+            "is not comparable is shown but left out of the statistics, with the reason.\n"
+            "3. **Value.** The peers' 25th percentile, median and 75th percentile multiples give a "
+            "peer-implied price range for the target; a weighted blend across multiples is the headline. "
+            "It is what the peers' multiples imply, not a forecast. The Excel file has the same numbers as "
+            "live formulas."
+        )
+    st.html(theme.footer(DISCLAIMER))
     st.stop()
 
 sel = ss.selection
 params = ss.params
 
-# ============================================================================================ step 1: peers
-st.subheader(f"1 · Peers for {sel.target.name}")
+# ============================================================================================ step 1: screen
+st.subheader(f"1 · Peers for {sel.target.name}", anchor="screen")
 st.caption(target_line(sel))
 for w in sel.warnings:
-    notice("caution", w)
+    # What the screen left out on purpose is information, not a problem; anything else is a caution.
+    if w.startswith(("Left out because they are not independent", "Removed duplicate listings")):
+        st.caption(f":material/info: {w}")
+    else:
+        notice("caution", w)
 if sel.target.screening.flags:
     notice("caution", "Target data flags: " + "; ".join(sel.target.screening.flags))
 
@@ -419,14 +580,14 @@ if ss.alternatives or curated_set:
     # Show the peer-selection judgment, not just the automatic result (D-045): the other sets are one click away.
     choices = set_choices(ss.alternatives, f"{curated_set.label} (curated)" if curated_set else None)
     current = next(label for label, key in choices.items() if key == ss.peer_set)
-    picked = st.segmented_control(
+    picked_set = st.segmented_control(
         "Peer set", list(choices), default=current, key=f"peer_set_{ss.editor_version}",
         help="Auto-selected is the default for every company. The other sets re-rank the same candidates "
              "by a simpler rule (nothing is screened again); a hand-picked set exists for a few companies "
              "(peers_overrides.yaml, with its rationale). Compare them, then Build comps.")
-    if picked and choices[picked] != ss.peer_set:
+    if picked_set and choices[picked_set] != ss.peer_set:
         try:
-            switch_peer_set(choices[picked])
+            switch_peer_set(choices[picked_set])
             st.rerun()
         except Exception as exc:
             show_error("Could not switch the peer set", exc)
@@ -452,7 +613,8 @@ edited = st.data_editor(
     width="stretch",
     disabled=[c for c in base.columns if c != "Use"],
     column_config={
-        "Use": st.column_config.CheckboxColumn("Use", help="Tick to include the company in the comps"),
+        "Use": st.column_config.CheckboxColumn("Use", help="Tick to include the company in the comps", pinned=True),
+        "Ticker": st.column_config.TextColumn(pinned=True),
         "Mkt cap ($bn)": num(format="%.1f"),
         "Size vs target": num(format="%.2fx"),
         "Rev. growth": num(format="%.1f%%", help="Last quarter YoY (screening data)"),
@@ -471,13 +633,13 @@ if fit_slot is not None:
            f"{set_label(set_option, sel)}, then changed by hand." if edited_list else set_option.how)
     fit_slot.caption(f"{how}  \n{screen_fit_text(sel, chosen)}" if chosen else how)
 
-c1, c2 = st.columns([3, 1])
-add_text = c1.text_input("Add peers manually (comma-separated tickers)", placeholder="e.g. RMS.PA, MC.PA, CFR.SW",
-                         key=f"add_{ss.editor_version}")
-c2.write("")
-c2.write("")
+c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
+add_text = c1.text_input("Add peers manually (company names or tickers, comma-separated)",
+                         placeholder="e.g. Hermès, LVMH, CFR.SW", key=f"add_{ss.editor_version}")
 if c2.button("Add peers", width="stretch"):
-    new = [t for t in parse_tickers(add_text) if t != ss.ticker]
+    new, problems = resolve_peers(add_text, ss.ticker)
+    for line in problems:
+        st.warning(line)
     if new:
         try:
             run_selection(ss.ticker, params, include=list(dict.fromkeys(ss.include + new)),
@@ -486,7 +648,7 @@ if c2.button("Add peers", width="stretch"):
         except Exception as exc:
             added = False
             show_error(f"Could not add {', '.join(new)}", exc)
-        if added:
+        if added and not problems:
             st.rerun()
 
 missing = [t for t in ss.include if t not in sel.candidates.index]
@@ -495,7 +657,7 @@ st.caption(f"**{len(chosen)} peers selected.** Untick a row to remove a peer. Ma
            + (f" Not found (no market data): {', '.join(missing)}." if missing else ""))
 
 build = st.button("Build comps", type="primary", disabled=not chosen)
-if build:
+if (build or ss.pop("auto_build", False)) and chosen:
     try:
         run_build(chosen)
     except Exception as exc:
@@ -503,24 +665,26 @@ if build:
         show_error("Could not build the comps", exc)
 
 if "run" not in ss:
-    steps_slot.html(theme.steps(2))
+    steps_slot.html(theme.steps(2, reached=1))
+    st.html(theme.footer(DISCLAIMER))
     st.stop()
 steps_slot.html(theme.steps(3))
 
-# ============================================================================================ step 2: comps
+# ============================================================================================ step 2: build
+from comps.ui import charts  # noqa: E402  (Plotly is only loaded once there is something to draw)
+
 run = ss.run
 res = run.result
+target_cc = res.target
+tname = target_cc.company.name or target_cc.ticker
 st.divider()
-st.subheader(f"2 · Comps for {res.target.company.name} ({res.currency})")
+st.subheader(f"2 · Comps for {tname} ({res.currency})", anchor="build")
 if ss.run_peers != chosen or ss.run_settings != (ss.currency, ss.include_leases):
     st.info("Peers or settings changed since this table was built: press **Build comps** to update it.")
 
-st.caption(f"Peer set: {ss.run_set_label}")
 fx_date = max(cc.company.fx.fx_date for cc in [res.target, *res.peers] if cc.company.fx)
-st.caption(f"{res.currency} millions except per-share data and multiples · all figures converted at FX rates of "
-           f"{fx_date:%d %b %Y} · leases {'included in' if res.config.include_leases else 'excluded from'} debt · "
-           "NM = not meaningful (negative or missing denominator) · amber = excluded from the statistics "
-           "(* above the outlier cap, † captive finance; see the footnotes under the table)")
+st.caption(f"Peer set: {ss.run_set_label} · {res.currency} millions except per-share data and multiples · "
+           f"FX rates of {fx_date:%d %b %Y} · leases {'included in' if res.config.include_leases else 'excluded from'} debt")
 # One banner: is this peer set a fair yardstick? (includes the implied-price check of D-046)
 check = ss.run_check
 if check.level in ("poor", "caution"):
@@ -529,53 +693,175 @@ if check.level in ("poor", "caution"):
 else:
     st.caption(f":material/check_circle: Comparability check: {check.message()}")
 
-mult = multiples_frame(res)
-
-
-def bank_table(df: pd.DataFrame, css: pd.DataFrame | None = None) -> None:
-    """Dark table on solid surfaces (comps.ui.theme): stats block and target row tinted, cell colours remapped."""
-    st.html(theme.bank_table_html(df, css=css, stats_rows=STAT_INDEX, text_cols=TEXT_COLS))
-
-
-# Headline numbers, all already computed on the result (no new finance logic here).
-target_cc, market = res.target, res.sanity
-ev_ebitda = res.stats["ev_ebitda_ltm"]
-price_ccy = target_cc.company.fx.original_price_currency if target_cc.company.fx else target_cc.company.price_currency
-tiles = [("Market cap", fmt_m(target_cc.bridge.market_cap), f"{res.currency} m"),
-         ("Enterprise value", fmt_m(target_cc.bridge.enterprise_value), f"{res.currency} m"),
-         ("Peer median EV/EBITDA", fmt_x(ev_ebitda.median), f"LTM, {ev_ebitda.n} peers in statistics")]
-if market.central_price is not None and market.market_price:
-    tiles.append(("Implied price vs market", fmt_price(market.central_price),
-                  f"market {fmt_price(market.market_price)} {price_ccy} ({market.gap:+.0%})"))
+# Headline figures, all already computed on the result (no finance logic here). A bank or insurer is
+# read on P/E, everything else on EV/EBITDA, the same rule as the comparability check.
+head_key = "pe_ntm" if is_financial(res) else "ev_ebitda_ltm"
+head_label = SPECS_BY_KEY[head_key].label.replace(" / ", "/")
+head_stats, head_mult = res.stats[head_key], target_cc.multiples[head_key]
+premium = premium_to_median(res, head_key)
+N = theme.Num
+tiles = [
+    ("Market cap", N(target_cc.bridge.market_cap / 1e6, fmt_m(target_cc.bridge.market_cap), 1), f"{res.currency} m"),
+    ("Enterprise value", N(target_cc.bridge.enterprise_value / 1e6, fmt_m(target_cc.bridge.enterprise_value), 1),
+     f"{res.currency} m"),
+    (f"Peer median {head_label}",
+     N(head_stats.median, fmt_x(head_stats.median), 1, suffix="x") if head_stats.median is not None else "NM",
+     f"{head_stats.n} peers in statistics"),
+    (f"{target_cc.ticker} {head_label}",
+     N(head_mult.value, fmt_x(head_mult.value), 1, suffix="x") if head_mult.value is not None else "NM",
+     "" if premium is None else "in line with the peer median" if abs(premium) < 0.0005
+     else f"{fmt_premium(premium)} {'discount to' if premium < 0 else 'premium to'} the peer median",
+     "" if premium is None or abs(premium) < 0.0005 else ("pos" if premium < 0 else "neg")),
+]
 st.html(theme.kpi_row(tiles))
 
 
-tab_mult, tab_ev, tab_imp, tab_notes = st.tabs(["Multiples", "EV build-up", "Implied valuation", "Notes & flags"])
+def bank_table(df: pd.DataFrame, css: pd.DataFrame | None = None, notes=None) -> None:
+    """Table on solid surfaces (comps.ui.theme): sticky header and first column, separate statistics and target rows."""
+    st.html(theme.bank_table_html(df, css=css, stats_rows=STAT_INDEX, notes=notes))
+
+
+def left_out_by_click(ticker: str | None) -> None:
+    """A click on a peer in a chart leaves it out of the list and rebuilds the comps."""
+    if not ticker or ticker == ss.get("click_seen"):
+        return
+    ss.click_seen = ticker                                  # the chart keeps reporting the same click
+    if ticker not in ss.run_peers or len(ss.run_peers) <= 1:
+        return
+    ss.left_out = list(dict.fromkeys([*ss.get("left_out", []), ticker]))
+    ss.base_chosen = [t for t in ss.run_peers if t != ticker]
+    ss.editor_version += 1
+    ss.auto_build = True
+    st.rerun()
+
+
+col_a, col_b = st.columns(2)
+with col_a, st.container(key="card_scatter"):
+    x_labels = {"EBITDA margin": "margin", "Revenue growth": "growth"}
+    x_pick = st.segmented_control("Valuation against", list(x_labels), default="EBITDA margin", key="scatter_x",
+                                  help="EV / LTM EBITDA against the EBITDA margin or the expected revenue growth. "
+                                       "Bubble size = market cap. Click a peer to leave it out.")
+    scatter = charts.valuation_scatter(res, x_labels.get(x_pick or "EBITDA margin", "margin"))
+    event = st.plotly_chart(scatter, key=f"scatter_{ss.chart_version}", on_select="rerun", selection_mode="points",
+                            config=charts.PLOTLY_CONFIG, theme=None)
+    omitted = scatter.layout.meta.get("omitted") if scatter.layout.meta else None
+    st.caption("Click a peer to leave it out; the comps are rebuilt without it."
+               + (f" Not drawn (no EV/EBITDA or no data for this axis): {', '.join(omitted)}." if omitted else ""))
+    left_out_by_click(charts.clicked_ticker(event))
+with col_b, st.container(key="card_strip"):
+    st.markdown("**Each multiple: peers, peer median and the target**")
+    strip = charts.multiples_strip(res)
+    if strip is not None:
+        st.plotly_chart(strip, key="strip", config=charts.PLOTLY_CONFIG, theme=None)
+        st.caption("Band = 25th to 75th percentile · line = peer median · diamond = target · amber ring = left "
+                   "out of the statistics.")
+    else:
+        st.caption("No multiple can be drawn for this set.")
+if ss.get("left_out"):
+    st.pills("Left out by you (click to bring back)", ss.left_out, key=f"back_{ss.run_id}", on_change=_bring_back,
+             args=(f"back_{ss.run_id}",))
+
+mult = multiples_frame(res)
+tab_mult, tab_ev, tab_notes = st.tabs(["Multiples", "EV build-up", "Notes & flags"])
 with tab_mult:
-    bank_table(mult, css=multiples_css(res, mult))
-    _, notes_lines = table_footnotes(res)
-    if notes_lines:
-        st.caption("  \n".join(notes_lines))
+    bank_table(mult, css=multiples_css(res, mult), notes=cell_notes(res))
+    foot = ["NM = not meaningful (negative or missing denominator). Amber = shown but left out of the statistics "
+            "(* above the outlier cap, † captive finance or holding structure, § NTM consensus on a different "
+            "basis); hover an amber value for the reason."]
+    note = hidden_note(res)
+    if note:
+        foot.append(note)
+    foot += table_footnotes(res)[1]
+    st.caption("  \n".join(foot))
 with tab_ev:
     st.markdown("**EV = Market cap + Total debt + Preferred + Minority interest − Cash.** Each component is "
                 "converted from the company's reporting currency at the FX rate shown.")
     bank_table(ev_bridge_frame(res))
-with tab_imp:
-    st.markdown("Target value implied by the peers' 25th percentile, median and 75th percentile multiples. "
-                "Implied equity = implied EV − (debt + preferred + minority interest − cash); "
-                "price = equity ÷ shares, shown in the target's trading currency.")
-    imp = implied_frame(res)
-    bank_table(imp, css=implied_css(imp))
 with tab_notes:
     notes = flags_list(res, run.failures)
     st.markdown("\n".join(f"- {n}" for n in notes) if notes else "No data flags.")
 
-st.download_button(
-    "Download Excel",
-    data=workbook_bytes(res, run.selection, run.failures, **run.export_options()),
-    file_name=default_filename(res),
-    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    type="primary",
-)
-st.caption("The workbook has live formulas: blue = inputs, black = formulas. Open it in Excel (not a previewer) "
-           "so the formulas calculate.")
+# ============================================================================================ step 3: value
+st.divider()
+st.subheader(f"3 · Peer-implied value of {tname}", anchor="value")
+
+
+@st.fragment
+def value_section() -> None:
+    """Target price card, weights, football field and the Excel file. A fragment, so changing a weight
+    redraws only this part of the page."""
+    usable, _ = price_candidates(res)
+    version = ss.get("weights_version", 0)
+    card_slot = st.container()
+    col_chart, col_weights = st.columns([2, 1])
+    with col_weights, st.container(key="card_weights"):
+        st.markdown("**Weights**")
+        raw = {}
+        if usable:
+            keys = {line.key: f"w_{line.key}_{ss.run_id}_{version}" for line in usable}
+            for key, share in equal_weights(keys).items():          # first draw: equal weights
+                ss.setdefault(keys[key], round(share, 1))
+            for i, line in enumerate(usable):
+                if i % 2 == 0:                                      # rows of two, so a phone keeps the order
+                    grid = st.columns(2)
+                raw[line.key] = grid[i % 2].number_input(
+                    f"{line.label} (%)", min_value=0.0, max_value=100.0, step=5.0, format="%.1f",
+                    key=keys[line.key], on_change=_rebalance, args=(line.key, keys),
+                    help="Weight of this multiple in the peer-implied price. Change one and the others are "
+                         "rescaled in proportion, so the weights always add up to 100%.")
+            st.caption(f"Sum of weights: {sum(raw.values()):.0f}%")
+            if st.button("Equal weights", key=f"w_reset_{ss.run_id}_{version}", width="stretch"):
+                ss.weights_version = version + 1
+                st.rerun(scope="fragment")
+        # Untouched (or reset) inputs are the default equal-weight blend; anything else is a custom blend.
+        equal = {k: round(v, 1) for k, v in equal_weights(raw).items()}
+        weights = None if not raw or raw == equal or is_equal_weights(raw) else raw
+        tp = target_price(res, weights)
+        text = tp.weights_text()
+        st.caption(text[0].upper() + text[1:] + ".")
+        if is_financial(res):
+            st.caption("Bank or insurer: only P/E is used, as in the comparability check.")
+    with card_slot:
+        warn = (check.level, check.headline) if check.level in ("caution", "poor") else None
+        st.html(theme.target_card(tp, warn))
+    with col_chart, st.container(key="card_football"):
+        st.markdown("**How each multiple contributes**")
+        field = charts.football_field(res, tp)
+        if field is not None:
+            st.plotly_chart(field, key="football", config=charts.PLOTLY_CONFIG, theme=None)
+            st.caption("Bar = price at the peers' 25th to 75th percentile multiple · tick = at the median · "
+                       "dashed line = current price · the first row is the weighted blend of the rows that "
+                       "carry a weight.")
+        else:
+            st.caption("No multiple gives an implied price for this company.")
+
+    st.markdown("**Multiples used and left out**")
+    st.html(theme.bank_table_html(target_price_frame(tp), index_label="Multiple"))
+    cross = cross_check_text(res)
+    if cross:
+        st.caption(cross)
+    with st.expander("Implied valuation by multiple (table)"):
+        st.markdown("Target value implied by the peers' 25th percentile, median and 75th percentile multiples. "
+                    "Implied equity = implied EV − (debt + preferred + minority interest − cash); "
+                    "price = equity ÷ shares, shown in the target's trading currency.")
+        imp = implied_frame(res)
+        bank_table(imp, css=implied_css(imp))
+
+    # The workbook carries the same weights (blue input cells) and the blended price as a live formula.
+    stamp = (ss.run_id, tuple(sorted((weights or {}).items())))
+    if ss.get("xlsx", (None, None))[0] != stamp:
+        ss.xlsx = (stamp, workbook_bytes(res, run.selection, run.failures, weights=weights, **run.export_options()))
+    st.download_button(
+        "Download Excel",
+        data=ss.xlsx[1],
+        file_name=default_filename(res),
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        type="primary",
+    )
+    st.caption("The workbook has live formulas: blue = inputs, black = formulas. The weights are blue cells on the "
+               "Implied Valuation sheet; change one and the peer-implied price recalculates. Open it in Excel "
+               "(not a previewer) so the formulas calculate.")
+
+
+value_section()
+st.html(theme.footer(DISCLAIMER))

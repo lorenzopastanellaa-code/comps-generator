@@ -71,7 +71,7 @@
   "vinci|France"
  ],
  "expected": {
-  "n_candidates": 62,
+  "n_candidates": 59,
   "top10": [
    [
     "PEP",
@@ -80,10 +80,6 @@
    [
     "BN.PA",
     70.26
-   ],
-   [
-    "NESTLEIND.NS",
-    69.17
    ],
    [
     "MDLZ",
@@ -112,6 +108,10 @@
    [
     "OR.PA",
     53.74
+   ],
+   [
+    "ABI.BR",
+    52.77
    ]
   ],
   "alternatives": {
@@ -166,7 +166,6 @@
     "CHD"
    ],
    "business": [
-    "NESTLEIND.NS",
     "BN.PA",
     "ABEV3.SA",
     "KHC",
@@ -175,20 +174,20 @@
     "MDLZ",
     "FEMSAUB.MX",
     "000333.SZ",
-    "ULVR.L"
+    "ULVR.L",
+    "SYY"
    ]
   },
   "screen_level": "ok",
-  "hits": 2,
+  "hits": 3,
   "returned": 10,
   "reachable_ref": 36,
-  "precision": 0.2,
-  "recall": 0.055556
+  "precision": 0.3,
+  "recall": 0.083333
  },
  "candidates": [
   {"symbol": "PEP", "name": "PepsiCo, Inc.", "company_key": "pepsico|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 182566436864.0, "ebitda_margin": 0.19514, "revenue_growth": 0.056, "sim": 0.76319492, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
   {"symbol": "BN.PA", "name": "Danone S.A.", "company_key": "danone|France", "country": "France", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 47188264923.0, "ebitda_margin": 0.16414, "revenue_growth": 0.014, "sim": 0.7910949, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
-  {"symbol": "NESTLEIND.NS", "name": "Nestle India Limited", "company_key": "nestle india|India", "country": "India", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 26897141319.0, "ebitda_margin": 0.23419, "revenue_growth": 0.203, "sim": 0.8471812, "route": "description, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "MDLZ", "name": "Mondelez International, Inc. Class A", "company_key": "mondelez international|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 81760493568.0, "ebitda_margin": 0.18056, "revenue_growth": 0.023, "sim": 0.75177556, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "LISN.SW", "name": "Chocoladefabriken Lindt & Spruengli AG Partizipsch.", "company_key": "chocoladefabriken lindt spruengli partizipsch|Switzerland", "country": "Switzerland", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 108694568769.0, "ebitda_margin": 0.19771, "revenue_growth": -0.002, "sim": 0.71680069, "route": "description, industry", "flags": "market cap covers all share classes (8.1x the listed line), each valued at this line's price", "manual": false, "curated": false},
   {"symbol": "ULVR.L", "name": "Unilever PLC", "company_key": "unilever|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 141845759983.0, "ebitda_margin": 0.21486, "revenue_growth": 0.005, "sim": 0.74388337, "route": "description", "flags": "", "manual": false, "curated": false},
@@ -215,7 +214,6 @@
   {"symbol": "IMB.L", "name": "Imperial Brands PLC", "company_key": "imperial brands|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Tobacco", "market_cap_usd": 35362534349.0, "ebitda_margin": 0.21849, "revenue_growth": 0.025, "sim": 0.70109814, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
   {"symbol": "DGE.L", "name": "Diageo plc", "company_key": "diageo|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 57173195637.0, "ebitda_margin": 0.32729, "revenue_growth": -0.017, "sim": 0.72660488, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
   {"symbol": "RKT.L", "name": "Reckitt Benckiser Group plc", "company_key": "reckitt benckiser|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 45319479820.0, "ebitda_margin": 0.26329, "revenue_growth": -0.082, "sim": 0.71220183, "route": "description", "flags": "", "manual": false, "curated": false},
-  {"symbol": "CDI.PA", "name": "Christian Dior SE", "company_key": "christian dior|France", "country": "France", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 82574631988.0, "ebitda_margin": 0.25295, "revenue_growth": -0.029, "sim": 0.68505812, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "SYY", "name": "Sysco Corporation", "company_key": "sysco|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Staples Retail", "industry": "Grocery & Drug Retail", "market_cap_usd": 38470959104.0, "ebitda_margin": 0.05313, "revenue_growth": 0.028, "sim": 0.74128956, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
   {"symbol": "WMT", "name": "Walmart Inc.", "company_key": "walmart|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Staples Retail", "industry": "Grocery & Drug Retail", "market_cap_usd": 983236411392.0, "ebitda_margin": 0.06154, "revenue_growth": 0.052, "sim": 0.70845443, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
   {"symbol": "MNST", "name": "Monster Beverage Corporation", "company_key": "monster beverage|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 83664060416.0, "ebitda_margin": 0.31078, "revenue_growth": 0.167, "sim": 0.69389594, "route": "description", "flags": "", "manual": false, "curated": false},
@@ -240,7 +238,6 @@
   {"symbol": "QSR.TO", "name": "Restaurant Brands International Inc.", "company_key": "restaurant brands international|Canada", "country": "Canada", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 36536707314.0, "ebitda_margin": 0.30148, "revenue_growth": 0.031, "sim": 0.71191442, "route": "description", "flags": "market cap covers all share classes (1.3x the listed line), each valued at this line's price", "manual": false, "curated": false},
   {"symbol": "005380.KS", "name": "Hyundai Motor Company", "company_key": "hyundai motor|South Korea", "country": "South Korea", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 53840721528.0, "ebitda_margin": 0.07132, "revenue_growth": -0.034, "sim": 0.6846711, "route": "description", "flags": "market cap covers all share classes (1.3x the listed line), each valued at this line's price", "manual": false, "curated": false},
   {"symbol": "JNJ", "name": "Johnson & Johnson", "company_key": "johnson johnson|United States", "country": "United States", "sector": "Health Care", "industry_group": "Pharma, Biotech & Life Sciences", "industry": "Pharmaceuticals", "market_cap_usd": 622241579008.0, "ebitda_margin": 0.34733, "revenue_growth": 0.059, "sim": 0.6866262, "route": "description", "flags": "", "manual": false, "curated": false},
-  {"symbol": "QSP-UN.TO", "name": "Restaurant Brands International Limited Partnership", "company_key": "restaurant brands international partnership|Canada", "country": "Canada", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 26222757973.0, "ebitda_margin": 0.30148, "revenue_growth": 0.031, "sim": 0.71895432, "route": "description", "flags": "market cap covers all share classes (3.2x the listed line), each valued at this line's price", "manual": false, "curated": false},
   {"symbol": "ADS.DE", "name": "adidas AG", "company_key": "adidas|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 30071230526.0, "ebitda_margin": 0.11094, "revenue_growth": 0.094, "sim": 0.69593298, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "DAI.F", "name": "Daimler AG", "company_key": "daimler|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 34192943063.0, "ebitda_margin": 0.10212, "revenue_growth": -0.045, "sim": 0.68198013, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "DG", "name": "Dollar General Corporation", "company_key": "dollar general|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Retail", "industry": "General & Online Retail", "market_cap_usd": 30194434048.0, "ebitda_margin": 0.08281, "revenue_growth": 0.045, "sim": 0.70021492, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},

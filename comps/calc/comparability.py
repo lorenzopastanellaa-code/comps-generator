@@ -34,6 +34,17 @@ multiples only (P/E NTM, or P/E LTM when NTM is not measurable) and its text say
 ``_is_financial`` for how such a target is recognised. The implied-price finding is NOT changed: it
 stays flagged exactly when the D-046 sanity check is, and only gains a plain sentence of explanation.
 
+Two STRUCTURAL findings sit beside those lines of evidence (D-065, D-068). They never make a set
+"poor" on their own, but a set with one of them is never "ok":
+
+  * OWNERSHIP: a peer that is not an independent company (a listed subsidiary, parent or holding
+    company of the target or of another peer, or a holding structure whose enterprise value is not
+    comparable). Such a peer is not a second opinion on value.
+  * PEER MIX: at least 30% of the peers are a different kind of business from the target: a different
+    sector, or a different industry together with an EBITDA margin at least 15 points away (two signals,
+    because the provider's industries are narrow: a machinery maker's peers sit in several of them
+    and are still fair peers when their margins are alike).
+
 The check never raises on odd numbers: a zero, negative, missing, NaN or infinite input leaves that
 metric unmeasured, and a peer-implied share price at or below zero is reported as an extreme gap.
 
@@ -50,6 +61,7 @@ import numpy as np
 import pandas as pd
 
 from comps.calc.multiples import CompsResult
+from comps.peers.ownership import Party, ownership_link
 
 OK, CAUTION, POOR = "ok", "caution", "poor"
 _RANK = {OK: 0, CAUTION: 1, POOR: 2}
@@ -67,6 +79,9 @@ _EQUITY_MULTIPLES = (("pe_ntm", "P/E NTM"), ("pe_ltm", "P/E LTM"))
 # exchanges and asset managers are NOT listed on purpose: they have a normal EBITDA and EV works.
 _FINANCIAL_INDUSTRY_WORDS = ("bank", "insurance", "insurer", "capital markets", "mortgage", "thrift")
 _FINANCIAL_SECTORS = ("financial services", "financials", "financial")
+
+# Findings about the make-up of the peer set itself (not a gap between target and peers).
+STRUCTURAL = ("ownership", "peer_mix")
 
 _EPS = 1e-9  # so that a gap exactly at a threshold counts as reaching it despite float rounding
 
@@ -94,6 +109,11 @@ class ComparabilityConfig:
     min_obs: int = 3
     # Fewer peers than this in the set: say so, a median of two companies is not a benchmark.
     min_peers: int = 3
+    # Peer mix: flag when at least this share of the peers is a different kind of business from the
+    # target (different sector, or different industry AND a margin gap of margin_gap_pts or more).
+    # 30% = 3 peers in a list of 10: one or two outsiders are normal for a large company with few true
+    # peers, three or more move the median (calibrated on the 32 benchmark sets, D-068).
+    mix_share: float = 0.30
 
 
 @dataclass(frozen=True)
@@ -105,6 +125,7 @@ class Finding:
     peer-implied price / market price - 1 (the same number as the D-046 sanity check).
     """
     key: str            # "valuation" | "implied_price" | "margin" | "growth" | "peer_count" | "evidence"
+                        # | "ownership" | "peer_mix" (the two structural findings; gap = number of peers)
     label: str
     target: float | None
     peers: float | None
@@ -135,12 +156,20 @@ class ComparabilityCheck:
                             key=lambda f: -_RANK[f.severity]))
 
     @property
+    def notes(self) -> tuple[str, ...]:
+        """Information that is not a warning: a structural finding below its threshold that still
+        names peers (one outsider in a list of ten). Shown with the verdict, also when it is "ok"."""
+        return tuple(f.text for f in self.findings
+                     if f.key in STRUCTURAL and f.severity == OK and f.gap)
+
+    @property
     def headline(self) -> str:
         if self.level == OK:
             return "The peer set looks comparable to the target on the measures checked."
         gaps = [f for f in self.reasons if f.key in ("margin", "growth")]
         vals = [f for f in self.reasons if f.key in ("valuation", "implied_price")]
         thin = [f for f in self.reasons if f.key in ("peer_count", "evidence")]
+        struct = {f.key for f in self.reasons if f.key in STRUCTURAL}
         if self.level == POOR:
             if gaps and vals:
                 return ("The peers look like a poor fit: they differ from the target in profitability or "
@@ -148,6 +177,14 @@ class ComparabilityCheck:
             if gaps:
                 return "The peers look like a poor fit: they differ from the target in both margin and growth."
             return "The peers look like a poor fit: the target trades at a very different multiple from them."
+        if struct and not (gaps or vals):
+            if struct == {"ownership"}:
+                return ("Some peers are not independent companies, so they are not separate observations "
+                        "of how the market values this kind of business.")
+            if struct == {"peer_mix"}:
+                return "The peer set mixes different kinds of business."
+            return ("The peer set mixes different kinds of business and includes companies that are not "
+                    "independent.")
         if thin and not (gaps or vals):
             return "Too little data to judge whether the peer set is comparable."
         if gaps and not vals:
@@ -166,9 +203,10 @@ class ComparabilityCheck:
         """
         alternatives = self.alternatives if alternatives is None else tuple(alternatives)
         if self.level == OK:
-            return self.headline
+            return "\n".join([self.headline] + [f"- Note: {n}." for n in self.notes])
         lines = [self.headline]
         lines += [f"- {f.text}" for f in self.reasons]
+        lines += [f"- Note: {n}." for n in self.notes]
         if self.unmeasured:
             lines.append("- Not measurable: " + "; ".join(self.unmeasured) + ".")
         lines.append(_DEFAULT_ACTION)
@@ -224,6 +262,12 @@ def _ratio_text(lr: float) -> str:
 
 
 _FIN_NOTE = " (financial company: enterprise value is not meaningful, so only P/E is used)"
+
+
+def is_financial(result: CompsResult) -> bool:
+    """Public form of the financial-target test, so the peer-implied target price uses exactly the
+    same rule as this check (P/E only for a bank or insurer). False when there is no target."""
+    return result.target is not None and _is_financial(result)
 
 
 def _is_financial(result: CompsResult) -> bool:
@@ -325,6 +369,111 @@ def _implied_finding(result: CompsResult, cfg: ComparabilityConfig, financial: b
     return Finding("implied_price", "Implied share price vs market", market, central, gap, sev, text)
 
 
+def _party(c) -> Party:
+    """A company of the comps table in the form the ownership rules need: name, country, closely held
+    share and the parent the provider names. Revenue and EBITDA are deliberately NOT passed: the
+    "same consolidated business" test has already been applied when the multiples were built, with
+    the extra condition that the holding company carries the minorities (``CompanyComps.holding``),
+    and repeating it here without that condition could disagree with the table."""
+    return Party(c.ticker, getattr(c, "name", None), getattr(c, "country", None),
+                 getattr(c, "insiders_held", None), getattr(c, "parent_name", None))
+
+
+def _related_finding(items: list[str]) -> Finding | None:
+    if not items:
+        return None
+    n = len(items)
+    text = ("Not independent: " + "; ".join(items) + ". A peer should be a separate company, otherwise "
+            "the same business is counted twice")
+    return Finding("ownership", "Independence of the peers", None, None, float(n), CAUTION, text)
+
+
+def _ownership_finding(result: CompsResult, related: dict[str, str] | None) -> Finding | None:
+    """Peers that are not independent observations (D-065), from three sources:
+
+      * ``related``: links the peer screen found and the user overrode by adding the company by hand;
+      * the same general rules applied to the table itself (parent named by the provider, shared
+        name with a closely held company in another country), target vs each peer and peer vs peer;
+      * holding structures recognised when the multiples were built, including a holding company
+        that reports the same revenue as another company in the table (their EV multiples are
+        already left out of the statistics; the banner says so, so nobody wonders about the dagger).
+    """
+    related = related or {}
+    target = _party(result.target.company)
+    items, linked = [], set()
+    for p in result.peers:
+        reason = related.get(p.ticker) or ownership_link(_party(p.company), target)
+        if reason:
+            items.append(f"{p.ticker} ({reason})")
+            linked.add(p.ticker)
+        elif p.holding:
+            items.append(f"{p.ticker} ({p.holding}; its EV multiples are left out of the statistics)")
+            linked.add(p.ticker)
+    parties = [_party(p.company) for p in result.peers]
+    for i, a in enumerate(parties):
+        for b in parties[i + 1:]:
+            if ownership_link(a, b):
+                items.append(f"{a.ticker} and {b.ticker} (one is the parent or holding company of the other)")
+    if result.target.holding:
+        items.append(f"the target itself ({result.target.holding}; enterprise-value multiples are not "
+                     f"comparable for it)")
+    return _related_finding(items)
+
+
+def _norm(v) -> str:
+    return (v or "").strip().lower()
+
+
+def _mix_finding(result: CompsResult, cfg: ComparabilityConfig) -> Finding | None:
+    """How many peers are a different kind of business from the target (D-068).
+
+    A peer counts as different when the provider puts it in another SECTOR, or in another INDUSTRY and
+    its EBITDA margin is at least ``margin_gap_pts`` away from the target's. Industry alone is not used:
+    the provider's industries are narrow, so a diversified machinery maker has nine of ten peers in
+    another industry and they are still the right peers. Industry plus a clearly different margin is
+    two independent signals that the business model differs (a mass-market retailer among luxury houses).
+    None when the target has no sector or fewer than ``min_peers`` peers have one (nothing to judge).
+    """
+    t = result.target.company
+    t_sector, t_industry = _norm(getattr(t, "sector", None)), _norm(getattr(t, "industry", None))
+    if not t_sector:
+        return None
+
+    def margin(c):
+        if c.revenue_ltm is None or c.ebitda_ltm is None or not c.revenue_ltm > 0:
+            return None
+        return _num(c.ebitda_ltm / c.revenue_ltm)
+
+    t_margin = margin(t)
+    classified, different = 0, []
+    for p in result.peers:
+        c = p.company
+        sector, industry = getattr(c, "sector", None), getattr(c, "industry", None)
+        if not _norm(sector):
+            continue
+        classified += 1
+        if _norm(sector) != t_sector:
+            different.append(f"{c.ticker} ({sector})")
+            continue
+        m = margin(c)
+        if (t_industry and _norm(industry) and _norm(industry) != t_industry and m is not None
+                and t_margin is not None and abs(m - t_margin) * 100.0 >= cfg.margin_gap_pts - _EPS):
+            different.append(f"{c.ticker} ({industry}, EBITDA margin {_pct(m)} vs {_pct(t_margin)})")
+    if classified < cfg.min_peers:
+        return None
+    n = len(different)
+    own = getattr(t, "industry", None) or getattr(t, "sector", None)
+    if n == 0:
+        return Finding("peer_mix", "Peer mix", None, None, 0.0, OK,
+                       f"All {classified} peers are the same kind of business as the target ({own})")
+    shown = ", ".join(different[:6]) + (f" and {n - 6} more" if n > 6 else "")
+    flagged = n / classified >= cfg.mix_share - _EPS
+    text = (f"{n} of {classified} peers {'is' if n == 1 else 'are'} a different kind of business from the "
+            f"target ({own}): {shown}")
+    return Finding("peer_mix", "Peer mix", float(classified), float(n), float(n),
+                   CAUTION if flagged else OK, text)
+
+
 def _combine(margin: Finding | None, growth: Finding | None, valuation: Finding | None,
              implied: Finding | None, n_measured: int, min_lines: int, peer_note: Finding | None,
              screen: bool = False) -> str:
@@ -354,6 +503,10 @@ def _finish(findings: list[Finding | None], unmeasured: list[str], level_args: d
             alternatives: tuple[str, ...] = ()) -> ComparabilityCheck:
     found = [f for f in findings if f is not None]
     level = _combine(**level_args)
+    # A structural finding (a peer that is not independent, a mixed peer set) never makes the set
+    # "poor" on its own, but the set cannot be called "ok" either.
+    if level == OK and any(f.key in STRUCTURAL and f.severity != OK for f in found):
+        level = CAUTION
     # If the only reason for "caution" is thin data, say so as a finding.
     if level == CAUTION and not any(f.severity != OK for f in found):
         n, need = level_args["n_measured"], level_args["min_lines"]
@@ -368,13 +521,14 @@ def _finish(findings: list[Finding | None], unmeasured: list[str], level_args: d
 # ============================================================================================
 
 def assess_comps(result: CompsResult, config: ComparabilityConfig | None = None,
-                 alternatives: tuple[str, ...] = ()) -> ComparabilityCheck:
+                 alternatives: tuple[str, ...] = (), related: dict[str, str] | None = None) -> ComparabilityCheck:
     """Comparability of the peers in a finished comps table.
 
     Lines of evidence: valuation (headline multiples vs peer medians, plus the D-046 implied-price
     gap), EBITDA margin gap, revenue growth gap (NTM consensus vs LTM revenue, target vs peer median).
     ``alternatives`` = labels of other peer sets the caller can offer; ``message()`` names them (only
-    when given).
+    when given). ``related`` = ticker -> why that peer is not independent of the target, as recorded by
+    the peer screen for companies the user added by hand (``PeerSelection.related``).
     """
     cfg = config or ComparabilityConfig()
     unmeasured: list[str] = []
@@ -432,19 +586,25 @@ def assess_comps(result: CompsResult, config: ComparabilityConfig | None = None,
         unmeasured.append("revenue growth (no NTM revenue estimate for the target or too few peers)")
 
     n_measured = sum(x is not None for x in (valuation or implied, m_find, g_find))
-    return _finish([valuation, implied, m_find, g_find, peer_note], unmeasured,
+    in_table = {p.ticker for p in result.peers}
+    own_find = _ownership_finding(result, {k: v for k, v in (related or {}).items() if k in in_table})
+    mix_find = _mix_finding(result, cfg)
+    return _finish([valuation, implied, m_find, g_find, own_find, mix_find, peer_note], unmeasured,
                    dict(margin=m_find, growth=g_find, valuation=valuation, implied=implied,
                         n_measured=n_measured, min_lines=2, peer_note=peer_note), alternatives)
 
 
 def assess_screen(target_margin: float | None, target_growth: float | None, peers: pd.DataFrame,
-                  config: ComparabilityConfig | None = None) -> ComparabilityCheck:
+                  config: ComparabilityConfig | None = None,
+                  related: dict[str, str] | None = None) -> ComparabilityCheck:
     """Comparability from screening data only (before any comps are built).
 
     ``peers`` needs the candidates-frame columns ``ebitda_margin`` and ``revenue_growth`` (fractions,
     0.10 = 10%); the growth there is the last quarter year-on-year, a cruder number than the NTM growth
     ``assess_comps`` uses. Valuation is not known yet, so this can say "caution" (one fundamentals gap)
-    or "poor" (margin and growth both off) but never judge the multiples.
+    or "poor" (margin and growth both off) but never judge the multiples. ``related`` = ticker -> why
+    that company is not independent of the target (``PeerSelection.related``); only the tickers that
+    are in ``peers`` (by index) are reported.
     """
     cfg = config or ComparabilityConfig()
     unmeasured: list[str] = []
@@ -467,6 +627,8 @@ def assess_screen(target_margin: float | None, target_growth: float | None, peer
     if g_find is None:
         unmeasured.append("revenue growth (missing for the target or too few peers)")
     n_measured = sum(x is not None for x in (m_find, g_find))
-    return _finish([m_find, g_find, peer_note], unmeasured,
+    shown = set(peers.index) if peers is not None else set()
+    own_find = _related_finding([f"{k} ({v})" for k, v in (related or {}).items() if k in shown])
+    return _finish([m_find, g_find, own_find, peer_note], unmeasured,
                    dict(margin=m_find, growth=g_find, valuation=None, implied=None,
                         n_measured=n_measured, min_lines=1, peer_note=peer_note, screen=True))

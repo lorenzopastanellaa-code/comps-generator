@@ -600,3 +600,184 @@ def test_adaptive_floor_leaves_a_band_alone_when_one_tenth_already_has_n():
     on = run(config=PeerConfig(min_peers=3, size_min_candidates=20))
     pd.testing.assert_frame_equal(plain.candidates, on.candidates)
     assert on.band_usd == plain.band_usd and not on.size_floor_applied
+
+
+# =============================================================================================
+# Ownership check (D-065) and progress messages
+# =============================================================================================
+
+def own_universe() -> Universe:
+    car = (CD, AUTO_G, AUTOS)
+    rows = {
+        "TGT": row("Target Motors", *car, "United States"),
+        "SUB": row("Target Motors India", *car, "India"),            # a locally listed subsidiary of the target
+        "A1": row("Auto One", *car, "United States"),
+        "A2": row("Auto Two", *car, "United States"),
+        "A3": row("Auto Three", *car, "United States"),
+        "HOLD": row("Holding Autos", *car, "France"),                # holding of OPCO (same revenue, smaller)
+        "OPCO": row("Operating Autos", *car, "France"),
+        "HOLD2": row("Family Vehicle Autos", *car, "Italy"),         # closely held; its operating company
+        "OPCO2": row("Lux Operating Autos", *car, "Italy"),          # is not in the pool
+        "BIG": row("Big Autos", *car, "Japan"),
+    }
+    return Universe.from_raw(pd.DataFrame.from_dict(rows, orient="index", columns=COLS))
+
+
+def own_data(**extra):
+    """Screening data with the ownership fields; `extra` = ticker -> field changes."""
+    names = own_universe().companies["name"].to_dict()
+    base = {
+        "TGT": dict(market_cap=100e9),
+        "SUB": dict(market_cap=60e9, insiders_held=0.70, parent_name="Target Motors Limited"),
+        "A1": dict(market_cap=90e9), "A2": dict(market_cap=80e9), "A3": dict(market_cap=120e9),
+        "HOLD": dict(market_cap=30e9, revenue=5e9, financial_currency="USD"),
+        "OPCO": dict(market_cap=90e9, revenue=5e9, financial_currency="USD"),
+        "HOLD2": dict(market_cap=40e9, revenue=7e9, financial_currency="USD", insiders_held=0.60),
+        "OPCO2": dict(market_cap=110e9, revenue=7e9, financial_currency="USD"),
+        "BIG": dict(market_cap=70e9, revenue=3e9, financial_currency="USD"),
+    }
+    for k, v in extra.items():
+        base[k] = {**base[k], **v}
+    return {s: ScreeningData(s, names[s], "USD", d["market_cap"], 0.10, 0.20, "stub",
+                             **{k: v for k, v in d.items() if k != "market_cap"}) for s, d in base.items()}
+
+
+class OwnProvider:
+    name = "stub"
+
+    def __init__(self, data):
+        self.data, self.calls = data, []
+
+    def screen(self, ticker, refresh=False):
+        self.calls.append(ticker)
+        return self.data.get(ticker)
+
+    def fetch(self, ticker, refresh=False):
+        raise NotImplementedError
+
+
+def run_own(data=None, **kw):
+    provider = kw.pop("provider", OwnProvider(data or own_data()))
+    cfg = kw.pop("config", PeerConfig(min_peers=1))
+    sel = select_peers("TGT", cfg, universe=own_universe(), provider=provider, fx_provider=StubFx(),
+                       as_of=date(2026, 12, 11), **kw)
+    return sel, provider
+
+
+def test_listed_subsidiary_of_the_target_is_dropped_from_the_automatic_list():
+    sel, _ = run_own()
+    assert "SUB" not in sel.candidates.index
+    assert {"A1", "A2", "A3", "BIG"} <= set(sel.candidates.index)
+    step = next(f for f in sel.funnel if f["step"] == "After ownership check")
+    assert "SUB (listed subsidiary of the target" in step["detail"]
+    assert step["count"] == len(sel.candidates)
+    assert any(w.startswith("Left out because they are not independent companies") and "SUB" in w
+               for w in sel.warnings)
+    assert sel.related == {}                      # dropped companies are not "related peers": only kept ones are
+
+
+def test_the_same_subsidiary_added_by_hand_is_kept_flagged_and_recorded():
+    sel, _ = run_own(include=["SUB"])
+    assert "SUB" in sel.candidates.index
+    assert "not independent of the target" in sel.candidates.loc["SUB", "flags"]
+    assert "listed subsidiary of the target" in sel.related["SUB"]
+    assert sel.candidates.loc["SUB", "manual"]
+    # the automatic pass still says it left the company out
+    assert any(w.startswith("Left out because they are not independent companies") for w in sel.warnings)
+
+
+def test_a_manual_peer_with_no_ownership_link_is_not_recorded_as_related():
+    sel, _ = run_own(include=["BIG"])
+    assert sel.related == {} and "not independent" not in sel.candidates.loc["BIG", "flags"]
+
+
+def test_holding_company_is_dropped_in_favour_of_its_operating_company():
+    sel, _ = run_own()
+    assert "HOLD" not in sel.candidates.index and "OPCO" in sel.candidates.index
+    detail = next(f for f in sel.funnel if f["step"] == "After ownership check")["detail"]
+    assert "HOLD (holding company of OPCO" in detail
+
+
+def test_named_parent_without_revenue_is_dropped_as_a_holding_company():
+    # A1 names "Big Autos" as its parent and Big Autos reports no revenue of its own: it only holds the stake
+    # (the holding books it at equity, so the same-revenue rule cannot see the pair).
+    sel, _ = run_own(own_data(A1=dict(parent_name="Big Autos SE", revenue=9e9, financial_currency="USD"),
+                              BIG=dict(revenue=None)))
+    assert "BIG" not in sel.candidates.index and "A1" in sel.candidates.index
+    detail = next(f for f in sel.funnel if f["step"] == "After ownership check")["detail"]
+    assert "BIG (holding company of A1" in detail and "no revenue of its own" in detail
+
+
+def test_named_parent_that_consolidates_the_subsidiary_is_kept():
+    # Same link, but the parent's revenue is larger than the subsidiary's: an operating parent. Both stay
+    # in the candidate list; flagging the pair is the comparability check's job.
+    sel, _ = run_own(own_data(A1=dict(parent_name="Big Autos SE", revenue=2e9, financial_currency="USD")))
+    assert {"BIG", "A1"} <= set(sel.candidates.index)
+
+
+def test_ordinary_unrelated_candidates_are_never_dropped():
+    data = own_data()
+    for s in ("SUB", "HOLD", "HOLD2"):
+        data.pop(s)
+    sel, _ = run_own(data)
+    assert not any(f["step"] == "After ownership check" for f in sel.funnel)
+    assert not any("not independent" in w for w in sel.warnings)
+    assert sel.related == {}
+    assert {"A1", "A2", "A3", "OPCO", "OPCO2", "BIG"} == set(sel.candidates.index)
+
+
+def test_closely_held_top_candidate_is_dropped_when_an_unscreened_company_reports_the_same_revenue():
+    # OPCO2 is excluded from the pool, so only the second pass can find it (same country, same industry).
+    sel, provider = run_own(exclude=["OPCO2"])
+    assert "OPCO2" in provider.calls                           # looked up by the second pass
+    assert "HOLD2" not in sel.candidates.index
+    detail = next(f for f in sel.funnel if f["step"] == "After ownership check")["detail"]
+    assert "HOLD2 (holding company of OPCO2" in detail
+
+
+def test_second_pass_keeps_the_candidate_when_the_other_company_is_not_larger():
+    data = own_data(OPCO2=dict(market_cap=35e9))                # smaller than HOLD2 (40bn): HOLD2 is the bigger
+    sel, provider = run_own(data, exclude=["OPCO2"])
+    assert "OPCO2" in provider.calls and "HOLD2" in sel.candidates.index
+
+
+def test_second_pass_only_looks_at_closely_held_candidates():
+    data = own_data(HOLD2=dict(insiders_held=0.30))             # below the 50% line: no extra look-up
+    sel, provider = run_own(data, exclude=["OPCO2"])
+    assert "OPCO2" not in provider.calls and "HOLD2" in sel.candidates.index
+
+
+def test_second_pass_needs_the_same_revenue():
+    data = own_data(OPCO2=dict(revenue=7.5e9))
+    sel, _ = run_own(data, exclude=["OPCO2"])
+    assert "HOLD2" in sel.candidates.index
+
+
+# --- progress messages ---------------------------------------------------------------------------------
+
+def test_progress_reports_the_stages_in_order():
+    lines = []
+    run_own(progress=lines.append)
+    assert lines[0] == "Reading the profile of TGT…"
+    stage = lambda prefix: next(i for i, x in enumerate(lines) if x.startswith(prefix))   # noqa: E731
+    assert stage("Reading the profile") < stage("Searching") < stage("Reading market data") < stage("Scoring")
+    assert lines[stage("Searching")].endswith("companies in the size band and region…")
+    market = [x for x in lines if x.startswith("Reading market data")]
+    n = int(market[-1].split("/")[1].rstrip("…").replace(",", ""))
+    assert market[-1] == f"Reading market data {n:,}/{n:,}…"       # the last line is n/n
+    assert lines[-1].startswith("Scoring") and lines[-1].endswith("candidates…")
+
+
+def test_progress_is_called_from_the_calling_thread():
+    import threading
+
+    threads = set()
+    run_own(progress=lambda _t: threads.add(threading.get_ident()))
+    assert threads == {threading.get_ident()}
+
+
+def test_passing_no_progress_callback_changes_nothing():
+    quiet, _ = run_own()
+    loud, _ = run_own(progress=lambda _t: None)
+    pd.testing.assert_frame_equal(quiet.candidates, loud.candidates)
+    assert quiet.funnel == loud.funnel and quiet.warnings == loud.warnings and quiet.related == loud.related

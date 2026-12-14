@@ -5,10 +5,11 @@
 
 Enter a company name or any listed ticker in the world (`ferrari`, `LVMH`, `AAPL`, `RACE.MI`, `7203.T`). The tool finds comparable
 public companies, pulls their financials, builds Enterprise Value step by step, converts everything to
-one currency at one date, computes trading multiples and exports a **bank-formatted Excel comps table
-with live formulas**. It also tells you when the peers it found may not be a fair benchmark.
+one currency at one date, computes trading multiples, reads a **peer-implied price range** for the
+target and exports a **bank-formatted Excel comps table with live formulas**. It also tells you when
+the peers it found may not be a fair benchmark.
 
-Web app (Streamlit) · command line · Excel output · more than 900 tests, with every exported workbook
+Web app (Streamlit) · command line · Excel output · more than 1,300 tests, with every exported workbook
 recalculated in tests and checked against the Python engine.
 
 Live app: <https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app/>
@@ -23,14 +24,19 @@ Live app: <https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app/>
 |---|---|---|
 | **Screen peers** | Start from a company name or ticker. A wide candidate pool: companies whose business description is closest to the target's, the same industry, and neighbours of the closest matches, in the target's sector and adjacent sectors. Size band 0.1x–10x of the target's market cap (lower edge never above $50bn), optional region filter. | Ranked candidates with a 0–100 business-model-first score and the reason for each pick |
 | **Choose and edit the peer set** | Switch between the automatic list and up to two alternative sets (same industry; similar margins and growth) without a new screen. Untick peers, add your own tickers (scored the same way, marked "manually added"), or choose a hand-picked set where one exists. | The peer set you would defend in a meeting |
-| **Build comps** | Fetch financials, build LTM and NTM, convert at one FX date, bridge to EV, compute multiples and statistics, derive the implied valuation. | Multiples, EV build-up, implied share price range, data flags, and one **comparability verdict** (ok, caution or poor) on whether these peers are a fair benchmark |
-| **Export** | One-click Excel download. | Formatted workbook: blue inputs, black formulas, live statistics, the verdict and the peer set used |
+| **Build comps** | Fetch financials, build LTM and NTM, convert at one FX date, bridge to EV, compute multiples and statistics. | Multiples, EV build-up, two interactive charts (valuation against margin or growth; each multiple against the peer range), data flags, and one **comparability verdict** (ok, caution or poor) on whether these peers are a fair benchmark |
+| **Value** | Turn the peers' 25th percentile, median and 75th percentile multiples into share prices for the target and blend them with visible weights. | The **peer-implied price** with its low / mid / high range and the gap to the current price, a football field showing what each multiple contributes, and the list of multiples used and left out |
+| **Export** | One-click Excel download. | Formatted workbook: blue inputs, black formulas, live statistics, the weights as input cells, the verdict and the peer set used |
 
 ![Peer selection](docs/screenshots/peer-selection.png)
 
 The peer-set switch in the app (Ferrari, with the two alternatives and the hand-picked luxury set):
 
 ![Peer sets](docs/screenshots/peer-sets.png)
+
+The Value step: the peer-implied price, what each multiple contributes, and the weights:
+
+![Peer-implied value](docs/screenshots/value.png)
 
 <!-- Excel screenshot: save one as docs/screenshots/excel.png, then remove this comment's arrows.
 ![Excel output](docs/screenshots/excel.png)
@@ -77,7 +83,7 @@ How to read it:
 
 A comps table frames Ferrari's premium; it does not explain it away.
 
-The app opens on Unilever (`ULVR.L`), where the automatic screen does well on the benchmark (precision@10 0.80, recall@10 0.47).
+The app opens on Unilever (`ULVR.L`), where the automatic screen does well on the benchmark (precision@10 0.90, recall@10 0.53).
 Ferrari is a one-click example, **"Case study: Ferrari — auto vs luxury peers"**, which opens `RACE.MI` with the peer-set switch in view.
 
 Command-line output for the default run (trimmed; USD is the default currency):
@@ -215,7 +221,9 @@ It also names the other peer sets you can try.
 | EBITDA margin | Target and peer median differ by 15 points or more |
 | Revenue growth | Target and peer median differ by 20 points or more |
 | Valuation | The median of target multiple ÷ peer median (EV/EBITDA LTM, EV/Revenue LTM, P/E NTM) is 2x or more, or 0.5x or less (3x counts as extreme) |
-| Implied price | The peer-implied share price is 50% or more from the market price (the same editable threshold as the Excel warning, D-046); extreme when it is also 3x away |
+| Implied price | The median across multiples of the price at the peer median is 50% or more from the market price (the same editable threshold as the Excel warning, D-046); extreme when it is also 3x away. This median is a cross-check, not the headline peer-implied price (see below) |
+| Ownership | A peer is not an independent company: a subsidiary, parent or holding company of the target or of another peer, or a holding structure (D-065). Raises ok to caution, never to poor |
+| Peer mix | 30% or more of the peers are a different kind of business: another sector, or another industry with an EBITDA margin 15 points or more from the target's (D-068). Raises ok to caution, never to poor |
 
 - **Poor:** a margin or growth gap together with a valuation or implied-price gap, or an extreme valuation-side gap alone. An implied equity value at or below zero is always poor.
 - **Caution:** one line of evidence alone, or too little data to judge (fewer than 3 peers, or fewer than 2 lines measurable).
@@ -226,13 +234,52 @@ The reason for two kinds of evidence: a valuation premium alone does not prove t
 (Ferrari trades at a premium to any set), while a margin or growth gap is direct evidence of a different
 business. How often each verdict is given is in the Validation section.
 
+### Peers must be independent companies
+
+A peer is a second opinion on how the market values a kind of business. The screen therefore leaves out,
+with the reason in the funnel (`comps/peers/ownership.py`, D-065):
+
+- a **listed subsidiary or parent of the target** (Hindustan Unilever for Unilever): its results are already inside the other's accounts;
+- a **holding company whose business is another listed company** (Christian Dior SE and LVMH): both report the same revenue, and the holding's enterprise value counts the part it does not own at book value, so its EV/EBITDA looks half the operating company's. The operating company stays.
+
+The provider does not publish ownership, so the rules use what it does publish: a parent named in the
+business description, a shared rare name with 20% or more of the shares closely held in another country,
+identical consolidated revenue, or a named parent with no revenue of its own. No ticker is hard-coded.
+A company you add by hand is never removed; it is kept, flagged and mentioned by the comparability check.
+A company that is itself a holding structure (minority shareholders own a large part of the business)
+keeps its P/E but its EV multiples are shown with † and left out of the statistics.
+
+### NTM multiples on a different basis
+
+If a company's NTM consensus revenue is far from its LTM revenue (outside 0.7x–1.5x, widened by the
+growth the company actually reported last quarter), the consensus is on another perimeter: an
+acquisition or disposal not yet in the accounts, or another revenue definition. Its EV / NTM multiples
+are shown with §, left out of the statistics and explained in a footnote; P/E NTM stays (D-066).
+
+### Peer-implied price
+
+One headline number in the target's trading currency (`comps/calc/target_price.py`, D-067):
+
+- each multiple gives a share price at the peers' 25th percentile, median and 75th percentile
+  (implied EV − net debt, ÷ shares; or P/E × EPS). This is the implied valuation the tool always had;
+- the **peer-implied price** is a weighted average of those prices: low, mid and high. Default weights
+  are equal across every multiple that gives a valid price. Change them in the app (they always add up
+  to 100%), with `--weights` on the command line, or in the blue cells of the workbook;
+- a multiple is left out, and listed with the reason, when it is NM for the target, has fewer than 3
+  peers behind it, or implies a price at or below zero. **Banks and insurers use P/E only.**
+
+It is the price at which the target would trade on its peers' multiples. It is not a forecast and not a
+recommendation. When the comparability check says caution or poor, that warning is printed next to it.
+The comparability check keeps its own, differently built number (the median across all multiples) as a
+cross-check; the two are labelled so they cannot be confused.
+
 ## Excel output (IB conventions)
 
 - **Comps:** header block (target, data date, currency, units, comparability verdict), merged column groups (Market Data | Financials | EV/Revenue | EV/EBITDA | EV/EBIT | P/E), peers, Max / 75th / Mean / Median / 25th / Min, and the target below in light blue. Gridlines off, frozen panes, landscape print fitted to one page wide, a colour legend and footnotes.
-- **Implied Valuation:** target share price at the peer 25th percentile / median / 75th percentile multiples, plus a football-field chart with the current share price as a vertical line. The equity bridge uses named cells (`=(EV-NetDebt)/SharesOut/FX`), a live banner warns when the median implied price is more than 50% (editable) from the market price, and the comparability verdict is shown next to it.
+- **Implied Valuation:** target share price at the peer 25th percentile / median / 75th percentile multiples, plus a football-field chart with the current share price as a vertical line. The equity bridge uses named cells (`=(EV-NetDebt)/SharesOut/FX`), a live banner warns when the median implied price is more than 50% (editable) from the market price, and the comparability verdict is shown next to it. Below it, the **peer-implied price** block: one row per multiple with its weight (blue input), whether it is eligible (live formula) and why not, and the blended low / mid / high as `SUMPRODUCT` formulas, so changing a weight changes the price.
 - **Company Data:** every hardcoded number in blue, in the company's *original* currency, so any figure can be checked against the annual report; then the FX conversion and EV build-up as formulas.
 - **Notes:** sources, definitions, FX rates used and data dates. **Peer Selection:** the screening funnel, score breakdown and the peer sets available.
-- **Colour means something:** blue = input, black = formula; target multiples green below / red above the peer median (conditional formatting, so it updates live); growth and margins green / red; amber + `*` = outlier and amber + `†` = captive finance, both excluded from the statistics; `‡` = curated peer; grey italic = NM. The web app uses the same palette.
+- **Colour means something:** blue = input, black = formula; target multiples green below / red above the peer median (conditional formatting, so it updates live); growth and margins green / red; amber + `*` = outlier, amber + `†` = captive finance or holding structure and amber + `§` = NTM consensus on a different basis, all excluded from the statistics; `‡` = curated peer; grey italic = NM. The web app uses the same palette.
 - **Levers:** a lease switch, outlier caps, a per-company captive-finance switch and the sanity threshold on the Company Data sheet. Change one and every multiple, statistic, implied price and the chart update.
 - **Clean by default:** columns that are NM for every company are hidden (with a note), helper columns are grouped and hidden, and every column is wide enough for its widest value, KRW and IDR included (tested, no `####`).
 - **Formatting:** millions to 1 decimal, multiples `0.0x`, "NM", footnotes with sources, definitions and per-company data flags.
@@ -243,7 +290,8 @@ The peer screen is measured against a benchmark of **32 companies** (`benchmark/
 For 25 of them the reference is a peer list taken from the company's own filings: 9 competitor lists and
 16 pay peer groups. 23 companies were used to tune the score weights; 9 were held out and looked at once.
 All runs use one market-data day (14 Dec 2026) and one 24-hour cache, so before and after see the same
-prices. Full tables and sources: [`benchmark/results/step4/report.md`](benchmark/results/step4/report.md).
+prices. Full tables and sources: [`benchmark/results/step4/report.md`](benchmark/results/step4/report.md);
+the latest run, with the ownership rules, is in [`benchmark/results/step5/report.md`](benchmark/results/step5/report.md).
 
 **Hit rates** (P@10 = share of our 10 peers that the reference names; R@10 = share of the reference's
 reachable peers that we found). Before = the earlier classification-first screen; after = the current
@@ -252,28 +300,32 @@ two-stage, business-model-first screen.
 | Group | n | P@10 before | P@10 after | R@10 before | R@10 after |
 |---|---|---|---|---|---|
 | All with a reference | 25 | 0.38 | 0.40 | 0.28 | 0.35 |
-| Competitor lists | 9 | 0.39 | 0.48 | 0.45 | 0.60 |
-| Pay peer groups | 16 | 0.37 | 0.35 | 0.19 | 0.21 |
+| Competitor lists | 9 | 0.39 | 0.49 | 0.45 | 0.61 |
+| Pay peer groups | 16 | 0.37 | 0.36 | 0.19 | 0.21 |
 | Tuning split | 16 | 0.39 | 0.41 | 0.31 | 0.36 |
-| Hold-out split | 9 | 0.35 | 0.38 | 0.23 | 0.34 |
+| Hold-out split | 9 | 0.35 | 0.39 | 0.23 | 0.34 |
 
 **Valuation fit** (how far the target's multiple sits from the peer median, as a factor): the median gap
-is 1.23x before and 1.32x after on EV/EBITDA LTM (all 32 companies), and 1.38x before and 1.36x after on
-P/E NTM. In the hold-out all three multiples improved.
+is 1.23x before and 1.30x after on EV/EBITDA LTM (all 32 companies), and 1.38x before and 1.36x after on
+P/E NTM.
 
 **Comparability verdicts** on the 32 companies, for the automatic set and for the peers a company names
 itself (the false-alarm test: a company's own list should rarely be called poor):
 
 | Peer set | n | ok | caution | poor |
 |---|---|---|---|---|
-| Automatic | 32 | 21 | 8 | 3 |
-| Company's own named peers | 25 | 12 | 10 | 3 |
+| Automatic, numbers only (margin, growth, valuation; Step 3 run) | 32 | 21 | 8 | 3 |
+| Automatic, with the ownership and peer-mix findings (current) | 32 | 11 | 17 | 4 |
+| Company's own named peers (Step 3 run) | 25 | 12 | 10 | 3 |
+
+The current rule is stricter on purpose: 12 automatic sets mix kinds of business and 5 contain a pair
+that is not independent, and an ok now requires that neither is the case (D-065, D-068).
 
 **Alternative sets** (P@10 / R@10 on the tuning and hold-out splits):
 
 | Set | Tuning | Hold-out | Offered for |
 |---|---|---|---|
-| Automatic | 0.41 / 0.36 | 0.38 / 0.34 | 32 of 32 |
+| Automatic | 0.41 / 0.36 | 0.39 / 0.34 | 32 of 32 |
 | Same industry, closest size | 0.35 / 0.31 | 0.25 / 0.20 | 28 of 32 |
 | Similar margins and growth | 0.31 / 0.30 | 0.26 / 0.19 | 26 of 32 |
 
@@ -290,8 +342,8 @@ itself (the false-alarm test: a company's own list should rarely be called poor)
 every EV, multiple and statistic must equal the Python calculation.
 
 **Automated tests**
-- More than 900 offline tests (927 passed in the last run, about 45 seconds): synthetic or recorded data, no network.
-- They cover the EV bridge, NM and outlier rules, FX (including cross rates and minor units), LTM/NTM construction, peer scoring, alternative sets, the comparability verdict, name search (accents, legal suffixes, typos, ambiguity, ticker passthrough), universe listing rules, market-cap reconciliation, the size floor, the Excel formulas (recalculated and tied to Python, including "change an input → stats update"), the CLI, the design theme, and the Streamlit app driven headlessly.
+- More than 1,300 offline tests (1,358 passed in the last run, about one minute): synthetic or recorded data, no network.
+- They cover the EV bridge, NM and outlier rules, FX (including cross rates and minor units), LTM/NTM construction, peer scoring, alternative sets, the comparability verdict, name search (accents, legal suffixes, typos, ambiguity, ticker passthrough), universe listing rules, market-cap reconciliation, the size floor, the Excel formulas (recalculated and tied to Python, including "change an input → stats update"), the ownership rules, the NTM-basis flag, the peer-implied price and its weights, the charts, the CLI, the design theme (contrast, escaping, motion limits), and the Streamlit app driven headlessly.
 - **Regression tests on the benchmark.** `tests/test_regression_benchmark.py` replays recorded inputs for the 32 benchmark companies offline and pins the automatic top 10, the alternative sets offered, the screening verdict and the aggregate hit rates. A change that moves any of them fails the suite. The recorded inputs are in `tests/fixtures/regression/` and are rebuilt on purpose with `scripts/build_regression_fixtures.py`.
 - 8 live tests against Yahoo Finance (`pytest -m live`).
 - CI runs the offline suite on Python 3.12 and 3.13 on every push.
@@ -383,22 +435,26 @@ comps/
 ├── peers/universe.py       ~40k-company global universe, one listing per company
 ├── peers/search.py         name/ticker lookup on the in-memory universe (no network)
 ├── peers/select.py         two-stage peer screen + transparent similarity score
+├── peers/ownership.py      who is not an independent company: subsidiaries, parents, holding companies
 ├── peers/alternatives.py   alternative peer sets, cut from the screened candidates (no network)
 ├── peers/embeddings.py     business-description vectors (built weekly, loaded at run time)
 ├── peers/benchmark.py      peer-selection benchmark against companies' own peer groups
 ├── peers/tune.py           score-weight tuning on the benchmark (tuning / hold-out split)
 ├── calc/multiples.py       EV bridge, multiples, NM/outliers, statistics, implied valuation
 ├── calc/comparability.py   the ok / caution / poor verdict on whether the peers are a fair benchmark
+├── calc/target_price.py    peer-implied price: a weighted blend of the implied valuation, with what was left out
 ├── output/excel.py         bank-formatted workbook with live formulas
 ├── ui/view.py              display tables shared by the app and the CLI
-├── ui/theme.py             the app's look: design tokens, CSS and small HTML components
+├── ui/tokens.py            design tokens: colours, spacing, radius, motion (one accent colour)
+├── ui/theme.py             the app's look: CSS and small HTML components built on the tokens
+├── ui/charts.py            Plotly charts: valuation scatter, multiples strip, football field
 ├── pipeline.py             select → fetch → FX → comps → verdict (the single engine behind every front end)
 ├── freshness.py            reloads the app's modules when a deploy changes the files under a running server
 └── refresh.py              daily watchlist refresh: retries, snapshots, latest/ copy, pruning
 app.py                      Streamlit UI
 cli.py                      command line
 assets/                     app icon, favicon and wordmark
-.streamlit/config.toml      dark theme colours (kept in sync with ui/theme.py by a test)
+.streamlit/config.toml      dark theme colours (kept in sync with ui/tokens.py by a test)
 scripts/                    measure_runtime.py, build_regression_fixtures.py, keep_awake.py
 benchmark/                  reference peer sets and the measured results (benchmark/results/)
 watchlist.yaml              tickers refreshed every weekday
@@ -417,22 +473,24 @@ comparability verdict is computed and shown: [docs/ARCHITECTURE.md](docs/ARCHITE
 
 - **Data source.** yfinance is an unofficial Yahoo Finance wrapper. Data can be incomplete, delayed or rate-limited, especially from shared cloud servers. Some figures are wrong at the source (e.g. Lindt's market cap). These are flagged, not silently fixed.
 - **Semi-annual reporters** (many European and Australian companies) fall back to the last fiscal year for LTM, because yfinance has no half-year statements. Flagged as stale.
-- **No NTM EBITDA/EBIT consensus** in yfinance, so NTM EV/EBITDA and EV/EBIT are NM. NTM revenue and P/E are available.
+- **No NTM EBITDA/EBIT consensus** in yfinance, so NTM EV/EBITDA and EV/EBIT cannot be computed. Those columns are hidden with a one-line note instead of showing NM for every company. NTM revenue and P/E are available.
 - **Basic shares**, not fully diluted (no option or RSU data for the treasury stock method).
 - **Reported, not adjusted** EBIT/EBITDA: one-offs are not normalised. Two flags point at likely distortions (operating income above gross profit; EBITDA margin far from the provider's summary margin) but they do not catch every case.
 - **Captive finance** (Toyota, GM, Ford, BMW, Deere, …): yfinance has only consolidated balance sheets, so the industrial-only EV a banker would build is not possible. These companies are listed in `captive_finance.yaml`; their EV multiples are shown with † and excluded from the statistics, P/E still counts. The list is maintained by hand.
-- **Implied price for banks and insurers still uses enterprise-value multiples.** The comparability verdict judges financial companies on P/E only, but the implied-price range and its 50% warning (D-046) still include EV multiples for them. The verdict text says so and quotes the P/E-implied price (D-058).
+- **Two implied-price numbers exist, with different jobs.** The headline peer-implied price is a weighted average over the multiples that are valid for the company (P/E only for banks and insurers). The 50% warning inside the comparability check (D-046) is the median across all multiples, EV multiples included even for a bank; it is labelled a cross-check and the verdict text quotes the P/E-implied price for financial companies (D-058, D-067).
+- **The peer-implied price is only as good as the peers.** It says where the target would trade on its peers' multiples; it does not say the target should trade there. Ferrari's is 63% below its market price on a set of carmakers and luxury groups, which describes the peer set, not Ferrari.
+- **Ownership is inferred, not known.** The provider does not publish who owns whom. The rules catch what its data shows (a named parent, a shared rare name with a closely held company, identical revenue). A parent it does not name is missed: Volkswagen still appears for Porsche AG. An operating parent and its listed subsidiary in the same list (Exxon Mobil and Imperial Oil) are flagged by the comparability check, not removed.
 - **Peer selection is a judgment.** Business descriptions help where labels mislead, but they are short, generic text: Ferrari's description is still closest to other carmakers', and a conglomerate (Berkshire, Siemens) has no natural peer set. On the benchmark the automatic screen finds about a third of the peers that companies name themselves (recall@10 0.35). Hand-picked sets (`peers_overrides.yaml`) and manual edits exist for these calls, always labelled.
 - **The alternative sets do not beat the automatic list** against the benchmark's reference sets. They are different views to cross-check the result, not better peers.
 - **The benchmark is 32 large and mega caps.** Small and mid caps are not benchmarked, the comparability thresholds were calibrated on the same companies, and one company is worth about 11 points of any hold-out rate.
 - **Cold runtime is not measured locally.** The timings above use a warm cache. A screen with an empty cache makes up to 150 live provider calls; how long that takes depends on the provider and was not measured on a local machine.
 - **Mega caps and the size floor.** The lower edge of the size band is never above $50bn, so the largest companies still get a peer pool (Microsoft: 56 candidates in the band instead of 6). The trade-off: a mega cap's peers are then much smaller companies. Apple's set includes Intel, AT&T, Cisco and Verizon. The funnel shows a "size floor applied" note.
-- **Name suggestions appear on Enter**, not while you type. Press Enter or *Find peers* to see the matches.
+- **Live suggestions cover the largest ~2,500 companies.** Any other listed company is found by typing its name or ticker and pressing Enter; the matches are then listed.
 - **Multi-class companies.** Market cap uses all share classes, but the unlisted classes are valued at the listed line's price.
 - **financedatabase is a static snapshot.** Stale tickers are cleaned by the live market-data check, but very recent IPOs may be missing.
 
 ---
 
-*MIT licensed. Educational project, not investment advice. Market data © its respective providers, retrieved via
+*MIT licensed. Educational, not investment advice. Market data © its respective providers, retrieved via
 yfinance. The workbooks in `snapshots/` and attached to releases contain figures derived from that data,
 for illustration only.*

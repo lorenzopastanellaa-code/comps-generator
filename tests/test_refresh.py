@@ -36,8 +36,13 @@ def run(tmp_path, runner, today=date(2026, 12, 14), wl=WL):
 # --- watchlist ----------------------------------------------------------------------------------
 
 def test_repo_watchlist():
+    from comps.ui.view import DEFAULT_TICKER
+
     wl = R.load_watchlist(ROOT / "watchlist.yaml")
-    assert wl.tickers == ("RACE.MI", "AAPL", "NESN.SW", "MSFT", "7203.T")
+    listed = yaml.safe_load((ROOT / "watchlist.yaml").read_text())["tickers"]
+    assert list(wl.tickers) == [str(t).upper() for t in listed]            # the file, cleaned, in its own order
+    assert len(wl.tickers) == len(set(wl.tickers)) >= 1
+    assert wl.tickers[0] == DEFAULT_TICKER == "ULVR.L"                     # the landing-page preview needs this one
     assert (wl.peers, wl.currency, wl.keep_days, wl.retry_delay_seconds) == (10, "USD", 30, 60)
 
 
@@ -61,6 +66,63 @@ def test_file_name():
     assert R.file_name("RACE.MI") == "RACE.MI_comps.xlsx"
     assert R.file_name("M&M.NS") == "M&M.NS_comps.xlsx"
     assert R.file_name("A/B C") == "A_B_C_comps.xlsx"
+
+
+def test_summary_name_is_the_workbook_name_with_a_json_extension():
+    assert R.summary_name("RACE.MI") == "RACE.MI_comps.json"
+    assert R.summary_name("M&M.NS") == "M&M.NS_comps.json"
+    assert R.summary_name("A/B C") == "A_B_C_comps.json"                   # same cleaning as the workbook
+    for t in ("ULVR.L", "7203.T", "X Y"):
+        assert R.summary_name(t) == Path(R.file_name(t)).with_suffix(".json").name
+
+
+def _write_summary(snapshots, ticker, text):
+    folder = snapshots / R.LATEST
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / R.summary_name(ticker)).write_text(text)
+
+
+def test_load_summary_reads_the_latest_file(tmp_path):
+    data = {"ticker": "ULVR.L", "median_ev_ebitda": 12.5, "peers": [{"ticker": "A", "ev_ebitda": 11.0}]}
+    _write_summary(tmp_path, "ULVR.L", json.dumps(data))
+    assert R.load_summary("ULVR.L", tmp_path) == data
+
+
+def test_load_summary_missing_file_or_folder_is_none(tmp_path):
+    assert R.load_summary("ULVR.L", tmp_path) is None                      # no latest/ folder at all
+    _write_summary(tmp_path, "AAPL", json.dumps({"ticker": "AAPL"}))
+    assert R.load_summary("ULVR.L", tmp_path) is None                      # latest/ exists, this ticker does not
+    assert R.load_summary("AAPL", tmp_path) == {"ticker": "AAPL"}
+
+
+@pytest.mark.parametrize("text", ["{not json", "", "[1, 2]", '"text"', "null", "{}", '{"ticker": ""}', '{"name": "x"}'])
+def test_load_summary_unreadable_or_without_a_ticker_is_none(tmp_path, text):
+    _write_summary(tmp_path, "ULVR.L", text)
+    assert R.load_summary("ULVR.L", tmp_path) is None
+
+
+def test_load_summary_only_looks_in_latest(tmp_path):
+    day = tmp_path / "2026-12-14"
+    day.mkdir()
+    (day / R.summary_name("ULVR.L")).write_text(json.dumps({"ticker": "ULVR.L"}))
+    assert R.load_summary("ULVR.L", tmp_path) is None
+
+
+def test_refresh_copies_the_summary_next_to_the_workbook_into_latest(tmp_path):
+    class WithSummary(FakeRunner):
+        def __call__(self, ticker, out, wl):
+            ok = super().__call__(ticker, out, wl)
+            if ticker != "AAPL":                                           # AAPL's run wrote no summary
+                out.with_suffix(".json").write_text(json.dumps({"ticker": ticker, "run": out.parent.name}))
+            return ok
+
+    run(tmp_path, WithSummary())
+    assert R.load_summary("RACE.MI", tmp_path) == {"ticker": "RACE.MI", "run": "2026-12-14"}
+    assert R.load_summary("AAPL", tmp_path) is None
+    # a ticker removed from the watchlist takes its summary with it
+    run(tmp_path, WithSummary(), today=date(2026, 12, 15), wl=R.Watchlist(("AAPL",)))
+    assert R.load_summary("RACE.MI", tmp_path) is None
+    assert not (tmp_path / "latest" / R.summary_name("RACE.MI")).exists()
 
 
 # --- refresh ------------------------------------------------------------------------------------
@@ -155,6 +217,25 @@ def test_run_cli_reports_last_error_line(tmp_path, monkeypatch):
     monkeypatch.setattr(R.subprocess, "run", lambda *a, **k: P())
     ok, msg = R.run_cli("NOPE", tmp_path / "x.xlsx", WL)
     assert not ok and msg == "error: NOPE: ticker not found"
+
+
+def test_run_cli_asks_the_cli_for_the_summary_next_to_the_workbook(tmp_path, monkeypatch):
+    seen = {}
+
+    def fake_run(cmd, **kwargs):
+        seen["cmd"], seen["kwargs"] = cmd, kwargs
+        Path(cmd[cmd.index("--out") + 1]).write_bytes(b"x")                # the CLI writes the workbook
+        return type("P", (), {"returncode": 0, "stdout": "ok\n", "stderr": ""})()
+
+    monkeypatch.setattr(R.subprocess, "run", fake_run)
+    out = tmp_path / "RACE.MI_comps.xlsx"
+    assert R.run_cli("RACE.MI", out, WL) == (True, "ok")
+    cmd = seen["cmd"]
+    assert cmd[1].endswith("cli.py") and cmd[2] == "RACE.MI"
+    assert cmd[cmd.index("--summary-json") + 1] == str(tmp_path / "RACE.MI_comps.json")
+    assert cmd[cmd.index("--out") + 1] == str(out) and "--refresh" in cmd
+    assert cmd[cmd.index("--peers") + 1] == "5" and cmd[cmd.index("--currency") + 1] == "EUR"
+    assert seen["kwargs"]["cwd"] == R.PROJECT_ROOT
 
 
 # --- workflow file ------------------------------------------------------------------------------

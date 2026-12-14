@@ -4,6 +4,13 @@
   "currency": "USD",
   "peers": 10,
   "tickers": {
+    "ULVR.L": {
+      "status": "ok",
+      "file": "ULVR.L_comps.xlsx",
+      "as_of": "2026-12-11",
+      "attempts": 1,
+      "error": null
+    },
     "RACE.MI": {
       "status": "ok",
       "file": "RACE.MI_comps.xlsx",

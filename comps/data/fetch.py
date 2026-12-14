@@ -791,7 +791,32 @@ def normalize_yfinance(raw: RawCompanyData, source: str = "yfinance") -> Company
         fetched_at=raw.fetched_at,
         source=source,
         warnings=tuple(warnings),
+        revenue_growth=float(info["revenueGrowth"]) if _is_num(info.get("revenueGrowth")) else None,
+        **ownership_fields(info),
+        minority_income_share=minority_income_share(f.get("a_income")),
     )
+
+
+def minority_income_share(a_income: pd.DataFrame | None) -> float | None:
+    """Share of the latest fiscal year's consolidated net income that belongs to minority shareholders.
+
+    Consolidated net income (before minorities) is split between the listed company's own
+    shareholders and the minority shareholders of its subsidiaries. A high share (Christian Dior SE:
+    59%, because it owns 41% of LVMH but consolidates all of it) means the listed company owns well
+    under the whole of the business in its accounts. None when the statement lacks the two lines or
+    the year was loss-making (a share of a loss says nothing).
+    """
+    cols = _sorted_cols(a_income)
+    total = _row(a_income, ("Net Income Including Noncontrolling Interests",))
+    minorities = _row(a_income, ("Minority Interests",))
+    if not cols or total is None or minorities is None:
+        return None
+    for col in sorted(cols, reverse=True):                  # latest year with both figures
+        t, m = _value(total, col), _value(minorities, col)
+        if t is not None and m is not None:
+            # Yahoo shows the minorities' share as a negative number (a deduction from net income)
+            return None if t <= 0 else max(0.0, min(1.0, -m / t))
+    return None
 
 
 SHARE_CLASS_TOLERANCE = 0.25   # provider mcap vs price x listed shares: a larger gap needs an explanation
@@ -878,7 +903,25 @@ def screening_from_info(ticker: str, info: dict[str, Any], source: str = "yfinan
         source=source,
         flags=tuple(flags),
         size_unreliable=unreliable,
+        **ownership_fields(info),
+        revenue=float(info["totalRevenue"]) if _is_num(info.get("totalRevenue")) else None,
+        ebitda=float(info["ebitda"]) if _is_num(info.get("ebitda")) else None,
+        financial_currency=normalize_currency(fin)[0] if (fin := info.get("financialCurrency") or ccy) else None,
     )
+
+
+def ownership_fields(info: dict[str, Any]) -> dict[str, Any]:
+    """Who controls the company, as far as the provider says (used by comps.peers.ownership, D-065).
+
+    insiders_held: Yahoo's share of the company held by insiders, which for a controlled company is
+    mostly its parent or founding family (Hindustan Unilever 62%). parent_name: the parent the
+    provider's business description names in its last sentence, if any.
+    """
+    from comps.peers.ownership import parent_from_description
+
+    held = info.get("heldPercentInsiders")
+    return {"insiders_held": float(held) if _is_num(held) and 0 <= held <= 1 else None,
+            "parent_name": parent_from_description(info.get("longBusinessSummary"))}
 
 
 # ============================================================================================

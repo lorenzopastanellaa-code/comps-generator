@@ -78,12 +78,13 @@ RATIO_DECIMALS = 3
 N_PEERS = K                 # the benchmark and the step-3 report use the top 10
 
 # Companies whose full comps (target + 10 automatic peers, USD) are recorded for the full-comps verdicts.
-# Chosen to show every route to a verdict: ok; caution by growth gap; caution by valuation gap alone;
-# poor by an extreme valuation gap; poor by a fundamentals gap plus a valuation-side gap.
-FULL_COMPS_TICKERS = ("KO", "HON", "AAPL", "TSLA", "NOVO-B.CO")
+# Chosen to show every route to a verdict: ok (ULVR.L); caution by a peer set that mixes kinds of
+# business (KO, D-068); caution by growth gap; caution by valuation gap; poor by an extreme valuation
+# gap; poor by a fundamentals gap plus a valuation-side gap.
+FULL_COMPS_TICKERS = ("ULVR.L", "KO", "HON", "AAPL", "TSLA", "NOVO-B.CO")
 
 # What the published benchmark reports for the automatic list (benchmark/results/step3, DECISIONS D-052).
-PUBLISHED = {"tune": (0.41, 0.36), "holdout": (0.38, 0.34), "all": (0.40, 0.35)}
+PUBLISHED = {"tune": (0.41, 0.36), "holdout": (0.39, 0.34), "all": (0.40, 0.35)}
 
 
 # ============================================================================================

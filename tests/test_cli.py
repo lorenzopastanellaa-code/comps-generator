@@ -96,7 +96,7 @@ def with_alternatives(monkeypatch):
 
 
 def verdict(level, reasons=()):
-    return lambda result, config=None, alternatives=(): ComparabilityCheck(
+    return lambda result, config=None, alternatives=(), related=None: ComparabilityCheck(
         level, tuple(Finding(k, k, None, None, None, level, text) for k, text in reasons), alternatives=alternatives)
 
 
@@ -113,7 +113,8 @@ def test_cli_alternative_peer_set(svc, with_alternatives, capsys):
     assert "Size closeness (0-1)" in text                     # the set's rule column
     multiples = text.split("TRADING MULTIPLES")[1]
     assert "LUX1" in multiples and "HUGE" in multiples        # the option's peers, not the automatic top 4
-    assert "COMPARABILITY: OK" in text
+    assert "\nCOMPARABILITY: OK\n  The peer set looks comparable to the target on the measures checked." in text
+    assert "--peer-set" not in text.split("COMPARABILITY: OK")[1]            # an OK verdict offers no other set
 
 
 def test_cli_unavailable_peer_set_is_a_clean_error(svc, capsys):
@@ -192,3 +193,124 @@ def test_cli_hand_edited_include_keeps_the_set(svc, with_alternatives, capsys):
     # --include / --exclude act on the screen, so the labelled set is still the one used
     assert cli.main(["TGT", "--peers", "4", "--include", "LUX1", "--no-excel"], services=svc) == 0
     assert "PEER SET USED: Auto-selected" in capsys.readouterr().out
+
+
+# --- peer-implied target price, hidden multiples, --weights --------------------------------------------
+
+def _run(svc, capsys, *extra):
+    code = cli.main(["TGT", "--peers", "4", "--no-excel", *extra], services=svc)
+    return code, capsys.readouterr()
+
+
+def test_cli_prints_the_target_price_block(svc, capsys):
+    code, cap = _run(svc, capsys)
+    text = cap.out
+    assert code == 0
+    block = text.split("TARGET PRICE (peer-implied; not a forecast or a recommendation)\n")[1]
+    # every synthetic company is identical, so each multiple implies the current price of 10.00
+    assert block.startswith("  Peer-implied price: 10.00 USD   (current 10.00, upside 0.0%)\n")
+    assert "\n  Range: low 10.00 / mid 10.00 / high 10.00   (peers' 25th percentile / median / 75th" in block
+    assert "\n  Weights: equal weights: EV / LTM Revenue 17%, EV / NTM Revenue 17%, EV / LTM EBITDA 17%, " in block
+    assert "\n  Left out: EV / NTM EBITDA (not meaningful (" in block and "EV / NTM EBIT (not meaningful (" in block
+    assert "Educational, not investment advice." in block
+    # it comes after the implied valuation table and before the comparability verdict
+    assert text.index("IMPLIED VALUATION") < text.index("TARGET PRICE") < text.index("COMPARABILITY:")
+    assert "\n  Cross-check used by the comparability check: " in text
+
+
+def test_cli_weights_change_the_printed_weights(svc, capsys):
+    _, cap = _run(svc, capsys, "--weights", "ev_ebitda_ltm=30,pe_ltm=10")
+    line = next(ln for ln in cap.out.splitlines() if ln.strip().startswith("Weights:"))
+    assert line.strip() == "Weights: custom weights: EV / LTM EBITDA 75%, P / E LTM 25%"
+    assert "EV / LTM Revenue (weight set to 0%)" in cap.out
+
+
+def test_cli_bad_weights_exit_2_before_fetching(svc, capsys):
+    for bad in ("nonsense=1", "ev_ebitda_ltm=-3", "ev_ebitda_ltm", "pe_ltm=abc"):
+        code, cap = _run(svc, capsys, "--weights", bad)
+        assert code == 2 and cap.err.startswith("error: ") and cap.out == ""
+    assert svc.provider.calls == []                          # no market data was requested
+
+
+def test_cli_hides_all_nm_columns_and_says_so_once(svc, capsys):
+    _, cap = _run(svc, capsys)
+    text = cap.out
+    assert text.count("Not shown: EV / NTM EBITDA and EV / NTM EBIT.") == 1
+    table = text.split("TRADING MULTIPLES")[1].split("IMPLIED VALUATION")[0]
+    assert "EV / NTM EBITDA" in table and table.index("Not shown") > table.index("Median")   # only in the note
+    assert "EV / NTM EBIT " not in table.split("Not shown")[0]
+    implied = text.split("IMPLIED VALUATION")[1].split("TARGET PRICE")[0]
+    assert "NTM EBITDA" not in implied
+    assert ("TRADING MULTIPLES  (* above outlier cap, † captive finance or holding structure, § NTM consensus "
+            "on a different basis; all excluded from the statistics)") in text
+
+
+# --- --summary-json -------------------------------------------------------------------------------------------
+
+import json  # noqa: E402
+import re  # noqa: E402
+from datetime import date  # noqa: E402
+
+from tests.conftest import make_company  # noqa: E402
+
+
+class VariedStub(FullStub):
+    """Peers have half the target's EBITDA: the multiples, and so the implied prices, differ from the target's."""
+
+    def fetch(self, ticker, refresh=False):
+        if ticker in ("AUT3", "PART2"):
+            return super().fetch(ticker, refresh)
+        extra = {} if ticker == "TGT" else {"ebitda_ltm": 125.0}
+        return make_company(ticker, data_date=date(2026, 12, 11), **extra)
+
+
+def test_cli_summary_json_matches_the_printed_target_price_block(tmp_path, capsys):
+    svc = Services(VariedStub(DATA), StubFx(), make_universe(), None)
+    path = tmp_path / "summary.json"
+    assert cli.main(["TGT", "--peers", "4", "--no-excel", "--summary-json", str(path)], services=svc) == 0
+    text = capsys.readouterr().out
+    assert f"Saved {path}" in text
+    data = json.loads(path.read_text())
+    block = text.split("TARGET PRICE (peer-implied; not a forecast or a recommendation)\n")[1]
+    price, ccy, current = re.search(r"Peer-implied price: ([\d.,]+) (\w+)   \(current ([\d.,]+), ", block).groups()
+    low, mid, high = re.search(r"Range: low ([\d.,]+) / mid ([\d.,]+) / high ([\d.,]+)", block).groups()
+    tp = data["target_price"]
+    assert tp["currency"] == ccy == "USD"
+    assert f"{tp['mid']:,.2f}" == price == mid
+    assert f"{tp['low']:,.2f}" == low and f"{tp['high']:,.2f}" == high and f"{tp['current']:,.2f}" == current
+    assert tp["mid"] != pytest.approx(tp["current"])                     # a real upside, not the trivial 0%
+    assert tp["upside"] == pytest.approx(tp["mid"] / tp["current"] - 1)
+    assert tp["weights"] == re.search(r"Weights: (.+)", block).group(1)
+    assert data["ticker"] == "TGT" and data["as_of"] == "2026-12-11" and data["currency"] == "USD"
+    assert data["comparability"] == "ok"
+
+
+def test_cli_summary_json_numbers_match_the_printed_multiples(tmp_path, capsys):
+    svc = Services(VariedStub(DATA), StubFx(), make_universe(), None)
+    path = tmp_path / "s.json"
+    cli.main(["TGT", "--peers", "4", "--no-excel", "--summary-json", str(path)], services=svc)
+    table = capsys.readouterr().out.split("TRADING MULTIPLES")[1].split("IMPLIED VALUATION")[0]
+    data = json.loads(path.read_text())
+    median_row = next(ln for ln in table.splitlines() if ln.strip().startswith("Median"))
+    target_row = next(ln for ln in table.splitlines() if ln.strip().startswith("TGT (target)"))
+    assert f"{data['median_ev_ebitda']:.1f}x" in median_row and f"{data['target_ev_ebitda']:.1f}x" in target_row
+    assert data["median_ev_ebitda"] == pytest.approx(10.0) and data["target_ev_ebitda"] == pytest.approx(5.0)
+    assert data["premium"] == pytest.approx(data["target_ev_ebitda"] / data["median_ev_ebitda"] - 1)
+    assert data["n_peers"] == len([p for p in data["peers"] if p["in_stats"]]) == 3
+    assert data["peers"] and all(p["ev_ebitda"] == pytest.approx(10.0) for p in data["peers"])
+
+
+def test_cli_summary_json_follows_the_weights(tmp_path, capsys):
+    svc = Services(VariedStub(DATA), StubFx(), make_universe(), None)
+    equal, custom = tmp_path / "equal.json", tmp_path / "custom.json"
+    cli.main(["TGT", "--peers", "4", "--no-excel", "--summary-json", str(equal)], services=svc)
+    cli.main(["TGT", "--peers", "4", "--no-excel", "--weights", "ev_ebitda_ltm=100", "--summary-json", str(custom)],
+             services=svc)
+    capsys.readouterr()
+    a, b = json.loads(equal.read_text())["target_price"], json.loads(custom.read_text())["target_price"]
+    assert b["mid"] > a["mid"] and b["weights"] == "custom weights: EV / LTM EBITDA 100%"
+
+
+def test_cli_without_summary_json_writes_no_json(svc, tmp_path, capsys):
+    cli.main(["TGT", "--peers", "4", "--out", str(tmp_path / "x.xlsx")], services=svc)
+    assert "Saved" in capsys.readouterr().out and not list(tmp_path.glob("*.json"))

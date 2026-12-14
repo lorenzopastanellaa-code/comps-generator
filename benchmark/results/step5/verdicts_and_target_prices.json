@@ -1,0 +1,1767 @@
+[
+ {
+  "ticker": "AAPL",
+  "split": "holdout",
+  "level": "caution",
+  "findings": {
+   "valuation": "caution",
+   "implied_price": "caution",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 168.5621751900999,
+  "tp_low": 107.23591627260265,
+  "tp_high": 226.16937297349978,
+  "current": 338.65,
+  "upside": -0.5022525463159606,
+  "tilt_mid": 165.35941531049966,
+  "tilt_upside": -0.5117099798892673,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    92.56791895014229,
+    168.2785802244415,
+    229.70820489885296
+   ],
+   "ev_revenue_ntm": [
+    101.57041541144682,
+    165.71209357208204,
+    215.21202082660452
+   ],
+   "ev_ebitda_ltm": [
+    91.41155381510008,
+    140.2876717273425,
+    192.57319893947715
+   ],
+   "ev_ebit_ltm": [
+    142.20298814292846,
+    215.6552761308854,
+    284.1212867131958
+   ],
+   "pe_ltm": [
+    110.03610657659793,
+    140.61655023099212,
+    208.32180068124578
+   ],
+   "pe_ntm": [
+    105.62651473940033,
+    180.82287925485596,
+    227.07972578162256
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "NVDA",
+  "split": "holdout",
+  "level": "ok",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 191.99125326180814,
+  "tp_low": 102.8269901974754,
+  "tp_high": 285.63485917134074,
+  "current": 127.53,
+  "upside": 0.5054595253023457,
+  "tilt_mid": 212.18629650384585,
+  "tilt_upside": 0.6638147612628076,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    64.91929027649073,
+    119.7836562798088,
+    204.61115472621026
+   ],
+   "ev_revenue_ntm": [
+    71.83207618976033,
+    169.3938349006368,
+    227.62257720226162
+   ],
+   "ev_ebitda_ltm": [
+    82.79109838039166,
+    134.1452826411488,
+    175.75646024619627
+   ],
+   "ev_ebit_ltm": [
+    107.33208596059816,
+    193.73937193549816,
+    348.768504419628
+   ],
+   "pe_ltm": [
+    106.85596721179853,
+    184.07293372110027,
+    311.3506968268024
+   ],
+   "pe_ntm": [
+    183.231423165813,
+    350.81244009265606,
+    445.69976160694586
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "MSFT",
+  "split": "holdout",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "caution",
+   "growth": "ok",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 365.5093693124727,
+  "tp_low": 276.8534463961081,
+  "tp_high": 500.77980399332444,
+  "current": 439.91,
+  "upside": -0.16912693661777933,
+  "tilt_mid": 386.406654473643,
+  "tilt_upside": -0.1216233900715078,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    218.7229883967171,
+    295.77214291582703,
+    440.7312303253944
+   ],
+   "ev_revenue_ntm": [
+    222.90340784531227,
+    257.8383575694865,
+    292.2708697914572
+   ],
+   "ev_ebitda_ltm": [
+    355.3132383599005,
+    461.2301673219356,
+    543.8307522676909
+   ],
+   "ev_ebit_ltm": [
+    377.6750497862147,
+    493.35370020391093,
+    654.6124185765643
+   ],
+   "pe_ltm": [
+    265.71643073170276,
+    310.5868507548153,
+    569.411105508171
+   ],
+   "pe_ntm": [
+    220.78956325680144,
+    374.2749971088611,
+    503.8224474906689
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "ADBE",
+  "split": "holdout",
+  "level": "ok",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 308.714303939107,
+  "tp_low": 239.23907760902145,
+  "tp_high": 497.6503475543309,
+  "current": 207.89,
+  "upside": 0.4849887148930061,
+  "tilt_mid": 327.5718696373927,
+  "tilt_upside": 0.5756980597305916,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    182.94272995774162,
+    242.10658815371767,
+    414.4592352808173
+   ],
+   "ev_revenue_ntm": [
+    179.4850060907513,
+    218.71746756976873,
+    353.19825381906725
+   ],
+   "ev_ebitda_ltm": [
+    255.78666690363127,
+    308.11820007358733,
+    569.1776752355271
+   ],
+   "ev_ebit_ltm": [
+    251.7630771377986,
+    403.54414316095665,
+    603.1719408814402
+   ],
+   "pe_ltm": [
+    247.23835111630018,
+    276.2011883805569,
+    426.5672177722136
+   ],
+   "pe_ntm": [
+    318.2186344479058,
+    403.59823629605495,
+    619.32776233692
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "V",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "caution",
+   "implied_price": "caution",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 191.87386560229035,
+  "tp_low": 147.0272147582721,
+  "tp_high": 315.6673485290372,
+  "current": 429.4,
+  "upside": -0.5531582077263848,
+  "tilt_mid": 211.74029112885637,
+  "tilt_upside": -0.5068926615536646,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    34.85962455114397,
+    64.10780611126287,
+    242.22627079572283
+   ],
+   "ev_revenue_ntm": [
+    37.296802038825646,
+    65.75655818454464,
+    286.22444857679784
+   ],
+   "ev_ebitda_ltm": [
+    266.0900411707244,
+    327.9124860562371,
+    393.36732646449997
+   ],
+   "ev_ebit_ltm": [
+    308.16453373770037,
+    361.896977287224,
+    401.5264523700777
+   ],
+   "pe_ltm": [
+    121.82077920042683,
+    176.40199319330003,
+    277.63492710654236
+   ],
+   "pe_ntm": [
+    113.93150785081144,
+    155.16737278117358,
+    293.0246658605827
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "JPM",
+  "split": "holdout",
+  "level": "ok",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 286.13744916281394,
+  "tp_low": 244.91360109349017,
+  "tp_high": 317.0482192097531,
+  "current": 302.9,
+  "upside": -0.05534021405475753,
+  "tilt_mid": 274.3714555132122,
+  "tilt_upside": -0.09418469622577674,
+  "n_used": 2,
+  "used": {
+   "pe_ltm": [
+    270.0959442738555,
+    309.6694364620174,
+    337.1276148422445
+   ],
+   "pe_ntm": [
+    219.73125791312486,
+    262.60546186361046,
+    296.9688235772617
+   ]
+  },
+  "left_out": {
+   "ev_revenue_ltm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_revenue_ntm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebitda_ltm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebitda_ntm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebit_ltm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebit_ntm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used"
+  },
+  "financial": true
+ },
+ {
+  "ticker": "PLD",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 99.5309838045494,
+  "tp_low": 77.8252379324853,
+  "tp_high": 115.73649531505824,
+  "current": 125.28,
+  "upside": -0.2055317384694333,
+  "tilt_mid": 101.12600768866301,
+  "tilt_upside": -0.19280006634208968,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    74.05301246930482,
+    105.87764101067684,
+    140.56935696966207
+   ],
+   "ev_revenue_ntm": [
+    72.41791103047812,
+    91.39213952250982,
+    115.04342426771184
+   ],
+   "ev_ebitda_ltm": [
+    76.7319910679394,
+    105.08024129438805,
+    111.46567935062528
+   ],
+   "ev_ebit_ltm": [
+    79.7025548095594,
+    90.38026833182737,
+    92.65108562025583
+   ],
+   "pe_ltm": [
+    89.24476996958762,
+    102.49876693261552,
+    115.5793357561744
+   ],
+   "pe_ntm": [
+    74.80118824804246,
+    101.95684573527878,
+    119.11008992592005
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "KO",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "ownership": "caution",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 59.031824969427845,
+  "tp_low": 46.32149509711988,
+  "tp_high": 73.46111691220784,
+  "current": 94.18,
+  "upside": -0.37320211329976805,
+  "tilt_mid": 59.22781323171513,
+  "tilt_upside": -0.3711211166732308,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    27.999560106857647,
+    38.52374063597794,
+    52.86588281585106
+   ],
+   "ev_revenue_ntm": [
+    24.517590855304785,
+    36.46723588406699,
+    46.931754098342275
+   ],
+   "ev_ebitda_ltm": [
+    50.85771094519329,
+    57.70765896984884,
+    68.46559135820529
+   ],
+   "ev_ebit_ltm": [
+    55.30028676369365,
+    74.29768142063968,
+    86.23010078373731
+   ],
+   "pe_ltm": [
+    63.87012393644588,
+    85.85870062559032,
+    106.0611749030316
+   ],
+   "pe_ntm": [
+    55.383697975224074,
+    61.3359322804433,
+    80.21219751407953
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "TSLA",
+  "split": "tune",
+  "level": "poor",
+  "findings": {
+   "valuation": "poor",
+   "implied_price": "poor",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 39.93913839193338,
+  "tp_low": 30.894533142598195,
+  "tp_high": 51.81404805612934,
+  "current": 349.17,
+  "upside": -0.885616924730265,
+  "tilt_mid": 42.41963296989172,
+  "tilt_upside": -0.8785129507979159,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    40.93103083233264,
+    51.445127396855796,
+    70.72713896041932
+   ],
+   "ev_revenue_ntm": [
+    44.761696347185676,
+    53.105229290387186,
+    65.67046178406596
+   ],
+   "ev_ebitda_ltm": [
+    47.374646550887064,
+    63.18925688537295,
+    80.16452769335949
+   ],
+   "ev_ebit_ltm": [
+    20.08135064410784,
+    26.99654977108117,
+    38.58094088563773
+   ],
+   "pe_ltm": [
+    11.203372180580203,
+    15.8071742196177,
+    20.13060195935617
+   ],
+   "pe_ntm": [
+    21.01510230049575,
+    29.091492788285507,
+    35.61061705393736
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "BRK-B",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "growth": "ok",
+   "ownership": "caution",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 425.17989545560454,
+  "tp_low": 345.42463151224604,
+  "tp_high": 821.6500143765326,
+  "current": 560.72,
+  "upside": -0.24172511154300802,
+  "tilt_mid": 362.06070484547246,
+  "tilt_upside": -0.3542932214911677,
+  "n_used": 2,
+  "used": {
+   "pe_ltm": [
+    415.19024554018205,
+    551.4182766758687,
+    1012.2647527491239
+   ],
+   "pe_ntm": [
+    275.6590174843101,
+    298.9415142353404,
+    631.0352760039412
+   ]
+  },
+  "left_out": {
+   "ev_revenue_ltm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_revenue_ntm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebitda_ltm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebitda_ntm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebit_ltm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebit_ntm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used"
+  },
+  "financial": true
+ },
+ {
+  "ticker": "NKE",
+  "split": "tune",
+  "level": "ok",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 39.69238685113527,
+  "tp_low": 30.670786497489676,
+  "tp_high": 49.18366570594244,
+  "current": 34.16,
+  "upside": 0.16195511859295286,
+  "tilt_mid": 35.091692489610544,
+  "tilt_upside": 0.027274370304758433,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    41.436603241293355,
+    57.34354119450576,
+    82.33642961580561
+   ],
+   "ev_revenue_ntm": [
+    36.03118471814279,
+    46.22213932377624,
+    64.34055657612262
+   ],
+   "ev_ebitda_ltm": [
+    25.478355634110756,
+    34.987438794561854,
+    37.12537870665839
+   ],
+   "ev_ebit_ltm": [
+    31.616862443691023,
+    36.359529121358584,
+    40.02868214826076
+   ],
+   "pe_ltm": [
+    31.91108067952972,
+    41.84780957252415,
+    46.55564592164968
+   ],
+   "pe_ntm": [
+    17.55063226817042,
+    21.39386310008505,
+    24.715301267157596
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "CAT",
+  "split": "tune",
+  "level": "ok",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 750.5023237648697,
+  "tp_low": 629.3223969001468,
+  "tp_high": 835.709472741427,
+  "current": 530.0,
+  "upside": 0.4160421203110749,
+  "tilt_mid": 733.3536988864383,
+  "tilt_upside": 0.38368622431403465,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    668.7314382534698,
+    814.0184407057569,
+    832.0529394636765
+   ],
+   "ev_revenue_ntm": [
+    658.7270317632444,
+    747.1995229403686,
+    875.104939605885
+   ],
+   "ev_ebitda_ltm": [
+    571.8867498071886,
+    668.796277496496,
+    766.6263982395601
+   ],
+   "ev_ebit_ltm": [
+    554.8721171285232,
+    723.3011221719834,
+    783.3477212734699
+   ],
+   "pe_ltm": [
+    610.2845719302838,
+    803.2333336335272,
+    890.5462596548989
+   ],
+   "pe_ntm": [
+    711.4324725181709,
+    746.4652456410863,
+    866.578578211072
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "XOM",
+  "split": "tune",
+  "level": "ok",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 81.87068498047216,
+  "tp_low": 70.12930902517202,
+  "tp_high": 133.05557865733024,
+  "current": 152.54,
+  "upside": -0.46328382732088524,
+  "tilt_mid": 87.036727384191,
+  "tilt_upside": -0.42941702252398717,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    53.331924384963145,
+    70.76303738794368,
+    146.848889053368
+   ],
+   "ev_revenue_ntm": [
+    66.94793445308727,
+    83.53828257854708,
+    158.03660238111613
+   ],
+   "ev_ebitda_ltm": [
+    76.80695660971823,
+    94.09996432442246,
+    128.52335690470818
+   ],
+   "ev_ebit_ltm": [
+    63.94867201129361,
+    67.9598643163924,
+    105.55230438792806
+   ],
+   "pe_ltm": [
+    73.86146754466002,
+    79.39134362041133,
+    128.39063518615896
+   ],
+   "pe_ntm": [
+    85.87889914730987,
+    95.47161765511605,
+    130.98168403070213
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "HON",
+  "split": "tune",
+  "level": "poor",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "caution",
+   "margin": "ok",
+   "growth": "caution",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 394.75755333488064,
+  "tp_low": 298.7410629743947,
+  "tp_high": 439.1423467160339,
+  "current": 227.76,
+  "upside": 0.733217216960312,
+  "tilt_mid": 335.90175727926464,
+  "tilt_upside": 0.47480574850397206,
+  "n_used": 5,
+  "used": {
+   "ev_revenue_ltm": [
+    302.75439618776204,
+    456.07549072290385,
+    472.8680888545884
+   ],
+   "ev_ebitda_ltm": [
+    254.8482050325418,
+    327.0882419871819,
+    391.69083578710223
+   ],
+   "ev_ebit_ltm": [
+    287.41476237272417,
+    355.4716488351126,
+    394.2042269873367
+   ],
+   "pe_ltm": [
+    463.36678784691446,
+    637.5766026968973,
+    693.6899878892929
+   ],
+   "pe_ntm": [
+    185.32116343203083,
+    197.57578243230742,
+    243.25859406184924
+   ]
+  },
+  "left_out": {
+   "ev_revenue_ntm": "not meaningful (target's NTM consensus is on a different basis from its accounts)",
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "UNP",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 236.92660368421394,
+  "tp_low": 131.2020582286492,
+  "tp_high": 308.98501801775313,
+  "current": 286.6,
+  "upside": -0.17331959635654592,
+  "tilt_mid": 246.75388253591302,
+  "tilt_upside": -0.13903041683212491,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    115.30942792640171,
+    175.8561200808594,
+    258.6109013133715
+   ],
+   "ev_revenue_ntm": [
+    127.44691234298952,
+    179.1189228954341,
+    266.2962840204131
+   ],
+   "ev_ebitda_ltm": [
+    92.33438833632525,
+    271.59378472389784,
+    340.6759300242074
+   ],
+   "ev_ebit_ltm": [
+    101.46472346990079,
+    283.9419797043528,
+    337.5892961480096
+   ],
+   "pe_ltm": [
+    173.75330576239338,
+    259.65299779771397,
+    338.0264158017195
+   ],
+   "pe_ntm": [
+    176.9035915338847,
+    251.39581690302552,
+    312.7112807987977
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "JNJ",
+  "split": "tune",
+  "level": "ok",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 189.51914781051903,
+  "tp_low": 141.60141002756703,
+  "tp_high": 222.6582506490531,
+  "current": 258.48,
+  "upside": -0.266793764273758,
+  "tilt_mid": 188.3662505315379,
+  "tilt_upside": -0.27125406015344367,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    123.42547463730895,
+    185.18967010220476,
+    216.89507585234222
+   ],
+   "ev_revenue_ntm": [
+    133.50935949359248,
+    178.9893915269185,
+    218.19382723348437
+   ],
+   "ev_ebitda_ltm": [
+    137.4045688078749,
+    196.1236008405399,
+    247.91554271264198
+   ],
+   "ev_ebit_ltm": [
+    168.78644667407764,
+    219.9815963912082,
+    253.74876912441502
+   ],
+   "pe_ltm": [
+    158.33299316809786,
+    179.68041961665023,
+    203.9382899631086
+   ],
+   "pe_ntm": [
+    128.14961738445032,
+    177.1502083855926,
+    195.25799900832644
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "RACE.MI",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "caution",
+   "implied_price": "caution",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 142.15628094081185,
+  "tp_low": 116.60488727792934,
+  "tp_high": 241.3639732623335,
+  "current": 380.25,
+  "upside": -0.6261504774732101,
+  "tilt_mid": 144.17260462427734,
+  "tilt_upside": -0.620847851086713,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    95.9998600049742,
+    106.78317941576547,
+    162.11712824786608
+   ],
+   "ev_revenue_ntm": [
+    96.01359734832506,
+    114.1912067389507,
+    154.65835113508436
+   ],
+   "ev_ebitda_ltm": [
+    131.23356688649739,
+    137.29997477589507,
+    303.4189585002896
+   ],
+   "ev_ebit_ltm": [
+    141.51905073351912,
+    175.0426573262329,
+    335.0132287564233
+   ],
+   "pe_ltm": [
+    121.66080910938614,
+    162.526461864971,
+    266.99903713797937
+   ],
+   "pe_ntm": [
+    113.20243958487416,
+    157.09420552305602,
+    225.9771357963583
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "P911.DE",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "ownership": "caution",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 30.08169715724435,
+  "tp_low": 19.94343806342578,
+  "tp_high": 47.31025322912951,
+  "current": 44.9,
+  "upside": -0.3300290165424421,
+  "tilt_mid": 29.96351561041405,
+  "tilt_upside": -0.33266112226249334,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    19.537188402193227,
+    32.06695369422018,
+    52.06365460217379
+   ],
+   "ev_revenue_ntm": [
+    17.942059717683033,
+    33.917197306479224,
+    52.68408782775896
+   ],
+   "ev_ebitda_ltm": [
+    35.482612771412064,
+    45.332188415486854,
+    77.10147586445318
+   ],
+   "ev_ebit_ltm": [
+    15.329582045813634,
+    19.736934361915385,
+    33.09374171480563
+   ],
+   "pe_ltm": [
+    20.18188962176963,
+    35.19661100051413,
+    49.77836660267616
+   ],
+   "pe_ntm": [
+    11.187295821683103,
+    14.240298164850337,
+    19.140192762909347
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "MC.PA",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "caution",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 606.689523226063,
+  "tp_low": 496.26638728073067,
+  "tp_high": 749.6837645947799,
+  "current": 388.0,
+  "upside": 0.5636327918197499,
+  "tilt_mid": 614.2272411534911,
+  "tilt_upside": 0.5830598998801317,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    457.26912049108677,
+    619.6555343145485,
+    870.7387070110766
+   ],
+   "ev_revenue_ntm": [
+    442.36762038480333,
+    564.0886680258451,
+    791.3492427954736
+   ],
+   "ev_ebitda_ltm": [
+    666.5699269747022,
+    771.3609432378665,
+    846.5200089961639
+   ],
+   "ev_ebit_ltm": [
+    537.9977049712867,
+    647.1119976039129,
+    750.1712061327271
+   ],
+   "pe_ltm": [
+    443.57680520212404,
+    558.2133033228051,
+    644.1238678332319
+   ],
+   "pe_ntm": [
+    429.81714566038096,
+    479.7066928514002,
+    595.1995548000061
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "NESN.SW",
+  "split": "holdout",
+  "level": "ok",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 79.30126490480532,
+  "tp_low": 60.710149882757385,
+  "tp_high": 117.52212293938909,
+  "current": 87.31,
+  "upside": -0.091727580978063,
+  "tilt_mid": 78.97558386553922,
+  "tilt_upside": -0.09545774979338884,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    60.705214079474715,
+    90.16358706016587,
+    102.2802683671536
+   ],
+   "ev_revenue_ntm": [
+    59.612825774328584,
+    87.79340247013032,
+    103.99866477834493
+   ],
+   "ev_ebitda_ltm": [
+    54.354017549253925,
+    69.70781479372297,
+    124.5192704243414
+   ],
+   "ev_ebit_ltm": [
+    55.257954168358566,
+    63.26689491285852,
+    134.93224910033072
+   ],
+   "pe_ltm": [
+    57.66482361811371,
+    77.60958037239718,
+    123.10581316305192
+   ],
+   "pe_ntm": [
+    76.66606410701485,
+    87.26630981955714,
+    116.29647180311203
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "ULVR.L",
+  "split": "tune",
+  "level": "ok",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 65.71585398701251,
+  "tp_low": 41.86509191856558,
+  "tp_high": 86.8393173522583,
+  "current": 50.98,
+  "upside": 0.28905166706576124,
+  "tilt_mid": 63.139273581552956,
+  "tilt_upside": 0.23851066264325138,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    32.938710772849234,
+    59.47524410108275,
+    77.36610736757433
+   ],
+   "ev_revenue_ntm": [
+    27.763987952520836,
+    56.3892459949592,
+    81.84892676314196
+   ],
+   "ev_ebitda_ltm": [
+    36.64449848158397,
+    65.25971693337725,
+    81.8131994386116
+   ],
+   "ev_ebit_ltm": [
+    41.94787484254571,
+    70.04359917246347,
+    88.32023858388942
+   ],
+   "pe_ltm": [
+    66.40483639173405,
+    89.83822870684241,
+    121.85011737766929
+   ],
+   "pe_ntm": [
+    45.49064307015971,
+    53.289089013349994,
+    69.83731458266323
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "ASML.AS",
+  "split": "tune",
+  "level": "ok",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 943.0688848926022,
+  "tp_low": 776.2346460532375,
+  "tp_high": 1374.9807913499337,
+  "current": 1214.8,
+  "upside": -0.2236838287021713,
+  "tilt_mid": 956.0738047658903,
+  "tilt_upside": -0.21297842874062378,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    571.1511820078953,
+    871.8818013852516,
+    1430.5487301160974
+   ],
+   "ev_revenue_ntm": [
+    678.4912408885615,
+    755.8887940673593,
+    974.4881469431335
+   ],
+   "ev_ebitda_ltm": [
+    689.3659002353216,
+    960.3754457999922,
+    1133.27719957721
+   ],
+   "ev_ebit_ltm": [
+    943.3693495466445,
+    1113.0298063590042,
+    2014.828262371298
+   ],
+   "pe_ltm": [
+    909.5747497798477,
+    966.4505383923546,
+    1356.051633752936
+   ],
+   "pe_ntm": [
+    865.455453861155,
+    990.7869233516519,
+    1340.6907753389282
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "SAP.DE",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 142.34146424563951,
+  "tp_low": 113.11883004062005,
+  "tp_high": 175.21745429382608,
+  "current": 183.12,
+  "upside": -0.22268750411948712,
+  "tilt_mid": 137.60816060248968,
+  "tilt_upside": -0.24853560177757938,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    115.02836789069107,
+    154.62851881901034,
+    172.6896489487289
+   ],
+   "ev_revenue_ntm": [
+    121.02735259281013,
+    148.4596854404044,
+    169.10135064025508
+   ],
+   "ev_ebitda_ltm": [
+    124.6905389160006,
+    125.93937937590005,
+    168.32302004210942
+   ],
+   "ev_ebit_ltm": [
+    120.98346126393405,
+    160.68012448983518,
+    195.3503770952101
+   ],
+   "pe_ltm": [
+    105.78121680433732,
+    129.26404644905753,
+    162.2665052282578
+   ],
+   "pe_ntm": [
+    91.20204277594719,
+    135.0770308996297,
+    183.57382380839528
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "SIE.DE",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "caution",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 251.39923303559686,
+  "tp_low": 190.3199098574364,
+  "tp_high": 317.9291112297147,
+  "current": 260.1,
+  "upside": -0.03345162231604448,
+  "tilt_mid": 253.3015536174775,
+  "tilt_upside": -0.026137817695203847,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    176.9836446309793,
+    244.48766384078058,
+    387.1772546011593
+   ],
+   "ev_revenue_ntm": [
+    119.7280047555623,
+    177.3977022410462,
+    262.15209062962583
+   ],
+   "ev_ebitda_ltm": [
+    205.2345393449635,
+    281.93789786275494,
+    338.26638992507986
+   ],
+   "ev_ebit_ltm": [
+    215.1026419312692,
+    264.8073378875939,
+    287.23172900574446
+   ],
+   "pe_ltm": [
+    227.7008642585259,
+    309.39262526356356,
+    348.3747580584683
+   ],
+   "pe_ntm": [
+    197.1697642233182,
+    230.37217111784204,
+    284.3724451582106
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "NOVO-B.CO",
+  "split": "holdout",
+  "level": "poor",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "caution",
+   "margin": "caution",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 484.6783012489176,
+  "tp_low": 370.67301588664316,
+  "tp_high": 594.2356932180999,
+  "current": 286.55,
+  "upside": 0.6914266314741495,
+  "tilt_mid": 463.3235334467612,
+  "tilt_upside": 0.6169029260050991,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    227.51151952161842,
+    319.9945488194397,
+    414.49192092917986
+   ],
+   "ev_revenue_ntm": [
+    211.2910231637964,
+    290.3383491418963,
+    376.80179281787065
+   ],
+   "ev_ebitda_ltm": [
+    374.06887766846756,
+    504.6081649322056,
+    627.38473810157
+   ],
+   "ev_ebit_ltm": [
+    431.55246731804914,
+    699.4138664316717,
+    788.9582957322983
+   ],
+   "pe_ltm": [
+    712.7253760597151,
+    735.7402796134447,
+    948.3421423940081
+   ],
+   "pe_ntm": [
+    266.88883158821227,
+    357.97459855484755,
+    409.4352693336723
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "SHEL.L",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "ownership": "caution",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 48.22869672831382,
+  "tp_low": 29.551920402143434,
+  "tp_high": 68.21867458157784,
+  "current": 35.915,
+  "upside": 0.3428566539973221,
+  "tilt_mid": 47.72505724142809,
+  "tilt_upside": 0.3288335581631099,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    22.520735202869457,
+    47.63547663752859,
+    68.68299445660129
+   ],
+   "ev_revenue_ntm": [
+    26.180038624624334,
+    46.20666423433435,
+    66.332839310484
+   ],
+   "ev_ebitda_ltm": [
+    30.947400825721857,
+    51.06802664823038,
+    70.16558234252311
+   ],
+   "ev_ebit_ltm": [
+    30.253344168956854,
+    45.64160807052021,
+    78.7633749466222
+   ],
+   "pe_ltm": [
+    34.91936177817837,
+    55.94923540530081,
+    68.05921419557771
+   ],
+   "pe_ntm": [
+    32.490641812509736,
+    42.87116937396861,
+    57.308042237658796
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "BHP.AX",
+  "split": "tune",
+  "level": "ok",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 54.784506651914995,
+  "tp_low": 42.52559446053313,
+  "tp_high": 80.16188004336682,
+  "current": 56.1,
+  "upside": -0.023449079288502817,
+  "tilt_mid": 56.577608677435016,
+  "tilt_upside": 0.008513523661943134,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    42.049748374778375,
+    57.20753710454878,
+    82.4043458946941
+   ],
+   "ev_revenue_ntm": [
+    37.68512747404985,
+    50.755898656301035,
+    67.13786642293749
+   ],
+   "ev_ebitda_ltm": [
+    55.049085525270236,
+    59.9162872420149,
+    91.44619426808075
+   ],
+   "ev_ebit_ltm": [
+    48.4369390375819,
+    65.96513601636806,
+    100.55602075168886
+   ],
+   "pe_ltm": [
+    29.81180045948947,
+    36.24394470284204,
+    64.54314269480213
+   ],
+   "pe_ntm": [
+    42.12086589202893,
+    58.618236189415185,
+    74.88371022799761
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "CBA.AX",
+  "split": "holdout",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "caution",
+   "growth": "ok",
+   "peer_mix": "ok"
+  },
+  "tp_mid": 99.38889665267088,
+  "tp_low": 80.61108905844839,
+  "tp_high": 102.67988466584325,
+  "current": 167.19,
+  "upside": -0.40553324569250027,
+  "tilt_mid": 97.12661509323354,
+  "tilt_upside": -0.4190644470767777,
+  "n_used": 2,
+  "used": {
+   "pe_ltm": [
+    85.69426512985268,
+    103.91345977154556,
+    105.68358007342295
+   ],
+   "pe_ntm": [
+    75.52791298704409,
+    94.8643335337962,
+    99.67618925826356
+   ]
+  },
+  "left_out": {
+   "ev_revenue_ltm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_revenue_ntm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebitda_ltm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebitda_ntm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebit_ltm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used",
+   "ev_ebit_ntm": "enterprise-value multiple: not meaningful for a bank or insurer, so only P/E is used"
+  },
+  "financial": true
+ },
+ {
+  "ticker": "7974.T",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "growth": "ok",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 7471.253604455443,
+  "tp_low": 6048.009223497844,
+  "tp_high": 9898.981070629097,
+  "current": 8763.0,
+  "upside": -0.14740915160841694,
+  "tilt_mid": 7340.604648830371,
+  "tilt_upside": -0.16231831007299202,
+  "n_used": 5,
+  "used": {
+   "ev_revenue_ltm": [
+    6554.817675880322,
+    7284.216768464909,
+    9460.125245545512
+   ],
+   "ev_revenue_ntm": [
+    6624.597577243452,
+    7373.06250503245,
+    9464.327972439805
+   ],
+   "ev_ebit_ltm": [
+    6452.681561396617,
+    7553.072985062568,
+    9083.420084632588
+   ],
+   "pe_ltm": [
+    5295.629463672181,
+    8131.933503949592,
+    11913.70989311999
+   ],
+   "pe_ntm": [
+    5312.319839296642,
+    7013.982259767694,
+    9573.322157407587
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ltm": "not meaningful (target LTM EBITDA not available)",
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "6758.T",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 5525.692870680767,
+  "tp_low": 4205.210936186365,
+  "tp_high": 7558.541292425201,
+  "current": 4091.0,
+  "upside": 0.3506949085017763,
+  "tilt_mid": 5447.305441369808,
+  "tilt_upside": 0.3315339626912266,
+  "n_used": 5,
+  "used": {
+   "ev_revenue_ltm": [
+    3170.4269938244815,
+    6054.329154541611,
+    7822.513285376138
+   ],
+   "ev_revenue_ntm": [
+    3262.5723793661273,
+    5499.278119942882,
+    7233.34044086919
+   ],
+   "ev_ebitda_ltm": [
+    5706.2065528721405,
+    6759.584188858766,
+    10635.929444541132
+   ],
+   "ev_ebit_ltm": [
+    5302.1282270786005,
+    5376.214769457117,
+    6109.290728650096
+   ],
+   "pe_ntm": [
+    3584.7205277904736,
+    3939.058120603456,
+    5991.6325626894495
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)",
+   "pe_ltm": "not meaningful (target LTM net income negative or zero)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "0700.HK",
+  "split": "tune",
+  "level": "caution",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "ok",
+   "margin": "ok",
+   "growth": "ok",
+   "ownership": "caution",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 375.401972772767,
+  "tp_low": 296.33895698026816,
+  "tp_high": 595.5490842436114,
+  "current": 347.2,
+  "upside": 0.08122688010589574,
+  "tilt_mid": 397.9807525950316,
+  "tilt_upside": 0.14625792798108184,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    188.9525520196232,
+    240.68203482448394,
+    432.35842630798726
+   ],
+   "ev_revenue_ntm": [
+    219.0030505621705,
+    275.1195053647685,
+    450.22744152988054
+   ],
+   "ev_ebitda_ltm": [
+    265.1976608528383,
+    386.5144199849007,
+    718.762167685934
+   ],
+   "ev_ebit_ltm": [
+    390.16079572931704,
+    453.1516099807109,
+    877.1074402652722
+   ],
+   "pe_ltm": [
+    359.13495798896827,
+    419.7608418097823,
+    434.48753660614284
+   ],
+   "pe_ntm": [
+    355.5847247286917,
+    477.183424671956,
+    660.3514930664521
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ },
+ {
+  "ticker": "6723.T",
+  "split": "holdout",
+  "level": "poor",
+  "findings": {
+   "valuation": "ok",
+   "implied_price": "caution",
+   "margin": "caution",
+   "growth": "ok",
+   "peer_mix": "caution"
+  },
+  "tp_mid": 7120.140193417112,
+  "tp_low": 5703.777003366916,
+  "tp_high": 8712.070719391602,
+  "current": 2639.0,
+  "upside": 1.6980447871986022,
+  "tilt_mid": 6788.261922993313,
+  "tilt_upside": 1.5722856851054616,
+  "n_used": 6,
+  "used": {
+   "ev_revenue_ltm": [
+    3373.8336408165037,
+    3631.2797179761155,
+    4109.764639194786
+   ],
+   "ev_revenue_ntm": [
+    2794.047208789015,
+    3157.3565454150907,
+    4018.479559270178
+   ],
+   "ev_ebitda_ltm": [
+    7054.49703124293,
+    8183.4779070221075,
+    8426.452482618626
+   ],
+   "ev_ebit_ltm": [
+    8753.601843711069,
+    11388.674606425211,
+    14687.109646327832
+   ],
+   "pe_ltm": [
+    8337.587866013711,
+    11962.641255971019,
+    15295.777044237098
+   ],
+   "pe_ntm": [
+    3909.094429628268,
+    4397.411127693127,
+    5734.840944701097
+   ]
+  },
+  "left_out": {
+   "ev_ebitda_ntm": "not meaningful (target NTM EBITDA not available)",
+   "ev_ebit_ntm": "not meaningful (target NTM EBIT not available)"
+  },
+  "financial": false
+ }
+]

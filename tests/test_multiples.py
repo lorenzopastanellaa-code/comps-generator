@@ -381,3 +381,281 @@ def test_sanity_check_triggers_beyond_threshold():
     assert s.triggered and s.gap == pytest.approx(10.0 / 30.0 - 1, rel=1e-6)
     assert "may not be comparable" in s.message() and "67% below" in s.message()
     assert s.central_price == pytest.approx(10.0)
+
+
+# =============================================================================================
+# NTM basis check (D-066)
+# =============================================================================================
+
+from comps.calc.multiples import (  # noqa: E402
+    HOLDING_PAIR_MIN_NCI,
+    NTM_MARK,
+    Multiple,
+    _holdings_in_table,
+    holding_structure,
+    ntm_basis_gap,
+)
+
+BAND = (0.7, 1.5)
+LTM_REV = 1250.0
+
+
+def _ntm_company(ratio, growth=None):
+    return make_company("N", revenue_ntm=LTM_REV * ratio, revenue_growth=growth)
+
+
+def test_ntm_far_above_ltm_with_no_growth_is_flagged():
+    # NTM revenue 2.1x LTM for a company with flat reported sales: the consensus is on another basis.
+    why = ntm_basis_gap(_ntm_company(2.1, 0.0), BAND)
+    assert why is not None and "2.1x LTM revenue" in why and "was flat year on year" in why
+    assert "0%" not in why                                  # "+0%" / "-0%" would read like a typo
+    # a small negative change that rounds to zero is "flat" too, never "-0%"
+    assert "was flat year on year" in ntm_basis_gap(_ntm_company(2.1, -0.003), BAND)
+    assert "grew +4% year on year" in ntm_basis_gap(_ntm_company(2.1, 0.04), BAND)
+
+
+def test_ntm_far_above_ltm_is_not_flagged_for_a_fast_grower():
+    # Reported quarter grew +120% y/y, so the band's top stretches to 1.5 x 2.2 = 3.3x and 2.1x is fine.
+    assert ntm_basis_gap(_ntm_company(2.1, 1.2), BAND) is None
+    assert ntm_basis_gap(_ntm_company(3.4, 1.2), BAND) is not None      # beyond even the stretched band
+
+
+def test_ntm_far_below_ltm_with_no_growth_is_flagged():
+    assert ntm_basis_gap(_ntm_company(0.65, 0.0), BAND) is not None
+
+
+def test_ntm_far_below_ltm_is_not_flagged_for_a_shrinking_company():
+    # Sales down 20% y/y: the band's bottom drops to 0.7 x 0.8 = 0.56x, so 0.65x is plausible.
+    assert ntm_basis_gap(_ntm_company(0.65, -0.2), BAND) is None
+    assert ntm_basis_gap(_ntm_company(0.50, -0.2), BAND) is not None
+
+
+def test_ntm_without_reported_growth_uses_the_plain_band():
+    assert ntm_basis_gap(_ntm_company(2.1, None), BAND) is not None
+    assert ntm_basis_gap(_ntm_company(1.1, None), BAND) is None
+
+
+def test_ntm_ordinary_growth_is_never_flagged():
+    assert ntm_basis_gap(_ntm_company(1.10, 0.10), BAND) is None
+
+
+def test_ntm_band_edges_are_inside_the_band():
+    assert ntm_basis_gap(_ntm_company(1.5), BAND) is None
+    assert ntm_basis_gap(_ntm_company(0.7), BAND) is None
+    assert ntm_basis_gap(_ntm_company(1.5001), BAND) is not None
+    assert ntm_basis_gap(_ntm_company(0.6999), BAND) is not None
+
+
+def test_ntm_check_off_when_band_is_none():
+    assert ntm_basis_gap(_ntm_company(5.0, 0.0), None) is None
+
+
+@pytest.mark.parametrize("fields", [{"revenue_ntm": None}, {"revenue_ltm": None}, {"revenue_ltm": 0.0},
+                                    {"revenue_ltm": -10.0}, {"revenue_ntm": 0.0}, {"revenue_ntm": -10.0}])
+def test_ntm_check_needs_both_revenues_positive(fields):
+    assert ntm_basis_gap(make_company("N", **fields), BAND) is None
+
+
+def test_growth_of_minus_100_percent_or_worse_does_not_break_the_band():
+    # A "-100%" quarter would make the band collapse to zero; it is ignored instead (plain band).
+    assert ntm_basis_gap(_ntm_company(0.65, -1.0), BAND) is not None
+    assert ntm_basis_gap(_ntm_company(0.65, -1.5), BAND) is not None
+
+
+# =============================================================================================
+# Holding structure (D-065)
+# =============================================================================================
+
+def _holder(nci=400.0, share=0.59, **kw):
+    # market cap 1,000: minority interest of 400 is 40% of it
+    return make_company("H", minority_interest=nci, minority_income_share=share, **kw)
+
+
+def test_holding_structure_needs_both_tests():
+    cfg = CompsConfig()
+    why = holding_structure(_holder(), cfg)
+    assert why is not None and "59%" in why and "40%" in why
+
+
+def test_big_minority_balance_but_small_income_share_is_not_a_holding():
+    # A large partly-owned subsidiary (book minorities 40% of market cap) that earns little: not enough.
+    assert holding_structure(_holder(share=0.20), CompsConfig()) is None
+
+
+def test_big_income_share_but_small_minority_balance_is_not_a_holding():
+    assert holding_structure(_holder(nci=100.0, share=0.80), CompsConfig()) is None
+
+
+def test_holding_structure_thresholds_are_inclusive():
+    cfg = CompsConfig()
+    assert holding_structure(_holder(nci=300.0, share=0.40), cfg) is not None      # exactly 30% and 40%
+    assert holding_structure(_holder(nci=299.0, share=0.40), cfg) is None
+    assert holding_structure(_holder(nci=300.0, share=0.39), cfg) is None
+
+
+def test_holding_structure_thresholds_can_be_changed():
+    c = _holder(nci=100.0, share=0.30)                                              # 10% and 30%
+    assert holding_structure(c, CompsConfig()) is None
+    loose = CompsConfig(holding_nci_to_market_cap=0.10, holding_minority_income_share=0.30)
+    assert holding_structure(c, loose) is not None
+
+
+@pytest.mark.parametrize("fields", [{"minority_income_share": None}, {"minority_interest": None},
+                                    {"market_cap": 0.0}, {"market_cap": -5.0}])
+def test_holding_structure_unknown_inputs_give_no_verdict(fields):
+    base = dict(minority_interest=400.0, minority_income_share=0.59)
+    base.update(fields)
+    assert holding_structure(make_company("H", **base), CompsConfig()) is None
+
+
+# --- two listed companies that report the same business ------------------------------------------
+
+def _same_business_pair(holding_mi, holding_cap=400.0, operating_cap=1200.0):
+    """HOLD and OPCO report identical revenue and EBITDA (the make_company defaults), HOLD is worth a third."""
+    hold = make_company("HOLD", name="Holding SE", market_cap=holding_cap, minority_interest=holding_mi)
+    opco = make_company("OPCO", name="Operating SA", market_cap=operating_cap)
+    return hold, opco
+
+
+def test_pair_with_identical_revenue_is_holding_and_operating_when_holder_has_minorities():
+    hold, opco = _same_business_pair(holding_mi=0.10 * 400.0)       # exactly 10% of its market cap
+    assert _holdings_in_table([hold, opco]) == {"HOLD": "Operating SA"}
+
+
+def test_pair_with_identical_revenue_is_not_a_holding_without_enough_minorities():
+    # A holding that consolidates a partly owned company must carry the other shareholders as minority
+    # interest (at least 10% of its market cap). Without that, the two are not holding and asset.
+    hold, opco = _same_business_pair(holding_mi=0.09 * 400.0)
+    assert _holdings_in_table([hold, opco]) == {}
+    hold, opco = _same_business_pair(holding_mi=None)
+    assert _holdings_in_table([hold, opco]) == {}
+    assert HOLDING_PAIR_MIN_NCI == 0.10
+
+
+def test_make_company_clones_are_never_holdings_of_each_other():
+    # Every clone reports identical revenue and EBITDA, and the same market cap, so they are "too close
+    # to call" and (with 4% minorities) fail the minority test too.
+    assert _holdings_in_table([make_company(t) for t in "ABC"]) == {}
+
+
+def test_holding_pair_in_different_reporting_currencies_is_not_matched():
+    hold, opco = _same_business_pair(holding_mi=100.0)
+    opco = replace(opco, price_currency="EUR", financial_currency="EUR", estimates_currency="EUR")
+    # (not converted: the two are compared in their original financial currency, which differs)
+    assert _holdings_in_table([hold, opco]) == {}
+
+
+# --- effects on the comps table ------------------------------------------------------------------
+
+EV_KEYS = [s.key for s in MULTIPLE_SPECS if s.numerator == "ev"]
+
+
+def _full_peer(t, **kw):
+    """A peer with every metric present, so that each multiple exists."""
+    base = dict(ebitda_ntm=250.0, ebit_ntm=125.0)
+    base.update(kw)
+    return make_company(t, **base)
+
+
+def test_holding_structure_excludes_every_ev_multiple_but_not_pe():
+    holder = _full_peer("H", minority_interest=500.0, minority_income_share=0.59,
+                        revenue_ltm=999.0, revenue_ntm=1100.0)
+    res = build_comps([_full_peer("A"), _full_peer("B"), _full_peer("C"), holder], make_company("TGT"))
+    h = res.peers[3]
+    assert h.holding and "holding structure" in h.holding
+    for key in EV_KEYS:
+        m = h.multiples[key]
+        assert m.value is not None
+        assert m.excluded == "holding structure" and m.mark == "†" and not m.in_stats
+        assert m.display().endswith("x†")
+    assert h.multiples["pe_ltm"].excluded is None and h.multiples["pe_ltm"].in_stats
+    assert h.multiples["pe_ntm"].excluded is None
+    assert any(f.startswith("Holding structure") and "P/E still counts" in f for f in h.flags)
+    # the peer statistics ignore the holding for EV multiples and keep it for P/E
+    assert res.stats["ev_ebitda_ltm"].n == 3 and res.stats["pe_ltm"].n == 4
+    assert any(e.startswith("H (holding structure)") for e in res.stats["ev_ebitda_ltm"].excluded)
+
+
+def test_holding_found_from_the_table_is_excluded_like_a_flagged_one():
+    hold = _full_peer("HOLD", name="Holding SE", market_cap=400.0, minority_interest=100.0)
+    opco = _full_peer("OPCO", name="Operating SA", market_cap=1200.0)
+    other = _full_peer("OTHER", revenue_ltm=900.0, revenue_ntm=990.0)
+    # (the target gets its own revenue: a clone of the peers would also look like the holding's asset)
+    res = build_comps([hold, opco, other], make_company("TGT", revenue_ltm=1111.0))
+    h, o = res.peers[0], res.peers[1]
+    assert h.holding and "holding company of Operating SA" in h.holding
+    assert o.holding is None
+    assert all(h.multiples[k].excluded == "holding structure" for k in EV_KEYS)
+    assert all(o.multiples[k].excluded is None for k in EV_KEYS if o.multiples[k].value is not None)
+
+
+def test_ntm_basis_excludes_only_the_ev_ntm_multiples():
+    odd = _full_peer("ODD", revenue_ntm=2.1 * LTM_REV, revenue_growth=0.0)
+    res = build_comps([_full_peer("A"), _full_peer("B"), _full_peer("C"), odd], make_company("TGT"))
+    p = res.peers[3]
+    assert p.ntm_basis and "2.1x LTM revenue" in p.ntm_basis and p.holding is None
+    for key in ("ev_revenue_ntm", "ev_ebitda_ntm", "ev_ebit_ntm"):
+        m = p.multiples[key]
+        assert m.excluded == "NTM consensus on a different basis" and m.mark == NTM_MARK == "§"
+        assert not m.in_stats and m.display().endswith("x§")
+    for key in ("ev_revenue_ltm", "ev_ebitda_ltm", "ev_ebit_ltm", "pe_ltm", "pe_ntm"):
+        assert p.multiples[key].excluded is None, key
+    assert res.stats["ev_revenue_ntm"].n == 3 and res.stats["pe_ntm"].n == 4 and res.stats["ev_ebitda_ltm"].n == 4
+    assert any("P/E NTM still counts" in f for f in p.flags)
+
+
+def test_ntm_basis_check_can_be_switched_off_in_the_config():
+    odd = _full_peer("ODD", revenue_ntm=2.1 * LTM_REV, revenue_growth=0.0)
+    res = build_comps([_full_peer("A"), odd], None, CompsConfig(ntm_basis_band=None))
+    assert res.peers[1].ntm_basis is None and res.peers[1].multiples["ev_revenue_ntm"].in_stats
+
+
+def test_holding_reason_comes_before_ntm_reason_on_the_same_value():
+    both = _full_peer("B", minority_interest=500.0, minority_income_share=0.59,
+                      revenue_ntm=2.1 * LTM_REV, revenue_growth=0.0)
+    row = compute_company(both)
+    assert row.holding and row.ntm_basis
+    assert row.multiples["ev_revenue_ntm"].excluded == "holding structure"
+    assert row.multiples["ev_revenue_ntm"].mark == "†"
+
+
+def test_captive_finance_reason_comes_before_holding_reason():
+    both = _full_peer("CAP", minority_interest=500.0, minority_income_share=0.59)
+    row = compute_company(both, CompsConfig(ev_stats_exclusions={"CAP": "Cap Finance"}))
+    assert row.multiples["ev_ebitda_ltm"].excluded == "captive finance (Cap Finance)"
+
+
+def test_multiple_display_shows_the_mark_after_the_value():
+    assert Multiple(12.34).display() == "12.3x"
+    assert Multiple(12.34, outlier=True).display() == "12.3x*"
+    assert Multiple(12.34, excluded="holding structure").display() == "12.3x†"
+    assert Multiple(12.34, excluded="NTM", mark="§").display() == "12.3x§"
+    assert Multiple(12.34, outlier=True, excluded="NTM", mark="§").display() == "12.3x*§"
+    assert Multiple(None, "NM reason", excluded="x", mark="§").display() == "NM"
+
+
+# --- implied valuation of a target whose own NTM figures are on a different basis ---------------
+
+def _ntm_peers():
+    return [_full_peer(f"P{i}", ebitda_ntm=v, ebit_ntm=v / 2, revenue_ntm=1375.0 + i)
+            for i, v in enumerate([250.0, 125.0, 100.0])]
+
+
+def test_implied_ev_ntm_is_nm_when_the_target_ntm_basis_differs():
+    target = make_company("TGT", ebitda_ntm=200.0, ebit_ntm=100.0, revenue_ntm=2.1 * LTM_REV, revenue_growth=0.0)
+    res = build_comps(_ntm_peers(), target)
+    assert res.target.ntm_basis
+    reason = "target's NTM consensus is on a different basis from its accounts"
+    for key in ("ev_revenue_ntm", "ev_ebitda_ntm", "ev_ebit_ntm"):
+        iv = res.implied[key]
+        assert iv.mid is None and iv.nm_reason == reason, key
+    # LTM-based and P/E multiples are unaffected, including P/E NTM
+    assert res.implied["ev_ebitda_ltm"].mid is not None
+    assert res.implied["pe_ntm"].mid is not None and res.implied["pe_ntm"].nm_reason is None
+
+
+def test_implied_ev_ntm_still_works_when_the_target_basis_is_fine():
+    target = make_company("TGT", ebitda_ntm=200.0, ebit_ntm=100.0)
+    res = build_comps(_ntm_peers(), target)
+    assert res.target.ntm_basis is None
+    assert res.implied["ev_ebitda_ntm"].mid is not None

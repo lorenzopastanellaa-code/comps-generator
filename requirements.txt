@@ -11,5 +11,6 @@ financedatabase>=2.2,<3  # global equity universe with sector/industry/country
 
 # Output & UI
 openpyxl>=3.1,<4
-streamlit>=1.50,<2
+streamlit>=1.68,<2    # the app uses the search box with free text, chart selections and keyed containers
+plotly>=6,<7          # interactive charts (scatter, strip plot, football field)
 pyyaml>=6.0,<7          # watchlist.yaml (daily refresh)

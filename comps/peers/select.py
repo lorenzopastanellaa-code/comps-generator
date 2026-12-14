@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import math
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date
@@ -48,6 +49,7 @@ from comps.data.fetch import DataProvider, YFinanceProvider
 from comps.data.fx import FxError, FxProvider, YFinanceFxProvider, get_fx_rate
 from comps.data.models import ScreeningData
 from comps.peers.embeddings import DescriptionIndex
+from comps.peers.ownership import Party, holding_of, holding_parent_of, ownership_link, same_business
 from comps.reference import CuratedPeers
 from comps.peers.universe import (
     SUFFIX_RANK,
@@ -190,6 +192,8 @@ class PeerSelection:
     size_edge_mode: str = "fixed"         # how the lower edge was set when the floor applied:
                                           # "fixed" (floor), "adaptive" (lowered until N pass), "limit" (N not reached)
     size_edge_count: int = 0              # candidates that pass at the applied edge (automatic ones)
+    related: dict = field(default_factory=dict)   # ticker -> why it is not independent of the target (D-065):
+                                          # only peers kept on the user's explicit request (manual, curated)
 
     @property
     def band_x(self) -> tuple[float, float]:
@@ -431,7 +435,10 @@ def _bucket_of(mcap_usd: float) -> str:
     return "Mega Cap"
 
 
-def _screen_many(provider: DataProvider, tickers: list[str], workers: int) -> dict[str, ScreeningData | None]:
+def _screen_many(provider: DataProvider, tickers: list[str], workers: int,
+                 progress: Callable[[str], None] | None = None) -> dict[str, ScreeningData | None]:
+    """Screening data for many tickers in parallel. `progress` is called from the CALLING thread (a UI
+    can only be updated from there) with a short status line as results come in."""
     def one(t):
         try:
             return t, provider.screen(t)
@@ -440,8 +447,13 @@ def _screen_many(provider: DataProvider, tickers: list[str], workers: int) -> di
 
     if not tickers:
         return {}
+    out, n = {}, len(tickers)
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        return dict(pool.map(one, tickers))
+        for i, (t, scr) in enumerate(pool.map(one, tickers), 1):
+            out[t] = scr
+            if progress is not None and (i == n or i % 10 == 0):
+                progress(f"Reading market data {i:,}/{n:,}…")
+    return out
 
 
 # Words that only say HOW a company is organised, on top of the ones normalize_name already drops
@@ -494,6 +506,124 @@ def _dedupe_live(passing: dict, companies: pd.DataFrame, target_key: str | None 
     return {s: keep[s] for s in keep if s in final}, dropped
 
 
+def _name_frequency(universe: Universe):
+    """phrase -> how many companies in the universe carry it in their name (whole words).
+
+    Used by the ownership check to tell a brand family ("unilever": 3 companies) from a generic word
+    ("international": 900). The normalised names are built once per universe and kept on it.
+    """
+    def count(phrase: str) -> int:
+        padded = getattr(universe, "_padded_names", None)
+        if padded is None:
+            padded = " " + universe.companies["name"].map(normalize_name) + " "
+            try:
+                universe._padded_names = padded
+            except AttributeError:
+                pass
+        return int(padded.str.contains(f" {phrase} ", regex=False).sum())
+    return count
+
+
+def _party(sym: str, scr: ScreeningData, companies: pd.DataFrame, cap_usd: float | None) -> Party:
+    """A screened company as the ownership rules see it (market cap in USD so sizes compare)."""
+    known = sym in companies.index
+    return Party(sym, scr.name or (companies.at[sym, "name"] if known else sym),
+                 companies.at[sym, "country"] if known else None, scr.insiders_held, scr.parent_name,
+                 scr.revenue, scr.ebitda, scr.financial_currency, cap_usd)
+
+
+def _ownership_check(passing: dict, screened: dict, target: Party, companies: pd.DataFrame, usd,
+                     name_frequency) -> tuple[dict, list[str], dict]:
+    """Drop candidates that are not independent companies (D-065); returns (kept, notes, every screened party).
+
+    1. Tied to the target by ownership: its listed subsidiary, its parent, or its holding company.
+    2. A holding company of ANOTHER screened company (whether or not that one is in the size band):
+       both report the same business, or the holding is named as the parent and has no revenue of its
+       own, so only the operating company can be a peer. Two lines of the same company (same name)
+       are never treated as holding and asset.
+    """
+    everyone = {s: _party(s, scr, companies, usd(scr.market_cap, scr.currency))
+                for s, scr in screened.items() if scr is not None and scr.market_cap is not None}
+    kept, notes = {}, []
+    for sym, value in passing.items():
+        me = everyone.get(sym) or _party(sym, value[0], companies, value[1])
+        why = ownership_link(me, target, name_frequency)
+        if why is None:
+            my_name = normalize_name(me.name)
+            for other_sym, other in everyone.items():
+                if other_sym == sym or normalize_name(other.name) == my_name:
+                    continue
+                if same_business(me, other) and holding_of(me, other) is me:
+                    why = (f"holding company of {other_sym}: both report the same revenue, so its business is "
+                           "its stake in that company and its enterprise value counts the rest at book value")
+                    break
+                if holding_parent_of(me, other):
+                    why = (f"holding company of {other_sym}: the data provider names it as that company's "
+                           "parent and it reports no revenue of its own, so its value is its stake")
+                    break
+        if why is None:
+            kept[sym] = value
+        else:
+            notes.append(f"{sym} ({why})")
+    return kept, notes, everyone
+
+
+# A holding company that consolidates a listed business is itself closely held (the controlling family
+# or group owns the vehicle): only such top-ranked candidates trigger the extra look-up below.
+HOLDING_LOOKUP_INSIDERS = 0.50
+HOLDING_LOOKUP_MAX = 5          # extra market-data calls per such candidate, at most
+
+
+def _possible_operating_companies(sym: str, companies: pd.DataFrame, seen: set[str], limit: int) -> list[str]:
+    """Where the operating company of a holding would be found if it was not screened: same country,
+    same industry, at least the same size bucket (the operating company is worth more than its holding)."""
+    if sym not in companies.index:
+        return []
+    row = companies.loc[sym]
+    rank = MARKET_CAP_ORDER.index(row["market_cap_category"]) if row["market_cap_category"] in MARKET_CAP_ORDER else 0
+    same = companies[(companies["country"] == row["country"]) & (companies["industry"] == row["industry"])
+                     & ~companies.index.isin(seen) & (companies["company_key"] != row["company_key"])]
+    ranks = same["market_cap_category"].map(lambda b: MARKET_CAP_ORDER.index(b) if b in MARKET_CAP_ORDER else -1)
+    same = same[ranks >= rank]
+    order = ranks[same.index].sort_values(ascending=False, kind="stable").index
+    return list(order[:limit])
+
+
+def _drop_top_holdings(rows: list[dict], n: int, everyone: dict, companies: pd.DataFrame, provider: DataProvider,
+                       usd, workers: int) -> tuple[list[dict], list[str]]:
+    """Second holding-company pass, for the peers that would actually be shown (D-065).
+
+    The first pass only sees companies in the candidate pool. A holding can enter a pool that its
+    operating company is not in (Christian Dior SE in a household-products screen, without LVMH). So
+    for each candidate in the top n that is closely held, the few companies that could be its operating
+    company are looked up (at most HOLDING_LOOKUP_MAX calls each) and the same-revenue test is run.
+    Repeats while a removal brings a new candidate into the top n.
+    """
+    notes, checked = [], set()
+    key = lambda r: (-r["score"], abs(math.log(r["size_x"])) if r["size_x"] > 0 else 0.0)   # noqa: E731
+    while True:
+        todo = [r for r in sorted(rows, key=key)[:n] if r["ticker"] not in checked
+                and (everyone[r["ticker"]].insiders_held or 0.0) >= HOLDING_LOOKUP_INSIDERS]
+        if not todo:
+            return rows, notes
+        for r in todo:
+            sym = r["ticker"]
+            checked.add(sym)
+            me = everyone[sym]
+            extra = _possible_operating_companies(sym, companies, set(everyone), HOLDING_LOOKUP_MAX)
+            for other_sym, scr in _screen_many(provider, extra, workers).items():
+                if scr is None or scr.market_cap is None:
+                    continue
+                other = _party(other_sym, scr, companies, usd(scr.market_cap, scr.currency))
+                everyone[other_sym] = other
+                if same_business(me, other) and holding_of(me, other) is me:
+                    notes.append(f"{sym} (holding company of {other_sym}: both report the same revenue, so its "
+                                 "business is its stake in that company and its enterprise value counts the "
+                                 "rest at book value)")
+                    rows = [x for x in rows if x["ticker"] != sym]
+                    break
+
+
 def build_target(ticker: str, universe: Universe, provider: DataProvider, usd: _UsdConverter) -> TargetProfile:
     row = universe.find(ticker)
     if row is None:
@@ -530,8 +660,11 @@ def select_peers(
     as_of: date | None = None,
     curated: CuratedPeers | None = None,
     descriptions: DescriptionIndex | None = None,
+    progress: Callable[[str], None] | None = None,
 ) -> PeerSelection:
-    """Build the candidate pool, screen it, score it. `descriptions=None` -> classification + financials only."""
+    """Build the candidate pool, screen it, score it. `descriptions=None` -> classification + financials only.
+    `progress` (optional) receives a short status line at each stage, for a loading indicator."""
+    say = progress or (lambda _text: None)
     config = config or PeerConfig()
     universe = universe or load_universe()
     provider = provider or YFinanceProvider()
@@ -539,6 +672,7 @@ def select_peers(
     usd = _UsdConverter(fx_provider or YFinanceFxProvider(), as_of)
     warnings: list[str] = []
 
+    say(f"Reading the profile of {target}…")
     t = build_target(target, universe, provider, usd)
     lo_x, hi_x = config.size_band
     lo_usd, hi_usd = t.market_cap_usd * lo_x, t.market_cap_usd * hi_x
@@ -569,6 +703,7 @@ def select_peers(
     region_pool = region_pool[~region_pool["company_key"].isin(excluded_keys) & ~region_pool.index.isin(excluded_keys)]
     base = region_pool[region_pool["market_cap_category"].isin(size_buckets_for(lo_usd, hi_usd, config.bucket_slack))]
 
+    say(f"Searching {len(base):,} companies in the size band and region…")
     pool = build_pool(t, base, descriptions, config)
     funnel = [
         {"step": "Universe", "count": len(universe.companies),
@@ -582,7 +717,8 @@ def select_peers(
         funnel.append({"step": "Screened (cap)", "count": len(pool.symbols),
                        "detail": f"best {config.max_screen} by description + classification pre-score"})
 
-    screened = _screen_many(provider, pool.symbols, config.workers)
+    screened = _screen_many(provider, pool.symbols, config.workers, progress)
+    say(f"Scoring {len(pool.symbols):,} candidates…")
     passing: dict[str, tuple[ScreeningData, float]] = {}
     unreliable: list[str] = []
     unreliable_cap: dict[str, float] = {}
@@ -608,6 +744,19 @@ def select_peers(
     target_name_key = _company_key(t.screening.name, t.country)
     passing, dupes = _dedupe_live(passing, universe.companies,
                                   target_name_key if target_name_key.split("|")[0] else None)
+
+    # Ownership overlap (D-065): a peer must be an independent company. The target's own listed
+    # subsidiaries, parents and holding companies are left out, and so is a holding company whose
+    # business is another screened company (the operating company stays). Uses the market data
+    # already downloaded (no extra calls).
+    comp = universe.companies
+    name_frequency = _name_frequency(universe)
+    target_party = Party(t.ticker, t.screening.name or t.name, t.country, t.screening.insiders_held,
+                         t.screening.parent_name, t.screening.revenue, t.screening.ebitda,
+                         t.screening.financial_currency, t.market_cap_usd)
+    passing, not_independent, parties = _ownership_check(passing, screened, target_party, comp, usd,
+                                                         name_frequency)
+    related: dict[str, str] = {}
 
     # Experiment (off by default): lower the edge from 0.1x only as far as needed to leave N candidates,
     # never below the absolute floor. Counted on distinct companies with a reliable market cap, using the
@@ -645,17 +794,25 @@ def select_peers(
 
     if dupes:
         warnings.append("Removed duplicate listings of the same company: " + ", ".join(dupes))
-        funnel.append({"step": "After duplicate removal", "count": len(passing), "detail": ", ".join(dupes)})
+        funnel.append({"step": "After duplicate removal", "count": len(passing) + len(not_independent),
+                       "detail": ", ".join(dupes)})
     if len(passing) < config.min_peers:
         warnings.append(f"Only {len(passing)} candidates passed (wanted at least {config.min_peers}): "
                         "consider a wider size band or region")
 
     rows = []
-    comp = universe.companies
     sim_of = (lambda sym: descriptions.similarity_to(t.symbol, [sym]).get(sym)) if descriptions else (lambda sym: None)
 
     def add_row(sym: str, scr: ScreeningData, mcap_usd: float, manual: bool, info: pd.Series | dict,
                 is_curated: bool = False):
+        # A peer the user asked for by hand (or a curated one) is kept even when it is tied to the
+        # target by ownership, but it is flagged, and the comparability check will say so.
+        flags = list(scr.flags)
+        if manual or is_curated:
+            link = ownership_link(_party(sym, scr, comp, mcap_usd), target_party, name_frequency)
+            if link:
+                related[sym] = link
+                flags.append(f"not independent of the target: {link}")
         level = match_level(info, t)
         ratio = mcap_usd / t.market_cap_usd
         sim = pool.sims.get(sym, sim_of(sym))
@@ -673,13 +830,20 @@ def select_peers(
             "market_cap_usd": mcap_usd, "size_x": ratio,
             "revenue_growth": scr.revenue_growth, "ebitda_margin": scr.ebitda_margin,
             "description_similarity": sim,
-            **s, "manual": manual, "curated": is_curated, "flags": "; ".join(scr.flags),
+            **s, "manual": manual, "curated": is_curated, "flags": "; ".join(flags),
             "rationale": prefix + rationale(level, ratio, scr.revenue_growth, scr.ebitda_margin, t, info, biz,
                                             "" if (manual or is_curated) else route),
         })
 
     for sym, (scr, mcap_usd) in passing.items():
         add_row(sym, scr, mcap_usd, False, comp.loc[sym])
+    rows, more = _drop_top_holdings(rows, config.top_n, parties, comp, provider, usd, config.workers)
+    not_independent += more
+    if not_independent:
+        warnings.append("Left out because they are not independent companies: " + "; ".join(not_independent)
+                        + ". Add one by hand if you disagree")
+        funnel.append({"step": "After ownership check", "count": len(rows),
+                       "detail": "; ".join(not_independent)})
 
     if curated is not None:
         for x in curated.peers:
@@ -727,7 +891,7 @@ def select_peers(
     df = df.set_index("ticker")
     return PeerSelection(t, df, funnel, config, as_of, warnings, curated, descriptions is not None,
                          pool, frozenset(base.index), (lo_usd, hi_usd), floor_applied, tuple(unreliable),
-                         edge_mode, n_edge)
+                         edge_mode, n_edge, {s: w for s, w in related.items() if s in df.index})
 
 
 # ============================================================================================

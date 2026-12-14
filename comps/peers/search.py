@@ -311,6 +311,17 @@ class NameIndex:
     def __len__(self) -> int:
         return len(self.symbols)
 
+    def suggestions(self, limit: int = 2500) -> dict[str, str]:
+        """{"Company name (TICKER)": ticker} for the largest companies, biggest size bucket first and
+        alphabetical inside a bucket: the options of the search box, which filters them as the user
+        types. A small universe is returned whole. Any other company is still found by typing its
+        name or ticker (``resolve``)."""
+        order = sorted(range(len(self.symbols)), key=lambda i: (-self._size_rank[i], self.names[i].lower()))
+        out: dict[str, str] = {}
+        for i in order[:limit]:
+            out.setdefault(f"{self.names[i]} ({self.symbols[i]})", self.symbols[i])
+        return out
+
     # ------------------------------------------------------------------------------ building blocks
 
     def _match(self, row: int, tier: int, symbol: str | None = None) -> Match:

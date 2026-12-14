@@ -39,7 +39,7 @@
   "totalenergies|France"
  ],
  "expected": {
-  "n_candidates": 39,
+  "n_candidates": 38,
   "top10": [
    [
     "CVX",
@@ -48,10 +48,6 @@
    [
     "SHEL.L",
     76.9
-   ],
-   [
-    "IMO.TO",
-    76.5
    ],
    [
     "TTE.PA",
@@ -80,6 +76,10 @@
    [
     "PSX",
     61.34
+   ],
+   [
+    "ENB.TO",
+    60.58
    ]
   ],
   "alternatives": {
@@ -97,7 +97,6 @@
    ],
    "profile": [
     "SHEL.L",
-    "IMO.TO",
     "BP.L",
     "RELIANCE.NS",
     "CVX",
@@ -105,7 +104,8 @@
     "TTE.PA",
     "ENEL.MI",
     "ENI.MI",
-    "SLB"
+    "SLB",
+    "ENGI.PA"
    ]
   },
   "alternatives_all_rules": {
@@ -123,7 +123,6 @@
    ],
    "profile": [
     "SHEL.L",
-    "IMO.TO",
     "BP.L",
     "RELIANCE.NS",
     "CVX",
@@ -131,11 +130,11 @@
     "TTE.PA",
     "ENEL.MI",
     "ENI.MI",
-    "SLB"
+    "SLB",
+    "ENGI.PA"
    ],
    "business": [
     "CVX",
-    "IMO.TO",
     "COP",
     "EOG",
     "MPC",
@@ -143,7 +142,8 @@
     "VLO",
     "PSX",
     "2222.SR",
-    "MPLX"
+    "MPLX",
+    "OXY"
    ]
   },
   "screen_level": "ok",
@@ -156,7 +156,6 @@
  "candidates": [
   {"symbol": "CVX", "name": "Chevron Corporation", "company_key": "chevron|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 387265298432.0, "ebitda_margin": 0.25571, "revenue_growth": 0.348, "sim": 0.80406523, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "SHEL.L", "name": "Shell plc", "company_key": "shell|United Kingdom", "country": "United Kingdom", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 260490651640.0, "ebitda_margin": 0.21028, "revenue_growth": 0.362, "sim": 0.75761616, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
-  {"symbol": "IMO.TO", "name": "Imperial Oil Limited", "company_key": "imperial oil|Canada", "country": "Canada", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 53837747101.0, "ebitda_margin": 0.1837, "revenue_growth": 0.349, "sim": 0.80159634, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "TTE.PA", "name": "TotalEnergies SE", "company_key": "totalenergies|France", "country": "France", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 179540065314.0, "ebitda_margin": 0.22675, "revenue_growth": 0.411, "sim": 0.76690632, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "VLO", "name": "Valero Energy Corporation", "company_key": "valero energy|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 92717907968.0, "ebitda_margin": 0.1416, "revenue_growth": 0.465, "sim": 0.78187734, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "MPC", "name": "Marathon Petroleum Corporation", "company_key": "marathon petroleum|United States", "country": "United States", "sector": "Energy", "industry_group": "Energy Production & Services", "industry": "Oil, Gas & Fuels", "market_cap_usd": 94675263488.0, "ebitda_margin": 0.13539, "revenue_growth": 0.609, "sim": 0.78708363, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},

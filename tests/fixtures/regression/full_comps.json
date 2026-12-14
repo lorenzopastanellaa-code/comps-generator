@@ -1,4 +1,724 @@
 {
+ "ULVR.L": {
+  "target": {
+   "ticker": "ULVR.L",
+   "name": "Unilever PLC",
+   "country": "United Kingdom",
+   "exchange": "LSE",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "price_currency": "USD",
+   "financial_currency": "USD",
+   "estimates_currency": "USD",
+   "price": 65.87159,
+   "shares_outstanding": 2153367701.0,
+   "market_cap": 141845753973.80966,
+   "provider_market_cap": 141845759983.42285,
+   "balance_sheet_date": "2025-12-31",
+   "total_debt": 29776649682.998657,
+   "lease_liabilities": 1430729335.784912,
+   "cash_and_equivalents": 4252265695.571899,
+   "short_term_investments": 1155589078.903198,
+   "cash": 5407854774.475098,
+   "minority_interest": 2219464738.845825,
+   "preferred_equity": 0.0,
+   "ltm_period_end": "2025-12-31",
+   "ltm_basis": "Latest fiscal year ending 2025-12-31",
+   "revenue_ltm": 54491797620.773315,
+   "ebitda_ltm": 12386706466.674805,
+   "ebit_ltm": 10926844633.102417,
+   "d_and_a_ltm": 1459861833.572388,
+   "net_income_ltm": 10216874872.207642,
+   "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean (min 16 analysts)",
+   "revenue_ntm": 58845724448.66051,
+   "ebitda_ntm": null,
+   "ebit_ntm": null,
+   "net_income_ntm": 8081715050.004934,
+   "eps_ntm": 3.753059,
+   "fiscal_year_end": "December",
+   "last_fiscal_year_end": "2025-12-31",
+   "data_date": "2026-12-11",
+   "fetched_at": "2026-12-13T22:22:15.981085+00:00",
+   "source": "yfinance",
+   "warnings": [
+    "Shares trade in GBP but financials are reported in EUR",
+    "Latest balance sheet (2026-06-30) incomplete in data source: using 2025-12-31",
+    "LTM uses the latest fiscal year: 4 consecutive quarters were not available",
+    "Latest financials are stale (period ending 2025-12-31)"
+   ],
+   "fx": {
+    "reporting_currency": "USD",
+    "fx_date": "2026-12-14",
+    "original_price_currency": "GBP",
+    "original_financial_currency": "EUR",
+    "original_estimates_currency": "EUR",
+    "rate_price": 1.2921065092086792,
+    "rate_financials": 1.0789813995361328,
+    "rate_estimates": 1.0789813995361328,
+    "rate_dates": [
+     "2026-12-13"
+    ],
+    "source": "yfinance"
+   },
+   "revenue_growth": 0.005,
+   "insiders_held": 0.02257,
+   "parent_name": null,
+   "minority_income_share": 0.05414
+  },
+  "peers": [
+   {
+    "ticker": "CL",
+    "name": "Colgate-Palmolive Company",
+    "country": "United States",
+    "exchange": "NYQ",
+    "sector": "Consumer Defensive",
+    "industry": "Household & Personal Products",
+    "price_currency": "USD",
+    "financial_currency": "USD",
+    "estimates_currency": "USD",
+    "price": 96.65,
+    "shares_outstanding": 794920513.0,
+    "market_cap": 76829067581.45,
+    "provider_market_cap": 76829065216.0,
+    "balance_sheet_date": "2026-09-30",
+    "total_debt": 7716000000.0,
+    "lease_liabilities": null,
+    "cash_and_equivalents": 1527000000.0,
+    "short_term_investments": 0.0,
+    "cash": 1527000000.0,
+    "minority_interest": 352000000.0,
+    "preferred_equity": 0.0,
+    "ltm_period_end": "2026-09-30",
+    "ltm_basis": "Sum of last 4 quarters (Dec-2025 to Sep-2026)",
+    "revenue_ltm": 21284000000.0,
+    "ebitda_ltm": 4730000000.0,
+    "ebit_ltm": 4087000000.0,
+    "d_and_a_ltm": 643000000.0,
+    "net_income_ltm": 2053000000.0,
+    "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean (min 18 analysts)",
+    "revenue_ntm": 21829788239.58904,
+    "ebitda_ntm": null,
+    "ebit_ntm": null,
+    "net_income_ntm": 3251751070.213673,
+    "eps_ntm": 4.090662,
+    "fiscal_year_end": "December",
+    "last_fiscal_year_end": "2025-12-31",
+    "data_date": "2026-12-11",
+    "fetched_at": "2026-12-13T22:52:25.477021+00:00",
+    "source": "yfinance",
+    "warnings": [],
+    "fx": {
+     "reporting_currency": "USD",
+     "fx_date": "2026-12-14",
+     "original_price_currency": "USD",
+     "original_financial_currency": "USD",
+     "original_estimates_currency": "USD",
+     "rate_price": 1.0,
+     "rate_financials": 1.0,
+     "rate_estimates": 1.0,
+     "rate_dates": [
+      "2026-12-14"
+     ],
+     "source": "yfinance"
+    },
+    "revenue_growth": 0.046,
+    "insiders_held": 0.00173,
+    "parent_name": null,
+    "minority_income_share": 0.057054
+   },
+   {
+    "ticker": "KMB",
+    "name": "Kimberly-Clark Corporation",
+    "country": "United States",
+    "exchange": "NMS",
+    "sector": "Consumer Defensive",
+    "industry": "Household & Personal Products",
+    "price_currency": "USD",
+    "financial_currency": "USD",
+    "estimates_currency": "USD",
+    "price": 104.65,
+    "shares_outstanding": 613675314.0,
+    "market_cap": 64221121610.100006,
+    "provider_market_cap": 64221122560.0,
+    "balance_sheet_date": "2026-09-30",
+    "total_debt": 6491000000.0,
+    "lease_liabilities": null,
+    "cash_and_equivalents": 1874000000.0,
+    "short_term_investments": 0.0,
+    "cash": 1874000000.0,
+    "minority_interest": 142000000.0,
+    "preferred_equity": 0.0,
+    "ltm_period_end": "2026-09-30",
+    "ltm_basis": "Sum of last 4 quarters (Dec-2025 to Sep-2026)",
+    "revenue_ltm": 16566000000.0,
+    "ebitda_ltm": 3142000000.0,
+    "ebit_ltm": 2409000000.0,
+    "d_and_a_ltm": 733000000.0,
+    "net_income_ltm": 3302000000.0,
+    "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean (min 8 analysts)",
+    "revenue_ntm": 32111340593.150684,
+    "ebitda_ntm": null,
+    "ebit_ntm": null,
+    "net_income_ntm": 4355748342.574106,
+    "eps_ntm": 7.097806,
+    "fiscal_year_end": "December",
+    "last_fiscal_year_end": "2025-12-31",
+    "data_date": "2026-12-11",
+    "fetched_at": "2026-12-13T22:52:27.188845+00:00",
+    "source": "yfinance",
+    "warnings": [],
+    "fx": {
+     "reporting_currency": "USD",
+     "fx_date": "2026-12-14",
+     "original_price_currency": "USD",
+     "original_financial_currency": "USD",
+     "original_estimates_currency": "USD",
+     "rate_price": 1.0,
+     "rate_financials": 1.0,
+     "rate_estimates": 1.0,
+     "rate_dates": [
+      "2026-12-14"
+     ],
+     "source": "yfinance"
+    },
+    "revenue_growth": -0.004,
+    "insiders_held": 0.00405,
+    "parent_name": null,
+    "minority_income_share": 0.013665
+   },
+   {
+    "ticker": "PG",
+    "name": "The Procter & Gamble Company",
+    "country": "United States",
+    "exchange": "NYQ",
+    "sector": "Consumer Defensive",
+    "industry": "Household & Personal Products",
+    "price_currency": "USD",
+    "financial_currency": "USD",
+    "estimates_currency": "USD",
+    "price": 173.06,
+    "shares_outstanding": 2317783143.0,
+    "market_cap": 401115550727.58,
+    "provider_market_cap": 401115512832.0,
+    "balance_sheet_date": "2026-09-30",
+    "total_debt": 38925000000.0,
+    "lease_liabilities": null,
+    "cash_and_equivalents": 15365000000.0,
+    "short_term_investments": 0.0,
+    "cash": 15365000000.0,
+    "minority_interest": 239000000.0,
+    "preferred_equity": 747000000.0,
+    "ltm_period_end": "2026-09-30",
+    "ltm_basis": "Sum of last 4 quarters (Dec-2025 to Sep-2026)",
+    "revenue_ltm": 87923000000.0,
+    "ebitda_ltm": 23039000000.0,
+    "ebit_ltm": 19830000000.0,
+    "d_and_a_ltm": 3209000000.0,
+    "net_income_ltm": 15735000000.0,
+    "ntm_basis": "55% FYJun-2027E + 45% FYJun-2028E consensus mean (min 18 analysts)",
+    "revenue_ntm": 91034919330.32877,
+    "ebitda_ntm": null,
+    "ebit_ntm": null,
+    "net_income_ntm": 16682801900.217705,
+    "eps_ntm": 7.197741,
+    "fiscal_year_end": "June",
+    "last_fiscal_year_end": "2026-06-30",
+    "data_date": "2026-12-11",
+    "fetched_at": "2026-12-13T22:21:06.125562+00:00",
+    "source": "yfinance",
+    "warnings": [],
+    "fx": {
+     "reporting_currency": "USD",
+     "fx_date": "2026-12-14",
+     "original_price_currency": "USD",
+     "original_financial_currency": "USD",
+     "original_estimates_currency": "USD",
+     "rate_price": 1.0,
+     "rate_financials": 1.0,
+     "rate_estimates": 1.0,
+     "rate_dates": [
+      "2026-12-14"
+     ],
+     "source": "yfinance"
+    },
+    "revenue_growth": 0.04,
+    "insiders_held": 0.00122,
+    "parent_name": null,
+    "minority_income_share": 0.00607
+   },
+   {
+    "ticker": "RKT.L",
+    "name": "Reckitt Benckiser Group plc",
+    "country": "United Kingdom",
+    "exchange": "LSE",
+    "sector": "Consumer Defensive",
+    "industry": "Household & Personal Products",
+    "price_currency": "USD",
+    "financial_currency": "USD",
+    "estimates_currency": "USD",
+    "price": 71.634385,
+    "shares_outstanding": 632649820.0,
+    "market_cap": 45319480694.151,
+    "provider_market_cap": 45319479819.65332,
+    "balance_sheet_date": "2025-12-31",
+    "total_debt": 10892457872.629166,
+    "lease_liabilities": 354037183.523178,
+    "cash_and_equivalents": 2287028521.299362,
+    "short_term_investments": 0.0,
+    "cash": 2287028521.299362,
+    "minority_interest": 45223727.822304,
+    "preferred_equity": 0.0,
+    "ltm_period_end": "2025-12-31",
+    "ltm_basis": "Latest fiscal year ending 2025-12-31",
+    "revenue_ltm": 18354372963.309288,
+    "ebitda_ltm": 5071518048.644066,
+    "ebit_ltm": 4426756900.548935,
+    "d_and_a_ltm": 644761148.095131,
+    "net_income_ltm": 4111482912.302017,
+    "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean (min 16 analysts)",
+    "revenue_ntm": 17308873486.45293,
+    "ebitda_ntm": null,
+    "ebit_ntm": null,
+    "net_income_ntm": 2893675807.004949,
+    "eps_ntm": 4.573898,
+    "fiscal_year_end": "December",
+    "last_fiscal_year_end": "2025-12-31",
+    "data_date": "2026-12-11",
+    "fetched_at": "2026-12-13T23:04:41.902932+00:00",
+    "source": "yfinance",
+    "warnings": [
+     "LTM uses the latest fiscal year: 4 consecutive quarters were not available",
+     "Latest financials are stale (period ending 2025-12-31)"
+    ],
+    "fx": {
+     "reporting_currency": "USD",
+     "fx_date": "2026-12-14",
+     "original_price_currency": "GBP",
+     "original_financial_currency": "GBP",
+     "original_estimates_currency": "GBP",
+     "rate_price": 1.2921065092086792,
+     "rate_financials": 1.2921065092086792,
+     "rate_estimates": 1.2921065092086792,
+     "rate_dates": [
+      "2026-12-13"
+     ],
+     "source": "yfinance"
+    },
+    "revenue_growth": -0.082,
+    "insiders_held": 0.00161,
+    "parent_name": null,
+    "minority_income_share": 0.001569
+   },
+   {
+    "ticker": "OR.PA",
+    "name": "L'Or\u00e9al S.A.",
+    "country": "France",
+    "exchange": "PAR",
+    "sector": "Consumer Defensive",
+    "industry": "Household & Personal Products",
+    "price_currency": "USD",
+    "financial_currency": "USD",
+    "estimates_currency": "USD",
+    "price": 497.680171,
+    "shares_outstanding": 533314966.0,
+    "market_cap": 265420283228.30304,
+    "provider_market_cap": 265420294687.625,
+    "balance_sheet_date": "2026-06-30",
+    "total_debt": 18032584537.887573,
+    "lease_liabilities": 2563012416.45813,
+    "cash_and_equivalents": 4368579890.441895,
+    "short_term_investments": 0.0,
+    "cash": 4368579890.441895,
+    "minority_interest": 52330597.877502,
+    "preferred_equity": 0.0,
+    "ltm_period_end": "2025-12-31",
+    "ltm_basis": "Latest fiscal year ending 2025-12-31",
+    "revenue_ltm": 47531288612.36572,
+    "ebitda_ltm": 11555135502.052307,
+    "ebit_ltm": 9594194706.53534,
+    "d_and_a_ltm": 1960940795.516968,
+    "net_income_ltm": 6611134831.237793,
+    "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean (min 20 analysts)",
+    "revenue_ntm": 55255847099.29474,
+    "ebitda_ntm": null,
+    "ebit_ntm": null,
+    "net_income_ntm": 8775516658.045874,
+    "eps_ntm": 16.45466,
+    "fiscal_year_end": "December",
+    "last_fiscal_year_end": "2025-12-31",
+    "data_date": "2026-12-11",
+    "fetched_at": "2026-12-13T22:21:05.921180+00:00",
+    "source": "yfinance",
+    "warnings": [
+     "LTM uses the latest fiscal year: 4 consecutive quarters were not available",
+     "Latest financials are stale (period ending 2025-12-31)"
+    ],
+    "fx": {
+     "reporting_currency": "USD",
+     "fx_date": "2026-12-14",
+     "original_price_currency": "EUR",
+     "original_financial_currency": "EUR",
+     "original_estimates_currency": "EUR",
+     "rate_price": 1.0789813995361328,
+     "rate_financials": 1.0789813995361328,
+     "rate_estimates": 1.0789813995361328,
+     "rate_dates": [
+      "2026-12-13"
+     ],
+     "source": "yfinance"
+    },
+    "revenue_growth": 0.058,
+    "insiders_held": 0.57156,
+    "parent_name": null,
+    "minority_income_share": 0.00106
+   },
+   {
+    "ticker": "NESN.SW",
+    "name": "Nestl\u00e9 S.A.",
+    "country": "Switzerland",
+    "exchange": "EBS",
+    "sector": "Consumer Defensive",
+    "industry": "Packaged Foods",
+    "price_currency": "USD",
+    "financial_currency": "USD",
+    "estimates_currency": "USD",
+    "price": 101.240723,
+    "shares_outstanding": 2572220000.0,
+    "market_cap": 260413411477.54312,
+    "provider_market_cap": 260413399520.21484,
+    "balance_sheet_date": "2026-06-30",
+    "total_debt": 72872216373.68202,
+    "lease_liabilities": null,
+    "cash_and_equivalents": 4117578810.453415,
+    "short_term_investments": 2995129841.566086,
+    "cash": 7112708652.019501,
+    "minority_interest": 317717993.25943,
+    "preferred_equity": 0.0,
+    "ltm_period_end": "2025-12-31",
+    "ltm_basis": "Latest fiscal year ending 2025-12-31",
+    "revenue_ltm": 104226576000.45204,
+    "ebitda_ltm": 20424396836.75766,
+    "ebit_ltm": 16211734539.270401,
+    "d_and_a_ltm": 4212662297.487259,
+    "net_income_ltm": 10474257785.081863,
+    "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean (min 14 analysts)",
+    "revenue_ntm": 107173773340.31499,
+    "ebitda_ntm": null,
+    "ebit_ntm": null,
+    "net_income_ntm": 14194237766.096464,
+    "eps_ntm": 5.518283,
+    "fiscal_year_end": "December",
+    "last_fiscal_year_end": "2025-12-31",
+    "data_date": "2026-12-11",
+    "fetched_at": "2026-12-13T21:35:12.963728+00:00",
+    "source": "yfinance",
+    "warnings": [
+     "LTM uses the latest fiscal year: 4 consecutive quarters were not available",
+     "Latest financials are stale (period ending 2025-12-31)"
+    ],
+    "fx": {
+     "reporting_currency": "USD",
+     "fx_date": "2026-12-14",
+     "original_price_currency": "CHF",
+     "original_financial_currency": "CHF",
+     "original_estimates_currency": "CHF",
+     "rate_price": 1.1595547199249268,
+     "rate_financials": 1.1595547199249268,
+     "rate_estimates": 1.1595547199249268,
+     "rate_dates": [
+      "2026-12-13"
+     ],
+     "source": "yfinance"
+    },
+    "revenue_growth": -0.025,
+    "insiders_held": 0.00019,
+    "parent_name": "Nestl\u00e9 S.A",
+    "minority_income_share": 0.023882
+   },
+   {
+    "ticker": "HEN.DE",
+    "name": "Henkel AG & Co. KGaA",
+    "country": "Germany",
+    "exchange": "GER",
+    "sector": "Consumer Defensive",
+    "industry": "Household & Personal Products",
+    "price_currency": "USD",
+    "financial_currency": "USD",
+    "estimates_currency": "USD",
+    "price": 85.023734,
+    "shares_outstanding": 404850922.0,
+    "market_cap": 34421937216.53664,
+    "provider_market_cap": 34421937650.71875,
+    "balance_sheet_date": "2026-06-30",
+    "total_debt": 6572075704.574585,
+    "lease_liabilities": null,
+    "cash_and_equivalents": 4301898839.950562,
+    "short_term_investments": 468277927.398682,
+    "cash": 4770176767.349243,
+    "minority_interest": 103582214.355469,
+    "preferred_equity": 192058689.117432,
+    "ltm_period_end": "2025-12-31",
+    "ltm_basis": "Latest fiscal year ending 2025-12-31",
+    "revenue_ltm": 22113723783.493042,
+    "ebitda_ltm": 3714932958.602905,
+    "ebit_ltm": 2983383569.717407,
+    "d_and_a_ltm": 731549388.885498,
+    "net_income_ltm": 2195727148.05603,
+    "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean (min 2 analysts)",
+    "revenue_ntm": 25002708467.347553,
+    "ebitda_ntm": null,
+    "ebit_ntm": null,
+    "net_income_ntm": 2700336467.912594,
+    "eps_ntm": 6.669953,
+    "fiscal_year_end": "December",
+    "last_fiscal_year_end": "2025-12-31",
+    "data_date": "2026-12-11",
+    "fetched_at": "2026-12-13T23:49:24.562824+00:00",
+    "source": "yfinance",
+    "warnings": [
+     "Multiple share classes: market cap uses 405m shares across all classes (listed line 253m) valued at this line's price; check class price differences",
+     "LTM uses the latest fiscal year: 4 consecutive quarters were not available",
+     "Latest financials are stale (period ending 2025-12-31)"
+    ],
+    "fx": {
+     "reporting_currency": "USD",
+     "fx_date": "2026-12-14",
+     "original_price_currency": "EUR",
+     "original_financial_currency": "EUR",
+     "original_estimates_currency": "EUR",
+     "rate_price": 1.0789813995361328,
+     "rate_financials": 1.0789813995361328,
+     "rate_estimates": 1.0789813995361328,
+     "rate_dates": [
+      "2026-12-13"
+     ],
+     "source": "yfinance"
+    },
+    "revenue_growth": -0.005,
+    "insiders_held": 0.6185,
+    "parent_name": null,
+    "minority_income_share": 0.011176
+   },
+   {
+    "ticker": "CHD",
+    "name": "Church & Dwight Co., Inc.",
+    "country": "United States",
+    "exchange": "NYQ",
+    "sector": "Consumer Defensive",
+    "industry": "Household & Personal Products",
+    "price_currency": "USD",
+    "financial_currency": "USD",
+    "estimates_currency": "USD",
+    "price": 111.59,
+    "shares_outstanding": 236032052.0,
+    "market_cap": 26338816682.68,
+    "provider_market_cap": 26338816000.0,
+    "balance_sheet_date": "2026-09-30",
+    "total_debt": 2206900000.0,
+    "lease_liabilities": null,
+    "cash_and_equivalents": 446900000.0,
+    "short_term_investments": 0.0,
+    "cash": 446900000.0,
+    "minority_interest": 0.0,
+    "preferred_equity": 0.0,
+    "ltm_period_end": "2025-12-31",
+    "ltm_basis": "Latest fiscal year ending 2025-12-31",
+    "revenue_ltm": 6203200000.0,
+    "ebitda_ltm": 1325000000.0,
+    "ebit_ltm": 1077600000.0,
+    "d_and_a_ltm": 247400000.0,
+    "net_income_ltm": 736800000.0,
+    "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean (min 17 analysts)",
+    "revenue_ntm": 6501553148.219177,
+    "ebitda_ntm": null,
+    "ebit_ntm": null,
+    "net_income_ntm": 953171048.576329,
+    "eps_ntm": 4.038312,
+    "fiscal_year_end": "December",
+    "last_fiscal_year_end": "2025-12-31",
+    "data_date": "2026-12-11",
+    "fetched_at": "2026-12-13T23:04:43.972496+00:00",
+    "source": "yfinance",
+    "warnings": [
+     "Minority interest not reported: assumed 0",
+     "LTM uses the latest fiscal year: 4 consecutive quarters were not available",
+     "Latest financials are stale (period ending 2025-12-31)"
+    ],
+    "fx": {
+     "reporting_currency": "USD",
+     "fx_date": "2026-12-14",
+     "original_price_currency": "USD",
+     "original_financial_currency": "USD",
+     "original_estimates_currency": "USD",
+     "rate_price": 1.0,
+     "rate_financials": 1.0,
+     "rate_estimates": 1.0,
+     "rate_dates": [
+      "2026-12-14"
+     ],
+     "source": "yfinance"
+    },
+    "revenue_growth": 0.01,
+    "insiders_held": 0.00196,
+    "parent_name": null,
+    "minority_income_share": null
+   },
+   {
+    "ticker": "ESSITY-A.ST",
+    "name": "Essity AB (publ)",
+    "country": "Sweden",
+    "exchange": "STO",
+    "sector": "Consumer Defensive",
+    "industry": "Household & Personal Products",
+    "price_currency": "USD",
+    "financial_currency": "USD",
+    "estimates_currency": "USD",
+    "price": 27.92611,
+    "shares_outstanding": 672629167.0,
+    "market_cap": 18783915928.551613,
+    "provider_market_cap": 18783916449.28015,
+    "balance_sheet_date": "2025-12-31",
+    "total_debt": 3564195494.264364,
+    "lease_liabilities": 379181963.399053,
+    "cash_and_equivalents": 813066529.400647,
+    "short_term_investments": 80568982.116878,
+    "cash": 893635511.517525,
+    "minority_interest": 39757583.327591,
+    "preferred_equity": 0.0,
+    "ltm_period_end": "2026-09-30",
+    "ltm_basis": "Sum of last 4 quarters (Dec-2025 to Sep-2026)",
+    "revenue_ltm": 13315724769.763649,
+    "ebitda_ltm": 2424254568.92699,
+    "ebit_ltm": 1678440626.263618,
+    "d_and_a_ltm": 745813942.663372,
+    "net_income_ltm": 1065503233.17945,
+    "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean (min 14 analysts)",
+    "revenue_ntm": 14170693934.609674,
+    "ebitda_ntm": null,
+    "ebit_ntm": null,
+    "net_income_ntm": null,
+    "eps_ntm": null,
+    "fiscal_year_end": "December",
+    "last_fiscal_year_end": "2025-12-31",
+    "data_date": "2026-12-14",
+    "fetched_at": "2026-12-14T10:11:09.417591+00:00",
+    "source": "yfinance",
+    "warnings": [
+     "Multiple share classes: market cap uses 673m shares across all classes (listed line 53m) valued at this line's price; check class price differences",
+     "Latest balance sheet (2026-09-30) incomplete in data source: using 2025-12-31",
+     "NTM EPS consensus not available"
+    ],
+    "fx": {
+     "reporting_currency": "USD",
+     "fx_date": "2026-12-14",
+     "original_price_currency": "SEK",
+     "original_financial_currency": "SEK",
+     "original_estimates_currency": "SEK",
+     "rate_price": 0.09580140560865402,
+     "rate_financials": 0.09580140560865402,
+     "rate_estimates": 0.09580140560865402,
+     "rate_dates": [
+      "2026-12-13"
+     ],
+     "source": "yfinance"
+    },
+    "revenue_growth": 0.041,
+    "insiders_held": 0.52901,
+    "parent_name": null,
+    "minority_income_share": 0.004875
+   },
+   {
+    "ticker": "BN.PA",
+    "name": "Danone S.A.",
+    "country": "France",
+    "exchange": "PAR",
+    "sector": "Consumer Defensive",
+    "industry": "Packaged Foods",
+    "price_currency": "USD",
+    "financial_currency": "USD",
+    "estimates_currency": "USD",
+    "price": 73.262837,
+    "shares_outstanding": 644095494.0,
+    "market_cap": 47188263207.71541,
+    "provider_market_cap": 47188264922.64844,
+    "balance_sheet_date": "2026-06-30",
+    "total_debt": 18035174093.24646,
+    "lease_liabilities": 973241222.381592,
+    "cash_and_equivalents": 2011221328.735352,
+    "short_term_investments": 6986404561.99646,
+    "cash": 8997625890.731812,
+    "minority_interest": 86318511.962891,
+    "preferred_equity": 0.0,
+    "ltm_period_end": "2025-12-31",
+    "ltm_basis": "Latest fiscal year ending 2025-12-31",
+    "revenue_ltm": 29437849523.54431,
+    "ebitda_ltm": 5472593658.447266,
+    "ebit_ltm": 4010573862.075806,
+    "d_and_a_ltm": 1462019796.37146,
+    "net_income_ltm": 1960509202.957153,
+    "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean (min 20 analysts)",
+    "revenue_ntm": 31912407239.52854,
+    "ebitda_ntm": null,
+    "ebit_ntm": null,
+    "net_income_ntm": 2903844736.414212,
+    "eps_ntm": 4.508407,
+    "fiscal_year_end": "December",
+    "last_fiscal_year_end": "2025-12-31",
+    "data_date": "2026-12-11",
+    "fetched_at": "2026-12-13T23:04:44.194084+00:00",
+    "source": "yfinance",
+    "warnings": [
+     "LTM uses the latest fiscal year: 4 consecutive quarters were not available",
+     "Latest financials are stale (period ending 2025-12-31)"
+    ],
+    "fx": {
+     "reporting_currency": "USD",
+     "fx_date": "2026-12-14",
+     "original_price_currency": "EUR",
+     "original_financial_currency": "EUR",
+     "original_estimates_currency": "EUR",
+     "rate_price": 1.0789813995361328,
+     "rate_financials": 1.0789813995361328,
+     "rate_estimates": 1.0789813995361328,
+     "rate_dates": [
+      "2026-12-13"
+     ],
+     "source": "yfinance"
+    },
+    "revenue_growth": 0.014,
+    "insiders_held": 0.01695,
+    "parent_name": null,
+    "minority_income_share": 0.033386
+   }
+  ],
+  "expected": {
+   "level": "ok",
+   "n_peers": 10,
+   "findings": {
+    "valuation": {
+     "severity": "ok",
+     "gap": -0.131
+    },
+    "implied_price": {
+     "severity": "ok",
+     "gap": 0.223
+    },
+    "margin": {
+     "severity": "ok",
+     "gap": 2.253
+    },
+    "growth": {
+     "severity": "ok",
+     "gap": 2.375
+    },
+    "peer_mix": {
+     "severity": "ok",
+     "gap": 0.0
+    }
+   },
+   "unmeasured": []
+  }
+ },
  "KO": {
   "target": {
    "ticker": "KO",
@@ -54,7 +774,11 @@
      "2026-12-11"
     ],
     "source": "yfinance"
-   }
+   },
+   "revenue_growth": 0.074,
+   "insiders_held": 0.09914,
+   "parent_name": null,
+   "minority_income_share": 0.002284
   },
   "peers": [
    {
@@ -111,7 +835,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.056,
+    "insiders_held": 0.00203,
+    "parent_name": null,
+    "minority_income_share": 0.006631
    },
    {
     "ticker": "ABI.BR",
@@ -171,7 +899,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.091,
+    "insiders_held": 0.43877,
+    "parent_name": null,
+    "minority_income_share": 0.193442
    },
    {
     "ticker": "MNST",
@@ -230,7 +962,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.167,
+    "insiders_held": 0.28289,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "DGE.L",
@@ -289,7 +1025,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": -0.017,
+    "insiders_held": 0.00083,
+    "parent_name": null,
+    "minority_income_share": 0.11287
    },
    {
     "ticker": "ABEV3.SA",
@@ -345,7 +1085,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.036,
+    "insiders_held": 0.73244,
+    "parent_name": "Interbrew International B.V",
+    "minority_income_share": 0.030334
    },
    {
     "ticker": "AZN.L",
@@ -403,7 +1147,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.067,
+    "insiders_held": 0.00053,
+    "parent_name": null,
+    "minority_income_share": 0.000782
    },
    {
     "ticker": "PG",
@@ -459,7 +1207,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.04,
+    "insiders_held": 0.00122,
+    "parent_name": null,
+    "minority_income_share": 0.00607
    },
    {
     "ticker": "NESN.SW",
@@ -518,7 +1270,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": -0.025,
+    "insiders_held": 0.00019,
+    "parent_name": "Nestl\u00e9 S.A",
+    "minority_income_share": 0.023882
    },
    {
     "ticker": "CCEP.L",
@@ -578,7 +1334,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.044,
+    "insiders_held": 0.56109,
+    "parent_name": null,
+    "minority_income_share": 0.018696
    },
    {
     "ticker": "JNJ",
@@ -636,11 +1396,15 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.059,
+    "insiders_held": 0.00078,
+    "parent_name": null,
+    "minority_income_share": null
    }
   ],
   "expected": {
-   "level": "ok",
+   "level": "caution",
    "n_peers": 10,
    "findings": {
     "valuation": {
@@ -658,6 +1422,14 @@
     "growth": {
      "severity": "ok",
      "gap": -9.623
+    },
+    "ownership": {
+     "severity": "caution",
+     "gap": 1.0
+    },
+    "peer_mix": {
+     "severity": "ok",
+     "gap": 2.0
     }
    },
    "unmeasured": []
@@ -718,69 +1490,13 @@
      "2026-12-11"
     ],
     "source": "yfinance"
-   }
+   },
+   "revenue_growth": 0.013,
+   "insiders_held": 0.00058,
+   "parent_name": null,
+   "minority_income_share": 0.009011
   },
   "peers": [
-   {
-    "ticker": "HONA",
-    "name": "Honeywell Aerospace Inc.",
-    "country": "United States",
-    "exchange": "NMS",
-    "sector": "Industrials",
-    "industry": "Aerospace & Defense",
-    "price_currency": "USD",
-    "financial_currency": "USD",
-    "estimates_currency": null,
-    "price": 162.01,
-    "shares_outstanding": 317031836.0,
-    "market_cap": 51362327750.36,
-    "provider_market_cap": 51362328576.0,
-    "balance_sheet_date": null,
-    "total_debt": 0.0,
-    "lease_liabilities": null,
-    "cash_and_equivalents": null,
-    "short_term_investments": null,
-    "cash": 0.0,
-    "minority_interest": 0.0,
-    "preferred_equity": 0.0,
-    "ltm_period_end": "2026-09-30",
-    "ltm_basis": "Sum of last 4 quarters (Dec-2025 to Sep-2026)",
-    "revenue_ltm": 18026000000.0,
-    "ebitda_ltm": 3205000000.0,
-    "ebit_ltm": 2741000000.0,
-    "d_and_a_ltm": 464000000.0,
-    "net_income_ltm": 991000000.0,
-    "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean",
-    "revenue_ntm": null,
-    "ebitda_ntm": null,
-    "ebit_ntm": null,
-    "net_income_ntm": null,
-    "eps_ntm": null,
-    "fiscal_year_end": "December",
-    "last_fiscal_year_end": "2025-12-31",
-    "data_date": "2026-12-11",
-    "fetched_at": "2026-12-13T22:53:49.591869+00:00",
-    "source": "yfinance",
-    "warnings": [
-     "No balance sheet data: debt, cash, minority interest set to 0",
-     "NTM revenue consensus not available",
-     "NTM EPS consensus not available"
-    ],
-    "fx": {
-     "reporting_currency": "USD",
-     "fx_date": "2026-12-11",
-     "original_price_currency": "USD",
-     "original_financial_currency": "USD",
-     "original_estimates_currency": null,
-     "rate_price": 1.0,
-     "rate_financials": 1.0,
-     "rate_estimates": null,
-     "rate_dates": [
-      "2026-12-11"
-     ],
-     "source": "yfinance"
-    }
-   },
    {
     "ticker": "MMM",
     "name": "3M Company",
@@ -835,7 +1551,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.01,
+    "insiders_held": 0.00112,
+    "parent_name": null,
+    "minority_income_share": 0.003679
    },
    {
     "ticker": "ROK",
@@ -891,7 +1611,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.007,
+    "insiders_held": 0.00227,
+    "parent_name": null,
+    "minority_income_share": 0.0
    },
    {
     "ticker": "PH",
@@ -947,7 +1671,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.179,
+    "insiders_held": 0.00189,
+    "parent_name": null,
+    "minority_income_share": 0.000274
    },
    {
     "ticker": "NOC",
@@ -1005,7 +1733,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.067,
+    "insiders_held": 0.00277,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "EMR",
@@ -1063,7 +1795,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.071,
+    "insiders_held": 0.00263,
+    "parent_name": null,
+    "minority_income_share": 0.000743
    },
    {
     "ticker": "RR.L",
@@ -1122,7 +1858,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.206,
+    "insiders_held": 0.00051,
+    "parent_name": null,
+    "minority_income_share": 0.0
    },
    {
     "ticker": "ETN",
@@ -1181,7 +1921,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.28,
+    "insiders_held": 0.00136,
+    "parent_name": null,
+    "minority_income_share": 0.000733
    },
    {
     "ticker": "WWD",
@@ -1239,7 +1983,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.166,
+    "insiders_held": 0.0029,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "XYL",
@@ -1295,11 +2043,77 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": -0.03,
+    "insiders_held": 0.00346,
+    "parent_name": null,
+    "minority_income_share": 0.0
+   },
+   {
+    "ticker": "DOV",
+    "name": "Dover Corporation",
+    "country": "United States",
+    "exchange": "NYQ",
+    "sector": "Industrials",
+    "industry": "Specialty Industrial Machinery",
+    "price_currency": "USD",
+    "financial_currency": "USD",
+    "estimates_currency": "USD",
+    "price": 195.6,
+    "shares_outstanding": 133007687.0,
+    "market_cap": 26016303577.2,
+    "provider_market_cap": 26016305152.0,
+    "balance_sheet_date": "2026-09-30",
+    "total_debt": 3264590000.0,
+    "lease_liabilities": null,
+    "cash_and_equivalents": 1693175000.0,
+    "short_term_investments": 0.0,
+    "cash": 1693175000.0,
+    "minority_interest": 0.0,
+    "preferred_equity": 0.0,
+    "ltm_period_end": "2026-09-30",
+    "ltm_basis": "Sum of last 4 quarters (Dec-2025 to Sep-2026)",
+    "revenue_ltm": 8576562000.0,
+    "ebitda_ltm": 1853704000.0,
+    "ebit_ltm": 1462186000.0,
+    "d_and_a_ltm": 391518000.0,
+    "net_income_ltm": 1166085000.0,
+    "ntm_basis": "5% FYDec-2026E + 95% FYDec-2027E consensus mean (min 20 analysts)",
+    "revenue_ntm": 9167760742.60274,
+    "ebitda_ntm": null,
+    "ebit_ntm": null,
+    "net_income_ntm": 1561157501.705983,
+    "eps_ntm": 11.737348,
+    "fiscal_year_end": "December",
+    "last_fiscal_year_end": "2025-12-31",
+    "data_date": "2026-12-11",
+    "fetched_at": "2026-12-14T11:24:59.674417+00:00",
+    "source": "yfinance",
+    "warnings": [
+     "Minority interest not reported: assumed 0"
+    ],
+    "fx": {
+     "reporting_currency": "USD",
+     "fx_date": "2026-12-11",
+     "original_price_currency": "USD",
+     "original_financial_currency": "USD",
+     "original_estimates_currency": "USD",
+     "rate_price": 1.0,
+     "rate_financials": 1.0,
+     "rate_estimates": 1.0,
+     "rate_dates": [
+      "2026-12-11"
+     ],
+     "source": "yfinance"
+    },
+    "revenue_growth": 0.075,
+    "insiders_held": 0.01279,
+    "parent_name": null,
+    "minority_income_share": null
    }
   ],
   "expected": {
-   "level": "caution",
+   "level": "poor",
    "n_peers": 10,
    "findings": {
     "valuation": {
@@ -1307,8 +2121,8 @@
      "gap": -0.322
     },
     "implied_price": {
-     "severity": "ok",
-     "gap": 0.498
+     "severity": "caution",
+     "gap": 0.561
     },
     "margin": {
      "severity": "ok",
@@ -1316,7 +2130,11 @@
     },
     "growth": {
      "severity": "caution",
-     "gap": -40.973
+     "gap": -40.779
+    },
+    "peer_mix": {
+     "severity": "ok",
+     "gap": 0.0
     }
    },
    "unmeasured": []
@@ -1379,7 +2197,11 @@
      "2026-12-11"
     ],
     "source": "yfinance"
-   }
+   },
+   "revenue_growth": 0.117,
+   "insiders_held": 0.01686,
+   "parent_name": null,
+   "minority_income_share": null
   },
   "peers": [
    {
@@ -1439,7 +2261,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.247,
+    "insiders_held": 0.00536,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "INTC",
@@ -1495,7 +2321,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.209,
+    "insiders_held": 0.12909,
+    "parent_name": null,
+    "minority_income_share": 1.0
    },
    {
     "ticker": "T",
@@ -1553,7 +2383,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.053,
+    "insiders_held": 0.0011,
+    "parent_name": null,
+    "minority_income_share": 0.061276
    },
    {
     "ticker": "AMD",
@@ -1611,7 +2445,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.447,
+    "insiders_held": 0.00446,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "BRK-A",
@@ -1670,7 +2508,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.112,
+    "insiders_held": 0.38356,
+    "parent_name": null,
+    "minority_income_share": 0.004341
    },
    {
     "ticker": "CSCO",
@@ -1728,7 +2570,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.244,
+    "insiders_held": 0.0008,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "MSFT",
@@ -1786,7 +2632,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.188,
+    "insiders_held": 0.00116,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "NFLX",
@@ -1829,7 +2679,8 @@
     "fetched_at": "2026-12-13T20:50:15.204021+00:00",
     "source": "yfinance",
     "warnings": [
-     "Minority interest not reported: assumed 0"
+     "Minority interest not reported: assumed 0",
+     "LTM EBITDA margin (67%) differs from the provider's summary margin (32%) by 35 points: check for one-offs or non-cash items in D&A"
     ],
     "fx": {
      "reporting_currency": "USD",
@@ -1844,7 +2695,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.118,
+    "insiders_held": 0.00628,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "ADBE",
@@ -1902,7 +2757,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.108,
+    "insiders_held": 0.0026,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "VZ",
@@ -1958,7 +2817,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.015,
+    "insiders_held": 0.0008,
+    "parent_name": null,
+    "minority_income_share": 0.024648
    }
   ],
   "expected": {
@@ -1980,6 +2843,10 @@
     "growth": {
      "severity": "ok",
      "gap": -1.747
+    },
+    "peer_mix": {
+     "severity": "caution",
+     "gap": 6.0
     }
    },
    "unmeasured": []
@@ -2040,7 +2907,11 @@
      "2026-12-11"
     ],
     "source": "yfinance"
-   }
+   },
+   "revenue_growth": -0.002,
+   "insiders_held": 0.17823,
+   "parent_name": null,
+   "minority_income_share": 0.015824
   },
   "peers": [
    {
@@ -2099,7 +2970,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.086,
+    "insiders_held": 0.08956,
+    "parent_name": null,
+    "minority_income_share": 0.034539
    },
    {
     "ticker": "GM",
@@ -2158,7 +3033,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.029,
+    "insiders_held": 0.00201,
+    "parent_name": null,
+    "minority_income_share": 0.029856
    },
    {
     "ticker": "005380.KS",
@@ -2217,7 +3096,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": -0.034,
+    "insiders_held": 0.33885,
+    "parent_name": null,
+    "minority_income_share": 0.088645
    },
    {
     "ticker": "1211.HK",
@@ -2277,7 +3160,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.136,
+    "insiders_held": 0.00122,
+    "parent_name": null,
+    "minority_income_share": 0.033818
    },
    {
     "ticker": "CAT",
@@ -2333,7 +3220,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.173,
+    "insiders_held": 0.00247,
+    "parent_name": null,
+    "minority_income_share": 0.0
    },
    {
     "ticker": "0300.HK",
@@ -2393,7 +3284,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": -0.041,
+    "insiders_held": 0.06153,
+    "parent_name": null,
+    "minority_income_share": 0.012911
    },
    {
     "ticker": "CVNA",
@@ -2451,7 +3346,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.424,
+    "insiders_held": 0.02034,
+    "parent_name": null,
+    "minority_income_share": 0.25752
    },
    {
     "ticker": "PWR",
@@ -2507,7 +3406,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.574,
+    "insiders_held": 0.00672,
+    "parent_name": null,
+    "minority_income_share": 0.012994
    },
    {
     "ticker": "AIR.DE",
@@ -2565,7 +3468,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": -0.02,
+    "insiders_held": 0.257,
+    "parent_name": null,
+    "minority_income_share": 0.0
    },
    {
     "ticker": "UPS",
@@ -2623,7 +3530,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.067,
+    "insiders_held": 0.00028,
+    "parent_name": null,
+    "minority_income_share": null
    }
   ],
   "expected": {
@@ -2645,6 +3556,10 @@
     "growth": {
      "severity": "ok",
      "gap": 7.226
+    },
+    "peer_mix": {
+     "severity": "caution",
+     "gap": 4.0
     }
    },
    "unmeasured": []
@@ -2708,7 +3623,11 @@
      "2026-12-11"
     ],
     "source": "yfinance"
-   }
+   },
+   "revenue_growth": 0.056,
+   "insiders_held": 0.05272,
+   "parent_name": null,
+   "minority_income_share": null
   },
   "peers": [
    {
@@ -2767,7 +3686,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.047,
+    "insiders_held": 0.02111,
+    "parent_name": null,
+    "minority_income_share": 0.0
    },
    {
     "ticker": "MRK",
@@ -2809,7 +3732,9 @@
     "data_date": "2026-12-11",
     "fetched_at": "2026-12-13T23:04:18.168635+00:00",
     "source": "yfinance",
-    "warnings": [],
+    "warnings": [
+     "LTM EBITDA margin (20%) differs from the provider's summary margin (44%) by 24 points: check for one-offs or non-cash items in D&A"
+    ],
     "fx": {
      "reporting_currency": "USD",
      "fx_date": "2026-12-11",
@@ -2823,7 +3748,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.047,
+    "insiders_held": 0.00112,
+    "parent_name": null,
+    "minority_income_share": 0.000493
    },
    {
     "ticker": "AMGN",
@@ -2881,7 +3810,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.085,
+    "insiders_held": 0.00239,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "PFE",
@@ -2937,7 +3870,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": -0.004,
+    "insiders_held": 0.00126,
+    "parent_name": null,
+    "minority_income_share": 0.005248
    },
    {
     "ticker": "BAYN.DE",
@@ -2995,7 +3932,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.041,
+    "insiders_held": 0.0,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "SAN.PA",
@@ -3051,7 +3992,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.157,
+    "insiders_held": 0.10312,
+    "parent_name": null,
+    "minority_income_share": 0.00484
    },
    {
     "ticker": "RO.SW",
@@ -3111,7 +4056,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": -0.012,
+    "insiders_held": 0.72313,
+    "parent_name": null,
+    "minority_income_share": 0.066599
    },
    {
     "ticker": "MRK.DE",
@@ -3169,7 +4118,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.058,
+    "insiders_held": 0.0,
+    "parent_name": "E",
+    "minority_income_share": 0.002677
    },
    {
     "ticker": "4502.T",
@@ -3225,7 +4178,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.067,
+    "insiders_held": 0.01223,
+    "parent_name": null,
+    "minority_income_share": null
    },
    {
     "ticker": "207940.KS",
@@ -3268,7 +4225,8 @@
     "fetched_at": "2026-12-13T23:49:39.141300+00:00",
     "source": "yfinance",
     "warnings": [
-     "Minority interest not reported: assumed 0"
+     "Minority interest not reported: assumed 0",
+     "Operating income exceeds gross profit in the quarter ending Dec-2025: a one-off item is likely inside LTM EBIT"
     ],
     "fx": {
      "reporting_currency": "USD",
@@ -3283,7 +4241,11 @@
       "2026-12-11"
      ],
      "source": "yfinance"
-    }
+    },
+    "revenue_growth": 0.185,
+    "insiders_held": 0.73665,
+    "parent_name": null,
+    "minority_income_share": null
    }
   ],
   "expected": {
@@ -3305,6 +4267,10 @@
     "growth": {
      "severity": "ok",
      "gap": -9.309
+    },
+    "peer_mix": {
+     "severity": "ok",
+     "gap": 2.0
     }
    },
    "unmeasured": []

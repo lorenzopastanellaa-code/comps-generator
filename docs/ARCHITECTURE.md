@@ -12,9 +12,9 @@ functions in `comps/pipeline.py`, so a number cannot differ between them.
 | Layer | Module | Does |
 |---|---|---|
 | Data | `comps/data/fetch.py`, `fx.py`, `cache.py`, `models.py` | Downloads from the provider (yfinance), normalises into `CompanyData`, caches 24 hours. LTM, NTM, balance sheet and the data-quality flags are built here. Nothing downstream sees the provider. |
-| Peers | `comps/peers/universe.py`, `search.py`, `embeddings.py`, `select.py`, `alternatives.py` | The listed universe, name lookup, business-description vectors, the two-stage screen and the alternative peer sets. |
-| Calculation | `comps/calc/multiples.py`, `comparability.py` | EV bridge, multiples, statistics, implied valuation; then the ok / caution / poor verdict. |
-| Output | `comps/output/excel.py`, `comps/ui/view.py`, `comps/ui/theme.py` | The workbook; the display tables shared by app and CLI; the app's look. |
+| Peers | `comps/peers/universe.py`, `search.py`, `embeddings.py`, `select.py`, `ownership.py`, `alternatives.py` | The listed universe, name lookup, business-description vectors, the two-stage screen, the rules for companies that are not independent, and the alternative peer sets. |
+| Calculation | `comps/calc/multiples.py`, `comparability.py`, `target_price.py` | EV bridge, multiples, statistics, implied valuation; the ok / caution / poor verdict; the peer-implied price (a weighted blend of the implied valuation). |
+| Output | `comps/output/excel.py`, `comps/ui/view.py`, `comps/ui/tokens.py`, `theme.py`, `charts.py` | The workbook; the display tables shared by app and CLI; the app's look and its charts. |
 | Orchestration | `comps/pipeline.py`, `comps/refresh.py` | select, fetch, FX, comps, verdict; and the daily watchlist refresh. |
 
 ## Data flow: from a name to a verdict
@@ -73,15 +73,42 @@ labelled as a custom list, so a rule is never credited with peers it did not cho
   sheets in `comps/output/excel.py` (assessed at export through `CompsRun.export_options`). The Excel file
   also keeps its own live formula for the implied-price gap (D-046), which uses the same threshold.
 - **Thresholds** live in `ComparabilityConfig`; the rules are in README (Comparability check) and D-058.
+- **Two structural findings** sit next to the numeric ones: `ownership` (a peer that is not an independent
+  company, D-065) and `peer_mix` (a set that mixes kinds of business, D-068). They can raise ok to caution,
+  never to poor. The screen passes the links it found and the user overrode (`PeerSelection.related`).
+
+## Peer-implied price
+
+- **Computed in** `comps/calc/target_price.py`. `target_price(result, weights=None)` reads the implied share
+  prices already on `CompsResult.implied` (one per multiple, at the peers' 25th percentile, median and 75th
+  percentile) and returns a `TargetPrice`: the weighted low / mid / high, the lines used with their weights,
+  and the lines left out with the reason. It never recomputes a multiple or a bridge.
+- **One rule for what enters the blend** (`candidates`): not NM, at least 3 peers, positive prices; P/E only
+  for a bank or insurer; no EV multiples for a target that is itself a holding structure.
+- **Shown in three places, from the same object:** the card above the football field in `app.py` (weights as
+  number inputs that always add up to 100%, in a fragment so only that part of the page redraws), the
+  `TARGET PRICE` block of `cli.py` (`--weights`), and a block on the Implied Valuation sheet where the
+  weights are blue input cells and the blended price is a live `SUMPRODUCT`.
+- **Not the same as** the implied-price line of the comparability check (D-046), which is an unfiltered
+  median kept as an alarm. The interface calls that one a cross-check (D-067).
 
 ## The app's look
 
-`comps/ui/theme.py` holds the design system: colour and spacing tokens, one three-stop gradient accent, the
-CSS for the sidebar, cards, controls and tables, and small functions that return HTML (`hero`, `steps`,
-`banner`, `kpi_row`, `pill`, `bank_table_html`). `app.py` calls `theme.inject_theme()` once per run. Streamlit's
-own solid colours are set in the `[theme]` section of `.streamlit/config.toml`; a test (`tests/test_theme.py`)
-checks that they match the tokens. The icon, favicon and wordmark are in `assets/`. Nothing in the theme
-touches the numbers.
+`comps/ui/tokens.py` holds the design tokens: a warm dark neutral scale, ONE accent colour, green and red
+for discount and premium, amber for "shown but left out", an 8px spacing grid, two radii and one motion
+curve (220ms ease-out). `comps/ui/theme.py` turns them into the CSS for the sidebar, cards, controls and
+tables and into small functions that return HTML (`header`, `steps`, `how_it_works`, `banner`, `kpi_row`,
+`target_card`, `preview_card`, `skeleton`, `bank_table_html`). `comps/ui/charts.py` builds the three Plotly
+figures (valuation scatter, multiples strip, football field) from a `CompsResult`; it holds no finance
+logic. `app.py` calls `theme.inject_theme()` once per run. Streamlit's own solid colours are set in the
+`[theme]` section of `.streamlit/config.toml`; a test (`tests/test_theme.py`) checks that they match the
+tokens. The icon, favicon and wordmark are in `assets/`. Motion is limited to state changes (count-up of
+the headline figures, fade-in of sections, the step strip filling, hover and press feedback) and is
+switched off under `prefers-reduced-motion`. Nothing in the theme touches the numbers.
+
+The landing page shows a preview of the default company without any market-data call: the daily refresh
+writes a small JSON summary next to each workbook (`cli.py --summary-json`, read by
+`refresh.load_summary`).
 
 ## Deploys: new files under a running server
 

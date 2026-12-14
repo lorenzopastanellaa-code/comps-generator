@@ -53,12 +53,8 @@
   "slb|United States"
  ],
  "expected": {
-  "n_candidates": 81,
+  "n_candidates": 80,
   "top10": [
-   [
-    "HONA",
-    91.94
-   ],
    [
     "MMM",
     68.12
@@ -94,6 +90,10 @@
    [
     "XYL",
     60.44
+   ],
+   [
+    "DOV",
+    59.05
    ]
   ],
   "alternatives": {
@@ -110,7 +110,6 @@
     "ASII.JK"
    ],
    "profile": [
-    "HONA",
     "IBM",
     "ROK",
     "MMM",
@@ -119,7 +118,8 @@
     "DOV",
     "XYL",
     "AI.PA",
-    "SWKS"
+    "SWKS",
+    "CW"
    ]
   },
   "alternatives_all_rules": {
@@ -136,7 +136,6 @@
     "ASII.JK"
    ],
    "profile": [
-    "HONA",
     "IBM",
     "ROK",
     "MMM",
@@ -145,10 +144,10 @@
     "DOV",
     "XYL",
     "AI.PA",
-    "SWKS"
+    "SWKS",
+    "CW"
    ],
    "business": [
-    "HONA",
     "MRO.L",
     "WWD",
     "PH",
@@ -157,7 +156,8 @@
     "6752.T",
     "CW",
     "LII",
-    "XYL"
+    "XYL",
+    "RR.L"
    ]
   },
   "screen_level": "ok",
@@ -168,7 +168,6 @@
   "recall": 0.166667
  },
  "candidates": [
-  {"symbol": "HONA", "name": "Honeywell Aerospace Inc.", "company_key": "honeywell aerospace|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 51362328576.0, "ebitda_margin": 0.23633, "revenue_growth": 0.024, "sim": 0.8652007, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
   {"symbol": "MMM", "name": "3M Company", "company_key": "3m|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Conglomerates", "market_cap_usd": 96395902976.0, "ebitda_margin": 0.25738, "revenue_growth": 0.01, "sim": 0.68814623, "route": "description, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "ROK", "name": "Rockwell Automation, Inc.", "company_key": "rockwell automation|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 42384408576.0, "ebitda_margin": 0.22205, "revenue_growth": 0.007, "sim": 0.71275091, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
   {"symbol": "PH", "name": "Parker-Hannifin Corporation", "company_key": "parker hannifin|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 117978677248.0, "ebitda_margin": 0.26617, "revenue_growth": 0.179, "sim": 0.73996371, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},
@@ -211,7 +210,7 @@
   {"symbol": "LMT", "name": "Lockheed Martin Corporation", "company_key": "lockheed martin|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 140991381504.0, "ebitda_margin": 0.1246, "revenue_growth": 0.113, "sim": 0.70705169, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
   {"symbol": "ITRK.L", "name": "Intertek Group plc", "company_key": "intertek|United Kingdom", "country": "United Kingdom", "sector": "Industrials", "industry_group": "Business Services", "industry": "Professional Services", "market_cap_usd": 11701673789.0, "ebitda_margin": 0.22367, "revenue_growth": 0.059, "sim": 0.71529502, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "IMI.L", "name": "IMI plc", "company_key": "imi|United Kingdom", "country": "United Kingdom", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 8669504934.0, "ebitda_margin": 0.23647, "revenue_growth": 0.062, "sim": 0.70011151, "route": "description", "flags": "", "manual": false, "curated": false},
-  {"symbol": "6752.T", "name": "Panasonic Corporation", "company_key": "panasonic|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 42145270967.0, "ebitda_margin": 0.11305, "revenue_growth": 0.078, "sim": 0.73334372, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
+  {"symbol": "6752.T", "name": "Panasonic Corporation", "company_key": "panasonic|Japan", "country": "Japan", "sector": "Information Technology", "industry_group": "Hardware & Electronics", "industry": "Electronic Components & Instruments", "market_cap_usd": 42528738413.0, "ebitda_margin": 0.11305, "revenue_growth": 0.078, "sim": 0.73334372, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
   {"symbol": "GE", "name": "GE Aerospace", "company_key": "ge aerospace|United States", "country": "United States", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Aerospace & Defense", "market_cap_usd": 357736120320.0, "ebitda_margin": 0.22094, "revenue_growth": 0.159, "sim": 0.69050527, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "SIE.DE", "name": "Siemens Aktiengesellschaft", "company_key": "siemens aktiengesellschaft|Germany", "country": "Germany", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Machinery", "market_cap_usd": 214471589894.0, "ebitda_margin": 0.16222, "revenue_growth": 0.105, "sim": 0.68882835, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "6503.T", "name": "Mitsubishi Electric Corp.", "company_key": "mitsubishi electric|Japan", "country": "Japan", "sector": "Industrials", "industry_group": "Industrial Goods", "industry": "Electrical Equipment", "market_cap_usd": 59602336745.0, "ebitda_margin": 0.11158, "revenue_growth": 0.147, "sim": 0.67615241, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},

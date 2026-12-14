@@ -424,3 +424,46 @@ def test_typo_scan_is_memoised_and_limited_to_nearby_lengths(ix):
     assert first == ("ferrari",) and "ferari" in ix._typo_cache
     assert ix._near_words("ferari") is first                                    # served from the memo
     assert all(abs(len(v) - 6) <= 1 for v in first)
+
+
+# --- suggestions: the options of the search box -----------------------------------------------------------
+
+def test_suggestions_label_format_and_ticker(ix):
+    out = ix.suggestions()
+    assert out["Apple Inc. (AAPL)"] == "AAPL" and out["Ferrari N.V. (RACE.MI)"] == "RACE.MI"
+    assert out["Nestlé S.A. (NESN.SW)"] == "NESN.SW"                    # the company's own name, accents kept
+    by_symbol = dict(zip(ix.symbols, ix.names))
+    for label, ticker in out.items():
+        assert label == f"{by_symbol[ticker]} ({ticker})"               # "Company name (TICKER)" -> TICKER
+    assert len(out) == len(ix.symbols)                                  # a small universe is returned whole
+    assert len(set(out.values())) == len(out)
+
+
+def test_suggestions_respect_the_limit(ix):
+    assert len(ix.suggestions(limit=5)) == 5
+    assert len(ix.suggestions(limit=0)) == 0
+    assert len(ix.suggestions(limit=10_000)) == len(ix.symbols)
+    assert list(ix.suggestions(limit=5)) == list(ix.suggestions())[:5]  # the limit cuts the same ordered list
+
+
+def test_suggestions_put_the_largest_size_bucket_first_then_alphabetical(ix):
+    from comps.peers.search import _SIZE_RANK
+
+    out = ix.suggestions()
+    size_of = dict(zip(ix.symbols, ix.sizes))
+    name_of = dict(zip(ix.symbols, ix.names))
+    ranks = [_SIZE_RANK.get(size_of[t] or "", -1) for t in out.values()]
+    assert ranks == sorted(ranks, reverse=True)                         # mega caps, then large, mid, small, ...
+    assert size_of[next(iter(out.values()))] == "Mega Cap" and ranks[0] > ranks[-1]
+    for rank in set(ranks):                                             # alphabetical inside a bucket
+        names = [name_of[t].lower() for t in out.values() if _SIZE_RANK.get(size_of[t] or "", -1) == rank]
+        assert names == sorted(names)
+    assert list(out.values())[:2] == ["AMZN", "AAPL"]                   # "Amazon.com, Inc." before "Apple Inc."
+
+
+def test_a_limited_list_keeps_the_biggest_companies_and_drops_the_smallest(ix):
+    size_of = dict(zip(ix.symbols, ix.sizes))
+    top = set(ix.suggestions(limit=8).values())
+    assert {size_of[t] for t in top} == {"Mega Cap"}                    # this index has 13 mega caps
+    assert "2340.HK" not in top and "VOW.OL" not in top                  # a nano and a micro cap
+    assert {"AAPL", "7203.T"} <= set(ix.suggestions(limit=15).values())  # a large cap enters once the mega caps are in

@@ -50,6 +50,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 from comps import style as S
 from comps.calc.comparability import OK, POOR, ComparabilityCheck, ComparabilityConfig, assess_comps
 from comps.calc.multiples import MULTIPLE_SPECS, SPECS_BY_KEY, CompanyComps, CompsResult
+from comps.calc.target_price import MIN_PEERS, TargetPrice, clean_weights, target_price
 from comps.data.cache import PROJECT_ROOT
 from comps.peers.alternatives import PeerSetOption
 from comps.peers.select import SCORE_COMPONENTS, PeerSelection, score_method_text
@@ -91,7 +92,8 @@ NUM_M = '#,##0.0_);(#,##0.0);"–"_)'          # millions, 1 decimal, negatives 
 NUM_PRICE = '#,##0.00_);(#,##0.00);"–"_)'
 NUM_MULT = '0.0"x"_);(0.0"x");"–"_)'
 NUM_MULT_OUTLIER = '0.0"x*"_);(0.0"x*");"–"_)'
-NUM_MULT_CAPTIVE = '0.0"x†"_);(0.0"x†");"–"_)'
+NUM_MULT_CAPTIVE = '0.0"x†"_);(0.0"x†");"–"_)'     # EV multiple left out: captive finance arm or holding structure
+NUM_MULT_NTM = '0.0"x§"_);(0.0"x§");"–"_)'         # EV / NTM multiple left out: consensus on a different basis
 NUM_PCT = '0.0%_);(0.0%);"–"_)'
 NUM_FX = '0.0000'
 NUM_INT = '0'
@@ -116,7 +118,9 @@ SANITY_CELL = f"{CD}$C${SANITY_ROW}"
 
 IN_COLS = [
     ("name", "Company", 30), ("ticker", "Ticker", 11), ("role", "Role", 7),
-    ("captive", "Captive finance (1 = EV multiples out of stats)", 12), ("country", "Country", 13),
+    ("captive", "EV multiples left out: captive finance or holding structure (1 = yes)", 15),
+    ("ntm_flag", "NTM consensus on a different basis (1 = yes; EV / NTM multiples left out)", 15),
+    ("country", "Country", 13),
     ("price_ccy", "Price ccy", 7), ("price", "Share price (price ccy)", 11),
     ("fx_price", "FX price ccy → reporting", 11), ("shares", "Shares (m, basic, all classes)", 11),
     ("fin_ccy", "Financials ccy", 8), ("fx_fin", "FX fin. ccy → reporting", 11),
@@ -169,7 +173,8 @@ GROUPS = [("Market Data", "ccy", "ev"), ("Financials", "revenue", "margin"),
           ("EV / EBIT", "ev_ebit_ltm", "ev_ebit_ntm"), ("P / E", "pe_ltm", "pe_ntm")]
 HELPER_GAP = get_column_letter(len(COMPS_COLS) + 1)                                  # T (empty)
 HELPER_COLS = [get_column_letter(len(COMPS_COLS) + 2 + i) for i in range(len(MULTIPLE_SPECS))]   # U..AB
-HELPER_FLAG = get_column_letter(len(COMPS_COLS) + 2 + len(MULTIPLE_SPECS))           # AC: captive flag
+HELPER_FLAG = get_column_letter(len(COMPS_COLS) + 2 + len(MULTIPLE_SPECS))           # AC: captive / holding flag
+HELPER_NTM = get_column_letter(len(COMPS_COLS) + 3 + len(MULTIPLE_SPECS))            # AD: NTM-basis flag
 STAT_ROWS = [("Max", "MAX({r})"), ("75th percentile", "PERCENTILE({r},0.75)"), ("Mean", "AVERAGE({r})"),
              ("Median", "MEDIAN({r})"), ("25th percentile", "PERCENTILE({r},0.25)"), ("Min", "MIN({r})")]
 N_LABEL = "Peers in statistics"
@@ -258,7 +263,7 @@ def shown_length(value, fmt: str | None) -> int:
     x = float(value)
     if fmt == NUM_PRICE:
         text = f"{abs(x):,.2f}"
-    elif fmt in (NUM_MULT, NUM_MULT_OUTLIER, NUM_MULT_CAPTIVE):
+    elif fmt in (NUM_MULT, NUM_MULT_OUTLIER, NUM_MULT_CAPTIVE, NUM_MULT_NTM):
         text = f"{abs(x):,.1f}x*"
     elif fmt == NUM_PCT:
         text = f"{abs(x) * 100:,.1f}%"
@@ -391,7 +396,7 @@ def _notes_for(result: CompsResult) -> tuple[dict[str, str], list[str]]:
 # Company Data: assumptions, raw inputs (blue), FX conversion + EV build-up (formulas)
 # ============================================================================================
 
-def _input_values(cc: CompanyComps, role: str, captive: bool = False) -> dict:
+def _input_values(cc: CompanyComps, role: str, captive: bool = False, ntm_flag: bool = False) -> dict:
     c = cc.company
     fx = c.fx
     rp = fx.rate_price if fx else 1.0
@@ -400,7 +405,8 @@ def _input_values(cc: CompanyComps, role: str, captive: bool = False) -> dict:
     fin = lambda v: _m(_orig(v, rf))  # noqa: E731
     est = lambda v: _m(_orig(v, re))  # noqa: E731
     return {
-        "ticker": c.ticker, "name": c.name, "role": role, "captive": 1 if captive else 0, "country": c.country,
+        "ticker": c.ticker, "name": c.name, "role": role, "captive": 1 if captive else 0,
+        "ntm_flag": 1 if ntm_flag else 0, "country": c.country,
         "price_ccy": fx.original_price_currency if fx else c.price_currency,
         "price": _orig(c.price, rp), "fx_price": rp, "shares": c.shares_outstanding / 1e6,
         "fin_ccy": fx.original_financial_currency if fx else c.financial_currency, "fx_fin": rf,
@@ -418,7 +424,8 @@ def _input_values(cc: CompanyComps, role: str, captive: bool = False) -> dict:
 
 
 NUMERIC_INPUTS = {"price": NUM_PRICE, "fx_price": NUM_FX, "shares": NUM_M, "fx_fin": NUM_FX, "fx_est": NUM_FX,
-                  "captive": NUM_INT}
+                  "captive": NUM_INT, "ntm_flag": NUM_INT}
+FLAG_INPUTS = ("captive", "ntm_flag")          # 1/0 switches, centred
 DATE_INPUTS = {"ltm_end", "bs_date", "price_date"}
 
 
@@ -455,21 +462,26 @@ def _write_company_data(ws: Worksheet, result: CompsResult, as_of: date) -> tupl
 
     # ---- Raw inputs ----------------------------------------------------------------------------------
     _put(ws, f"A{IN_SECTION_ROW}", "Inputs (original currency)", F_SECTION)
-    _header_cells(ws, IN_HEADER_ROW, [label for _, label, _ in IN_COLS], height=42)
+    _header_cells(ws, IN_HEADER_ROW, [label for _, label, _ in IN_COLS], height=68)
     in_rows: dict[str, int] = {}
     order = _company_order(result)
     for offset, (cc, is_target) in enumerate(order):
         r = IN_FIRST_ROW + offset
         in_rows[cc.ticker] = r
-        captive = cc.ticker.upper() in result.config.ev_stats_exclusions
-        for key, val in _input_values(cc, "Target" if is_target else "Peer", captive).items():
+        # EV multiples are left out of the peer statistics for a captive-finance company (D-047) and for a
+        # holding structure (D-065): both have a consolidated EV that is not comparable. One switch, same effect.
+        captive = cc.ticker.upper() in result.config.ev_stats_exclusions or bool(cc.holding)
+        # Separate switch: the NTM consensus is on a different basis from the accounts (D-066). It only
+        # removes the three EV / NTM multiples; P/E NTM is per share on both sides and still counts.
+        ntm_flag = bool(cc.ntm_basis)
+        for key, val in _input_values(cc, "Target" if is_target else "Peer", captive, ntm_flag).items():
             ref = f"{IN[key]}{r}"
             if key in DATE_INPUTS:
                 _put(ws, ref, val, F_INPUT, "dd-mmm-yy", alignment=RIGHT)
                 _hint(ws, ref, val)
             elif isinstance(val, (int, float)) and not isinstance(val, bool):
                 fmt = NUMERIC_INPUTS.get(key, NUM_M)
-                _put(ws, ref, val, F_INPUT, fmt, alignment=CENTER if key == "captive" else RIGHT)
+                _put(ws, ref, val, F_INPUT, fmt, alignment=CENTER if key in FLAG_INPUTS else RIGHT)
                 _hint(ws, ref, val, fmt)
             else:
                 wrap = key in ("ltm_basis", "ntm_basis")
@@ -593,19 +605,47 @@ def _comps_row(ws: Worksheet, row: int, cc: CompanyComps, ir: int, er: int, is_t
 def _helper_row(ws: Worksheet, row: int, ir: int):
     """Statistics basis (hidden): the multiple if it counts, else blank. Live, so caps and flags can change.
 
-    A multiple counts if it is a number, between 0 and its cap, and (for EV multiples) the company is not
-    flagged as captive finance on 'Company Data' (D-047).
+    A multiple counts if it is a number, between 0 and its cap, and:
+      * for an EV multiple, the company is not flagged as a captive finance arm or a holding structure on
+        'Company Data' (D-047, D-065): its consolidated EV is not comparable to the other peers';
+      * for an EV / NTM multiple, the company's NTM consensus is not flagged as being on a different basis
+        from its accounts (D-066). P/E NTM is not affected: price and earnings are both per share.
     """
     _put(ws, f"{HELPER_FLAG}{row}", f"={_in('captive', ir)}", F_HELPER, NUM_INT, alignment=RIGHT)
+    _put(ws, f"{HELPER_NTM}{row}", f"={_in('ntm_flag', ir)}", F_HELPER, NUM_INT, alignment=RIGHT)
     for spec, hcol in zip(MULTIPLE_SPECS, HELPER_COLS):
         col, cap = CP[spec.key], CAP_CELLS[spec.family]
         valid = f'IF(ISNUMBER({col}{row}),IF(AND({col}{row}>=0,{col}{row}<={cap}),{col}{row},""),"")'
         if spec.numerator == "ev":
+            if spec.period == "NTM":
+                valid = f'IF(${HELPER_NTM}{row}=1,"",{valid})'
             valid = f'IF(${HELPER_FLAG}{row}=1,"",{valid})'
         _put(ws, f"{hcol}{row}", f"={valid}", F_HELPER, NUM_MULT, alignment=RIGHT)
 
 
-def _legend(ws: Worksheet, row: int) -> int:
+def ntm_band_text(config) -> str:
+    """The NTM-to-LTM revenue band as printed in the legend and on 'Notes' ('0.7x–1.5x')."""
+    band = config.ntm_basis_band
+    return f"{band[0]:g}x–{band[1]:g}x" if band else "the allowed band"
+
+
+def dagger_text() -> str:
+    """Legend wording for † (EV multiple left out: captive finance arm or holding structure)."""
+    return ("† EV multiple left out of the statistics: captive finance arm or holding structure. Consolidated EV "
+            "is not comparable to the other peers' (a finance arm's lending debt inflates it; a holding structure "
+            "counts its minority shareholders at book value, which understates it), so the EV multiples are shown "
+            "but not counted; P/E still counts. Flag set on 'Company Data' (D-047, D-065).")
+
+
+def section_text(config) -> str:
+    """Legend wording for § (EV / NTM multiple left out: consensus on a different basis from the accounts)."""
+    return (f"§ EV / NTM multiple left out of the statistics: next-twelve-month consensus revenue is outside "
+            f"{ntm_band_text(config)} of last-twelve-month revenue (the band is widened by the company's own latest "
+            f"reported growth), so the estimate is on a different basis from the accounts (D-066). P/E NTM still "
+            f"counts. Flag set on 'Company Data'.")
+
+
+def _legend(ws: Worksheet, row: int, config) -> int:
     """Colour key: a sample cell in column B, its meaning wrapped across C:S."""
     _put(ws, f"A{row}", "Legend", F_BOLD)
     entries = [
@@ -623,9 +663,8 @@ def _legend(ws: Worksheet, row: int) -> int:
         ("128.9x*", Font(name=FONT_NAME, size=9), FILL_OUTLIER,
          "Amber with *: outlier above its cap on 'Company Data' (or negative). Shown, but excluded from the "
          "statistics."),
-        ("24.9x†", Font(name=FONT_NAME, size=9), FILL_OUTLIER,
-         "Amber with †: captive finance. Consolidated EV includes the finance arm's debt, so EV multiples are "
-         "overstated and excluded from the statistics; P/E still counts. Flag set on 'Company Data'."),
+        ("24.9x†", Font(name=FONT_NAME, size=9), FILL_OUTLIER, dagger_text()),
+        ("24.9x§", Font(name=FONT_NAME, size=9), FILL_OUTLIER, section_text(config)),
         ("Name ‡", Font(name=FONT_NAME, size=9), None,
          "‡ Curated peer: chosen by judgment (peers_overrides.yaml) because the industry classification puts the "
          "target in the wrong group. See 'Peer Selection'."),
@@ -651,7 +690,7 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
     for i, (_, _, w, _) in enumerate(COMPS_COLS):
         ws.column_dimensions[get_column_letter(i + 1)].width = w
     ws.column_dimensions[HELPER_GAP].width = 3
-    for hcol in HELPER_COLS:
+    for hcol in (*HELPER_COLS, HELPER_FLAG, HELPER_NTM):
         ws.column_dimensions[hcol].width = 8
 
     # Everything in A:B stays inside A:B (that block is frozen), so nothing is cut when scrolling right.
@@ -713,6 +752,8 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
          F_HELPER)
     for spec, hcol in zip(MULTIPLE_SPECS, HELPER_COLS):
         _put(ws, f"{hcol}{HEAD_ROW}", spec.label, F_HELPER, alignment=CENTER_WRAP)
+    _put(ws, f"{HELPER_FLAG}{HEAD_ROW}", "Captive / holding flag", F_HELPER, alignment=CENTER_WRAP)
+    _put(ws, f"{HELPER_NTM}{HEAD_ROW}", "NTM basis flag", F_HELPER, alignment=CENTER_WRAP)
 
     letters, note_lines = _notes_for(result)
     width = len(COMPS_COLS)
@@ -787,12 +828,18 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
                                     numFmt=NumberFormat(numFmtId=300, formatCode=NUM_MULT_OUTLIER))
     captive_dxf = DifferentialStyle(fill=FILL_OUTLIER,
                                     numFmt=NumberFormat(numFmtId=301, formatCode=NUM_MULT_CAPTIVE))
+    ntm_dxf = DifferentialStyle(fill=FILL_OUTLIER,
+                                numFmt=NumberFormat(numFmtId=302, formatCode=NUM_MULT_NTM))
     for spec in MULTIPLE_SPECS:
         col, cap = CP[spec.key], CAP_CELLS[spec.family]
         tl = f"{col}{first}"
-        if spec.numerator == "ev":                      # captive finance: listed first, so it wins
+        if spec.numerator == "ev":                      # captive / holding: listed first, so it wins over §
             cf.add(f"{col}{first}:{col}{last}",
                    Rule(type="expression", dxf=captive_dxf, formula=[f"AND(ISNUMBER({tl}),${HELPER_FLAG}{first}=1)"]))
+            if spec.period == "NTM":                    # NTM consensus on a different basis: § on EV / NTM only
+                cf.add(f"{col}{first}:{col}{last}",
+                       Rule(type="expression", dxf=ntm_dxf,
+                            formula=[f"AND(ISNUMBER({tl}),${HELPER_NTM}{first}=1)"]))
         cf.add(f"{col}{first}:{col}{last}",
                Rule(type="expression", dxf=outlier_dxf, formula=[f"AND(ISNUMBER({tl}),OR({tl}>{cap},{tl}<0))"]))
         if t:
@@ -808,7 +855,7 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
 
     # ---- Legend & notes -------------------------------------------------------------------------------------
     row += 1
-    row = _legend(ws, row)
+    row = _legend(ws, row, result.config)
     row += 1
     _put(ws, f"A{row}", "Notes", F_BOLD)
     general = [
@@ -838,8 +885,8 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
     _fit(ws)
     for k in all_nm:
         ws.column_dimensions[CP[k]].hidden = True
-    # Statistics basis + captive flag: working columns, grouped and hidden (click "+" above column T to show)
-    ws.column_dimensions.group(HELPER_COLS[0], HELPER_FLAG, hidden=True, outline_level=1)
+    # Statistics basis + the two flags: working columns, grouped and hidden (click "+" above column T to show)
+    ws.column_dimensions.group(HELPER_COLS[0], HELPER_NTM, hidden=True, outline_level=1)
     ws.freeze_panes = f"C{FIRST_ROW}"
     _page_setup(ws, f"{GROUP_ROW}:{HEAD_ROW}", f"A1:{LAST_COL}{row}")
     return _Layout(in_rows, evb_rows, rows, stats, count_row, first, last, all_nm)
@@ -855,9 +902,11 @@ NAMED_CELLS = ("NetDebt", "SharesOut", "FX")
 
 def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date,
                    comparability: ComparabilityCheck, peer_set: PeerSetOption | None,
-                   alternatives: tuple[PeerSetOption, ...]) -> dict[str, int]:
-    """Implied share price at the peer 25th / median / 75th percentile multiples, the target's equity
-    bridge in named cells (NetDebt, SharesOut, FX), a live sanity check and the football field."""
+                   alternatives: tuple[PeerSetOption, ...], tp: TargetPrice,
+                   weights: dict[str, float] | None = None) -> dict[str, int]:
+    """Implied share price at the peer 25th / median / 75th percentile multiples, the peer-implied target
+    price block, the target's equity bridge in named cells (NetDebt, SharesOut, FX), a live sanity check
+    and the football field."""
     t, ccy = result.target, result.currency
     local = t.company.fx.original_price_currency if t.company.fx else t.company.price_currency
     widths = {get_column_letter(c): 10.5 for c in range(1, 14)} | {"A": 18, "B": 13, "L": 12, "M": 13, "N": 3}
@@ -890,8 +939,14 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
                                               (iv.low, iv.mid, iv.high)):
             # EV multiples give EV; P/E gives equity value, so add the bridge back to show EV.
             plus_bridge = "+NetDebt" if spec.numerator == "equity" else ""
-            _put(ws, f"{evcol}{row}", f'=IF(AND(ISNUMBER({mcol}{row}),ISNUMBER($B{row})),IF($B{row}>0,'
-                                      f'{mcol}{row}*$B{row}{plus_bridge},"NM"),"NM")', fmt=NUM_M, alignment=RIGHT)
+            implied_ev = (f'IF(AND(ISNUMBER({mcol}{row}),ISNUMBER($B{row})),IF($B{row}>0,'
+                          f'{mcol}{row}*$B{row}{plus_bridge},"NM"),"NM")')
+            if spec.numerator == "ev" and spec.period == "NTM":
+                # If the target's own NTM consensus is on a different basis from its accounts (flag on
+                # 'Company Data', D-066), peer multiple x its NTM figure would mix two different businesses
+                # (today's net debt belongs to the accounts, not to the consensus): NM, live with the flag.
+                implied_ev = f'IF({_in("ntm_flag", ir)}=1,"NM",{implied_ev})'
+            _put(ws, f"{evcol}{row}", f"={implied_ev}", fmt=NUM_M, alignment=RIGHT)
             # Implied price = (EV - net debt and other claims) / shares, in the trading currency
             _put(ws, f"{pcol}{row}", f'=IF(ISNUMBER({evcol}{row}),({evcol}{row}-NetDebt)/SharesOut/FX,"NM")',
                  F_BOLD if pcol == "J" else F_BASE, NUM_PRICE, alignment=RIGHT)
@@ -916,8 +971,19 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
     cf.add(f"M{IV_FIRST_ROW}:M{last}", FormulaRule(formula=[f"AND(ISNUMBER(M{IV_FIRST_ROW}),M{IV_FIRST_ROW}<0)"],
                                                    font=Font(color=S.NEGATIVE)))
 
+    # Live note under the table, empty unless the target's NTM consensus is flagged as being on a different
+    # basis from its accounts (D-066): then the three EV / NTM rows above are NM and this says why.
+    ws.merge_cells(f"A{last + 1}:M{last + 1}")
+    _put(ws, f"A{last + 1}",
+         f'=IF({_in("ntm_flag", ir)}=1,"EV / NTM rows are NM: the target\'s NTM consensus is on a different basis '
+         f'from its accounts (D-066), so a peer EV / NTM multiple cannot be applied to it.","")',
+         F_NOTE_9, alignment=Alignment(wrap_text=True, vertical="center", horizontal="left"))
+
+    # ---- Peer-implied target price: the headline of the sheet, built from the table above ------------------------
+    row = _write_target_price(ws, result, lay, rows, last + 3, tp, weights, comparability, local)
+
     # ---- Target equity bridge: named cells used by every implied-price formula above --------------------------
-    row = last + 2
+    row += 1
     _put(ws, f"A{row}", f"Target equity bridge ({ccy} millions)", F_SECTION)
     b = t.bridge
     bridge_rows = [
@@ -995,6 +1061,9 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
     for f in comparability.reasons:
         _wrap(ws, "A", "M", row, f"- {f.text.rstrip('.')}.", F_BASE)
         row += 1
+    for n in comparability.notes:                        # information, not a warning (shown also when OK)
+        _wrap(ws, "A", "M", row, f"- Note: {n.rstrip('.')}.", F_BASE)
+        row += 1
     if comparability.unmeasured:
         _wrap(ws, "A", "M", row, "- Not measurable: " + "; ".join(comparability.unmeasured) + ".", F_BASE)
         row += 1
@@ -1050,6 +1119,165 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
     chart_bottom = chart_anchor + 2 * len(shown) + 8
     _page_setup(ws, f"{IV_GROUP_ROW}:{IV_HEAD_ROW}", f"A1:M{chart_bottom}")
     return rows
+
+
+PEER_IMPLIED_SENTENCE = ("Peer-implied: the price at which the target would trade on its peers' multiples. Not a "
+                         "forecast or a recommendation; educational, not investment advice.")
+CHECK_RELATION_SENTENCE = ("The comparability check uses a different, deliberately robust figure: the median across "
+                           "all multiples of the price at the peer median (D-046). The target price above is a "
+                           "weighted average over the multiples marked as used (D-067), so the two can differ.")
+WEIGHTS_SENTENCE = ("Weights are rescaled over the multiples actually used (column 'Weight used'), so the inputs do "
+                    "not have to add up to 100%. 'Status' is as exported; 'Eligible' and everything to its right "
+                    "recalculate live.")
+
+
+def _default_weight_inputs(tp: TargetPrice, weights: dict[str, float] | None) -> dict[str, float]:
+    """Blue weight cell per multiple.
+
+    No weights given: equal weight on every multiple the Python target price uses, 0% on the others.
+    Weights given: the user's raw weights rescaled to add up to 100% over all eight multiples (a multiple
+    not named has 0). Either way the sheet rescales again over the multiples that are eligible, so the
+    blend is always a weighted average.
+    """
+    if weights is None:
+        used = {line.key for line in tp.used}
+        return {s.key: (1.0 / len(used) if s.key in used else 0.0) for s in MULTIPLE_SPECS}
+    raw = clean_weights(weights) or {}
+    total = sum(raw.get(s.key, 0.0) for s in MULTIPLE_SPECS)
+    return {s.key: (raw.get(s.key, 0.0) / total if total > 0 else 0.0) for s in MULTIPLE_SPECS}
+
+
+def _write_target_price(ws: Worksheet, result: CompsResult, lay: _Layout, iv_rows: dict[str, int], start: int,
+                        tp: TargetPrice, weights: dict[str, float] | None, comparability: ComparabilityCheck,
+                        local: str) -> int:
+    """Peer-implied target price block. Returns the first free row below it.
+
+    One row per multiple: weight (blue input) | allowed for this company type (blue 1/0, written by Python)
+    | eligible (live 1/0) | weight used (live) | implied price at the peers' 25th / median / 75th percentile
+    (links to the implied table above) | status text. Below: the weighted prices, the current price and the
+    difference. A multiple is ELIGIBLE when its three prices are numbers above zero, enough peers are in its
+    statistics and the structural switch is 1: the same rules as comps.calc.target_price.
+    """
+    t = result.target
+    row = start
+    _put(ws, f"A{row}", "Peer-implied target price", F_SECTION)
+    row += 1
+    _header_cells(ws, row, ["Multiple", "Weight (input)", "Allowed for this company type (1 = yes)",
+                            "Eligible (1 = yes)", "Weight used", f"Price @ 25th ({local})", "Price @ median",
+                            "Price @ 75th", "Status"], height=58)
+    ws.merge_cells(f"I{row}:M{row}")
+    for c in range(_col_idx("J"), _col_idx("M") + 1):
+        ws.cell(row=row, column=c).fill = FILL_HEAD
+    first = row + 1
+    last = first + len(MULTIPLE_SPECS) - 1
+    min_row = last + 2                       # the minimum-peers input sits two rows below the table
+    min_cell = f"$B${min_row}"
+    inputs = _default_weight_inputs(tp, weights)
+    left_out = {x.key: x.reason for x in tp.left_out}
+    # Structural switch: an EV multiple means nothing for a bank or insurer, nor for a target that is itself
+    # a holding structure (its EV counts minorities at book value). Only P/E is allowed then.
+    ev_blocked = tp.financial or bool(t.holding)
+    w_rng, e_rng = f"$B${first}:$B${last}", f"$D${first}:$D${last}"
+    denom = f"SUMPRODUCT({w_rng},{e_rng})"          # sum of weight x eligible
+    prices = {"low": tp.low, "mid": tp.mid, "high": tp.high}
+    for i, spec in enumerate(MULTIPLE_SPECS):
+        r, src = first + i, iv_rows[spec.key]
+        _put(ws, f"A{r}", spec.label, F_BOLD, alignment=LEFT)
+        _put(ws, f"B{r}", inputs[spec.key], F_INPUT, NUM_PCT, alignment=RIGHT)
+        allowed = 0 if (spec.numerator == "ev" and ev_blocked) else 1
+        _put(ws, f"C{r}", allowed, F_INPUT, NUM_INT, alignment=CENTER)
+        # Eligible = prices are numbers AND all above zero AND enough peers AND allowed for this company type.
+        # Nested IFs, so that a text "NM" is never compared with a number.
+        n_peers = f"Comps!${CP[spec.key]}${lay.count_row}"
+        _put(ws, f"D{r}", f"=IF(AND(ISNUMBER(F{r}),ISNUMBER(G{r}),ISNUMBER(H{r})),"
+                          f"IF(AND(F{r}>0,G{r}>0,H{r}>0,{n_peers}>={min_cell},C{r}=1),1,0),0)",
+             F_BASE, NUM_INT, alignment=CENTER)
+        # Weight used = weight x eligible, rescaled so the used weights add up to 100%.
+        _put(ws, f"E{r}", f"=IF({denom}>0,B{r}*D{r}/{denom},0)", F_BASE, NUM_PCT, alignment=RIGHT)
+        for col, pcol in (("F", "I"), ("G", "J"), ("H", "K")):          # links to the implied table
+            _put(ws, f"{col}{r}", f"={pcol}{src}", F_BASE, NUM_PRICE, alignment=RIGHT)
+        iv = result.implied[spec.key]
+        for col, point in (("F", iv.low), ("G", iv.mid), ("H", iv.high)):
+            if point is not None and point.share_price_local is not None:
+                _hint(ws, f"{col}{r}", point.share_price_local, NUM_PRICE)
+        status = "used" if spec.key in {x.key for x in tp.used} else f"left out: {left_out.get(spec.key, 'no valid price')}"
+        _wrap(ws, "I", "M", r, status, F_NOTE)
+        _row_style(ws, r, 1, 13)
+        _hint(ws, f"B{r}", inputs[spec.key], NUM_PCT)
+    grey = Font(color=S.NM_GREY, italic=True)
+    ws.conditional_formatting.add(f"F{first}:H{last}", CellIsRule(operator="equal", formula=['"NM"'], font=grey))
+    # Greyed-out weight used for the multiples that are not eligible
+    ws.conditional_formatting.add(f"E{first}:E{last}",
+                                  FormulaRule(formula=[f"$D{first}=0"], font=Font(color=S.NM_GREY, italic=True)))
+
+    # Sum of the weight inputs, and the minimum number of peers a multiple needs (blue input)
+    sum_row = last + 1
+    _put(ws, f"A{sum_row}", "Sum of weights", F_LABEL_IT, alignment=LEFT)
+    _put(ws, f"B{sum_row}", f"=SUM({w_rng})", F_BOLD, NUM_PCT, alignment=RIGHT)
+    _put(ws, f"E{sum_row}", f"=SUM($E${first}:$E${last})", F_BOLD, NUM_PCT, alignment=RIGHT)
+    _row_style(ws, sum_row, 1, 13, None, Border(top=RULE, bottom=GRID))
+    _put(ws, f"A{min_row}", "Min. peers needed", F_BASE, alignment=LEFT)
+    _put(ws, f"B{min_row}", MIN_PEERS, F_INPUT, NUM_INT, fill=FILL_LEVER, alignment=RIGHT)
+    _wrap(ws, "C", "M", min_row, "A median of two peers is not a benchmark: a multiple with fewer peers than this "
+                                 "in its statistics (row 'Peers in statistics' on 'Comps') gets no weight.")
+    _row_style(ws, min_row, 1, 13)
+
+    # Weighted prices: low / mid / high sit under the three price columns. NM when nothing is eligible.
+    row = min_row + 2
+    price_row = row
+    none = f'{denom}=0'
+    _put(ws, f"A{row}", "Peer-implied target price", F_BOLD, alignment=LEFT)
+    for col, key, pcol in (("F", "low", "F"), ("G", "mid", "G"), ("H", "high", "H")):
+        formula = f'=IF({none},"NM",SUMPRODUCT($E${first}:$E${last},{pcol}${first}:{pcol}${last}))'
+        if col == "G":                                     # the headline: the mid price is the strongest cell
+            _put(ws, f"{col}{row}", formula, Font(name=FONT_NAME, size=13, bold=True, color=S.NAVY), NUM_PRICE,
+                 fill=FILL_TARGET, alignment=RIGHT,
+                 border=Border(left=Side(style="medium", color=S.NAVY), right=Side(style="medium", color=S.NAVY),
+                               top=Side(style="medium", color=S.NAVY), bottom=Side(style="medium", color=S.NAVY)))
+        else:
+            _put(ws, f"{col}{row}", formula, F_BOLD, NUM_PRICE, fill=FILL_STATS, alignment=RIGHT)
+        if prices[key] is not None:
+            _hint(ws, f"{col}{row}", prices[key], NUM_PRICE, bold=True)
+    _put(ws, f"I{row}", f"{local}: weighted average of the prices above (weights in 'Weight used')", F_NOTE,
+         alignment=LEFT)
+    ws.row_dimensions[row].height = 22
+    row += 1
+    cur_row = row
+    _put(ws, f"A{row}", f"Current share price ({local})", F_BASE, alignment=LEFT)
+    _put(ws, f"G{row}", f"=L{IV_FIRST_ROW}", F_BASE, NUM_PRICE, alignment=RIGHT)
+    _row_style(ws, row, 1, 13)
+    row += 1
+    _put(ws, f"A{row}", "Upside / (downside) vs current price", F_BOLD, alignment=LEFT)
+    _put(ws, f"G{row}", f'=IF(AND(ISNUMBER(G{price_row}),ISNUMBER(G{cur_row})),IF(G{cur_row}>0,'
+                        f'G{price_row}/G{cur_row}-1,"NM"),"NM")', F_BOLD, NUM_PCT, alignment=RIGHT)
+    if tp.upside is not None:
+        _hint(ws, f"G{row}", tp.upside, NUM_PCT, bold=True)
+    _row_style(ws, row, 1, 13, None, Border(bottom=RULE))
+    cf = ws.conditional_formatting
+    cf.add(f"G{price_row}:G{cur_row}", CellIsRule(operator="equal", formula=['"NM"'], font=grey))
+    cf.add(f"G{row}", CellIsRule(operator="equal", formula=['"NM"'], font=grey))
+    cf.add(f"G{row}", FormulaRule(formula=[f"AND(ISNUMBER(G{row}),G{row}>0)"], font=Font(color=S.POSITIVE, bold=True)))
+    cf.add(f"G{row}", FormulaRule(formula=[f"AND(ISNUMBER(G{row}),G{row}<0)"], font=Font(color=S.NEGATIVE, bold=True)))
+    row += 1
+
+    # The comparability verdict, copied here when it is a warning, so the warning sits next to the number
+    if comparability.level != OK:
+        _, level_font, level_fill = _level_style(comparability.level)
+        _wrap(ws, "A", "M", row, _level_line(comparability), level_font)
+        for c in range(1, 14):
+            ws.cell(row=row, column=c).fill = level_fill
+        row += 1
+    # The figure the comparability check uses, with its numbers: same sentence as the app (comps.ui.view).
+    # Imported here, not at module level, so that importing this module stays light.
+    from comps.ui.view import cross_check_text
+    lines = [(PEER_IMPLIED_SENTENCE, F_BASE), (WEIGHTS_SENTENCE, F_NOTE_9), (CHECK_RELATION_SENTENCE, F_NOTE_9)]
+    cross = cross_check_text(result)
+    if cross:
+        lines.append((cross, F_NOTE_9))
+    for text, font in lines:
+        _wrap(ws, "A", "M", row, text, font)
+        row += 1
+    return row
 
 
 def _rich(size: int = 900, bold: bool = False, color: str = S.BLACK) -> RichText:
@@ -1214,7 +1442,7 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
         "DECISIONS D-058; calibration in benchmark/results/step3/comparability.md. The thresholds above are "
         "the defaults of ComparabilityConfig.",
     ])
-    section("Captive finance (automakers and equipment makers)")
+    section("Captive finance (automakers and equipment makers) and the † sign")
     para([
         "Companies such as GM (GM Financial), Ford (Ford Credit), Toyota, BMW, Mercedes-Benz and Deere own finance "
         "arms that lend to customers and dealers. Consolidated debt includes that lending book, which funds "
@@ -1222,12 +1450,58 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
         "Preferred method: industrial EV (exclude the finance arm's debt and cash, and value the finance arm "
         "separately at book or P/B). The data source only publishes consolidated totals with no segment split, so "
         "that adjustment is not possible here.",
-        "Method used: companies listed in captive_finance.yaml are flagged (1 in the 'Captive finance' column on "
-        "'Company Data'), shown with an amber cell and † on 'Comps', and their EV multiples are excluded from the "
-        "peer statistics. P/E is unaffected (equity value and net income are both after the finance arm) and "
+        "Method used: companies listed in captive_finance.yaml are flagged (1 in the 'EV multiples left out' column "
+        "on 'Company Data'), shown with an amber cell and † on 'Comps', and their EV multiples are excluded from "
+        "the peer statistics. P/E is unaffected (equity value and net income are both after the finance arm) and "
         "still counts. Set the flag to 0 to include a company, or 1 to exclude another one.",
         "Limits: the list is curated and covers material finance arms only; a company that is not listed is "
         "treated as industrial. A heuristic warning (total debt above market cap) flags other possible cases.",
+    ])
+    section("Holding structures (D-065) and the † sign")
+    para([
+        "† EV multiple left out of the statistics: captive finance arm or holding structure. A holding structure "
+        "is a listed company that consolidates a business it only partly owns (for example a family holding "
+        "that owns 41% of the operating company it reports in full). Enterprise value adds the minority "
+        "shareholders at BOOK value while everything else in EV is at market value, so EV is far too low for "
+        "the consolidated EBITDA and its EV multiples look cheap for no real reason.",
+        "Test used: minority interest of at least 30% of market cap AND minorities taking at least 40% of the "
+        "latest year's net income; or a holding company in the same table that reports the same business as "
+        "a listed company it partly owns and carries that company's other shareholders as minority interest (at "
+        "least 10% of its market cap). Such a company is flagged with the same switch as a captive finance arm (1 in the 'EV "
+        "multiples left out' column on 'Company Data'): its EV multiples are shown, marked † and left out of "
+        "the peer statistics; P/E still counts. If the TARGET is a holding structure, no EV multiple enters "
+        "its peer-implied target price.",
+    ])
+    section("NTM consensus on a different basis (D-066) and the § sign")
+    para([
+        section_text(result.config),
+        "Why: NTM revenue should be LTM revenue plus a year of growth. When it is far away from that, the usual "
+        "cause is that the two are not the same business: the consensus already includes an announced "
+        "acquisition, excludes a business being sold or spun off, or defines revenue differently from the "
+        "accounts (gross against net for exchanges and asset managers). EV is built from today's balance sheet, "
+        "so EV / NTM revenue, EBITDA and EBIT would divide two different companies. P/E NTM is per share on "
+        "both sides and still counts.",
+        "Method used: the flag is the blue input 'NTM consensus on a different basis (1 = yes)' on 'Company "
+        "Data'. Set to 1, the company's three EV / NTM multiples are shown in amber with § and left out of the "
+        "statistics. Change the flag and every statistic follows. When the TARGET carries the flag, its EV / "
+        "NTM rows on 'Implied Valuation' are NM, because a peer multiple cannot be applied to a figure from a "
+        "different business.",
+    ])
+    section("Peer-implied target price (D-067)")
+    para([
+        PEER_IMPLIED_SENTENCE,
+        "How it is built: the implied share prices on 'Implied Valuation' (peer 25th percentile, median and "
+        "75th percentile multiple) are blended with weights into one low / mid / high price. By default every "
+        "multiple that gives a valid price gets the same weight. The weights are blue inputs; they are "
+        "rescaled over the multiples actually used, so they do not have to add up to 100%. Upside / (downside) "
+        "= mid price ÷ current share price – 1.",
+        f"Left out, with the reason shown in the 'Status' column: a multiple that is NM for the target; a multiple "
+        f"with fewer than {MIN_PEERS} peers in its statistics (editable on the sheet); an implied price at or "
+        f"below zero at any of the three points (net debt larger than the implied EV); every EV multiple when "
+        f"the target is a holding structure; and a multiple with a weight of zero. For a bank or insurer only "
+        f"P/E is used, because enterprise value is not meaningful for them (the 'Allowed for this company type' "
+        f"column).",
+        CHECK_RELATION_SENTENCE,
     ])
 
     # ---- FX rates (formulas: follow the inputs on Company Data) -------------------------------------------
@@ -1377,11 +1651,14 @@ def default_filename(result: CompsResult, as_of: date | None = None) -> str:
 def build_workbook(result: CompsResult, selection: PeerSelection | None = None,
                    failures: dict[str, str] | None = None, as_of: date | None = None,
                    peer_set: PeerSetOption | None = None, alternatives: tuple[PeerSetOption, ...] = (),
-                   comparability: ComparabilityCheck | None = None) -> Workbook:
+                   comparability: ComparabilityCheck | None = None, *,
+                   weights: dict[str, float] | None = None) -> Workbook:
     """Build the comps workbook in memory.
 
     peer_set: the set the comps were built from (None = a hand-edited list); alternatives: the OTHER sets
-    available for this company; comparability: the verdict (computed here when not given).
+    available for this company; comparability: the verdict (computed here when not given); weights: multiple
+    key -> weight for the peer-implied target price (None = equal weight on every multiple that gives a valid
+    price). Weights need not add up to 100%: the workbook rescales them over the multiples it can use.
     """
     everyone = list(result.peers) + ([result.target] if result.target else [])
     as_of = as_of or max(cc.company.data_date for cc in everyone)
@@ -1391,6 +1668,8 @@ def build_workbook(result: CompsResult, selection: PeerSelection | None = None,
     alternatives = tuple(alternatives)
     if comparability is None:
         comparability = assess_comps(result, alternatives=tuple(o.label for o in alternatives))
+    # The Python target price decides the default weights and the status texts; it also validates the weights.
+    tp = target_price(result, weights) if result.target else None
 
     wb = Workbook()
     comps_ws = wb.active
@@ -1402,7 +1681,7 @@ def build_workbook(result: CompsResult, selection: PeerSelection | None = None,
     lay = _write_comps(comps_ws, result, in_rows, evb_rows, selection, as_of, fx_date, failures, comparability,
                        peer_set)
     if iv_ws is not None:
-        _write_implied(iv_ws, result, lay, as_of, comparability, peer_set, alternatives)
+        _write_implied(iv_ws, result, lay, as_of, comparability, peer_set, alternatives, tp, weights)
     _write_notes(notes_ws, result, lay, as_of, fx_date, failures)
     if selection is not None:
         _write_selection(wb.create_sheet(PS_SHEET), selection, [p.ticker for p in result.peers], peer_set,
@@ -1417,21 +1696,25 @@ def build_workbook(result: CompsResult, selection: PeerSelection | None = None,
 def workbook_bytes(result: CompsResult, selection: PeerSelection | None = None,
                    failures: dict[str, str] | None = None, as_of: date | None = None,
                    peer_set: PeerSetOption | None = None, alternatives: tuple[PeerSetOption, ...] = (),
-                   comparability: ComparabilityCheck | None = None) -> bytes:
+                   comparability: ComparabilityCheck | None = None, *,
+                   weights: dict[str, float] | None = None) -> bytes:
     """The .xlsx file as bytes (for a download button), identical to what export_comps saves."""
     buf = io.BytesIO()
-    build_workbook(result, selection, failures, as_of, peer_set, alternatives, comparability).save(buf)
+    build_workbook(result, selection, failures, as_of, peer_set, alternatives, comparability,
+                   weights=weights).save(buf)
     return buf.getvalue()
 
 
 def export_comps(result: CompsResult, path: Path | str | None = None, selection: PeerSelection | None = None,
                  failures: dict[str, str] | None = None, as_of: date | None = None,
                  peer_set: PeerSetOption | None = None, alternatives: tuple[PeerSetOption, ...] = (),
-                 comparability: ComparabilityCheck | None = None) -> Path:
+                 comparability: ComparabilityCheck | None = None, *,
+                 weights: dict[str, float] | None = None) -> Path:
     """Write the comps workbook and return its path."""
     path = Path(path) if path is not None else OUTPUT_DIR / default_filename(result, as_of)
     path.parent.mkdir(parents=True, exist_ok=True)
-    build_workbook(result, selection, failures, as_of, peer_set, alternatives, comparability).save(path)
+    build_workbook(result, selection, failures, as_of, peer_set, alternatives, comparability,
+                   weights=weights).save(path)
     return path
 
 

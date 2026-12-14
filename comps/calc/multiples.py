@@ -16,6 +16,12 @@ Rules (see DECISIONS.md):
     from the summary statistics by default
   * captive-finance companies (captive_finance.yaml): EV multiples shown but flagged and excluded
     from the statistics, because consolidated EV includes the finance arm's debt (D-047)
+  * holding structures (minorities own a large part of the consolidated business, or the company
+    reports the same business as another company in the table): EV multiples shown but flagged and
+    excluded, because EV counts the minorities at book value (D-065)
+  * NTM consensus on a different basis from the LTM accounts (NTM revenue far from LTM revenue and
+    not explained by the company's reported growth, e.g. an acquisition already in the consensus):
+    EV / NTM multiples shown but flagged and excluded; P/E NTM still counts (D-066)
   * sanity check: if the implied price at the peer median is more than 50% away from the market
     price, the peer set may not be comparable (D-046)
   * summary stats (Max, 75th pct, Mean, Median, 25th pct, Min) exclude NM; percentiles use linear
@@ -79,6 +85,14 @@ class CompsConfig:
     # ticker -> captive finance arm; their EV multiples are excluded from the statistics (D-047)
     ev_stats_exclusions: dict[str, str] = field(default_factory=lambda: _default_captive_finance())
     sanity_threshold: float = 0.50              # D-046: flag implied vs market price gaps above 50%
+    # D-066: NTM revenue / LTM revenue outside this band (stretched by the company's own reported growth)
+    # means the consensus is on a different basis from the accounts; None switches the check off.
+    ntm_basis_band: tuple[float, float] | None = (0.7, 1.5)
+    # D-065: a holding structure = minority interest (book) of at least this share of market cap AND
+    # minorities taking at least this share of the latest year's net income. Both, so that one odd year
+    # or one large partly-owned subsidiary is not enough.
+    holding_nci_to_market_cap: float = 0.30
+    holding_minority_income_share: float = 0.40
 
 
 def _default_captive_finance() -> dict[str, str]:
@@ -171,7 +185,9 @@ class Multiple:
     value: float | None
     nm_reason: str | None = None
     outlier: bool = False
-    excluded: str | None = None     # other reason the value is left out of the statistics (captive finance)
+    excluded: str | None = None     # other reason the value is left out of the statistics (captive finance,
+                                    # holding structure, NTM consensus on a different basis)
+    mark: str = "†"                 # footnote sign shown after an excluded value
 
     @property
     def is_nm(self) -> bool:
@@ -184,7 +200,7 @@ class Multiple:
     def display(self) -> str:
         if self.value is None:
             return NM
-        return f"{self.value:.1f}x" + ("*" if self.outlier else "") + ("†" if self.excluded else "")
+        return f"{self.value:.1f}x" + ("*" if self.outlier else "") + (self.mark if self.excluded else "")
 
 
 def compute_multiple(numerator: float | None, denominator: float | None, *,
@@ -204,19 +220,75 @@ def compute_multiple(numerator: float | None, denominator: float | None, *,
     return Multiple(value, None, outlier_cap is not None and value > outlier_cap)
 
 
+NTM_MARK = "§"      # EV / NTM multiple left out: consensus on a different basis from the accounts
+EV_MARK = "†"       # EV multiple left out: consolidated EV is not comparable (captive finance, holding)
+
+
+def ntm_basis_gap(c: CompanyData, band: tuple[float, float] | None) -> str | None:
+    """Is the NTM consensus on a different basis from the LTM accounts? Plain-words reason, or None.
+
+    NTM revenue should be LTM revenue plus a year of growth. When it is far away (outside `band`,
+    0.7x-1.5x by default) the usual cause is that the two are not the same business: analysts already
+    include an announced acquisition, or exclude a business being sold or spun off, or the provider
+    defines revenue differently for the two (gross vs net for exchanges and asset managers). EV is built
+    from today's balance sheet, so EV / NTM revenue then divides two different companies.
+
+    Fast growers are not caught: the band is stretched by the growth the company has ALREADY reported
+    (latest quarter, year on year). A chip maker growing 100% a year may well have NTM revenue at 2x
+    LTM; a household-products company with flat sales may not.
+    """
+    if band is None or c.revenue_ltm is None or c.revenue_ntm is None or c.revenue_ltm <= 0 or c.revenue_ntm <= 0:
+        return None
+    ratio = c.revenue_ntm / c.revenue_ltm
+    g = c.revenue_growth
+    momentum = 1.0 + g if g is not None and g > -1.0 else 1.0
+    lo, hi = band[0] * min(1.0, momentum), band[1] * max(1.0, momentum)
+    if lo <= ratio <= hi:
+        return None
+    # "+0%" / "-0%" would read like a typo: a change that rounds to zero is called flat.
+    seen = ("" if g is None else " while the latest reported quarter was flat year on year" if abs(g) < 0.005
+            else f" while the latest reported quarter grew {g:+.0%} year on year")
+    return (f"NTM consensus revenue is {ratio:.1f}x LTM revenue{seen}: the consensus is on a different basis "
+            f"from the accounts (an acquisition or disposal not yet in them, or a different revenue definition)")
+
+
+def holding_structure(c: CompanyData, config: CompsConfig) -> str | None:
+    """Does the listed company own well under the whole of the business it consolidates? Reason, or None.
+
+    EV adds minority interest at BOOK value, while everything else in EV is at market value. When the
+    minorities own a large part of the business (Christian Dior SE consolidates all of LVMH but owns
+    41%), EV is far too low for the consolidated EBITDA and EV multiples look cheap for no real reason.
+    Two conditions, both needed: minority interest of at least 30% of market cap, and minorities
+    taking at least 40% of the latest year's net income.
+    """
+    share = c.minority_income_share
+    if share is None or c.minority_interest is None or not c.market_cap or c.market_cap <= 0:
+        return None
+    weight = c.minority_interest / c.market_cap
+    if weight >= config.holding_nci_to_market_cap and share >= config.holding_minority_income_share:
+        return (f"holding structure: minority shareholders took {share:.0%} of the latest year's net income "
+                f"and their book equity is {weight:.0%} of the market cap")
+    return None
+
+
 @dataclass(frozen=True)
 class CompanyComps:
     company: CompanyData
     bridge: EVBridge
     multiples: dict[str, Multiple]
     flags: tuple[str, ...]
+    holding: str | None = None        # why this is a holding structure, if it is one (D-065)
+    ntm_basis: str | None = None      # why its NTM consensus is on a different basis, if it is (D-066)
 
     @property
     def ticker(self) -> str:
         return self.company.ticker
 
 
-def compute_company(c: CompanyData, config: CompsConfig | None = None) -> CompanyComps:
+def compute_company(c: CompanyData, config: CompsConfig | None = None,
+                    holding_of: str | None = None) -> CompanyComps:
+    """EV bridge and multiples for one company. `holding_of` = name of another company in the same
+    table that reports the same business (this one being the holding company), found by build_comps."""
     config = config or CompsConfig()
     bridge = build_ev(c, config)
     numerators = {"ev": (bridge.enterprise_value, "EV"), "equity": (bridge.market_cap, "equity value")}
@@ -225,16 +297,33 @@ def compute_company(c: CompanyData, config: CompsConfig | None = None) -> Compan
     if captive:
         flags.append(f"Captive finance ({captive}): consolidated EV includes the finance arm's debt, so EV "
                      f"multiples are overstated and excluded from the peer statistics; P/E still counts")
+    holding = holding_structure(c, config)
+    if holding_of:
+        holding = (f"holding company of {holding_of}: both report the same revenue, so its business is its "
+                   f"stake in that company")
+    if holding:
+        flags.append(f"{holding[0].upper()}{holding[1:]}. EV counts the minorities at book value, so EV multiples "
+                     f"are understated and excluded from the peer statistics; P/E still counts")
+    ntm = ntm_basis_gap(c, config.ntm_basis_band)
+    if ntm:
+        flags.append(f"{ntm}. EV / NTM multiples are excluded from the peer statistics; P/E NTM still counts "
+                     f"(price and earnings are both per share)")
     for s in MULTIPLE_SPECS:
         num, num_label = numerators[s.numerator]
         m = compute_multiple(num, getattr(c, s.metric), metric_label=s.metric_label,
                              numerator_label=num_label, outlier_cap=config.outlier_caps.get(s.family))
-        if captive and s.numerator == "ev" and m.value is not None:
-            m = Multiple(m.value, None, m.outlier, f"captive finance ({captive})")
+        if s.numerator == "ev" and m.value is not None:
+            # One reason is shown per value; a not-comparable EV comes before a not-comparable estimate.
+            if captive:
+                m = Multiple(m.value, None, m.outlier, f"captive finance ({captive})", EV_MARK)
+            elif holding:
+                m = Multiple(m.value, None, m.outlier, "holding structure", EV_MARK)
+            elif ntm and s.period == "NTM":
+                m = Multiple(m.value, None, m.outlier, "NTM consensus on a different basis", NTM_MARK)
         multiples[s.key] = m
         if m.outlier:
             flags.append(f"{s.label} of {m.value:.1f}x above {config.outlier_caps[s.family]:.0f}x outlier cap")
-    return CompanyComps(c, bridge, multiples, tuple(flags))
+    return CompanyComps(c, bridge, multiples, tuple(flags), holding, ntm)
 
 
 # ============================================================================================
@@ -319,6 +408,11 @@ def implied_valuation(target: CompanyComps, stats: SummaryStats, key: str) -> Im
         return ImpliedValuation(key, metric, None, None, None, reason)
     if stats.n == 0:
         return ImpliedValuation(key, metric, None, None, None, "no valid peer multiples")
+    if spec.numerator == "ev" and spec.period == "NTM" and target.ntm_basis:
+        # The target's own NTM figure is not the business its balance sheet describes (D-066):
+        # multiplying it by a peer multiple and subtracting today's net debt would mix two companies.
+        return ImpliedValuation(key, metric, None, None, None,
+                                "target's NTM consensus is on a different basis from its accounts")
 
     b = target.bridge
     shares = target.company.shares_outstanding
@@ -425,6 +519,29 @@ class CompsResult:
         )
 
 
+HOLDING_PAIR_MIN_NCI = 0.10     # minority interest / market cap a holding company must at least show
+
+
+def _holdings_in_table(companies: list[CompanyData]) -> dict[str, str]:
+    """{holding's ticker: operating company's name} among the companies of one comps table."""
+    from comps.peers.ownership import Party, find_holdings
+
+    def party(c: CompanyData) -> Party:
+        ccy = c.fx.original_financial_currency if c.fx else c.financial_currency
+        return Party(c.ticker, c.name, c.country, revenue=c.revenue_ltm, ebitda=c.ebitda_ltm, currency=ccy,
+                     market_cap=c.market_cap)
+
+    by_ticker = {c.ticker: c for c in companies}
+    out = {}
+    for holder, other in find_holdings([party(c) for c in companies]).items():
+        h = by_ticker[holder]
+        # A holding that consolidates a listed company it only partly owns must carry that company's
+        # other shareholders as minority interest. Without it the two are not holding and asset.
+        if h.minority_interest and h.market_cap and h.minority_interest / h.market_cap >= HOLDING_PAIR_MIN_NCI:
+            out[holder] = by_ticker[other].name
+    return out
+
+
 def build_comps(peers: list[CompanyData], target: CompanyData | None = None,
                 config: CompsConfig | None = None) -> CompsResult:
     config = config or CompsConfig()
@@ -442,8 +559,11 @@ def build_comps(peers: list[CompanyData], target: CompanyData | None = None,
     if target and target.ticker in tickers:
         raise ValueError(f"Target {target.ticker} is also in the peer list")
 
-    peer_rows = tuple(compute_company(c, config) for c in peers)
-    target_row = compute_company(target, config) if target else None
+    # A company that reports the same business as another one in the table, and is worth less, is that
+    # company's holding (D-065): its EV multiples are left out of the statistics.
+    holdings = _holdings_in_table(everyone)
+    peer_rows = tuple(compute_company(c, config, holdings.get(c.ticker)) for c in peers)
+    target_row = compute_company(target, config, holdings.get(target.ticker)) if target else None
     stats = {s.key: peer_stats(list(peer_rows), s.key, config) for s in MULTIPLE_SPECS}
     implied = {k: implied_valuation(target_row, stats[k], k) for k in stats} if target_row else {}
     return CompsResult(currencies.pop(), target_row, peer_rows, stats, implied, config)

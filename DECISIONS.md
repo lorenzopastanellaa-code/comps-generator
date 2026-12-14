@@ -896,3 +896,163 @@ live site the next deploy came up without a restart. The check costs about forty
 run.
 **In short:** new code on disk now means new code in memory, without waiting for someone to restart the server.
 
+
+## D-065 — Ownership overlap: a peer must be an independent company   (2026-12-14)
+**Decision:** the peer screen leaves out, with a line in the funnel that says why, (a) a listed
+subsidiary, parent or holding company of the target and (b) a holding company whose business is
+another listed company; the operating company is the one that stays. The data provider does not say
+who owns whom, so three general signals are used (`comps/peers/ownership.py`), each deliberately strict:
+
+1. **Named parent.** The provider's description says "... is a subsidiary of X" and X is the other company.
+2. **Shared name, closely held, other country.** One name sits inside the other ("Unilever" in
+   "Hindustan Unilever"), at least 20% of the longer-named company is held by insiders and strategic
+   holders (20% is where IAS 28 / ASC 323 presume significant influence), the two are domiciled in
+   different countries, and at most 6 companies in the whole universe carry that name.
+3. **Same consolidated business.** Both report the same revenue to 1 part in 100,000 in the same
+   currency (and EBITDA within 5%); the one worth less (at most 90% of the other) is the holding.
+
+Two additions follow from how holdings appear in practice. A holding that books its stake at equity
+shows no shared revenue, so a company the provider names as another's parent and that reports no
+revenue of its own (none, or under a tenth of the subsidiary's) is treated as that company's holding.
+And a holding can reach the top of a list whose pool does not contain its operating company
+(Christian Dior SE in a household-products screen): for each closely held company (insiders at least
+50%) that would be shown, up to 5 same-country, same-industry companies are looked up and the
+same-revenue test is run. No ticker is named anywhere in the code.
+
+When the multiples are built, a company is also marked as a **holding structure** when minority
+shareholders' book equity is at least 30% of its market cap and they took at least 40% of the latest
+year's net income; inside one table, the holder of a same-revenue pair is marked too when its
+minority interest is at least 10% of its market cap. Its EV multiples are shown with a dagger and left
+out of the statistics; P/E still counts. A peer the user adds by hand, or a curated one, is never
+removed: it is kept, flagged "not independent of the target", and the comparability check says so.
+
+The comparability check carries an **ownership** finding: links the screen found and the user
+overrode, the same rules applied to the table (target against each peer, and peer against peer),
+and holding structures. It raises an OK verdict to caution and never to poor.
+
+**Why:** a peer is a second opinion on how the market values a kind of business. A subsidiary is
+already inside the target's accounts, so it is the same opinion twice. A holding company is worse for
+the arithmetic: the part of the business it does not own enters its enterprise value as minority
+interest at BOOK value while its market cap is at market value, which is why such a company shows an
+EV/EBITDA of 5-6x next to 12x for the operating company.
+
+**Measured:** on the 32 benchmark companies the top 10 changed for Unilever (Hindustan Unilever and
+Christian Dior out), LVMH (Christian Dior out), Honeywell (a company carrying its name and naming it
+as parent out) and Porsche AG (Porsche Automobil Holding out). Precision@10 on Unilever went from
+0.80 to 0.90; the all-company means moved from 0.396 / 0.351 to 0.404 / 0.354 (`benchmark/results/step5`).
+
+**Limits, stated plainly:** the screen removes a company only on strong evidence. A weaker link is
+flagged instead of removed: a two-word shared name that is common in the universe (a Coca-Cola
+bottler next to The Coca-Cola Company), or an operating parent and its listed subsidiary both in the
+list (Exxon Mobil and Imperial Oil; Deutsche Telekom and T-Mobile US). A parent the provider does
+not name is not seen at all: Volkswagen still appears for Porsche AG because the description names an
+unlisted intermediate company. The user can untick any of them.
+**In short:** subsidiaries, parents and holding companies are out of the automatic list by rule, with the reason shown; what cannot be proven is flagged, not silently kept.
+
+## D-066 — NTM consensus on a different basis from the accounts is flagged and left out   (2026-12-14)
+**Decision:** for every company the ratio NTM consensus revenue / LTM reported revenue is compared
+with an allowed band of 0.7x to 1.5x, stretched by the company's own latest-quarter year-on-year
+growth g: [0.7 x min(1, 1+g), 1.5 x max(1, 1+g)]. Outside the band, the company's EV / NTM multiples
+are marked with "§", left out of the statistics and explained in a footnote. P/E NTM stays in. When
+the TARGET is flagged, its EV / NTM implied values are NM, with the reason.
+
+**Why:** an NTM revenue of 1.9x LTM for a company whose last quarter was flat is not growth; the
+consensus is on another basis (an acquisition or disposal not yet in the accounts, or another revenue
+definition). Dividing today's EV by it gives a multiple that looks cheap and means nothing. The
+fixed 0.7-1.5x band alone would also flag a chip maker that really is doubling, so the band widens
+with reported growth. Only the EV / NTM multiples are excluded because that is where the mismatch
+bites: EV reflects today's perimeter and the denominator another one. P/E NTM is price over
+consensus EPS, both per share and both on the consensus basis, so it is kept.
+**In short:** a forward multiple built on a different perimeter is shown, marked and kept out of the median.
+
+## D-067 — Peer-implied target price: a weighted blend of the implied valuation that already exists   (2026-12-14)
+**Decision:** one headline number, the **peer-implied price**, in the target's trading currency, with
+a low / mid / high range (peers' 25th percentile, median, 75th percentile) and the upside or downside
+against the current price (`comps/calc/target_price.py`). It is a weighted average of the implied
+share prices that `implied_valuation` already computes per multiple; nothing is calculated a second
+time. Default weights are equal across every multiple that gives a valid price; the user can change
+them in the app (the inputs always add up to 100%: changing one rescales the others in proportion),
+on the command line (`--weights ev_ebitda_ltm=40,pe_ntm=40,...`) and in the workbook (blue cells on
+the Implied Valuation sheet, with the blended price as a live formula).
+
+Left out of the blend, and always listed with the reason: a multiple that is NM for the target or that
+the source does not provide; a multiple with fewer than 3 peers in its statistics (the minimum the
+comparability check uses); an implied price at or below zero at any of the three points; every
+enterprise-value multiple for a bank or insurer (P/E only, as in the comparability check) and for a
+target that is itself a holding structure (D-065); a multiple the user set to zero.
+
+**Relation to the "implied price vs market" figure (D-046):** both stay, with different jobs and
+different labels. D-046 is the MEDIAN across all multiples of the price at the peer median,
+unfiltered. It exists to raise a flag when the peers look wrong, so it is built to be hard to move.
+The peer-implied price is a weighted MEAN over a filtered list with visible weights. On a bank they
+differ most: the median still counts EV multiples, which mean nothing for a bank (JPMorgan: 384 on
+the median, 286 on P/E only). The headline everywhere is the peer-implied price; the median is shown
+only next to the comparability check and is called a cross-check. The old headline tile "Implied
+price vs market" is gone from the app so that two numbers never compete for the same place.
+
+**Default weights (equal, not tilted to EV/EBITDA and P/E NTM):** measured on the 32 benchmark
+companies. A 30/30/10/10/10/10 tilt moves the mid price by a median of 3.3% (more than 10% for 5
+companies) and the median distance to the market price is the same (0.35 with either). EV/EBITDA is
+the multiple closest to market on its own (a factor of 1.31, against 1.36 for P/E NTM and EV/EBIT and
+1.44 for P/E LTM), so the tilt is reasonable, but it does not change the answer enough to justify a
+default that hides a judgment. Equal weights are the choice a reader can check in their head.
+
+**Wording:** it is called peer-implied everywhere, never a forecast or a recommendation, and the
+line "Educational, not investment advice" stays next to it. When the comparability check says
+caution or poor, that warning is printed inside the same card, the CLI block and the workbook.
+**In short:** one visible, adjustable blend of numbers the tool already had; the old median stays as the alarm, not the headline.
+
+## D-068 — A peer set that mixes kinds of business is flagged   (2026-12-14)
+**Decision:** the comparability check counts a peer as a different kind of business when the provider
+puts it in another SECTOR, or in another INDUSTRY with an EBITDA margin at least 15 points away from
+the target's. When 30% or more of the classified peers are different, the verdict is at least
+caution; below that it is a note. Like the ownership finding, it never makes a verdict poor.
+
+**Why:** a fast-fashion retailer in a luxury set, or a telecom operator in a device maker's set,
+passes every number-based test if its multiples happen to sit near the median. Industry alone is not
+used because providers split one business across neighbouring labels (household products, personal
+care, packaged foods); a different label AND a 15-point margin gap is a different business model.
+The 30% line was set on the 32 benchmark sets: it flags 12 (Apple, Microsoft, Tesla, Prologis, LVMH,
+Sony, Nintendo, Tencent, SAP, Union Pacific, Berkshire Hathaway, Renesas), all sets where a reader
+would ask the same question.
+
+**Effect on the verdict counts:** the automatic sets went from 21 ok / 8 caution / 3 poor to
+11 / 17 / 4. That is the intent: an OK now means the numbers agree AND the peers are the same kind
+of independent company.
+**In short:** numbers that agree are not enough; the peers also have to be the same kind of company.
+
+## D-069 — Multiples the data source cannot provide are hidden, with one line saying so   (2026-12-14)
+**Decision:** when a multiple is NM for every company in the table because the source has no such
+estimate (EV / NTM EBITDA and EV / NTM EBIT: the provider publishes consensus revenue and EPS only),
+the column is not shown in the app, the CLI or the peer statistics, and one note says which
+multiples are not shown and why. The Excel workbook keeps its fixed layout, with the note. The rule
+looks at the table, not at a list of names: a multiple with a value for any company is shown.
+**Why:** a column of NM reads as a defect and hides the columns that carry information.
+**In short:** no data, no column, one sentence.
+
+## D-070 — Design pass: one accent, solid surfaces, charts that answer a question   (2026-12-14)
+**Decision:** the interface was rebuilt on a small token set (`comps/ui/tokens.py`): a warm, slightly
+desaturated dark background, ONE accent colour (no gradient), green and red only for a discount or
+premium, amber only for "shown but left out", Inter with tabular figures, an 8px grid, 12px card
+radius, 1px borders, motion of 220ms ease-out at most (off under `prefers-reduced-motion`). Every
+text pair is tested for WCAG AA contrast.
+
+Choices worth recording:
+* **Search in the main area on every screen size**, with live suggestions for the largest ~2,500
+  companies and free text for everything else (same lookup as before, D-056). Tests drive it through
+  a session-state seam because Streamlit's test harness cannot type free text into a select box.
+* **Plotly** (already used by Streamlit, pinned `>=6,<7`) for three charts: EV/EBITDA against margin
+  or growth with bubble = market cap (click a peer to leave it out; a chip brings it back), each
+  multiple as a strip with the 25th-75th band, and the football field with the blended price on top
+  and each multiple's weight. No other new dependency.
+* **Tables are hand-built HTML** (sticky header and first column, statistics and target rows set
+  apart, amber cells with the reason as a tooltip) because Streamlit's grid cannot do those.
+* **Streamlit >= 1.68** is required: its inputs moved to a new component library, and the style
+  rules target that markup (a test page lists every rule that matches nothing).
+* **Landing preview** is read from a small JSON file written by the daily refresh
+  (`--summary-json`), so the first paint shows real numbers without a market-data call.
+* **Progress lines** while screening and building come from callbacks in `select_peers` and
+  `build_from_tickers`, so the message names the real step.
+* The icon files were redrawn in the single accent.
+**Why:** the earlier three-colour gradient look was decoration; the brief was a calm, precise product.
+**In short:** fewer colours, real numbers on first paint, and charts you can act on.

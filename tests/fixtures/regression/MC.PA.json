@@ -34,12 +34,8 @@
  },
  "reference_keys": [],
  "expected": {
-  "n_candidates": 77,
+  "n_candidates": 75,
   "top10": [
-   [
-    "CDI.PA",
-    91.57
-   ],
    [
     "OR.PA",
     71.03
@@ -75,23 +71,26 @@
    [
     "RMS.PA",
     54.07
+   ],
+   [
+    "ABI.BR",
+    52.77
    ]
   ],
   "alternatives": {
    "industry": [
     "RMS.PA",
     "CFR.SW",
-    "CDI.PA",
     "NKE",
     "TITAN.NS",
     "ADS.DE",
     "2020.HK",
     "HM-B.ST",
     "TPR",
-    "RL"
+    "RL",
+    "KER.PA"
    ],
    "profile": [
-    "CDI.PA",
     "RKT.L",
     "KMB",
     "CL",
@@ -100,24 +99,24 @@
     "3288.HK",
     "OR.PA",
     "PG",
-    "LISN.SW"
+    "LISN.SW",
+    "NESN.SW"
    ]
   },
   "alternatives_all_rules": {
    "industry": [
     "RMS.PA",
     "CFR.SW",
-    "CDI.PA",
     "NKE",
     "TITAN.NS",
     "ADS.DE",
     "2020.HK",
     "HM-B.ST",
     "TPR",
-    "RL"
+    "RL",
+    "KER.PA"
    ],
    "profile": [
-    "CDI.PA",
     "RKT.L",
     "KMB",
     "CL",
@@ -126,10 +125,10 @@
     "3288.HK",
     "OR.PA",
     "PG",
-    "LISN.SW"
+    "LISN.SW",
+    "NESN.SW"
    ],
    "business": [
-    "CDI.PA",
     "RL",
     "OR.PA",
     "KER.PA",
@@ -138,7 +137,8 @@
     "CFR.SW",
     "TITAN.NS",
     "DGE.L",
-    "EL"
+    "EL",
+    "ABEV3.SA"
    ]
   },
   "screen_level": "ok",
@@ -149,7 +149,6 @@
   "recall": null
  },
  "candidates": [
-  {"symbol": "CDI.PA", "name": "Christian Dior SE", "company_key": "christian dior|France", "country": "France", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 82574631988.0, "ebitda_margin": 0.25295, "revenue_growth": -0.029, "sim": 0.81561911, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "OR.PA", "name": "L'Oreal S.A.", "company_key": "l oreal|France", "country": "France", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Personal Care", "market_cap_usd": 265420294688.0, "ebitda_margin": 0.22819, "revenue_growth": 0.058, "sim": 0.75190997, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
   {"symbol": "CFR.SW", "name": "Compagnie Financiere Richemont SA", "company_key": "compagnie financiere richemont|Switzerland", "country": "Switzerland", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 116170015664.0, "ebitda_margin": 0.25516, "revenue_growth": 0.157, "sim": 0.70447493, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "RL", "name": "Ralph Lauren Corporation Class A", "company_key": "ralph lauren|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 23087491604.0, "ebitda_margin": 0.19065, "revenue_growth": 0.091, "sim": 0.76629591, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (1.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
@@ -176,7 +175,6 @@
   {"symbol": "HM-B.ST", "name": "H & M Hennes & Mauritz AB (publ)", "company_key": "h m hennes mauritz|Sweden", "country": "Sweden", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 26442423035.0, "ebitda_margin": 0.11307, "revenue_growth": 0.003, "sim": 0.6883173, "route": "description, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "7203.T", "name": "Toyota Motor Corporation", "company_key": "toyota motor|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 244662569188.0, "ebitda_margin": 0.11232, "revenue_growth": 0.086, "sim": 0.64429939, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "CCEP.L", "name": "Coca-Cola Europacific Partners PLC", "company_key": "coca cola europacific partners|United Kingdom", "country": "United Kingdom", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 52312555738.0, "ebitda_margin": 0.16538, "revenue_growth": 0.044, "sim": 0.6848622, "route": "description", "flags": "", "manual": false, "curated": false},
-  {"symbol": "QSP-UN.TO", "name": "Restaurant Brands International Limited Partnership", "company_key": "restaurant brands international partnership|Canada", "country": "Canada", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 26222757973.0, "ebitda_margin": 0.30148, "revenue_growth": 0.031, "sim": 0.67706412, "route": "description", "flags": "market cap covers all share classes (3.2x the listed line), each valued at this line's price", "manual": false, "curated": false},
   {"symbol": "EL", "name": "The Estee Lauder Companies Inc.", "company_key": "estee lauder companies|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Personal Care", "market_cap_usd": 39551993014.0, "ebitda_margin": 0.17012, "revenue_growth": 0.067, "sim": 0.69901526, "route": "description, peer-of-peer", "flags": "market cap covers all share classes (1.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
   {"symbol": "HEIA.AS", "name": "Heineken N.V.", "company_key": "heineken|Netherlands", "country": "Netherlands", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 51802765839.0, "ebitda_margin": 0.18811, "revenue_growth": 0.047, "sim": 0.66958499, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "RCL", "name": "Royal Caribbean Group", "company_key": "royal caribbean|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 88516829184.0, "ebitda_margin": 0.37397, "revenue_growth": 0.088, "sim": 0.65459156, "route": "description", "flags": "", "manual": false, "curated": false},

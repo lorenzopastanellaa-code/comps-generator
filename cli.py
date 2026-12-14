@@ -6,6 +6,7 @@
     python cli.py RACE.MI --include RMS.PA MC.PA --exclude STLAM.MI
     python cli.py NESN.SW --peers-only            # the ranked candidates and the peer sets available
     python cli.py RACE.MI --peer-set industry     # same industry, closest size (see --peers-only)
+    python cli.py RACE.MI --weights ev_ebitda_ltm=40,pe_ntm=40,ev_revenue_ltm=20   # target price weights
 
 Same engine as the Streamlit app (comps.pipeline); the Excel file is identical.
 """
@@ -13,11 +14,15 @@ Same engine as the Streamlit app (comps.pipeline); the Excel file is identical.
 from __future__ import annotations
 
 import argparse
+import inspect
+import json
 import sys
+from pathlib import Path
 
 import pandas as pd
 
-from comps.calc.multiples import CompsConfig
+from comps.calc.multiples import MULTIPLE_SPECS, CompsConfig
+from comps.calc.target_price import WeightsError, parse_weights, target_price
 from comps.data.fetch import DataFetchError
 from comps.data.fx import FxError
 from comps.output.excel import export_comps
@@ -36,8 +41,10 @@ from comps.pipeline import (
 from comps.reference import curated_peers_for
 from comps.ui.view import (
     comparability_text,
+    cross_check_text,
     ev_bridge_frame,
     flags_list,
+    hidden_note,
     implied_frame,
     multiples_frame,
     option_frame,
@@ -45,7 +52,9 @@ from comps.ui.view import (
     screen_fit_text,
     set_label,
     sets_text,
+    summary_dict,
     table_footnotes,
+    target_price_text,
 )
 
 
@@ -74,7 +83,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--refresh", action="store_true", help="ignore the 24h cache and re-download")
     p.add_argument("--peers-only", action="store_true", help="show the ranked candidates and the peer sets available, then stop")
     p.add_argument("--no-excel", action="store_true", help="print the comps but don't write the Excel file")
+    p.add_argument("--weights", default=None, metavar="MULTIPLE=WEIGHT,...",
+                   help="weights for the peer-implied target price, e.g. "
+                        "ev_ebitda_ltm=40,pe_ntm=40,ev_revenue_ltm=20 (multiples not named get zero; weights are "
+                        "rescaled to 100%% over the multiples that give a valid price; default: equal weights). "
+                        "Keys: " + ", ".join(s.key for s in MULTIPLE_SPECS))
     p.add_argument("--out", default=None, help="Excel path (default ./output/<TICKER>_comps_<date>.xlsx)")
+    p.add_argument("--summary-json", default=None, metavar="PATH",
+                   help="also write the headline numbers (peer median EV/EBITDA, peer-implied price) as JSON; "
+                        "used by the daily refresh for the app's landing-page preview")
     return p
 
 
@@ -93,6 +110,12 @@ def main(argv: list[str] | None = None, services: Services | None = None) -> int
     try:
         cfg = peer_config_for(args.peers, tuple(args.band), args.region)
     except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    # Checked before any market data is fetched, so a typo costs nothing.
+    try:
+        weights = parse_weights(args.weights)
+    except WeightsError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     services = services or default_services()
@@ -149,12 +172,23 @@ def main(argv: list[str] | None = None, services: Services | None = None) -> int
     res = run.result
 
     _print_table(f"EV BUILD-UP ({res.currency} millions)", ev_bridge_frame(res))
-    _print_table("TRADING MULTIPLES  (* = above outlier cap, † = captive finance; both excluded from statistics)",
+    _print_table("TRADING MULTIPLES  (* above outlier cap, † captive finance or holding structure, "
+                 "§ NTM consensus on a different basis; all excluded from the statistics)",
                  multiples_frame(res))
     _, footnotes = table_footnotes(res)
     for line in footnotes:
         print(f"  {line}")
+    # Multiples that are NM for every company are not in the tables; say so once (here, not twice).
+    note = hidden_note(res)
+    if note:
+        print(f"  {note}")
     _print_table("IMPLIED VALUATION OF THE TARGET", implied_frame(res))
+    # The headline: the price the target would have on its peers' multiples, blended with the weights.
+    tp = target_price(res, weights)
+    print("\n" + target_price_text(tp, run.comparability))
+    cross = cross_check_text(res)
+    if cross:
+        print("  " + cross)
     # One verdict on whether the peers fit the target (it includes the implied-price check of D-046).
     print("\n" + comparability_text(run.comparability, other_sets_lines(run)))
     notes = flags_list(res, run.failures)
@@ -164,8 +198,18 @@ def main(argv: list[str] | None = None, services: Services | None = None) -> int
             print(f"  - {n}")
 
     if not args.no_excel:
-        path = export_comps(res, args.out, sel, run.failures, **run.export_options())
+        options = run.export_options()
+        # export_comps gained a `weights` keyword (the Excel shows the same target price); pass it only
+        # when the installed version has it, so the CLI also works against an older export module.
+        if "weights" in inspect.signature(export_comps).parameters:
+            options["weights"] = weights
+        path = export_comps(res, args.out, sel, run.failures, **options)
         print(f"\nSaved {path}")
+    if args.summary_json:
+        # Headline numbers of this run, for the app's landing-page preview (written by the daily refresh).
+        summary = summary_dict(res, tp, res.target.company.data_date.isoformat(), run.comparability)
+        Path(args.summary_json).write_text(json.dumps(summary, indent=2) + "\n")
+        print(f"Saved {args.summary_json}")
     return 0
 
 

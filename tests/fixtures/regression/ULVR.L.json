@@ -52,12 +52,8 @@
   "reckitt benckiser|United Kingdom"
  ],
  "expected": {
-  "n_candidates": 39,
+  "n_candidates": 37,
   "top10": [
-   [
-    "HINDUNILVR.NS",
-    87.98
-   ],
    [
     "CL",
     75.16
@@ -87,12 +83,16 @@
     59.14
    ],
    [
-    "CDI.PA",
-    57.52
-   ],
-   [
     "CHD",
     57.21
+   ],
+   [
+    "ESSITY-A.ST",
+    56.33
+   ],
+   [
+    "BN.PA",
+    53.42
    ]
   ],
   "alternatives": {
@@ -104,9 +104,9 @@
     "NESN.SW",
     "GIS",
     "HLN.L",
-    "CDI.PA",
     "BN.PA",
-    "BAYN.DE"
+    "BAYN.DE",
+    "ESSITY-A.ST"
    ]
   },
   "alternatives_all_rules": {
@@ -118,12 +118,11 @@
     "NESN.SW",
     "GIS",
     "HLN.L",
-    "CDI.PA",
     "BN.PA",
-    "BAYN.DE"
+    "BAYN.DE",
+    "ESSITY-A.ST"
    ],
    "business": [
-    "HINDUNILVR.NS",
     "PG",
     "RKT.L",
     "CL",
@@ -132,18 +131,18 @@
     "KRZ.IR",
     "BEI.DE",
     "4452.T",
-    "ESSITY-A.ST"
+    "ESSITY-A.ST",
+    "OR.PA"
    ]
   },
   "screen_level": "ok",
-  "hits": 8,
+  "hits": 9,
   "returned": 10,
   "reachable_ref": 17,
-  "precision": 0.8,
-  "recall": 0.470588
+  "precision": 0.9,
+  "recall": 0.529412
  },
  "candidates": [
-  {"symbol": "HINDUNILVR.NS", "name": "Hindustan Unilever Limited", "company_key": "hindustan unilever|India", "country": "India", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 55961799280.0, "ebitda_margin": 0.22069, "revenue_growth": 0.122, "sim": 0.83542955, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "CL", "name": "Colgate-Palmolive Company", "company_key": "colgate palmolive|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 76829065216.0, "ebitda_margin": 0.23683, "revenue_growth": 0.046, "sim": 0.75562245, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "KMB", "name": "Kimberly-Clark Corporation", "company_key": "kimberly clark|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 64221122560.0, "ebitda_margin": 0.21327, "revenue_growth": -0.004, "sim": 0.74372303, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "PG", "name": "The Procter & Gamble Company", "company_key": "procter gamble|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 401115512832.0, "ebitda_margin": 0.28534, "revenue_growth": 0.04, "sim": 0.78393364, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
@@ -151,9 +150,8 @@
   {"symbol": "OR.PA", "name": "L'Oreal S.A.", "company_key": "l oreal|France", "country": "France", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Personal Care", "market_cap_usd": 265420294688.0, "ebitda_margin": 0.22819, "revenue_growth": 0.058, "sim": 0.73041344, "route": "description, industry group", "flags": "", "manual": false, "curated": false},
   {"symbol": "NESN.SW", "name": "Nestle S.A.", "company_key": "nestle|Switzerland", "country": "Switzerland", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 260413399520.0, "ebitda_margin": 0.1854, "revenue_growth": -0.025, "sim": 0.74388337, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "HEN.DE", "name": "Henkel AG & Co. KGAA", "company_key": "henkel|Germany", "country": "Germany", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 34421937217.0, "ebitda_margin": 0.15919, "revenue_growth": -0.005, "sim": 0.72587347, "route": "description, industry", "flags": "market cap covers all share classes (1.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
-  {"symbol": "CDI.PA", "name": "Christian Dior SE", "company_key": "christian dior|France", "country": "France", "sector": "Consumer Discretionary", "industry_group": "Consumer Goods & Apparel", "industry": "Apparel & Luxury Goods", "market_cap_usd": 82574631988.0, "ebitda_margin": 0.25295, "revenue_growth": -0.029, "sim": 0.72667539, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "CHD", "name": "Church & Dwight Co., Inc.", "company_key": "church dwight|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 26338816000.0, "ebitda_margin": 0.22273, "revenue_growth": 0.01, "sim": 0.70269108, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
-  {"symbol": "ESSITY-A.ST", "name": "Essity AB Class A", "company_key": "essity|Sweden", "country": "Sweden", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 18655038289.0, "ebitda_margin": 0.17498, "revenue_growth": 0.041, "sim": 0.73446286, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (12.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
+  {"symbol": "ESSITY-A.ST", "name": "Essity AB Class A", "company_key": "essity|Sweden", "country": "Sweden", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Household Products", "market_cap_usd": 18783915929.0, "ebitda_margin": 0.17498, "revenue_growth": 0.041, "sim": 0.73446286, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (12.6x the listed line), each valued at this line's price", "manual": false, "curated": false},
   {"symbol": "BN.PA", "name": "Danone S.A.", "company_key": "danone|France", "country": "France", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Food Products", "market_cap_usd": 47188264923.0, "ebitda_margin": 0.16414, "revenue_growth": 0.014, "sim": 0.71865904, "route": "description, peer-of-peer", "flags": "", "manual": false, "curated": false},
   {"symbol": "EL", "name": "The Estee Lauder Companies Inc.", "company_key": "estee lauder companies|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Household & Personal Care", "industry": "Personal Care", "market_cap_usd": 39551993014.0, "ebitda_margin": 0.17012, "revenue_growth": 0.067, "sim": 0.70611, "route": "description, peer-of-peer, industry group", "flags": "market cap covers all share classes (1.5x the listed line), each valued at this line's price", "manual": false, "curated": false},
   {"symbol": "ABI.BR", "name": "Anheuser Busch Inbev SA NV", "company_key": "anheuser busch inbev|Belgium", "country": "Belgium", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Beverages", "market_cap_usd": 152550131104.0, "ebitda_margin": 0.31663, "revenue_growth": 0.091, "sim": 0.6984762, "route": "description", "flags": "", "manual": false, "curated": false},

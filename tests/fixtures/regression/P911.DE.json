@@ -48,7 +48,7 @@
   "volvo|Sweden"
  ],
  "expected": {
-  "n_candidates": 92,
+  "n_candidates": 91,
   "top10": [
    [
     "VOW.DE",
@@ -65,10 +65,6 @@
    [
     "GM",
     69.84
-   ],
-   [
-    "PAH3.DE",
-    63.8
    ],
    [
     "7269.T",
@@ -89,6 +85,10 @@
    [
     "6902.T",
     56.66
+   ],
+   [
+    "MARUTI.NS",
+    56.52
    ]
   ],
   "alternatives": {
@@ -143,7 +143,6 @@
     "SCHN.SW"
    ],
    "business": [
-    "PAH3.DE",
     "DIE.BR",
     "VOW.DE",
     "GM",
@@ -152,7 +151,8 @@
     "BMW.DE",
     "RNO.PA",
     "CON.DE",
-    "ACLN.SW"
+    "ACLN.SW",
+    "AUTO.L"
    ]
   },
   "screen_level": "ok",
@@ -167,7 +167,6 @@
   {"symbol": "MBG.DE", "name": "Mercedes-Benz Group AG", "company_key": "mercedes benz|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 37608774022.0, "ebitda_margin": 0.10212, "revenue_growth": -0.045, "sim": 0.72743416, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "BMW.DE", "name": "Bayerische Motoren Werke AG", "company_key": "bayerische motoren werke|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 36610999421.0, "ebitda_margin": 0.10563, "revenue_growth": -0.058, "sim": 0.71380115, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "GM", "name": "General Motors Company", "company_key": "general motors|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 70967812096.0, "ebitda_margin": 0.10065, "revenue_growth": 0.029, "sim": 0.72996294, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
-  {"symbol": "PAH3.DE", "name": "Porsche Automobil Holding SE", "company_key": "porsche automobil|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 7590162091.0, "ebitda_margin": 0.0, "revenue_growth": null, "sim": 0.84311974, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (2.0x the listed line), each valued at this line's price", "manual": false, "curated": false},
   {"symbol": "7269.T", "name": "Suzuki Motor Corporation", "company_key": "suzuki motor|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 25711959011.0, "ebitda_margin": 0.13381, "revenue_growth": 0.168, "sim": 0.67862481, "route": "description, peer-of-peer, industry", "flags": "", "manual": false, "curated": false},
   {"symbol": "005380.KS", "name": "Hyundai Motor Company", "company_key": "hyundai motor|South Korea", "country": "South Korea", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 53840721528.0, "ebitda_margin": 0.07132, "revenue_growth": -0.034, "sim": 0.67099404, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (1.3x the listed line), each valued at this line's price", "manual": false, "curated": false},
   {"symbol": "CON.DE", "name": "Continental Aktiengesellschaft", "company_key": "continental aktiengesellschaft|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Auto Parts", "market_cap_usd": 16211102692.0, "ebitda_margin": 0.18948, "revenue_growth": -0.114, "sim": 0.70849943, "route": "description, peer-of-peer, industry group", "flags": "", "manual": false, "curated": false},

@@ -759,3 +759,215 @@ def test_notes_state_the_after_build_rule_and_the_financials_sentence(built):
     assert "only CAUTION in the finished table" in text
     assert ("banks and insurers) the valuation line uses P/E only, because enterprise value is not "
             "meaningful for them") in text
+
+
+# --- holding structures, NTM basis, peer-implied target price ------------------------------------------------
+
+from comps.calc.target_price import target_price  # noqa: E402
+
+D = date(2026, 12, 11)
+STAT_LABELS = [("Max", "max"), ("75th percentile", "p75"), ("Mean", "mean"), ("Median", "median"),
+               ("25th percentile", "p25"), ("Min", "min")]
+
+
+def _peers(extra=()):
+    plain = [usd(make_company(t, ebitda_ltm=e, net_income_ltm=n, ebit_ltm=e / 2))
+             for t, e, n in (("P1", 200.0, 60.0), ("P2", 250.0, 80.0), ("P3", 300.0, 100.0),
+                             ("P4", 350.0, 120.0), ("P5", 400.0, 140.0))]
+    return plain + list(extra)
+
+
+def _holding_peer():
+    # minority interest 40% of market cap and minorities take 50% of net income -> holding structure (D-065)
+    return usd(make_company("HLD", minority_interest=400.0, minority_income_share=0.5, ebitda_ltm=260.0))
+
+
+def _ntm_peer():
+    # NTM revenue 3x LTM revenue with no reported growth -> consensus on a different basis (D-066)
+    return usd(make_company("NTM", revenue_ntm=1250.0 * 3, revenue_growth=None, ebitda_ltm=270.0))
+
+
+def _target(**kw):
+    return usd(make_company("TGT", ebitda_ltm=280.0, net_income_ltm=90.0, ebit_ltm=140.0, **kw))
+
+
+def _stats_equal_python(book, res):
+    for label, attr in STAT_LABELS:
+        r = label_row(book, label)
+        for spec, col in zip(MULTIPLE_SPECS, MULT_COLS):
+            exp = res.stats[spec.key].get(attr)
+            got = book.value("Comps", f"{col}{r}")
+            assert (got == "NM") if exp is None else close(got, exp), (label, spec.key, got, exp)
+    n_row = label_row(book, "Peers in statistics")
+    for spec, col in zip(MULTIPLE_SPECS, MULT_COLS):
+        assert book.value("Comps", f"{col}{n_row}") == res.stats[spec.key].n, spec.key
+
+
+def _tp_block(book):
+    """(first multiple row, blended row, current row, upside row) of the target price block."""
+    ws = book.wb[IV]
+    section = next(r for r in range(1, ws.max_row + 1) if ws[f"A{r}"].value == "Peer-implied target price"
+                   and ws[f"A{r + 1}"].value == "Multiple")
+    first = section + 2
+    blended = first + len(MULTIPLE_SPECS) + 3
+    assert ws[f"A{blended}"].value == "Peer-implied target price"
+    return first, blended, blended + 1, blended + 2
+
+
+def _tp_values(book, sol=None):
+    _, b, _, _ = _tp_block(book)
+    return tuple(book.value(IV, f"{c}{b}", sol) for c in "FGH")
+
+
+def _cf_formats(ws, col):
+    return [r.dxf.numFmt.formatCode for x in ws.conditional_formatting if str(x.sqref).startswith(col)
+            for r in x.rules if r.dxf is not None and r.dxf.numFmt is not None]
+
+
+def test_holding_peer_is_left_out_of_ev_statistics_live(tmp_path):
+    res = build_comps(_peers([_holding_peer()]), _target())
+    hld = next(p for p in res.peers if p.ticker == "HLD")
+    assert hld.holding and hld.multiples["ev_ebitda_ltm"].excluded == "holding structure"
+    book = Book(export_comps(res, tmp_path / "hld.xlsx", as_of=D))
+    _stats_equal_python(book, res)
+    ir = input_row(book, "HLD")
+    assert book.wb[CD][f"{IN['captive']}{ir}"].value == 1
+    n_row = label_row(book, "Peers in statistics")
+    ev_col, pe_col = CP["ev_ebitda_ltm"], CP["pe_ltm"]
+    assert book.value("Comps", f"{ev_col}{n_row}") == 5 and book.value("Comps", f"{pe_col}{n_row}") == 6
+    assert any("†" in f for f in _cf_formats(book.wb["Comps"], ev_col))
+    sol = book.recalc({(CD, f"{IN['captive']}{ir}"): 0})                  # switch the flag off: it counts again
+    assert book.value("Comps", f"{ev_col}{n_row}", sol) == 6
+    assert book.value("Comps", f"{pe_col}{n_row}", sol) == 6
+
+
+def test_ntm_basis_peer_leaves_out_ev_ntm_only_live(tmp_path):
+    res = build_comps(_peers([_ntm_peer()]), _target())
+    peer = next(p for p in res.peers if p.ticker == "NTM")
+    assert peer.ntm_basis and peer.multiples["ev_revenue_ntm"].excluded
+    assert peer.multiples["ev_revenue_ltm"].excluded is None
+    book = Book(export_comps(res, tmp_path / "ntm.xlsx", as_of=D))
+    _stats_equal_python(book, res)
+    ir = input_row(book, "NTM")
+    cell = book.wb[CD][f"{IN['ntm_flag']}{ir}"]
+    assert cell.value == 1 and cell.font.color.rgb.endswith(S.INPUT_BLUE)
+    n_row = label_row(book, "Peers in statistics")
+    rev_ntm, rev_ltm, pe_ntm = CP["ev_revenue_ntm"], CP["ev_revenue_ltm"], CP["pe_ntm"]
+    assert book.value("Comps", f"{rev_ntm}{n_row}") == 5 and book.value("Comps", f"{rev_ltm}{n_row}") == 6
+    assert book.value("Comps", f"{pe_ntm}{n_row}") == 6                  # P/E NTM still counts
+    assert any("§" in f for f in _cf_formats(book.wb["Comps"], rev_ntm))
+    sol = book.recalc({(CD, f"{IN['ntm_flag']}{ir}"): 0})
+    assert book.value("Comps", f"{rev_ntm}{n_row}", sol) == 6
+
+
+def test_target_with_ntm_basis_has_nm_ev_ntm_rows_live(tmp_path):
+    res = build_comps(_peers(), _target(revenue_ntm=1250.0 * 3, revenue_growth=None))
+    assert res.target.ntm_basis and res.implied["ev_revenue_ntm"].mid is None
+    book = Book(export_comps(res, tmp_path / "tntm.xlsx", as_of=D))
+    ir = input_row(book, "TGT")
+    r = label_row(book, "EV / NTM Revenue", IV)
+    assert book.value(IV, f"J{r}") == "NM" == book.value(IV, f"G{r}")
+    assert isinstance(book.value(IV, f"J{label_row(book, 'EV / LTM Revenue', IV)}"), float)
+    note = book.value(IV, "A14")
+    assert "different basis from its accounts" in note                       # live reason under the table
+    sol = book.recalc({(CD, f"{IN['ntm_flag']}{ir}"): 0})                 # flag off: the row has a price again
+    assert isinstance(book.value(IV, f"J{r}", sol), float)
+    assert book.value(IV, "A14", sol) in ("", None)
+    _no_errors(book)
+
+
+def test_target_price_block_defaults_equal_python(tmp_path):
+    res = build_comps(_peers([_holding_peer(), _ntm_peer()]), _target())
+    tp = target_price(res)
+    assert tp.valid and len(tp.used) >= 2
+    book = Book(export_comps(res, tmp_path / "tp.xlsx", as_of=D))
+    low, mid, high = _tp_values(book)
+    assert close(low, tp.low) and close(mid, tp.mid) and close(high, tp.high)
+    first, blended, cur, up = _tp_block(book)
+    ws = book.wb[IV]
+    for i, spec in enumerate(MULTIPLE_SPECS):
+        r = first + i
+        used = spec.key in tp.weights
+        assert ws[f"A{r}"].value == spec.label
+        assert book.value(IV, f"D{r}") == (1 if used else 0), spec.key              # live eligibility = python
+        assert close(book.value(IV, f"E{r}"), tp.weights.get(spec.key, 0.0)), spec.key
+        assert ws[f"B{r}"].font.color.rgb.endswith(S.INPUT_BLUE) and ws[f"C{r}"].font.color.rgb.endswith(S.INPUT_BLUE)
+        assert str(ws[f"I{r}"].value).startswith("used" if used else "left out: ")
+    assert close(book.value(IV, f"G{cur}"), tp.current)
+    assert close(book.value(IV, f"G{up}"), tp.upside)
+    assert ws[f"G{blended}"].font.sz > ws[f"F{blended}"].font.sz
+    assert "(" in ws[f"G{up}"].number_format
+    text = _text(book, IV)
+    assert ("Peer-implied: the price at which the target would trade on its peers' multiples. Not a forecast or a "
+            "recommendation; educational, not investment advice.") in text
+    assert "the median across all multiples of the price at the peer median (D-046)" in text
+    assert "rescaled over the multiples actually used" in text
+    _no_errors(book)
+
+
+def test_target_price_custom_weights_and_live_weight_change(tmp_path):
+    res = build_comps(_peers(), _target())
+    w = {"ev_ebitda_ltm": 3.0, "pe_ltm": 1.0, "ev_revenue_ltm": 1.0}                  # do not add up to 1
+    book = Book(export_comps(res, tmp_path / "w.xlsx", as_of=D, weights=w))
+    tp = target_price(res, w)
+    low, mid, high = _tp_values(book)
+    assert close(low, tp.low) and close(mid, tp.mid) and close(high, tp.high)
+    first, _, _, _ = _tp_block(book)
+    assert close(book.wb[IV][f"B{first + 2}"].value, 0.6)                              # 3 / 5, rescaled to 100%
+    # tilt the weights in Excel: the blended price follows target_price with the same weights
+    new = {"ev_ebitda_ltm": 1.0, "pe_ltm": 4.0}
+    changes = {(IV, f"B{first + i}"): new.get(s.key, 0.0) / 5 for i, s in enumerate(MULTIPLE_SPECS)}
+    sol = book.recalc(changes)
+    exp = target_price(res, new)
+    got = _tp_values(book, sol)
+    assert close(got[1], exp.mid) and close(got[0], exp.low) and close(got[2], exp.high)
+    assert not close(got[1], tp.mid)
+    # all weights zero: nothing to blend -> NM, not an error
+    sol = book.recalc({(IV, f"B{first + i}"): 0.0 for i in range(len(MULTIPLE_SPECS))})
+    assert _tp_values(book, sol) == ("NM", "NM", "NM")
+
+
+def test_target_price_financial_target_uses_pe_only(tmp_path):
+    res = build_comps(_peers(), _target(sector="Financial Services", industry="Banks - Regional"))
+    tp = target_price(res)
+    assert tp.financial and tp.valid
+    book = Book(export_comps(res, tmp_path / "bank.xlsx", as_of=D))
+    first, _, _, _ = _tp_block(book)
+    ws = book.wb[IV]
+    for i, spec in enumerate(MULTIPLE_SPECS):
+        r = first + i
+        if spec.numerator == "ev":
+            assert ws[f"C{r}"].value == 0 and book.value(IV, f"D{r}") == 0
+            assert "only P/E is used" in ws[f"I{r}"].value
+        else:
+            assert ws[f"C{r}"].value == 1
+    low, mid, high = _tp_values(book)
+    assert close(mid, tp.mid) and close(low, tp.low) and close(high, tp.high)
+    _no_errors(book)
+
+
+def test_comparability_warning_is_copied_next_to_the_target_price(tmp_path):
+    res = build_comps(_peers(), _target())
+    book = Book(export_comps(res, tmp_path / "cw.xlsx", as_of=D,
+                             comparability=_check(POOR, "EBITDA margin 40% vs peer median 10%: 30 points higher")))
+    _, _, _, up = _tp_block(book)
+    assert book.wb[IV][f"A{up + 1}"].value.startswith("Comparability check: POOR")
+    ok = Book(export_comps(res, tmp_path / "cok.xlsx", as_of=D, comparability=_check(OK)))
+    _, _, _, up = _tp_block(ok)
+    assert not str(ok.wb[IV][f"A{up + 1}"].value).startswith("Comparability check")
+
+
+def test_legend_and_notes_explain_the_dagger_and_the_section_sign(built):
+    _, book = built
+    legend = all_text(book.wb["Comps"])
+    assert "† EV multiple left out of the statistics: captive finance arm or holding structure" in legend
+    assert ("§ EV / NTM multiple left out of the statistics: next-twelve-month consensus revenue is outside "
+            "0.7x–1.5x of last-twelve-month revenue (the band is widened by the company's own latest reported "
+            "growth), so the estimate is on a different basis from the accounts (D-066)") in legend
+    assert "‡ Curated peer" in legend                                    # the curated-peer sign is untouched
+    notes = all_text(book.wb["Notes"])
+    assert "§ EV / NTM multiple left out" in notes and "(D-066)" in notes
+    assert "† EV multiple left out" in notes and "D-065" in notes
+    assert "Peer-implied target price (D-067)" in notes
+    assert "educational, not investment advice" in notes
+    assert "For a bank or insurer only P/E is used" in notes

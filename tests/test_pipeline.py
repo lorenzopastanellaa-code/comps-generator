@@ -224,8 +224,9 @@ def test_export_automatic_entry_has_the_requested_number_of_peers(with_alternati
 def test_comparability_is_one_verdict_with_the_implied_price_check_inside(monkeypatch):
     seen = {}
 
-    def fake_assess(result, config=None, alternatives=()):
+    def fake_assess(result, config=None, alternatives=(), related=None):
         seen["alternatives"] = alternatives
+        seen["related"] = related
         return ComparabilityCheck(CAUTION, (), alternatives=alternatives)
 
     monkeypatch.setattr(pipeline, "assess_comps", fake_assess)
@@ -233,6 +234,7 @@ def test_comparability_is_one_verdict_with_the_implied_price_check_inside(monkey
     run = run_set("profile")
     assert run.comparability.level == CAUTION
     assert seen["alternatives"] == (AUTO_SET_LABEL, INDUSTRY_LABEL)
+    assert seen["related"] == dict(run.selection.related)      # the screen's ownership links are handed on
 
 
 def test_choose_peer_set_on_a_real_screen():
@@ -253,3 +255,87 @@ def test_refresh_command_still_uses_the_automatic_set():
     import inspect
 
     assert "--peer-set" not in inspect.getsource(refresh_module)          # the daily refresh never chooses a set
+
+
+# --- the comparability verdict uses the ownership links of the peer screen (D-065) --------------------------
+
+def _run_with_related(related):
+    """A finished run whose screen recorded `related` (peers the user kept although they are not independent)."""
+    from types import SimpleNamespace
+
+    from comps.calc.multiples import build_comps
+    from comps.pipeline import CompsRun
+
+    # Peers report different revenue, so only the screen's link (not the table itself) can flag one.
+    peers = [make_company(f"P{i}", revenue_ltm=1260.0 + 37 * i, ebitda_ltm=0.2 * (1260.0 + 37 * i),
+                          revenue_ntm=1.1 * (1260.0 + 37 * i)) for i in range(5)]
+    result = build_comps(peers, make_company("TGT"))
+    selection = None if related is None else SimpleNamespace(related=related)
+    return CompsRun(result, selection)
+
+
+def test_comparability_passes_the_screens_related_links_to_the_check():
+    run = _run_with_related({"P2": "listed subsidiary of the target (added by hand)"})
+    check = run.comparability
+    own = next(f for f in check.findings if f.key == "ownership")
+    assert check.level == CAUTION
+    assert "P2 (listed subsidiary of the target (added by hand))" in own.text
+
+
+def test_comparability_ignores_related_links_for_companies_not_in_the_table():
+    check = _run_with_related({"GONE": "parent of the target"}).comparability
+    assert not any(f.key == "ownership" for f in check.findings)
+
+
+def test_comparability_without_a_screen_has_no_related_links():
+    check = _run_with_related(None).comparability          # an explicit ticker list: no selection behind it
+    assert check.level == OK
+    assert not any(f.key == "ownership" for f in check.findings)
+
+
+def test_comparability_hands_related_to_the_check_unchanged_or_none(monkeypatch):
+    seen = []
+
+    def fake_assess(result, config=None, alternatives=(), related=None):
+        seen.append(related)
+        return ComparabilityCheck(OK, ())
+
+    monkeypatch.setattr(pipeline, "assess_comps", fake_assess)
+    links = {"P2": "parent of the target"}
+    _run_with_related(links).comparability
+    _run_with_related(None).comparability
+    assert seen == [links, None]
+
+
+# --- progress messages -------------------------------------------------------------------------------------
+
+def test_build_from_tickers_reports_progress_in_order_ending_at_n_of_n():
+    lines = []
+    run = build_from_tickers("TGT", ["PART1", "LUX1", "AUT3"], "USD", provider=FullStub(DATA),
+                             fx_provider=StubFx(), progress=lines.append)
+    total = 4                                           # three peers plus the target
+    assert lines[0] == f"Fetching financials 0/{total}…"
+    fetching = [x for x in lines if x.startswith("Fetching financials")]
+    assert fetching[-1] == f"Fetching financials {total}/{total}…"      # also counts the peer that failed
+    assert fetching == [f"Fetching financials {i}/{total}…" for i in range(total + 1)]
+    assert lines[-1] == "Converting currencies and computing multiples…"
+    assert lines.index(lines[-1]) > lines.index(fetching[-1])
+    assert "AUT3" in run.failures
+
+
+def test_progress_callback_does_not_change_the_result():
+    args = ("TGT", ["PART1", "LUX1"], "USD")
+    quiet = build_from_tickers(*args, provider=FullStub(DATA), fx_provider=StubFx())
+    loud = build_from_tickers(*args, provider=FullStub(DATA), fx_provider=StubFx(), progress=lambda _t: None)
+    assert [p.ticker for p in quiet.result.peers] == [p.ticker for p in loud.result.peers]
+    assert quiet.result.stats == loud.result.stats
+    assert quiet.failures == loud.failures
+
+
+def test_progress_is_called_from_the_calling_thread():
+    import threading
+
+    threads = set()
+    build_from_tickers("TGT", ["PART1", "LUX1"], "USD", provider=FullStub(DATA), fx_provider=StubFx(),
+                       progress=lambda _t: threads.add(threading.get_ident()))
+    assert threads == {threading.get_ident()}

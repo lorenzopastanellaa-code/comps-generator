@@ -2,31 +2,30 @@
 [browser]
 gatherUsageStats = false
 
-# Dark base so native widgets (dataframes, charts, inputs) match the design system in comps/ui/theme.py.
-# The gradient accent, glass surfaces and motion live in that module's CSS; these keys only set the
-# solid colours Streamlit itself paints. Keep them in sync with the tokens there.
+# Dark base so native widgets (dataframes, inputs, menus) match the design system. The tokens live in
+# comps/ui/tokens.py and the CSS in comps/ui/theme.py; these keys only set the solid colours Streamlit
+# itself paints. tests/test_theme.py checks that they are the same values.
 [theme]
 base = "dark"
-primaryColor = "#4D7CFF"
-backgroundColor = "#070B14"
-secondaryBackgroundColor = "#101728"
-textColor = "#E8ECF5"
-linkColor = "#7FD6F5"
-borderColor = "#25304A"
-dataframeBorderColor = "#25304A"
-dataframeHeaderBackgroundColor = "#151D32"
-codeBackgroundColor = "#0E1424"
-baseRadius = "large"
-buttonRadius = "full"
+primaryColor = "#2F6FDE"
+backgroundColor = "#0F1113"
+secondaryBackgroundColor = "#16181B"
+textColor = "#ECEAE6"
+linkColor = "#7DAEFF"
+borderColor = "#2A2E33"
+dataframeBorderColor = "#2A2E33"
+dataframeHeaderBackgroundColor = "#1C1F23"
+codeBackgroundColor = "#1C1F23"
+baseRadius = "8px"
+buttonRadius = "8px"
 showWidgetBorder = true
-showSidebarBorder = false
+showSidebarBorder = true
 font = "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
 codeFont = "JetBrains Mono, ui-monospace, SF Mono, Menlo, Consolas, monospace"
-greenColor = "#4ADE80"
-redColor = "#FB7185"
-yellowColor = "#FBBF24"
-blueColor = "#4D7CFF"
-violetColor = "#A78BFA"
+greenColor = "#4FB286"
+redColor = "#E0685E"
+yellowColor = "#D8A548"
+blueColor = "#2F6FDE"
 
 [client]
 toolbarMode = "minimal"   # no developer "Deploy" button in the app's toolbar

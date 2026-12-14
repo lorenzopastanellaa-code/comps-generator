@@ -25,7 +25,8 @@
   "valuation_ratio": 2.0,
   "valuation_ratio_extreme": 3.0,
   "min_obs": 3,
-  "min_peers": 3
+  "min_peers": 3,
+  "mix_share": 0.3
  },
  "companies": [
   "AAPL",
@@ -64,18 +65,18 @@
  "aggregates": {
   "tune": {
    "n": 16,
-   "precision": 0.40625,
-   "recall": 0.356867875
+   "precision": 0.4125,
+   "recall": 0.360544375
   },
   "holdout": {
    "n": 9,
-   "precision": 0.37777777777777777,
-   "recall": 0.3395641111111111
+   "precision": 0.3888888888888889,
+   "recall": 0.3426504444444444
   },
   "all": {
    "n": 25,
-   "precision": 0.396,
-   "recall": 0.35063852000000006
+   "precision": 0.40399999999999997,
+   "recall": 0.35410256000000007
   }
  },
  "published": {
@@ -84,7 +85,7 @@
    "recall": 0.36
   },
   "holdout": {
-   "precision": 0.38,
+   "precision": 0.39,
    "recall": 0.34
   },
   "all": {
@@ -93,6 +94,7 @@
   }
  },
  "full_comps": [
+  "ULVR.L",
   "KO",
   "HON",
   "AAPL",

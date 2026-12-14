@@ -26,11 +26,12 @@ What is pinned
      for all three rules (max_sets=3);                                   (test_alternatives*)
   4. the screen-level comparability level;                               (test_screen_level)
   5. precision@10 / recall@10 per company, and the tune / hold-out / all means, which must equal the
-     published 0.41 / 0.36, 0.38 / 0.34, 0.40 / 0.35 (benchmark/results/step3, D-052);
+     published 0.41 / 0.36, 0.39 / 0.34, 0.40 / 0.35 (benchmark/results/step5, D-052 and D-065);
   6. the score weights, tolerances, size band, the $50bn size floor and the comparability thresholds;
      the size band applied to each company is checked against the rule of D-055;
-  7. full-comps comparability verdicts (assess_comps) for five illustrative companies on recorded,
-     USD-converted company data (ok, two cautions, two poor via different routes).
+  7. full-comps comparability verdicts (assess_comps) for six illustrative companies on recorded,
+     USD-converted company data (ok, cautions and poors via different routes, including a peer that is
+     not independent of the target, D-065, and a peer set that mixes kinds of business, D-068).
 
 What cannot be pinned offline: stage 1 (the candidate pool: universe, region and size pre-filter,
 description neighbours, route caps) and stage 2's data steps (market-data retrieval, FX, duplicate removal,
@@ -241,7 +242,7 @@ def _rows():
 def test_aggregates_match_recorded_and_published_numbers():
     agg = gen.aggregate(_rows())
     rec = meta()["aggregates"]
-    published = {"tune": (0.41, 0.36), "holdout": (0.38, 0.34), "all": (0.40, 0.35)}   # D-052, step3 report
+    published = {"tune": (0.41, 0.36), "holdout": (0.39, 0.34), "all": (0.40, 0.35)}   # D-052; D-065 (step5 report)
     n = {"tune": 16, "holdout": 9, "all": 25}
     for split in ("tune", "holdout", "all"):
         assert agg[split]["n"] == n[split], f"{split}: companies with a reference set {agg[split]['n']}, expected {n[split]}"

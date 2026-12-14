@@ -105,6 +105,13 @@ class CompanyData:
     warnings: tuple[str, ...] = field(default_factory=tuple)
     fx: FxInfo | None = None            # set once converted to a reporting currency
 
+    # --- Context used only by the consistency and ownership checks (never in a multiple) ------
+    revenue_growth: float | None = None   # latest reported quarter, year-on-year (0.10 = 10%)
+    insiders_held: float | None = None    # share of the company held by insiders and strategic holders
+    parent_name: str | None = None        # parent company named in the provider's business description
+    minority_income_share: float | None = None   # share of the latest year's consolidated net income that
+                                          # belongs to minority shareholders (0.59 = 59%)
+
 
 @dataclass(frozen=True)
 class ScreeningData:
@@ -124,3 +131,9 @@ class ScreeningData:
     flags: tuple[str, ...] = ()         # data-quality notes shown next to the candidate
     size_unreliable: bool = False       # market cap could not be reconciled with price x shares:
                                         # the company is listed but left out of the scoring (D-054)
+    # Ownership and holding-company checks (D-065). All optional: a missing value never drops a peer.
+    insiders_held: float | None = None  # share of the company held by insiders and strategic holders
+    parent_name: str | None = None      # parent company named in the provider's business description
+    revenue: float | None = None        # LTM revenue as the provider's summary reports it (full units)
+    ebitda: float | None = None         # LTM EBITDA, same source
+    financial_currency: str | None = None   # currency of revenue and EBITDA

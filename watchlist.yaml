@@ -2,6 +2,7 @@
 # (18:30 UTC, after the European close). Edit freely: one Yahoo Finance ticker per line.
 #   US: AAPL   Milan: RACE.MI   Swiss: NESN.SW   Tokyo: 7203.T   London: SHEL.L   Paris: MC.PA
 tickers:
+  - ULVR.L
   - RACE.MI
   - AAPL
   - NESN.SW

@@ -45,7 +45,7 @@
   "prada|Italy"
  ],
  "expected": {
-  "n_candidates": 63,
+  "n_candidates": 62,
   "top10": [
    [
     "MARUTI.NS",
@@ -201,7 +201,6 @@
   {"symbol": "PM", "name": "Philip Morris International Inc.", "company_key": "philip morris international|United States", "country": "United States", "sector": "Consumer Staples", "industry_group": "Food, Drinks & Tobacco", "industry": "Tobacco", "market_cap_usd": 279716331520.0, "ebitda_margin": 0.46636, "revenue_growth": 0.055, "sim": 0.6590513, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "012330.KS", "name": "Hyundai Mobis Co.,Ltd", "company_key": "hyundai mobis|South Korea", "country": "South Korea", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Auto Parts", "market_cap_usd": 25199649079.0, "ebitda_margin": 0.07781, "revenue_growth": 0.046, "sim": 0.64814925, "route": "industry group", "flags": "", "manual": false, "curated": false},
   {"symbol": "7202.T", "name": "Isuzu Motors Limited", "company_key": "isuzu motors|Japan", "country": "Japan", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 8736700827.0, "ebitda_margin": 0.10717, "revenue_growth": 0.047, "sim": 0.66912687, "route": "description, industry", "flags": "", "manual": false, "curated": false},
-  {"symbol": "PAH3.DE", "name": "Porsche Automobil Holding SE", "company_key": "porsche automobil|Germany", "country": "Germany", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 7590162091.0, "ebitda_margin": 0.0, "revenue_growth": null, "sim": 0.69224548, "route": "description, peer-of-peer, industry", "flags": "market cap covers all share classes (2.0x the listed line), each valued at this line's price", "manual": false, "curated": false},
   {"symbol": "002602.SZ", "name": "Zhejiang Century Huatong Group Co.,Ltd", "company_key": "zhejiang century huatong|China", "country": "China", "sector": "Communication Services", "industry_group": "Media, Entertainment & Internet", "industry": "Entertainment", "market_cap_usd": 12582179605.0, "ebitda_margin": 0.23535, "revenue_growth": 0.116, "sim": 0.65544224, "route": "description", "flags": "", "manual": false, "curated": false},
   {"symbol": "HYUNDAI.NS", "name": "Hyundai Motor India Limited", "company_key": "hyundai motor india|India", "country": "India", "sector": "Consumer Discretionary", "industry_group": "Automotive", "industry": "Automobiles", "market_cap_usd": 17092601601.0, "ebitda_margin": 0.10257, "revenue_growth": 0.185, "sim": 0.64375144, "route": "peer-of-peer", "flags": "", "manual": false, "curated": false},
   {"symbol": "WYNN", "name": "Wynn Resorts, Limited", "company_key": "wynn resorts|United States", "country": "United States", "sector": "Consumer Discretionary", "industry_group": "Leisure & Consumer Services", "industry": "Hospitality & Leisure", "market_cap_usd": 8686120960.0, "ebitda_margin": 0.23447, "revenue_growth": -0.079, "sim": 0.66309708, "route": "description", "flags": "", "manual": false, "curated": false},
