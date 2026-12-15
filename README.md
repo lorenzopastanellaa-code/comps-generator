@@ -46,8 +46,15 @@ Select a multiple to compare both prices, then download the workbook for the act
   <img src="docs/screenshots/desk-chromium-375-stale.png" width="30%" alt="Simulated provider refusal with a dated Apple workbook">
 </p>
 
-The last screenshot simulates an HTTP 403. When a verified archive exists, the desk offers a
-dated workbook separately. Otherwise it reports that no verified snapshot is available.
+The last screenshot simulates a provider refusal. For companies on the [watchlist](watchlist.yaml),
+the **Stale snapshot** view lets you edit the recorded peer list, rebuild the valuation, change
+weights and download a new Excel file. The original workbook is available under **Data source
+and original workbook**. The target price date can differ from the latest peer date.
+
+The recorded screen fixes the eligible companies, reporting currency and FX rates. A SHA-256
+check ties the stored inputs to the original workbook. If the inputs are unavailable or fail
+that check, only the dated workbook is offered when available. Other companies need live data.
+After HTTP 401, 403 or 429 the browser session pauses live screens for two minutes.
 
 </details>
 
@@ -449,7 +456,7 @@ the regression tests; the benchmark itself runs from `comps/peers/benchmark.py`,
 ## Automated jobs
 
 Two GitHub Actions workflows run without you. Details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- **Daily refresh** ([`daily-refresh.yml`](.github/workflows/daily-refresh.yml)): every weekday at 18:30 UTC it rebuilds the comps for each company in [`watchlist.yaml`](watchlist.yaml) and commits the Excel files to `snapshots/` (one folder per day, plus `latest/`). A failing ticker is retried once and never stops the run. Locally: `python -m comps.refresh`.
+- **Daily refresh** ([`daily-refresh.yml`](.github/workflows/daily-refresh.yml)): every weekday at 18:30 UTC it rebuilds the comps for each company in [`watchlist.yaml`](watchlist.yaml) and commits the Excel files to `snapshots/` (one folder per day, plus `latest/`). Transient failures get one retry. A failed ticker keeps its last successful snapshot. Locally: `python -m comps.refresh`.
 - **Keep-awake** ([`keep-awake.yml`](.github/workflows/keep-awake.yml)): every 4 hours it visits the live app in a headless browser so Streamlit Community Cloud does not put it to sleep ([`scripts/keep_awake.py`](scripts/keep_awake.py)).
 
 ## Architecture

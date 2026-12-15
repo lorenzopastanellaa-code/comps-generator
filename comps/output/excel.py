@@ -706,7 +706,8 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
     for c in range(_col_idx(CP["ccy"]), _col_idx(LAST_COL) + 1):
         ws.cell(row=1, column=c).fill = level_fill
     ws[f"{CP['ccy']}1"].alignment = Alignment(wrap_text=True, vertical="center", horizontal="left")
-    _put(ws, "A2", "Trading comparables", F_BOLD)
+    _put(ws, "A2", "Stale snapshot · Yahoo Finance" if selection and selection.recorded
+         else "Trading comparables", F_BOLD)
     _put(ws, "A3", f"Market data as of {as_of:%d-%b-%Y}", F_SUB)
     _put(ws, "A4", f"Reporting currency: {ccy} (in millions)", F_SUB)
     lines = [f"Per-share data in the local trading currency; multiples in x. FX: spot rates of {fx_date:%d-%b-%Y}."]

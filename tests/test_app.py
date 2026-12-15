@@ -73,7 +73,8 @@ class BankProvider(FullStub):
 def no_snapshots(monkeypatch, tmp_path):
     """No daily refresh has run and the landing preview has no stored summary, whatever the repo holds."""
     monkeypatch.setattr(R, "SNAPSHOTS_DIR", tmp_path)
-    monkeypatch.setattr(R, "load_summary", lambda ticker, snapshots=tmp_path: None)
+    load = R.load_summary
+    monkeypatch.setattr(R, "load_summary", lambda ticker, snapshots=tmp_path: load(ticker, snapshots))
 
 
 def services(provider=None):
@@ -963,3 +964,26 @@ def test_failed_build_offers_no_unverified_download(monkeypatch):
     assert "incomplete financials" in at.error[0].value
     assert any("No verified snapshot" in line for line in captions(at))
     assert "run" not in at.session_state and not at.get("download_button")
+
+
+def test_401_keeps_peer_editor_and_build_without_live_calls(monkeypatch, tmp_path):
+    from tests.test_recorded import make_recording
+    make_recording(tmp_path)
+
+    class Refused(FullStub):
+        def screen(self, ticker, refresh=False):
+            return None
+
+        def failure_reason(self, ticker):
+            return "HTTP 401 Invalid Crumb"
+
+        def fetch(self, ticker, refresh=False):
+            raise AssertionError("A recorded build must stay offline")
+
+    at = find_peers(make_app(monkeypatch, provider=Refused(DATA)))
+    assert not at.exception and not at.error
+    assert "Stale snapshot" in visible_text(at)
+    build(at)
+    assert not at.exception and not at.error
+    assert at.session_state["run"].result.target.ticker == "TGT"
+    assert any(b.proto.label == "Download Excel" for b in at.get("download_button"))

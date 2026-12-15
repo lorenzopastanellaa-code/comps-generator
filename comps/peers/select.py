@@ -102,6 +102,10 @@ class PeerSelectionError(Exception):
     pass
 
 
+class ProviderUnavailable(PeerSelectionError):
+    """The provider refused or failed the screen, distinct from an unknown ticker."""
+
+
 @dataclass(frozen=True)
 class ScoreWeights:
     """Points for a perfect match on each component; they add up to 100 (tuned, D-052)."""
@@ -194,6 +198,8 @@ class PeerSelection:
     size_edge_count: int = 0              # candidates that pass at the applied edge (automatic ones)
     related: dict = field(default_factory=dict)   # ticker -> why it is not independent of the target (D-065):
                                           # only peers kept on the user's explicit request (manual, curated)
+
+    recorded: bool = False
 
     @property
     def band_x(self) -> tuple[float, float]:
@@ -641,7 +647,7 @@ def build_target(ticker: str, universe: Universe, provider: DataProvider, usd: _
         # company without market data, and the user can do something about only one of them (D-071).
         why = getattr(provider, "failure_reason", lambda _t: None)(ticker)
         if why:
-            raise PeerSelectionError(f"{ticker}: Yahoo Finance unavailable ({why}). Try again later.")
+            raise ProviderUnavailable(f"{ticker}: Yahoo Finance unavailable ({why}). Try again later.")
         if getattr(provider, "unknown", lambda _: False)(ticker):
             raise PeerSelectionError(f"{ticker}: ticker not found on Yahoo Finance (HTTP 404)")
         raise PeerSelectionError(f"{ticker}: no market data available to size the peer search")
@@ -733,7 +739,7 @@ def select_peers(
         failure = getattr(provider, "failure_reason", lambda _: None)
         reason = next((failure(t) for t in screened if failure(t)), None)
         if reason:
-            raise PeerSelectionError(f"Yahoo Finance peer data unavailable ({reason})")
+            raise ProviderUnavailable(f"Yahoo Finance peer data unavailable ({reason})")
     say(f"Scoring {len(pool.symbols):,} candidates…")
     passing: dict[str, tuple[ScreeningData, float]] = {}
     unreliable: list[str] = []

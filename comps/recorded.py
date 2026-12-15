@@ -80,8 +80,11 @@ def load(ticker, folder):
         frame = pd.DataFrame.from_dict(data["candidates"], orient="index")
         frame.index.name = "ticker"
         selection = PeerSelection(
-            TargetProfile(**profile), frame, data["funnel"], PeerConfig(**cfg),
-            date.fromisoformat(data["as_of"]), warnings=data["warnings"], related=data["related"],
+            TargetProfile(**profile), frame, data["funnel"] + [
+                {"step": "Stale snapshot", "count": len(peers),
+                 "detail": "Recorded Yahoo Finance inputs with complete company records for this build."}],
+            PeerConfig(**cfg),
+            date.fromisoformat(data["as_of"]), recorded=True, warnings=data["warnings"], related=data["related"],
             band_usd=tuple(data["band_usd"]), size_floor_applied=data["size_floor_applied"],
             uses_descriptions=data["uses_descriptions"])
         return Recording(selection, target, peers)

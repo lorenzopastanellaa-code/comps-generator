@@ -71,10 +71,10 @@ def check(browser, engine, width):
     capture("luxury")
     assert chart.get_attribute("d") != before and abs(marker.bounding_box()["x"]-x) < 1
     print(engine, width, "demo OK", flush=True)
-    def download(label, name):
+    def download(label, name, prefix=""):
         with page.expect_download() as event:
             page.get_by_text(label, exact=True).first.click()
-        path = DOWNLOAD / (name + ".xlsx")
+        path = DOWNLOAD / (prefix + name + ".xlsx")
         event.value.save_as(path)
         wb = load_workbook(path)
         assert "Implied Valuation" in wb and wb["Comps"]["A1"].value.endswith(f"({name})" if name != "luxury" else "(RACE.MI)")
@@ -100,9 +100,15 @@ def check(browser, engine, width):
     page.goto(URL+"/?blocked=AAPL")
     quote.wait_for()
     search("AAPL")
+    expect(page.get_by_text("1 · Peers for", exact=False).first).to_be_visible(timeout=15000)
+    page.get_by_text("Data source and original workbook", exact=True).first.click()
     page.get_by_text("HTTP 403", exact=False).first.wait_for()
     page.get_by_text("Download AAPL snapshot (.xlsx)", exact=True).wait_for()
     capture("stale")
+    page.get_by_text("Build comps", exact=True).first.click()
+    page.get_by_text("Download Excel", exact=True).first.wait_for()
+    if width == 1440:
+        download("Download Excel", "AAPL", "recorded-")
     page.close()
     print(engine, width, "flow OK", flush=True)
 

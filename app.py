@@ -18,6 +18,7 @@ Nothing here computes a finance number: the page only calls comps.pipeline, comp
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -43,6 +44,7 @@ ss["_code_stamp"] = _stamp
 try:
     import comps.pipeline as pipeline
     import comps.refresh as refresh
+    from comps import recorded
     from comps.calc.comparability import is_financial
     from comps.calc.multiples import SPECS_BY_KEY, CompsConfig
     from comps.calc.target_price import candidates as price_candidates
@@ -50,7 +52,7 @@ try:
     from comps.output.excel import default_filename, workbook_bytes
     from comps.peers.embeddings import load_descriptions
     from comps.peers.search import NameIndex, Resolution
-    from comps.peers.select import score_method_text, select_peers
+    from comps.peers.select import ProviderUnavailable, score_method_text, select_peers
     from comps.peers.universe import REGION_CHOICES
     from comps.reference import case_studies, curated_peers_for
     from comps.ui import desk, theme
@@ -189,11 +191,28 @@ def run_selection(ticker: str, params: dict, include: list[str], chosen: list[st
         wanted = "auto"
     curated = pipeline.resolve_curated(ticker, "curated") if wanted == "curated" else None
     say = progress_in(status_slot)
+    recording = None
     say(f"Screening peers for {ticker}…")
     try:
+        # A refused hosted session should not fan out into more Yahoo calls.
+        if ss.get("pause_until", 0) > time.monotonic():
+            raise ProviderUnavailable(ss.pause_reason)
         sel = select_peers(ticker, cfg, include=include, universe=svc.universe, provider=svc.provider,
                            fx_provider=svc.fx_provider, curated=curated, descriptions=svc.descriptions,
                            progress=say)
+    except ProviderUnavailable as exc:
+        if ss.get("pause_until", 0) <= time.monotonic() and re.search(r"HTTP (401|403|429)\b", str(exc)):
+            ss.pause_until = time.monotonic() + 120
+            ss.pause_reason = "Live screening paused for two minutes after a Yahoo Finance refusal."
+        recording = recorded.load(ticker, refresh.SNAPSHOTS_DIR)
+        if recording is None or include:
+            raise
+        sel = recording.selection
+        note = ("The curated screen needs live data. Showing the recorded automatic screen."
+                if wanted == "curated" else None)
+        if wanted == "curated":
+            wanted = "auto"
+        ss.recorded_reason = str(exc)
     finally:
         status_slot.empty()
     alternatives = pipeline.peer_set_options(sel, n)[1]
@@ -206,6 +225,7 @@ def run_selection(ticker: str, params: dict, include: list[str], chosen: list[st
             note = (f"The peer set '{wanted}' is not available for {ticker}: showing the automatic set "
                     f"(available: {', '.join(['auto', *available])}).")
             wanted = "auto"
+    ss.recording = recording
     ss.selection, ss.ticker, ss.params, ss.include = sel, ticker, params, include
     ss.peer_set = wanted
     ss.alternatives, ss.set_option, ss.set_note = alternatives, option, note
@@ -240,19 +260,23 @@ def run_build(chosen: list[str]) -> None:
     # custom list (peer_set None), so the banner and the workbook never credit a rule with a list it did not make.
     used = pipeline.same_peers(ss.set_option, chosen)
     say = progress_in(status_slot)
-    say(f"Fetching financials for {ss.ticker} and {len(chosen)} peers…")
-    try:
-        run = pipeline.build_from_tickers(ss.ticker, chosen, ss.currency,
-                                          CompsConfig(include_leases=ss.include_leases),
-                                          services().provider, services().fx_provider,
-                                          peer_set=used, alternatives=ss.alternatives, progress=say)
-    finally:
-        status_slot.empty()
+    config = CompsConfig(include_leases=ss.include_leases)
+    if ss.recording:
+        result = ss.recording.build(chosen, config)
+        run = pipeline.CompsRun(result, ss.selection, peer_set=used, alternatives=ss.alternatives)
+    else:
+        say(f"Fetching financials for {ss.ticker} and {len(chosen)} peers…")
+        try:
+            run = pipeline.build_from_tickers(ss.ticker, chosen, ss.currency, config,
+                                              services().provider, services().fx_provider,
+                                              peer_set=used, alternatives=ss.alternatives, progress=say)
+        finally:
+            status_slot.empty()
     run.selection = ss.selection
     ss.run, ss.run_peers = run, list(chosen)
     ss.run_check = run.comparability                       # worked out once, not on every rerun
     ss.run_set_label = set_label(used, ss.selection) if used else CUSTOM_SET_LABEL
-    ss.run_settings = (ss.currency, ss.include_leases)
+    ss.run_settings = (run.result.currency, ss.include_leases)
     ss.run_id = ss.get("run_id", 0) + 1
     ss.pop("xlsx", None)
     _update_link(build=True)
@@ -311,6 +335,11 @@ def unavailable(ticker, exc, prefix):
     show_error(prefix, exc)
     if not snapshot(ticker):
         st.caption(f"No verified snapshot available for {ticker}.")
+        if isinstance(exc, ProviderUnavailable):
+            available = (refresh.load_latest(refresh.SNAPSHOTS_DIR) or {}).get("tickers", {})
+            names = [name for name in available if recorded.load(name, refresh.SNAPSHOTS_DIR)]
+            if names:
+                st.caption("Search these companies to build from recorded data · " + " · ".join(names))
 
 
 @st.fragment
@@ -636,6 +665,15 @@ params = ss.params
 
 # ============================================================================================ step 1: screen
 st.subheader(f"1 · Peers for {sel.target.name}", anchor="screen")
+if ss.recording:
+    company = ss.recording.target
+    notice("caution", f"Stale snapshot · Yahoo Finance · {ss.ticker} price on {company.data_date:%d %b %Y}",
+           f"Live screening is unavailable. Edit the {len(sel.candidates)} recorded peers and build comps "
+           f"in {company.fx.reporting_currency}. The original screen and FX rates are fixed. "
+           "Region, size, currency and manual additions require live data.")
+    with st.expander("Data source and original workbook"):
+        st.caption(ss.recorded_reason)
+        snapshot(ss.ticker)
 st.caption(target_line(sel))
 for w in sel.warnings:
     # What the screen left out on purpose is information, not a problem; anything else is a caution.
@@ -648,7 +686,7 @@ if sel.target.screening.flags:
 
 if ss.get("set_note"):
     st.info(ss.set_note)
-curated_set = curated_peers_for(ss.ticker)
+curated_set = None if ss.recording else curated_peers_for(ss.ticker)
 fit_slot = None
 if ss.alternatives or curated_set:
     # Show the peer-selection judgment, not just the automatic result (D-045): the other sets are one click away.
@@ -707,28 +745,31 @@ if fit_slot is not None:
            f"{set_label(set_option, sel)}, then changed by hand." if edited_list else set_option.how)
     fit_slot.caption(f"{how}  \n{screen_fit_text(sel, chosen)}" if chosen else how)
 
-c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
-add_text = c1.text_input("Add peers manually (company names or tickers, comma-separated)",
-                         placeholder="e.g. Hermès, LVMH, CFR.SW", key=f"add_{ss.editor_version}")
-if c2.button("Add peers", width="stretch"):
-    new, problems = resolve_peers(add_text, ss.ticker)
-    for line in problems:
-        st.warning(line)
-    if new:
-        try:
-            run_selection(ss.ticker, params, include=list(dict.fromkeys(ss.include + new)),
-                          chosen=list(dict.fromkeys(chosen + new)), peer_set=ss.peer_set)
-            added = True
-        except Exception as exc:
-            added = False
-            show_error(f"Could not add {', '.join(new)}", exc)
-        if added and not problems:
-            st.rerun()
+if ss.recording:
+    st.caption(f"**{len(chosen)} peers selected.** Use the checkboxes to adjust the recorded set.")
+else:
+    c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
+    add_text = c1.text_input("Add peers manually (company names or tickers, comma-separated)",
+                             placeholder="e.g. Hermès, LVMH, CFR.SW", key=f"add_{ss.editor_version}")
+    if c2.button("Add peers", width="stretch"):
+        new, problems = resolve_peers(add_text, ss.ticker)
+        for line in problems:
+            st.warning(line)
+        if new:
+            try:
+                run_selection(ss.ticker, params, include=list(dict.fromkeys(ss.include + new)),
+                              chosen=list(dict.fromkeys(chosen + new)), peer_set=ss.peer_set)
+                added = True
+            except Exception as exc:
+                added = False
+                show_error(f"Could not add {', '.join(new)}", exc)
+            if added and not problems:
+                st.rerun()
 
-missing = [t for t in ss.include if t not in sel.candidates.index]
-st.caption(f"**{len(chosen)} peers selected.** Untick a row to remove a peer. Manually added peers are scored "
-           "the same way and marked 'manually added'; curated peers are marked 'Curated'."
-           + (f" Not found (no market data): {', '.join(missing)}." if missing else ""))
+    missing = [t for t in ss.include if t not in sel.candidates.index]
+    st.caption(f"**{len(chosen)} peers selected.** Untick a row to remove a peer. Manually added peers are scored "
+               "the same way and marked 'manually added'; curated peers are marked 'Curated'."
+               + (f" Not found (no market data): {', '.join(missing)}." if missing else ""))
 
 build = st.button("Build comps", type="primary", disabled=not chosen)
 if (build or ss.pop("auto_build", False)) and chosen:
@@ -755,11 +796,12 @@ st.divider()
 st.subheader(f"2 · Comps for {tname} ({res.currency})", anchor="build")
 if run.failures:
     st.caption("Dropped from this build · " + " · ".join(run.failures) + ". See Notes & flags for the reasons.")
-if ss.run_peers != chosen or ss.run_settings != (ss.currency, ss.include_leases):
+if ss.run_peers != chosen or ss.run_settings != (res.currency if ss.recording else ss.currency, ss.include_leases):
     st.info("Peers or settings changed since this table was built: press **Build comps** to update it.")
 
 fx_date = max(cc.company.fx.fx_date for cc in [res.target, *res.peers] if cc.company.fx)
-st.caption(f"Yahoo Finance · {target_cc.ticker} price on {target_cc.company.data_date:%d %b %Y} · "
+source = "Stale snapshot · Yahoo Finance" if ss.recording else "Yahoo Finance"
+st.caption(f"{source} · {target_cc.ticker} price on {target_cc.company.data_date:%d %b %Y} · "
            f"Latest market date {max(cc.company.data_date for cc in [target_cc, *res.peers]):%d %b %Y}")
 st.caption(f"Peer set: {ss.run_set_label} · {res.currency} millions except per-share data and multiples · "
            f"FX rates of {fx_date:%d %b %Y} · leases {'included in' if res.config.include_leases else 'excluded from'} debt")
@@ -935,7 +977,7 @@ def value_section() -> None:
         "Download Excel",
         icon=":material/download:", on_click="ignore",
         data=ss.xlsx[1],
-        file_name=default_filename(res),
+        file_name=("snapshot_" if ss.recording else "") + default_filename(res),
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         type="primary",
     )

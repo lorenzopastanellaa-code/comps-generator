@@ -18,7 +18,9 @@ def make_recording(root):
     svc = Services(VariedStub(DATA), StubFx(), make_universe(), None)
     assert cli.main(["TGT", "--peers", "4", "--out", str(path),
                      "--summary-json", str(path.with_suffix(".json"))], services=svc) == 0
-    (folder / "manifest.json").write_text(json.dumps({"tickers": {"TGT": {"file": path.name, "status": "ok"}}}))
+    (folder / "manifest.json").write_text(json.dumps({
+        "refreshed_at": "2026-12-11T21:00:00+00:00", "peers": 4, "currency": "USD",
+        "tickers": {"TGT": {"file": path.name, "status": "ok"}}}))
     return path
 
 
