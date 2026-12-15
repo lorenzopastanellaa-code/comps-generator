@@ -33,7 +33,7 @@ from comps.data.models import CompanyData, ScreeningData
 
 
 # Cache key for "the provider says this symbol does not exist" (see YFinanceProvider.get_info).
-UNKNOWN_KEY = "yf:unknown:"
+UNKNOWN_KEY = "yf:404:"
 
 
 class DataFetchError(Exception):
@@ -117,7 +117,7 @@ def describe_refusal(exc: BaseException) -> str:
     """One short line for the log and the error message: 'HTTP 429 Too Many Requests', 'YFRateLimitError: ...'."""
     response = getattr(exc, "response", None)
     status = getattr(response, "status_code", None)
-    if status is not None:
+    if status:
         body = " ".join(str(getattr(response, "text", "") or "").split())
         # Yahoo wraps its reason in JSON ({"finance": {"error": {"description": "Invalid Crumb"}}});
         # the description alone is what a reader needs.
@@ -162,6 +162,28 @@ def session_check(session: Any = None) -> str:
         return f"could not be completed ({describe_refusal(exc)})"
 
 
+def _summary(ticker):
+    """Retry a timeout or temporary server error once, using a fresh Ticker object."""
+    import yfinance as yf
+
+    for attempt in range(2):
+        try:
+            tk = yf.Ticker(ticker)
+            return tk, tk.info or {}
+        except Exception as exc:
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            timeout = isinstance(exc, TimeoutError) or "timeout" in type(exc).__name__.lower()
+            if attempt or not (status in (502, 503, 504) or (not status and timeout)):
+                raise
+            time.sleep(0.35)
+
+
+def _require_financials(raw: RawCompanyData) -> RawCompanyData:
+    if not any(raw.frames.get(k) is not None and not raw.frames[k].empty for k in ("q_income", "a_income")):
+        raise DataFetchError(f"{raw.ticker}: incomplete financials, no income statement available")
+    return raw
+
+
 class YFinanceProvider:
     """Yahoo Finance via the unofficial ``yfinance`` package. Raw responses cached for 24h."""
 
@@ -184,6 +206,9 @@ class YFinanceProvider:
     def _refused(self, ticker: str, exc: BaseException) -> None:
         """Remember and log a refusal. Nothing is cached, so the next run asks again."""
         reason = describe_refusal(exc)
+        if any(self.cache.get(f"yf:{kind}:{ticker}", ttl=None) is not None
+               and self.cache.get(f"yf:{kind}:{ticker}") is None for kind in ("info", "raw")):
+            reason += " (stale cache ignored)"
         self.failures[ticker] = reason
         kind = reason.split(":")[0][:40]
         now = time.monotonic()
@@ -203,33 +228,34 @@ class YFinanceProvider:
         if not refresh:
             hit = self.cache.get(key)
             if hit is not None:
-                return RawCompanyData.from_json(hit)
-        raw = self._download(ticker)
+                return _require_financials(RawCompanyData.from_json(hit))
+        raw = _require_financials(self._download(ticker))
+        normalize_yfinance(raw)  # Do not replace good cached data with an unusable response.
         self.cache.set(key, raw.to_json())
         return raw
 
     def _download(self, ticker: str) -> RawCompanyData:
-        import yfinance as yf
-
-        tk = yf.Ticker(ticker)
         try:
-            info = tk.info or {}
+            tk, info = _summary(ticker)
         except Exception as exc:
             if _unknown_symbol(exc):        # the provider answered: no such symbol
-                raise DataFetchError(f"{ticker}: ticker not found or no price available on Yahoo Finance") from exc
+                raise DataFetchError(f"{ticker}: ticker not found on Yahoo Finance (HTTP 404)") from exc
             self._refused(ticker, exc)      # rate limit, blocked address, network
             raise DataFetchError(
-                f"{ticker}: could not download data from Yahoo Finance ({describe_refusal(exc)})") from exc
+                f"{ticker}: could not download data from Yahoo Finance ({self.failure_reason(ticker)})") from exc
         if not info or _first(info, "currentPrice", "regularMarketPrice", "previousClose") is None:
-            raise DataFetchError(f"{ticker}: ticker not found or no price available on Yahoo Finance")
+            raise DataFetchError(f"{ticker}: incomplete Yahoo Finance response, price unavailable")
         self.failures.pop(ticker, None)
 
         def safe(attr: str) -> pd.DataFrame | None:
             try:
                 df = getattr(tk, attr)
                 return df if isinstance(df, pd.DataFrame) and not df.empty else None
-            except Exception:
-                return None
+            except Exception as exc:
+                if _unknown_symbol(exc) or isinstance(exc, AttributeError):
+                    return None
+                self._refused(ticker, exc)
+                raise DataFetchError(f"{ticker}: {attr} unavailable ({self.failure_reason(ticker)})") from exc
 
         frames = {
             "q_income": safe("quarterly_income_stmt"),
@@ -251,7 +277,7 @@ class YFinanceProvider:
 
         Three outcomes, kept apart on purpose (D-071):
           * an answer with a price: cached and returned;
-          * the provider says the symbol does not exist (HTTP 404), or answers without any price:
+          * the provider says the symbol does not exist (HTTP 404):
             remembered as unknown for the cache's lifetime, so a screen does not ask again;
           * the provider does not answer (rate limit, blocked address, network): nothing is cached,
             the reason is kept for the error message, and the next run asks again.
@@ -268,21 +294,25 @@ class YFinanceProvider:
             # way as an unknown ticker. It cannot be trusted, so it is ignored and asked again.
             if self.cache.get(f"{UNKNOWN_KEY}{ticker}") is not None:
                 return None
-        import yfinance as yf
-
         try:
-            info = yf.Ticker(ticker).info or {}
+            _, info = _summary(ticker)
         except Exception as exc:
             if not _unknown_symbol(exc):
                 self._refused(ticker, exc)
                 return None
-            info = {}
-        self.failures.pop(ticker, None)
-        if _first(info, "currentPrice", "regularMarketPrice", "previousClose") is None:
+            self.failures.pop(ticker, None)
             self.cache.set(f"{UNKNOWN_KEY}{ticker}", {"unknown": True})
             return None
+        self.failures.pop(ticker, None)
+        if _first(info, "currentPrice", "regularMarketPrice", "previousClose") is None:
+            self.failures[ticker] = "incomplete Yahoo Finance response, price unavailable"
+            return None
+        self.cache.delete(f"{UNKNOWN_KEY}{ticker}")
         self.cache.set(f"yf:info:{ticker}", info)
         return info
+
+    def unknown(self, ticker: str) -> bool:
+        return self.cache.get(f"{UNKNOWN_KEY}{ticker}") is not None
 
     def screen(self, ticker: str, refresh: bool = False) -> ScreeningData | None:
         info = self.get_info(ticker, refresh=refresh)
@@ -664,8 +694,7 @@ def build_balance_sheet(q_balance, a_balance) -> _Balance:
         candidates = [(c, df) for df in (q_balance, a_balance) if (c := _latest_bs_col(df, complete=False)) is not None]
     if not candidates:
         b = _Balance()
-        b.warnings.append("No balance sheet data: debt, cash, minority interest set to 0")
-        b.total_debt = b.cash = b.minority_interest = b.preferred_equity = 0.0
+        b.warnings.append("Incomplete financials: no balance sheet, EV unavailable")
         return b
     col, df = max(candidates, key=lambda x: x[0])
 
@@ -681,38 +710,35 @@ def build_balance_sheet(q_balance, a_balance) -> _Balance:
     if b.total_debt is None:
         parts = [get("Current Debt And Capital Lease Obligation", "Current Debt"),
                  get("Long Term Debt And Capital Lease Obligation", "Long Term Debt")]
-        if any(p is not None for p in parts):
+        if all(p is not None for p in parts):
             b.total_debt = sum(p for p in parts if p is not None)
         else:
-            b.total_debt = 0.0
-            b.warnings.append("Total debt not reported: assumed 0")
+            b.warnings.append("Total debt not reported")
 
     b.lease_liabilities = get("Capital Lease Obligations")
     if b.lease_liabilities is None:
         parts = [get("Current Capital Lease Obligation"), get("Long Term Capital Lease Obligation")]
-        if any(p is not None for p in parts):
+        if all(p is not None for p in parts):
             b.lease_liabilities = sum(p for p in parts if p is not None)
 
     b.cash_and_equivalents = get("Cash And Cash Equivalents")
     b.short_term_investments = get("Other Short Term Investments")
     b.cash = get("Cash Cash Equivalents And Short Term Investments")
     if b.cash is None:
-        if b.cash_and_equivalents is not None or b.short_term_investments is not None:
+        if b.cash_and_equivalents is not None:
             b.cash = (b.cash_and_equivalents or 0.0) + (b.short_term_investments or 0.0)
         else:
-            b.cash = 0.0
-            b.warnings.append("Cash not reported: assumed 0")
-    if b.short_term_investments is None and b.cash_and_equivalents is not None:
+            b.warnings.append("Cash not reported")
+    elif b.short_term_investments is None and b.cash_and_equivalents is not None:
         b.short_term_investments = b.cash - b.cash_and_equivalents
 
     b.minority_interest = get("Minority Interest")
     if b.minority_interest is None:
-        b.minority_interest = 0.0
-        b.warnings.append("Minority interest not reported: assumed 0")
+        b.warnings.append("Minority interest not reported")
 
     b.preferred_equity = get("Preferred Stock", "Preferred Stock Equity")
     if b.preferred_equity is None:
-        b.preferred_equity = 0.0  # very common; not worth a warning
+        b.warnings.append("Preferred equity not reported")
 
     b.ordinary_shares = get("Ordinary Shares Number", "Share Issued")
     return b
@@ -807,7 +833,7 @@ def normalize_yfinance(raw: RawCompanyData, source: str = "yfinance") -> Company
 
     # --- Price, shares, market cap ----------------------------------------------------------
     price = _first(info, "currentPrice", "regularMarketPrice", "previousClose")
-    if price is None:
+    if not _is_num(price) or price <= 0:
         raise DataFetchError(f"{raw.ticker}: no share price")
     price = float(price) * price_factor
 
@@ -826,7 +852,7 @@ def normalize_yfinance(raw: RawCompanyData, source: str = "yfinance") -> Company
     if shares is None:
         shares = bs.ordinary_shares
         warnings.append("Shares outstanding taken from latest balance sheet")
-    if shares is None:
+    if not _is_num(shares) or shares <= 0:
         raise DataFetchError(f"{raw.ticker}: shares outstanding unavailable")
     shares = float(shares)
     market_cap = price * shares
@@ -841,8 +867,9 @@ def normalize_yfinance(raw: RawCompanyData, source: str = "yfinance") -> Company
         )
 
     # --- Dates --------------------------------------------------------------------------------
-    data_date = _ts_to_date(info.get("regularMarketTime"), info.get("exchangeTimezoneName")) \
-        or raw.fetched_at.date()
+    data_date = _ts_to_date(info.get("regularMarketTime"), info.get("exchangeTimezoneName"))
+    if data_date is None or _first(info, "currentPrice", "regularMarketPrice") is None:
+        raise DataFetchError(f"{raw.ticker}: incomplete quote, price date unavailable")
     last_fye = _ts_to_date(info.get("lastFiscalYearEnd"))
     next_fye = _ts_to_date(info.get("nextFiscalYearEnd"))
     if next_fye is None and last_fye is not None:

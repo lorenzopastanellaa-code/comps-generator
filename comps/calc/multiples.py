@@ -110,25 +110,28 @@ class EVBridge:
 
     currency: str
     market_cap: float
-    total_debt: float              # debt included in EV (after the lease choice)
-    lease_liabilities: float       # part of total_debt that is leases (0 if excluded / unknown)
-    preferred_equity: float
-    minority_interest: float
-    cash: float                    # cash & equivalents + short-term investments
+    total_debt: float | None              # debt included in EV (after the lease choice)
+    lease_liabilities: float | None       # part of total_debt that is leases (0 if excluded, None if unknown)
+    preferred_equity: float | None
+    minority_interest: float | None
+    cash: float | None                    # cash & equivalents + short-term investments
     flags: tuple[str, ...] = ()
 
     @property
-    def enterprise_value(self) -> float:
-        return self.market_cap + self.total_debt + self.preferred_equity + self.minority_interest - self.cash
+    def enterprise_value(self) -> float | None:
+        bridge = self.equity_to_ev_bridge
+        return None if bridge is None else self.market_cap + bridge
 
     @property
-    def net_debt(self) -> float:
-        return self.total_debt - self.cash
+    def net_debt(self) -> float | None:
+        return None if self.total_debt is None or self.cash is None else self.total_debt - self.cash
 
     @property
-    def equity_to_ev_bridge(self) -> float:
+    def equity_to_ev_bridge(self) -> float | None:
         """Everything added to equity value to reach EV (= EV - market cap)."""
-        return self.total_debt + self.preferred_equity + self.minority_interest - self.cash
+        if self.net_debt is None:
+            return None
+        return self.net_debt + (self.preferred_equity or 0) + (self.minority_interest or 0)
 
 
 def company_currency(c: CompanyData) -> str:
@@ -147,15 +150,16 @@ def build_ev(c: CompanyData, config: CompsConfig | None = None) -> EVBridge:
     ccy = company_currency(c)
     flags = []
 
-    def item(value: float | None, label: str) -> float:
+    def item(value: float | None, label: str) -> float | None:
         if value is None:
-            flags.append(f"{label} not available: assumed 0")
-            return 0.0
+            effect = "EV unavailable" if label in ("Total debt", "Cash") else "omitted from EV"
+            flags.append(f"{label} not available, {effect}")
+            return None
         return float(value)
 
     debt = item(c.total_debt, "Total debt")
-    leases = float(c.lease_liabilities or 0.0)
-    if not config.include_leases and leases:
+    leases = c.lease_liabilities
+    if not config.include_leases and leases and debt is not None:
         debt -= leases
         flags.append(f"Lease liabilities of {leases / 1e6:,.1f}m excluded from debt")
         leases = 0.0
@@ -170,7 +174,7 @@ def build_ev(c: CompanyData, config: CompsConfig | None = None) -> EVBridge:
         cash=cash,
         flags=tuple(flags),
     )
-    if bridge.enterprise_value <= 0:
+    if bridge.enterprise_value is not None and bridge.enterprise_value <= 0:
         flags.append("Negative enterprise value (cash exceeds market cap + debt): EV multiples NM")
         bridge = EVBridge(**{**bridge.__dict__, "flags": tuple(flags)})
     return bridge
@@ -384,7 +388,7 @@ def peer_stats(peers: list[CompanyComps], key: str, config: CompsConfig) -> Summ
 @dataclass(frozen=True)
 class ImpliedValue:
     multiple: float
-    enterprise_value: float
+    enterprise_value: float | None
     equity_value: float
     share_price: float                 # reporting currency
     share_price_local: float | None    # target's trading currency (for comparison with the quote)
@@ -415,6 +419,8 @@ def implied_valuation(target: CompanyComps, stats: SummaryStats, key: str) -> Im
                                 "target's NTM consensus is on a different basis from its accounts")
 
     b = target.bridge
+    if spec.numerator == "ev" and b.equity_to_ev_bridge is None:
+        return ImpliedValuation(key, metric, None, None, None, "target debt or cash unavailable")
     shares = target.company.shares_outstanding
     fx_price = target.company.fx.rate_price if target.company.fx else 1.0
 
@@ -424,7 +430,7 @@ def implied_valuation(target: CompanyComps, stats: SummaryStats, key: str) -> Im
             equity = ev - b.equity_to_ev_bridge
         else:
             equity = multiple * metric
-            ev = equity + b.equity_to_ev_bridge
+            ev = None if b.equity_to_ev_bridge is None else equity + b.equity_to_ev_bridge
         price = equity / shares
         return ImpliedValue(multiple, ev, equity, price, price / fx_price if fx_price else None)
 
@@ -600,10 +606,11 @@ def format_ev_walkthrough(cc: CompanyComps) -> str:
         line("+ minority (non-controlling) interest", _m(b.minority_interest)),
         "",
         "STEP 3  Subtract non-operating cash",
-        line("- cash & equivalents + short-term investments", _m(-b.cash)),
+        line("- cash & equivalents + short-term investments", _m(-b.cash if b.cash is not None else None)),
         "  " + "-" * (w - 2),
         line("= ENTERPRISE VALUE", _m(b.enterprise_value)),
-        f"    net debt {_m(b.net_debt)}; EV / market cap {b.enterprise_value / b.market_cap:.2f}x",
+        f"    net debt {_m(b.net_debt)}; EV / market cap {b.enterprise_value / b.market_cap:.2f}x"
+        if b.enterprise_value is not None else "    EV unavailable",
         "",
         "STEP 4  Multiples (numerator / denominator)",
     ]

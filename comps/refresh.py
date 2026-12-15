@@ -138,7 +138,8 @@ def refresh(
         print(f"[{ticker}] refreshing…", flush=True)
         ok, msg = runner(ticker, out, wl)
         attempts = 1
-        if not ok:
+        transient = re.search(r"timed out|timeout|too many requests|rate.?limit|HTTP (429|50[234])\b", msg, re.I)
+        if not ok and transient and not re.search(r"HTTP 40[134]\b", msg):
             print(f"[{ticker}] attempt 1 failed: {msg}. Retrying in {wl.retry_delay_seconds:g}s", flush=True)
             sleep(wl.retry_delay_seconds)
             ok, msg = runner(ticker, out, wl)

@@ -5,22 +5,24 @@ Run with:  pytest -m live
 
 import pytest
 
-from comps.data.fetch import fetch_company
-from comps.data.fx import convert_company
+from comps.data.cache import Cache
+from comps.data.fetch import YFinanceProvider, fetch_company
+from comps.data.fx import YFinanceFxProvider, convert_company
 
 pytestmark = pytest.mark.live
 
 
-@pytest.mark.parametrize("ticker, ccy", [("AAPL", "USD"), ("RACE.MI", "EUR"), ("7203.T", "JPY")])
-def test_live_fetch_and_convert(ticker, ccy):
-    c = fetch_company(ticker)
+@pytest.mark.parametrize("ticker, ccy", [("AAPL", "USD"), ("RACE.MI", "EUR"), ("7203.T", "JPY"), ("NESN.SW", "CHF")])
+def test_live_fetch_and_convert(ticker, ccy, tmp_path):
+    cache = Cache(tmp_path / "smoke.sqlite")
+    c = fetch_company(ticker, provider=YFinanceProvider(cache), refresh=True)
     assert c.financial_currency == ccy
     assert c.price > 0 and c.shares_outstanding > 0
     assert c.market_cap == pytest.approx(c.price * c.shares_outstanding)
     assert c.revenue_ltm and c.revenue_ltm > 0
     assert c.ebitda_ltm and c.ebitda_ltm > c.ebit_ltm
     assert c.fiscal_year_end is not None
-    u = convert_company(c, "USD")
+    u = convert_company(c, "USD", provider=YFinanceFxProvider(cache))
     assert u.fx.reporting_currency == "USD"
     assert u.market_cap > 0
 
@@ -60,7 +62,9 @@ def test_live_end_to_end(ticker, local_ccy, tmp_path):
     rows = book.rows("Comps", "B")
     for cc in [*res.peers, res.target]:
         r = rows[cc.ticker][0]
-        assert math.isclose(book.value("Comps", f"{CP['ev']}{r}"), cc.bridge.enterprise_value / 1e6, rel_tol=1e-9)
+        ev = book.value("Comps", f"{CP['ev']}{r}")
+        assert ev == "NM" if cc.bridge.enterprise_value is None else math.isclose(
+            ev, cc.bridge.enterprise_value / 1e6, rel_tol=1e-9)
         for spec, col in zip(MULTIPLE_SPECS, MULT_COLS):
             m, got = cc.multiples[spec.key], book.value("Comps", f"{col}{r}")
             assert got == "NM" if m.value is None else math.isclose(got, m.value, rel_tol=1e-9)

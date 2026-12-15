@@ -82,7 +82,10 @@ def test_an_unknown_symbol_is_remembered_so_a_screen_does_not_ask_again(cache, y
     yahoo.answers["NOPRICE"] = {"trailingPegRatio": None}        # answered, but there is no price
     p = YFinanceProvider(cache=cache)
 
-    for ticker in ("GONE", "NOPRICE"):
+    assert p.get_info("NOPRICE") is None
+    assert "incomplete" in p.failure_reason("NOPRICE")
+    assert not p.unknown("NOPRICE")
+    for ticker in ("GONE",):
         assert p.get_info(ticker) is None and p.get_info(ticker) is None
         assert yahoo.calls.count(ticker) == 1
         assert p.failure_reason(ticker) is None                  # not a refusal: nothing to retry
@@ -215,8 +218,8 @@ def test_target_error_says_the_provider_refused():
     refused = SimpleNamespace(screen=lambda _t: None, failure_reason=lambda _t: "HTTP 401 Invalid Crumb")
     with pytest.raises(PeerSelectionError) as err:
         build_target("ULVR.L", OneCompanyUniverse(), refused, usd=lambda v, c: v)
-    assert "the data provider refused the request (HTTP 401 Invalid Crumb)" in str(err.value)
-    assert "Nothing is wrong with the ticker" in str(err.value) and "try again in a few minutes" in str(err.value)
+    assert "Yahoo Finance unavailable (HTTP 401 Invalid Crumb)" in str(err.value)
+    assert "Try again later" in str(err.value)
 
 
 def test_target_error_for_a_company_without_market_data_is_unchanged():
@@ -225,3 +228,48 @@ def test_target_error_for_a_company_without_market_data_is_unchanged():
     for provider in (answered, plain):
         with pytest.raises(PeerSelectionError, match="no market data available to size the peer search"):
             build_target("ULVR.L", OneCompanyUniverse(), provider, usd=lambda v, c: v)
+
+
+@pytest.mark.parametrize("error, calls", [(HttpError(401), 1), (HttpError(403), 1), (HttpError(429), 1),
+                                          (TimeoutError(), 2), (HttpError(503), 2)])
+def test_retry_budget_and_expired_cache(cache, yahoo, monkeypatch, error, calls):
+    from datetime import timedelta
+
+    monkeypatch.setattr(fetch.time, "sleep", lambda _: None)
+    cache.set("yf:info:AAPL", GOOD)
+    cache.ttl = timedelta(seconds=-1)
+    yahoo.answers["AAPL"] = error
+    p = YFinanceProvider(cache)
+    assert p.screen("AAPL") is None
+    assert len(yahoo.calls) == calls
+    assert "stale cache ignored" in p.failure_reason("AAPL")
+    assert cache.get("yf:info:AAPL", ttl=None) == GOOD
+
+
+def test_empty_accounts_never_cached_as_success(cache, yahoo):
+    yahoo.answers["KO"] = GOOD
+    with pytest.raises(DataFetchError, match="incomplete financials"):
+        YFinanceProvider(cache).fetch("KO")
+    assert cache.get("yf:raw:KO") is None
+
+
+def test_transport_failure_has_no_http_status():
+    assert "HTTP 0" not in describe_refusal(HttpError(0))
+
+
+def test_refused_fx_stops_before_inverse_pair(cache, monkeypatch):
+    from datetime import date
+
+    calls = []
+
+    class Blocked:
+        def __init__(self, symbol):
+            calls.append(symbol)
+
+        def history(self, **kwargs):
+            raise HttpError(403)
+
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(Ticker=Blocked))
+    with pytest.raises(fx.FxError, match="HTTP 403"):
+        fx.YFinanceFxProvider(cache).rate("EUR", "USD", date(2026, 12, 11))
+    assert calls == ["EURUSD=X"]

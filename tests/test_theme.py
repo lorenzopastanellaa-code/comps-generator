@@ -61,17 +61,17 @@ def test_surfaces_get_lighter_step_by_step():
     assert lum == sorted(lum) and len(set(lum)) == 4
 
 
-def test_one_accent_family_the_accent_is_blue_and_status_colours_are_distinct():
+def test_one_accent_family_the_accent_is_champagne_and_status_colours_are_distinct():
     def hue_dominant(c):
         h = c.lstrip("#")
         r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
         return max(("r", r), ("g", g), ("b", b), key=lambda x: x[1])[0]
 
     for c in (T.ACCENT, T.ACCENT_HOVER, T.ACCENT_PRESSED, T.ACCENT_TEXT):
-        assert hue_dominant(c) == "b", c                     # all four are the same blue family
+        assert hue_dominant(c) == "r", c                     # all four are the same champagne family
     assert hue_dominant(T.POSITIVE) == "g" and hue_dominant(T.NEGATIVE) == "r"
     assert len({T.ACCENT, T.POSITIVE, T.NEGATIVE, T.AMBER}) == 4
-    # the brand colour is one value: the accent is the only blue fill in the stylesheet variables
+    # the brand colour is one value: the accent is the only champagne fill in the stylesheet variables
     assert theme._variables().count(f"--c-accent:{T.ACCENT};") == 1
 
 
@@ -180,10 +180,10 @@ def test_motion_durations_are_300ms_or_less():
             assert float(sec) * 1000 <= 300 or "infinite" in decl, decl
 
 
-def test_script_counts_up_within_300ms_and_respects_reduced_motion():
+def test_script_avoids_counting_and_respects_reduced_motion():
     js = theme.script()
-    assert "dur = 300" in js and "prefers-reduced-motion: reduce" in js
-    assert "data-count" in js and "data-goto" in js
+    assert "requestAnimationFrame" not in js and "prefers-reduced-motion: reduce" in js
+    assert "data-count" not in js and "data-goto" in js
 
 
 # ------------------------------------------------------------------------------------------ escaping

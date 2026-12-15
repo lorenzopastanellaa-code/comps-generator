@@ -7,15 +7,15 @@ gatherUsageStats = false
 # itself paints. tests/test_theme.py checks that they are the same values.
 [theme]
 base = "dark"
-primaryColor = "#2F6FDE"
-backgroundColor = "#0F1113"
-secondaryBackgroundColor = "#16181B"
-textColor = "#ECEAE6"
-linkColor = "#7DAEFF"
-borderColor = "#2A2E33"
-dataframeBorderColor = "#2A2E33"
-dataframeHeaderBackgroundColor = "#1C1F23"
-codeBackgroundColor = "#1C1F23"
+primaryColor = "#D6B77D"
+backgroundColor = "#0B111A"
+secondaryBackgroundColor = "#131D29"
+textColor = "#F2F1EC"
+linkColor = "#EACF9F"
+borderColor = "#2C3949"
+dataframeBorderColor = "#2C3949"
+dataframeHeaderBackgroundColor = "#192534"
+codeBackgroundColor = "#192534"
 baseRadius = "8px"
 buttonRadius = "8px"
 showWidgetBorder = true
@@ -23,9 +23,12 @@ showSidebarBorder = true
 font = "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
 codeFont = "JetBrains Mono, ui-monospace, SF Mono, Menlo, Consolas, monospace"
 greenColor = "#4FB286"
-redColor = "#E0685E"
+redColor = "#F58A80"
 yellowColor = "#D8A548"
-blueColor = "#2F6FDE"
+blueColor = "#8CB4E0"
 
 [client]
 toolbarMode = "minimal"   # no developer "Deploy" button in the app's toolbar
+
+[server]
+enableStaticServing = true

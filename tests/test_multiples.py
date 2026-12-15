@@ -76,10 +76,11 @@ def test_lease_exclusion_with_unknown_leases_changes_nothing():
     ("minority_interest", "Minority interest", EV - 40),
     ("preferred_equity", "Preferred equity", EV - 10),
 ])
-def test_missing_balance_sheet_item_is_zero_and_flagged(field, label, ev):
+def test_missing_balance_sheet_item_is_blank_and_flagged(field, label, ev):
     b = build_ev(make_company(**{field: None}))
-    assert b.enterprise_value == ev
-    assert any(label in f and "assumed 0" in f for f in b.flags)
+    assert getattr(b, field) is None
+    assert b.enterprise_value == (None if field in ("total_debt", "cash") else ev)
+    assert any(label in f and "not available" in f for f in b.flags)
 
 
 def test_debt_free_company():

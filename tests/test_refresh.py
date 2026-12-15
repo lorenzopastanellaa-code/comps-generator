@@ -263,3 +263,10 @@ def test_every_workflow_file_parses(path):
     wf = yaml.safe_load(path.read_text())
     assert wf.get("on", wf.get(True)), f"{path.name}: no triggers"     # YAML reads a bare `on` as True
     assert wf["jobs"]
+
+
+@pytest.mark.parametrize("message", ["HTTP 401", "HTTP 403", "HTTP 404", "incomplete financials"])
+def test_refresh_does_not_retry_permanent_errors(tmp_path, message):
+    result, sleeps = run(tmp_path, lambda *_: (False, message))
+    assert not sleeps
+    assert all(item["attempts"] == 1 for item in result["tickers"].values())

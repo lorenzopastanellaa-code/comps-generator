@@ -200,8 +200,9 @@ def test_multiples_are_formulas(built):
         assert ws[f"{col}{r}"].alignment.horizontal == "right"
     e = evb_row(book, "AAA")
     ev = EVB["ev"]
-    assert book.wb[CD][f"{ev}{e}"].value == (f"={EVB['mcap']}{e}+{EVB['debt']}{e}+{EVB['pref']}{e}"
-                                             f"+{EVB['mi']}{e}-{EVB['cash']}{e}")
+    formula = book.wb[CD][f"{ev}{e}"].value
+    assert f"SUM({EVB['mcap']}{e}:{EVB['mi']}{e})-{EVB['cash']}{e}" in formula
+    assert f"ISNUMBER({EVB['debt']}{e})" in formula
     assert "(#,##0.0)" in ws[f"{CP['ev']}{r}"].number_format                # negatives in brackets
 
 
@@ -291,7 +292,8 @@ def test_ev_and_multiples_match_python(built):
     res, book = built
     for cc in list(res.peers) + [res.target]:
         r = comps_row(book, cc.ticker)
-        assert close(book.value("Comps", f"{CP['ev']}{r}"), cc.bridge.enterprise_value / 1e6), cc.ticker
+        ev = book.value("Comps", f"{CP['ev']}{r}")
+        assert ev == "NM" if cc.bridge.enterprise_value is None else close(ev, cc.bridge.enterprise_value / 1e6)
         assert close(book.value("Comps", f"{CP['equity']}{r}"), cc.bridge.market_cap / 1e6), cc.ticker
         for spec, col in zip(MULTIPLE_SPECS, MULT_COLS):
             got, m = book.value("Comps", f"{col}{r}"), cc.multiples[spec.key]
@@ -316,9 +318,9 @@ def test_stats_match_python_and_exclude_nm_and_outliers(built):
             exp = res.stats[spec.key].get(attr)
             got = book.value("Comps", f"{col}{r}")
             assert (got == "NM") if exp is None else close(got, exp), (label, spec.key, got, exp)
-    # EV/EBITDA LTM: AAA 5x, BBB 10x, CCC, FFF valid; DDD NM; EEE 250x outlier -> 4 in stats
+    # EV/EBITDA LTM: AAA 5x, BBB 10x, FFF valid; CCC, DDD NM; EEE 250x outlier -> 3 in stats
     n_row = label_row(book, "Peers in statistics")
-    assert book.value("Comps", f"{CP['ev_ebitda_ltm']}{n_row}") == 4 == res.stats["ev_ebitda_ltm"].n
+    assert book.value("Comps", f"{CP['ev_ebitda_ltm']}{n_row}") == 3 == res.stats["ev_ebitda_ltm"].n
 
 
 def test_implied_prices_match_python(built):
@@ -357,14 +359,14 @@ def test_lease_switch_and_outlier_cap_are_live(built):
     assert close(book.value("Comps", f"{CP['ev']}{r}", sol), (1250 - 50) / 1e6)
     n_row = label_row(book, "Peers in statistics")
     sol = book.recalc({(CD, "C7"): 1000})                                             # raise EV/EBITDA cap
-    assert book.value("Comps", f"{CP['ev_ebitda_ltm']}{n_row}", sol) == 5             # 250x peer now counted
+    assert book.value("Comps", f"{CP['ev_ebitda_ltm']}{n_row}", sol) == 4             # 250x peer now counted
 
 
-def test_negative_ebitda_shows_nm_and_missing_debt_counts_as_zero(built):
+def test_negative_ebitda_shows_nm_and_missing_debt_is_unavailable(built):
     _, book = built
     assert book.value("Comps", f"{CP['ev_ebitda_ltm']}{comps_row(book, 'DDD')}") == "NM"
     assert book.value("Comps", f"{CP['pe_ltm']}{comps_row(book, 'BBB')}") == "NM"     # negative net income
-    assert book.value(CD, f"{EVB['debt']}{evb_row(book, 'CCC')}") == 0                # debt missing -> 0
+    assert book.value(CD, f"{EVB['debt']}{evb_row(book, 'CCC')}") == "n/a"
 
 
 def test_currency_columns_and_fx(built):
@@ -450,12 +452,12 @@ def test_captive_flag_is_a_live_input(tmp_path):
     assert book.wb[CD][f"{IN['captive']}{ir}"].value == 1
     n_row = label_row(book, "Peers in statistics")
     col = CP["ev_ebitda_ltm"]
-    assert book.value("Comps", f"{col}{n_row}") == 3 == res.stats["ev_ebitda_ltm"].n   # BBB out
+    assert book.value("Comps", f"{col}{n_row}") == 2 == res.stats["ev_ebitda_ltm"].n   # BBB out
     assert book.value("Comps", f"{CP['pe_ntm']}{n_row}") == res.stats["pe_ntm"].n       # P/E unaffected
     for label, attr in (("Median", "median"), ("Mean", "mean")):
         assert close(book.value("Comps", f"{col}{label_row(book, label)}"), res.stats["ev_ebitda_ltm"].get(attr))
     sol = book.recalc({(CD, f"{IN['captive']}{ir}"): 0})                               # switch it back on
-    assert book.value("Comps", f"{col}{n_row}", sol) == 4
+    assert book.value("Comps", f"{col}{n_row}", sol) == 3
     assert "(a)" in book.wb["Comps"][f"A{comps_row(book, 'BBB')}"].value or "†" in all_text(book.wb["Comps"])
 
 

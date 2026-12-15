@@ -93,7 +93,7 @@ def test_balance_sheet_uses_latest_quarter(raw):
     assert c.short_term_investments == 30
     assert c.cash == 230
     assert c.minority_interest == 15
-    assert c.preferred_equity == 0
+    assert c.preferred_equity is None
 
 
 def test_cash_rebuilt_from_components_when_total_missing():
@@ -102,10 +102,10 @@ def test_cash_rebuilt_from_components_when_total_missing():
     assert c.cash == 230
 
 
-def test_missing_minority_interest_is_zero_with_warning():
+def test_missing_minority_interest_is_missing_with_warning():
     b = make_raw().frames["q_balance"].drop(index=["Minority Interest"])
     c = normalize_yfinance(make_raw(frames={"q_balance": b}))
-    assert c.minority_interest == 0
+    assert c.minority_interest is None
     assert any("Minority interest not reported" in w for w in c.warnings)
 
 
@@ -261,7 +261,7 @@ def test_debt_free_company_still_uses_latest_balance_sheet():
     b = make_raw().frames["q_balance"].drop(index=["Total Debt"])
     c = normalize_yfinance(make_raw(frames={"q_balance": b}))
     assert c.balance_sheet_date == date(2026, 9, 30)
-    assert c.total_debt == 0
+    assert c.total_debt is None
     assert any("Total debt not reported" in w for w in c.warnings)
 
 
@@ -584,3 +584,16 @@ def test_screening_financial_currency_falls_back_to_trading_currency_and_normali
 def test_screening_ownership_fields_default_to_none():
     s = screening_from_info("X", {"currency": "USD", "marketCap": 1e9})
     assert (s.insiders_held, s.parent_name, s.revenue, s.ebitda) == (None, None, None, None)
+
+
+def test_download_time_is_not_a_price_date(raw):
+    raw.info.pop("regularMarketTime")
+    with pytest.raises(DataFetchError, match="price date"):
+        normalize_yfinance(raw)
+
+
+@pytest.mark.parametrize("field", ["sharesOutstanding", "currentPrice"])
+def test_nonpositive_market_inputs_are_unavailable(raw, field):
+    raw.info[field] = 0
+    with pytest.raises(DataFetchError):
+        normalize_yfinance(raw)

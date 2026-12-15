@@ -94,7 +94,7 @@ labelled as a custom list, so a rule is never credited with peers it did not cho
 
 ## The app's look
 
-`comps/ui/tokens.py` holds the design tokens: a warm dark neutral scale, ONE accent colour, green and red
+`comps/ui/tokens.py` holds the design tokens: an ink and slate scale, ONE accent colour, green and red
 for discount and premium, amber for "shown but left out", an 8px spacing grid, two radii and one motion
 curve (220ms ease-out). `comps/ui/theme.py` turns them into the CSS for the sidebar, cards, controls and
 tables and into small functions that return HTML (`header`, `steps`, `how_it_works`, `banner`, `kpi_row`,
@@ -102,13 +102,12 @@ tables and into small functions that return HTML (`header`, `steps`, `how_it_wor
 figures (valuation scatter, multiples strip, football field) from a `CompsResult`; it holds no finance
 logic. `app.py` calls `theme.inject_theme()` once per run. Streamlit's own solid colours are set in the
 `[theme]` section of `.streamlit/config.toml`; a test (`tests/test_theme.py`) checks that they match the
-tokens. The icon, favicon and wordmark are in `assets/`. Motion is limited to state changes (count-up of
-the headline figures, fade-in of sections, the step strip filling, hover and press feedback) and is
-switched off under `prefers-reduced-motion`. Nothing in the theme touches the numbers.
-
-The landing page shows a preview of the default company without any market-data call: the daily refresh
-writes a small JSON summary next to each workbook (`cli.py --summary-json`, read by
-`refresh.load_summary`).
+tokens. The icon, favicon and wordmark are in `assets/`. The chart uses short CSS transitions for peer-set changes and respects reduced motion.
+The landing comparison in `comps/ui/desk.py` reads recorded, converted inputs from `assets/ferrari.json`.
+Both sets use the production calculations, chart and workbook builder. The Unilever summary remains
+an optional example. A failed request can offer an archived workbook after checking its sheets, target
+and market date. The browser receives a web app manifest and high-resolution shortcut icons from
+Streamlit static serving. No service worker caches financial data.
 
 ## Deploys: new files under a running server
 
@@ -147,7 +146,7 @@ snapshots/
   delay are set there too.
 - **One ticker failing doesn't stop the run.** Each ticker runs `python cli.py TICKER --refresh` in its
   own process.
-  - A failure (missing data, Yahoo rate limit) is logged and retried once after 60 seconds, then the
+  - A transient failure is logged and retried once after the configured delay, then the
     run moves on.
   - If it still fails, `latest/` keeps the previous good file, marked as stale in the manifest.
   - The job only fails if *no* ticker could be refreshed.

@@ -1098,3 +1098,26 @@ until a token request gets through. The app asks again on every search.
 effect, and impossible to mistake for missing companies. Live screening on the hosted app depends
 on Yahoo accepting the host's address; the daily comps do not (they are built elsewhere).
 **In short:** no answer is not the same as "no", and only "no" is remembered.
+
+## D-072 — Missing claims and quote dates (2026-12-15)
+
+Supersedes D-011. Missing debt or cash makes EV and EV-derived prices unavailable. A reported zero remains
+a number. P/E implies equity directly, so it remains usable without the EV bridge. Unreported preferred
+equity and minority interest stay blank, with their omission disclosed. Reconstruct debt only with both
+current and long-term components. A fetch timestamp cannot stand in for a price date.
+
+## D-073 — Reproducible first visit and stale fallback (2026-12-15)
+
+Updates D-057 and D-071. The Ferrari example freezes the 11 December 2026 Yahoo price and FX inputs
+from the local cache, the ten automatic peers screened as of 14 December and the seven curated peers.
+A common axis isolates the effect of peer choice. A normal search still uses the shared pipeline.
+A missing price does not establish a missing symbol. Only a 404 gets a negative cache entry.
+Summary timeouts and 502/503/504 responses get one retry. A failed build never substitutes an expired
+quote. Offer the last identifiable workbook separately, using the workbook market date instead of the
+refresh job date. Earlier archived files keep the methodology in force when generated.
+
+## D-074 — Browser shortcut identity (2026-12-15)
+
+Streamlit serves the existing range mark in the desk palette through stable static URLs. A manifest
+supplies 192 and 512 pixel icons, with a separate 180 pixel Apple touch icon. The installed shortcut
+opens the root desk, independent of temporary session media URLs. The host browser controls installation.

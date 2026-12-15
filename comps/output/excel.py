@@ -512,13 +512,14 @@ def _write_company_data(ws: Worksheet, result: CompsResult, as_of: date) -> tupl
         _put(ws, f"{e['price']}{r}", f"={IN['price']}{ir}*{IN['fx_price']}{ir}", fmt=NUM_PRICE, alignment=RIGHT)
         _put(ws, f"{e['shares']}{r}", f"={IN['shares']}{ir}", fmt=NUM_M, alignment=RIGHT)
         _put(ws, f"{e['mcap']}{r}", f"={e['price']}{r}*{e['shares']}{r}", fmt=NUM_M, alignment=RIGHT)
-        _put(ws, f"{e['debt']}{r}", f"=({IN['debt']}{ir}-(1-$C$5)*{IN['leases']}{ir})*{IN['fx_fin']}{ir}",
-             fmt=NUM_M, alignment=RIGHT)
-        _put(ws, f"{e['pref']}{r}", f"={IN['pref']}{ir}*{IN['fx_fin']}{ir}", fmt=NUM_M, alignment=RIGHT)
-        _put(ws, f"{e['mi']}{r}", f"={IN['mi']}{ir}*{IN['fx_fin']}{ir}", fmt=NUM_M, alignment=RIGHT)
-        _put(ws, f"{e['cash']}{r}", f"={IN['cash']}{ir}*{IN['fx_fin']}{ir}", fmt=NUM_M, alignment=RIGHT)
-        _put(ws, f"{e['ev']}{r}", f"={e['mcap']}{r}+{e['debt']}{r}+{e['pref']}{r}+{e['mi']}{r}-{e['cash']}{r}",
-             F_BOLD, NUM_M, alignment=RIGHT)
+        for key in ("debt", "pref", "mi", "cash"):
+            src = f"{IN[key]}{ir}"
+            amount = f"({src}-(1-$C$5)*{IN['leases']}{ir})" if key == "debt" else src
+            _put(ws, f"{e[key]}{r}", f'=IF(ISNUMBER({src}),{amount}*{IN["fx_fin"]}{ir},"n/a")',
+                 fmt=NUM_M, alignment=RIGHT)
+        debt, cash = f"{e['debt']}{r}", f"{e['cash']}{r}"
+        _put(ws, f"{e['ev']}{r}", f'=IF(AND(ISNUMBER({debt}),ISNUMBER({cash})),'
+             f'SUM({e["mcap"]}{r}:{e["mi"]}{r})-{cash},"NM")', F_BOLD, NUM_M, alignment=RIGHT)
         for spec_metric in ("revenue_ltm", "revenue_ntm", "ebitda_ltm", "ebitda_ntm", "ebit_ltm", "ebit_ntm",
                             "net_income_ltm", "net_income_ntm"):
             base, period = spec_metric.rsplit("_", 1)
@@ -709,6 +710,8 @@ def _write_comps(ws: Worksheet, result: CompsResult, in_rows: dict[str, int], ev
     _put(ws, "A3", f"Market data as of {as_of:%d-%b-%Y}", F_SUB)
     _put(ws, "A4", f"Reporting currency: {ccy} (in millions)", F_SUB)
     lines = [f"Per-share data in the local trading currency; multiples in x. FX: spot rates of {fx_date:%d-%b-%Y}."]
+    if selection is None and peer_set is not None:
+        lines.insert(0, _peer_set_line(peer_set))
     if selection is not None and peer_set is None:
         lines.insert(0, f"Peers: custom list (edited by hand), {len(peers)} peers. Scores on 'Peer Selection'; "
                         f"definitions on 'Notes'.")
@@ -946,9 +949,13 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
                 # 'Company Data', D-066), peer multiple x its NTM figure would mix two different businesses
                 # (today's net debt belongs to the accounts, not to the consensus): NM, live with the flag.
                 implied_ev = f'IF({_in("ntm_flag", ir)}=1,"NM",{implied_ev})'
-            _put(ws, f"{evcol}{row}", f"={implied_ev}", fmt=NUM_M, alignment=RIGHT)
+            _put(ws, f"{evcol}{row}", f'=IF(ISNUMBER(NetDebt),{implied_ev},"NM")', fmt=NUM_M, alignment=RIGHT)
             # Implied price = (EV - net debt and other claims) / shares, in the trading currency
-            _put(ws, f"{pcol}{row}", f'=IF(ISNUMBER({evcol}{row}),({evcol}{row}-NetDebt)/SharesOut/FX,"NM")',
+            price_formula = f'=IF(ISNUMBER({evcol}{row}),({evcol}{row}-NetDebt)/SharesOut/FX,"NM")'
+            if spec.numerator == "equity":
+                price_formula = (f'=IF(AND(ISNUMBER({mcol}{row}),ISNUMBER($B{row})),'
+                                 f'IF($B{row}>0,{mcol}{row}*$B{row}/SharesOut/FX,"NM"),"NM")')
+            _put(ws, f"{pcol}{row}", price_formula,
                  F_BOLD if pcol == "J" else F_BASE, NUM_PRICE, alignment=RIGHT)
             if point is not None:
                 _hint(ws, f"{evcol}{row}", _m(point.enterprise_value), NUM_M)
@@ -991,7 +998,7 @@ def _write_implied(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date
         ("+ Preferred equity", f"={_evb('pref', er)}", _m(b.preferred_equity), NUM_M, None),
         ("+ Minority interest", f"={_evb('mi', er)}", _m(b.minority_interest), NUM_M, None),
         ("– Cash & short-term investments", f"={_evb('cash', er)}", _m(b.cash), NUM_M, None),
-        ("Net debt and other claims", "={d}+{p}+{m}-{c}", _m(b.equity_to_ev_bridge), NUM_M, "NetDebt"),
+        ("Net debt and other claims", '=IF(AND(ISNUMBER({d}),ISNUMBER({c})),SUM({d},{p},{m})-{c},"NM")', _m(b.equity_to_ev_bridge), NUM_M, "NetDebt"),
         ("Shares outstanding (m, basic)", f"={_evb('shares', er)}", _m(c.shares_outstanding), NUM_M, "SharesOut"),
         (f"FX: {ccy} per 1 {local}", f"={_in('fx_price', ir)}", c.fx.rate_price if c.fx else 1.0, NUM_FX, "FX"),
     ]
@@ -1368,7 +1375,7 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
     section("Sources")
     para([
         f"Market data, financial statements and consensus estimates: Yahoo Finance via the unofficial yfinance "
-        f"library (may be incomplete or delayed), retrieved {as_of:%d-%b-%Y}.",
+        f"library (may be incomplete or delayed). Latest price date {as_of:%d-%b-%Y}.",
         "Peer universe and industry classification: financedatabase. Peer screening and scores: 'Peer Selection'.",
         "All hardcoded figures are on 'Company Data' in each company's original currency.",
     ])
@@ -1376,7 +1383,7 @@ def _write_notes(ws: Worksheet, result: CompsResult, lay: _Layout, as_of: date, 
     para([
         "Enterprise value (EV) = market capitalisation + total debt (incl. lease liabilities when the switch on "
         "'Company Data' = 1) + preferred equity + minority interest – cash & equivalents and short-term "
-        "investments. Balance-sheet items from the latest complete reported balance sheet.",
+        "investments. Missing debt or cash makes EV unavailable. Unreported preferred equity and minority interest are omitted.",
         "Market capitalisation = share price × basic shares outstanding across all share classes (not fully "
         "diluted).",
         "LTM = sum of the last four reported quarters (latest fiscal year where four quarters are not available). "

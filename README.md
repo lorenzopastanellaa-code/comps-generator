@@ -12,9 +12,14 @@ the peers it found may not be a fair benchmark.
 Web app (Streamlit) · command line · Excel output · more than 1,300 tests, with every exported workbook
 recalculated in tests and checked against the Python engine.
 
-Live app: <https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app/>
+**[Open the valuation desk](https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app/)** · [See the mobile view](docs/screenshots/desk-webkit-390-luxury.png)
 
-![Comps table](docs/screenshots/comps-table.png)
+Try Ferrari first. Switch from **Auto-selected** to **Curated luxury** and watch the blended price
+move from **€142.16 to €199.99** against the same €380.25 market price. The demo uses recorded
+Yahoo Finance data from 11 December 2026 and works even when Yahoo is unavailable.
+Select a multiple to compare both prices, then download the workbook for the active peer set.
+
+![Ferrari comparison](docs/screenshots/desk-chromium-1440-auto.png)
 
 ---
 
@@ -28,19 +33,23 @@ Live app: <https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app/>
 | **Value** | Turn the peers' 25th percentile, median and 75th percentile multiples into share prices for the target and blend them with visible weights. | The **peer-implied price** with its low / mid / high range and the gap to the current price, a football field showing what each multiple contributes, and the list of multiples used and left out |
 | **Export** | One-click Excel download. | Formatted workbook: blue inputs, black formulas, live statistics, the weights as input cells, the verdict and the peer set used |
 
-![Peer selection](docs/screenshots/peer-selection.png)
+### Comparing peer sets
 
-The peer-set switch in the app (Ferrari, with the two alternatives and the hand-picked luxury set):
+![Ferrari with curated luxury peers and a fixed market marker](docs/screenshots/desk-chromium-1440-luxury.png)
 
-![Peer sets](docs/screenshots/peer-sets.png)
+<details>
+<summary>Mobile screenshots and provider outage example</summary>
 
-The Value step: the peer-implied price, what each multiple contributes, and the weights:
+<p>
+  <img src="docs/screenshots/desk-chromium-375-auto.png" width="30%" alt="Automatic Ferrari peers on mobile">
+  <img src="docs/screenshots/desk-webkit-390-luxury.png" width="30%" alt="Curated Ferrari peers on mobile">
+  <img src="docs/screenshots/desk-chromium-375-stale.png" width="30%" alt="Simulated provider refusal with a dated Apple workbook">
+</p>
 
-![Peer-implied value](docs/screenshots/value.png)
+The last screenshot simulates an HTTP 403. When a verified archive exists, the desk offers a
+dated workbook separately. Otherwise it reports that no verified snapshot is available.
 
-<!-- Excel screenshot: save one as docs/screenshots/excel.png, then remove this comment's arrows.
-![Excel output](docs/screenshots/excel.png)
--->
+</details>
 
 ## Example: Ferrari (RACE.MI)
 
@@ -83,8 +92,10 @@ How to read it:
 
 A comps table frames Ferrari's premium; it does not explain it away.
 
-The app opens on Unilever (`ULVR.L`), where the automatic screen does well on the benchmark (precision@10 0.90, recall@10 0.53).
-Ferrari is a one-click example, **"Case study: Ferrari — auto vs luxury peers"**, which opens `RACE.MI` with the peer-set switch in view.
+The first screen compares two Ferrari peer sets using recorded Yahoo Finance inputs dated 11 December 2026.
+The fixed market marker is €380.25. The equal-weight blend moves from €142.16 to €199.99. Download either
+set directly or search to run a new screen. The recorded example is independent of the current data feed.
+See the [valuation desk audit](docs/VALUATION_DESK.md) for the terminology and verification strategy.
 
 Command-line output for the default run (trimmed; USD is the default currency):
 
@@ -123,7 +134,7 @@ Every choice is logged with its reasoning in [DECISIONS.md](DECISIONS.md) (more 
 EV = Market cap + Total debt (incl. lease liabilities) + Preferred equity + Minority interest − Cash & short-term investments
 ```
 - Market cap = price × shares across **all** share classes (Alphabet and BYD would be understated otherwise).
-- Balance sheet = latest **complete** period. Debt and cash always come from the same date.
+- Balance sheet = latest **complete** period. Missing debt or cash makes EV unavailable. P/E can still be priced. Unreported preferred equity and minority interest stay blank and are flagged as omitted.
 - Leases are in debt by default, so IFRS and US GAAP lessees are comparable. One switch excludes them.
 
 **Financials**
@@ -279,7 +290,7 @@ cross-check; the two are labelled so they cannot be confused.
 - **Implied Valuation:** target share price at the peer 25th percentile / median / 75th percentile multiples, plus a football-field chart with the current share price as a vertical line. The equity bridge uses named cells (`=(EV-NetDebt)/SharesOut/FX`), a live banner warns when the median implied price is more than 50% (editable) from the market price, and the comparability verdict is shown next to it. Below it, the **peer-implied price** block: one row per multiple with its weight (blue input), whether it is eligible (live formula) and why not, and the blended low / mid / high as `SUMPRODUCT` formulas, so changing a weight changes the price.
 - **Company Data:** every hardcoded number in blue, in the company's *original* currency, so any figure can be checked against the annual report; then the FX conversion and EV build-up as formulas.
 - **Notes:** sources, definitions, FX rates used and data dates. **Peer Selection:** the screening funnel, score breakdown and the peer sets available.
-- **Colour means something:** blue = input, black = formula; target multiples green below / red above the peer median (conditional formatting, so it updates live); growth and margins green / red; amber + `*` = outlier, amber + `†` = captive finance or holding structure and amber + `§` = NTM consensus on a different basis, all excluded from the statistics; `‡` = curated peer; grey italic = NM. The web app uses the same palette.
+- **Colour means something:** blue = input, black = formula; target multiples green below / red above the peer median (conditional formatting, so it updates live); growth and margins green / red; amber + `*` = outlier, amber + `†` = captive finance or holding structure and amber + `§` = NTM consensus on a different basis, all excluded from the statistics; `‡` = curated peer; grey italic = NM. The web app uses champagne for the active selection.
 - **Levers:** a lease switch, outlier caps, a per-company captive-finance switch and the sanity threshold on the Company Data sheet. Change one and every multiple, statistic, implied price and the chart update.
 - **Clean by default:** columns that are NM for every company are hidden (with a note), helper columns are grouped and hidden, and every column is wide enough for its widest value, KRW and IDR included (tested, no `####`).
 - **Formatting:** millions to 1 decimal, multiples `0.0x`, "NM", footnotes with sources, definitions and per-company data flags.
@@ -342,10 +353,10 @@ that is not independent, and an ok now requires that neither is the case (D-065,
 every EV, multiple and statistic must equal the Python calculation.
 
 **Automated tests**
-- More than 1,300 offline tests (1,358 passed in the last run, about one minute): synthetic or recorded data, no network.
+- More than 1,300 offline tests: synthetic or recorded data, no network.
 - They cover the EV bridge, NM and outlier rules, FX (including cross rates and minor units), LTM/NTM construction, peer scoring, alternative sets, the comparability verdict, name search (accents, legal suffixes, typos, ambiguity, ticker passthrough), universe listing rules, market-cap reconciliation, the size floor, the Excel formulas (recalculated and tied to Python, including "change an input → stats update"), the ownership rules, the NTM-basis flag, the peer-implied price and its weights, the charts, the CLI, the design theme (contrast, escaping, motion limits), and the Streamlit app driven headlessly.
 - **Regression tests on the benchmark.** `tests/test_regression_benchmark.py` replays recorded inputs for the 32 benchmark companies offline and pins the automatic top 10, the alternative sets offered, the screening verdict and the aggregate hit rates. A change that moves any of them fails the suite. The recorded inputs are in `tests/fixtures/regression/` and are rebuilt on purpose with `scripts/build_regression_fixtures.py`.
-- 8 live tests against Yahoo Finance (`pytest -m live`).
+- 9 live tests against Yahoo Finance (`pytest -m live`).
 - CI runs the offline suite on Python 3.12 and 3.13 on every push.
 - The daily refresh is tested offline too: retry, carry-on after a failure, stale-file fallback, 30-day pruning and the workflow definition.
 
@@ -367,6 +378,23 @@ streamlit run app.py                       # web app on http://localhost:8501
 pytest                                     # offline tests
 pytest -m live                             # live tests (network)
 ```
+
+For browser checks, use the development environment with Microsoft Playwright Python and its Chromium
+and WebKit browsers. Run these commands from the repository root.
+
+```bash
+python scripts/desk_browser.py
+python -m scripts.check_desk_downloads
+pytest -m live tests/test_live.py -k 'fetch_and_convert and (AAPL or RACE or NESN)'
+```
+
+The first command launches a loopback-only fixture server, records screenshots and downloads workbooks to
+`output/desk-check/`. The second recalculates those downloads. Only the third contacts Yahoo for current
+quotes and FX using a fresh temporary cache. For shortcut icons, run Streamlit from the project root so
+its static serving configuration and `static/desk.webmanifest` are available.
+
+Run `python scripts/desk_motion.py` to measure the [Ferrari comparison](docs/MOTION.md) in both browsers.
+Set `DESK_RECORD=1` to save a short preview in `output/desk-check/ferrari-motion.webm`.
 
 **Command line** (same engine, same Excel file). `python cli.py --help` lists everything:
 ```bash

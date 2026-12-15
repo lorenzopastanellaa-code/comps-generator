@@ -1,13 +1,13 @@
 """Design system for Global Trading Comps: CSS and small HTML helpers, built on comps/ui/tokens.py.
 
-Look: a calm, warm-neutral dark interface for reading numbers. ONE accent colour (deep blue) for the
+Look: a calm, ink dark interface for reading numbers. ONE accent colour (champagne) for the
 primary action, the current step and the target company; green and red only for discount / premium and
 up / down; amber only for a value that is shown but left out of the statistics; neutral greys for the
 rest. Cards and tables have a 12px radius and a 1px border, never a glow. Type is Inter with tabular
 figures, numbers are right-aligned, every gap is a multiple of 8px.
 
-Motion (all 300ms or less, ease-out): sections fade and rise once when they appear, the step strip
-fills as the user advances, headline numbers count up to their value, buttons give press feedback, and
+Motion (all 300ms or less, ease-out): the demo ranges move between peer sets, the step strip
+fills as the user advances, buttons give press feedback, and
 a skeleton with a one-line status stands in while data loads. ``prefers-reduced-motion`` switches all
 of it off.
 
@@ -115,6 +115,63 @@ _FIELD = ('[data-testid="stTextInputRootElement"],[data-testid="stNumberInputCon
           '[data-testid="stSelectbox"] .react-aria-ComboBox > [role="group"]')
 
 _CSS = r"""
+.stApp :focus-visible{outline:3px solid var(--c-accent-text)!important;outline-offset:3px}
+.st-key-ferrari{padding:24px 0;border-block:1px solid var(--c-border)}
+.source-date{font-size:14px;color:var(--c-muted)}
+.marque{font:normal clamp(38px,4vw,60px)/1.08 Georgia,serif;letter-spacing:-.04em}
+.marque small{font:500 14px var(--c-font);letter-spacing:.04em;color:var(--c-muted)}
+.quote{font-size:15px;color:var(--c-muted);font-variant-numeric:tabular-nums}
+.quote strong{display:block;color:var(--c-accent-text);font-size:clamp(36px,4vw,54px);line-height:1.2;letter-spacing:-.04em}
+.quote .market{display:inline-block;color:var(--c-text);padding-left:12px;margin-left:12px;border-left:1px solid var(--c-border-strong)}
+.price-line{display:flex;align-items:center;gap:14px;margin:3px 0 6px}
+.quote .change{font-size:14px;color:var(--c-text);font-weight:500;white-space:nowrap}
+.peer-story{max-width:44ch;font-size:15px;line-height:1.55;min-height:3.1em}
+.st-key-ferrari .barlayer path{transform-box:fill-box;transform-origin:left center;
+  transition:fill 140ms ease-out,fill-opacity 140ms ease-out;vector-effect:non-scaling-stroke}
+.st-key-ferrari .barlayer path.inspected{fill:var(--c-accent)!important;fill-opacity:.88!important}
+.st-key-ferrari .scatterlayer .point.inspected{stroke:var(--c-ink)!important}
+.compare{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 12px;border-block:1px solid var(--c-border);font-size:14px;font-variant-numeric:tabular-nums}
+.compare select{background:var(--c-bg);border:none;color:var(--c-text);font:inherit;cursor:pointer;min-height:32px}
+.compare .pair{display:none;gap:16px;color:var(--c-muted)}
+.compare .pair.active,.compare:not(:has(.active)) .pair:first-of-type{display:flex}
+.compare b{margin-left:3px;color:var(--c-text);font-weight:550}
+.compare.auto span:first-child b,.compare.curated span:last-child b{color:var(--c-accent-text)}
+@media(max-width:640px){.compare{font-size:15px}.compare select,.compare .pair{width:100%;justify-content:space-between}}
+.st-key-ferrari [role=radiogroup]{position:relative;display:grid;grid-template-columns:1fr 1fr;
+  padding:4px;gap:0;border-radius:12px;background:var(--c-surface);isolation:isolate;width:min(100%,328px)}
+.st-key-ferrari [role=radiogroup]::before{content:"";position:absolute;inset:4px auto 4px 4px;
+  width:calc(50% - 4px);border-radius:8px;box-shadow:inset 0 0 0 1px var(--c-accent);
+  background:var(--c-accent-soft);transition:transform 240ms var(--c-ease);z-index:-1}
+.st-key-ferrari [role=radiogroup]:has(button:last-child[aria-checked=true])::before{transform:translateX(100%)}
+.st-key-ferrari [data-testid=stButtonGroup] [role=radiogroup] button[role=radio]{
+  background:transparent;border-color:transparent!important;min-height:40px;margin:0;width:100%;font-weight:500}
+.st-key-ferrari [role=radiogroup] button[aria-checked=true] p{color:var(--c-accent-text)}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes repriced{from{transform:translateY(var(--shift));opacity:.54}to{transform:none;opacity:1}}
+  .quote.auto{--shift:-6px}
+  .quote.curated{--shift:6px}
+  .price-line{animation:repriced 240ms var(--c-ease)}
+}
+@media(hover:hover){
+  .st-key-ferrari [role=radio]:hover p{color:var(--c-text)}
+  [data-testid="stDownloadButton"] button:hover [data-testid="stIconMaterial"]{transform:translateY(2px)}
+  [data-testid="stDownloadButton"] [data-testid="stIconMaterial"]{transition:transform 160ms ease-out}
+}
+@media(max-width:640px){
+ .st-key-ferrari{padding:12px 0}
+ .st-key-ferrari [data-testid="stVerticalBlock"]{gap:8px}
+ .st-key-ferrari button p,.st-key-ferrari [data-testid="stMarkdownContainer"] p{font-size:14px}
+ .st-key-ferrari [data-testid="stHorizontalBlock"]{gap:10px}
+ .st-key-searchbox [data-testid="stHorizontalBlock"]{flex-wrap:nowrap;gap:6px}
+ .st-key-searchbox [data-testid="stColumn"]:first-child{width:calc(100% - 104px)!important;min-width:0!important;flex:1}
+ .st-key-searchbox [data-testid="stColumn"]:last-child{width:98px!important;min-width:98px!important;flex:none}
+ .st-key-searchbox button[data-testid="stBaseButton-primary"]{padding:4px;min-height:52px}
+ .st-key-searchbox button p{font-size:14px}
+ .quote,.peer-story{font-size:14px}
+ .peer-story{min-height:4.65em}
+ .quote .change{font-size:13px}
+}
 /* ---------- base ---------- */
 html,body{background:var(--c-bg);color-scheme:dark}
 .stApp,[data-testid="stAppViewContainer"]{background:var(--c-bg);color:var(--c-text)}
@@ -126,7 +183,7 @@ html,body{background:var(--c-bg);color-scheme:dark}
 h1,h2,h3,h4{font-family:var(--c-font);letter-spacing:-0.015em;color:var(--c-text);font-weight:600}
 [data-testid="stHeadingWithActionElements"] h3{font-size:1.25rem;padding:8px 0 0}
 [data-testid="stMarkdownContainer"] p,[data-testid="stMarkdownContainer"] li{line-height:1.6}
-[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p{color:var(--c-muted)}
+[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p,.stApp [data-testid="stCaptionContainer"] *{color:var(--c-muted)!important}
 a{color:var(--c-accent-text);text-underline-offset:3px;transition:color var(--c-d) var(--c-ease)}
 a:hover{color:var(--c-text)}
 hr{border:0;height:1px;background:var(--c-border);margin:32px 0}
@@ -213,18 +270,18 @@ input::placeholder{color:var(--c-faint);opacity:1}
 [data-testid="stTab"] p{color:inherit}
 [data-testid="stTab"][aria-selected="true"]{color:var(--c-text);font-weight:600}
 [data-testid="stTab"] > div[data-rac]{background:var(--c-accent) !important;height:2px !important;border:0 !important}
-[data-testid="stTabPanel"]{padding-top:16px;animation:c-in var(--c-d) var(--c-ease) both}
+[data-testid="stTabPanel"]{padding-top:16px;animation:none}
 
 /* ---------- cards, expanders, alerts, native tables ---------- */
 [class*="st-key-card_"]{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--c-r);padding:16px 16px 8px;
-  animation:c-in var(--c-d) var(--c-ease) both}
+  animation:none}
 @media (max-width:640px){[class*="st-key-card_"]{padding:8px 8px 0}}
 [data-testid="stExpander"]{border:1px solid var(--c-border);background:var(--c-surface);border-radius:var(--c-r);overflow:hidden}
 [data-testid="stExpander"] details{border:0;background:transparent}
 [data-testid="stExpander"] summary{padding:12px 16px;font-weight:500;color:var(--c-text);transition:background var(--c-d) var(--c-ease)}
 [data-testid="stExpander"] summary:hover{background:var(--c-surface-2);color:var(--c-text)}
 [data-testid="stExpander"] details[open] > summary{border-bottom:1px solid var(--c-border)}
-[data-testid="stExpander"] details[open] > div{animation:c-in var(--c-d) var(--c-ease) both}
+[data-testid="stExpander"] details[open] > div{animation:none}
 [data-testid="stDataFrame"],[data-testid="stDataFrameResizable"]{border-radius:var(--c-r);overflow:hidden;border:1px solid var(--c-border)}
 [data-testid="stAlert"]{border:1px solid var(--c-border);border-radius:var(--c-r-sm);background:var(--c-surface)}
 [data-testid="stAlertContainer"]{background:transparent !important}
@@ -241,8 +298,8 @@ code{background:var(--c-surface-2);color:var(--c-text);border-radius:4px;padding
 @keyframes c-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 @keyframes c-slide{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
 [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]{
-  animation:c-in var(--c-d) var(--c-ease) both}
-[data-testid="stPlotlyChart"]{animation:c-in var(--c-d-slow) var(--c-ease) both}
+  animation:none}
+[data-testid="stPlotlyChart"]{animation:none}
 
 /* ============================ components ============================ */
 .c-ic{display:inline-block;flex:none;width:18px;height:18px;background:currentColor;
@@ -302,7 +359,7 @@ a.c-step:active{transform:scale(.98)}
   font-variant-numeric:tabular-nums}
 .c-kpi-s{margin-top:4px;font-size:.8rem;color:var(--c-muted)}
 .c-kpi.is-pos .c-kpi-v,.is-pos > .c-tone{color:var(--c-pos)} .c-kpi.is-neg .c-kpi-v,.is-neg > .c-tone{color:var(--c-neg)}
-@media (max-width:640px){.c-kpis{grid-template-columns:repeat(2,1fr);gap:8px}.c-kpi{padding:12px}.c-kpi-v{font-size:1.25rem}}
+@media (max-width:640px){.c-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.c-kpi{padding:10px}.c-kpi-v{font-size:1.1rem;overflow-wrap:anywhere}}
 
 /* banners: icon + text carry the meaning, colour only supports it */
 .c-banner{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:var(--c-r-sm);margin:0;
@@ -322,7 +379,7 @@ a.c-step:active{transform:scale(.98)}
 
 /* peer-implied target price: the headline card of the Value step */
 .c-tp{margin-top:8px;display:grid;grid-template-columns:minmax(240px,1fr) minmax(280px,1.4fr);gap:24px;padding:24px;border-radius:var(--c-r);
-  background:var(--c-surface);border:1px solid var(--c-border);animation:c-in var(--c-d) var(--c-ease) both}
+  background:var(--c-surface);border:1px solid var(--c-border);animation:none}
 .c-tp-v{margin-top:8px;font-size:2.5rem;font-weight:650;letter-spacing:-0.03em;line-height:1.05;color:var(--c-text);font-variant-numeric:tabular-nums}
 .c-tp-ccy{font-size:1rem;font-weight:500;color:var(--c-muted);letter-spacing:0;margin-left:4px}
 .c-tp-up{margin-top:8px;font-size:.95rem;font-weight:600;font-variant-numeric:tabular-nums}
@@ -358,7 +415,7 @@ a.c-step:active{transform:scale(.98)}
 .c-strip-axis{position:absolute;left:0;right:0;top:20px;height:1px;background:var(--c-border-strong)}
 .c-strip-band{position:absolute;top:10px;height:20px;background:var(--c-peer-soft);border-radius:3px}
 .c-strip-dot{position:absolute;top:16px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--c-peer);
-  animation:c-in var(--c-d-slow) var(--c-ease) both}
+  animation:none}
 .c-strip-dot.is-out{background:transparent;border:2px solid var(--c-amber)}
 .c-strip-med{position:absolute;top:6px;width:2px;height:28px;margin-left:-1px;background:var(--c-text);border-radius:2px}
 .c-strip-tgt{position:absolute;top:13px;width:14px;height:14px;margin-left:-7px;background:var(--c-accent);border:2px solid var(--c-accent-text);
@@ -379,7 +436,7 @@ a.c-step:active{transform:scale(.98)}
 
 /* ---------- data tables: sticky header and first column, zebra rows, separate statistics and target blocks ---------- */
 .c-table-wrap{overflow:auto;max-height:720px;border-radius:var(--c-r);background:var(--c-surface);border:1px solid var(--c-border);margin:0 0 8px;
-  animation:c-in var(--c-d) var(--c-ease) both}
+  animation:none}
 table.bank{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--c-font);font-size:.82rem;
   font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;color:var(--c-text)}
 table.bank th,table.bank td{padding:8px 12px;border-bottom:1px solid var(--c-border);white-space:nowrap;text-align:right;
@@ -390,7 +447,7 @@ table.bank .txt,table.bank tbody th{text-align:left}
 table.bank tbody th{position:sticky;left:0;z-index:1;font-weight:500;color:var(--c-muted);border-right:1px solid var(--c-border)}
 table.bank thead th:first-child{left:0;z-index:3;border-right:1px solid var(--c-border)}
 table.bank tbody tr.peer:nth-child(even) td,table.bank tbody tr.peer:nth-child(even) th{background:#191B1F}
-table.bank tbody tr{transition:background var(--c-d-fast) var(--c-ease)}
+table.bank tbody tr :is(td,th){transition:background var(--c-d-fast) var(--c-ease)}
 table.bank tbody tr:hover td,table.bank tbody tr:hover th{background:var(--c-surface-2)}
 table.bank tbody tr:last-child td,table.bank tbody tr:last-child th{border-bottom:0}
 table.bank td.nm{color:var(--c-faint)}
@@ -417,28 +474,26 @@ table.bank tr.after td,table.bank tr.after th{color:var(--c-muted)}
 }
 """
 
-# Count-up for headline numbers and smooth scrolling for the step strip. Runs once per page; elements
+# Smooth scrolling for the step strip. Runs once per page; elements
 # carry their final text already, so without JavaScript (or with reduced motion) nothing is lost.
 _JS = r"""
 (function(){
   var w = window.parent && window.parent.document && window.parent.document.body ? window.parent : window;
   if (w.__cmpMotion) return; w.__cmpMotion = true;
   var d = w.document, still = w.matchMedia('(prefers-reduced-motion: reduce)');
-  function run(el){
-    var key = el.getAttribute('data-count'); if (el.__cmpDone === key) return; el.__cmpDone = key;
-    var target = parseFloat(key); if (!isFinite(target) || still.matches) return;
-    var dec = parseInt(el.getAttribute('data-dec') || '0', 10), pre = el.getAttribute('data-pre') || '',
-        suf = el.getAttribute('data-suf') || '', last = el.textContent, t0 = null, dur = 300;
-    function fmt(v){ return pre + v.toLocaleString('en-US', {minimumFractionDigits: dec, maximumFractionDigits: dec}) + suf; }
-    function step(t){ if (t0 === null) t0 = t; var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = k < 1 ? fmt(target * e) : last; if (k < 1) w.requestAnimationFrame(step); }
-    w.requestAnimationFrame(step);
+  // Stable same-origin icons remain available after the Streamlit session ends.
+  for (const [rel, file, sizes] of [
+    ['manifest', 'desk.webmanifest', ''],
+    ['apple-touch-icon', 'apple-icon-180.png', '180x180'],
+    ['icon', 'icon-192.png', '192x192'],
+    ['icon', 'icon-512.png', '512x512']
+  ]) {
+    const link = d.createElement('link');
+    link.rel = rel;
+    link.href = new URL('app/static/' + file, d.baseURI).href;
+    if (sizes) { link.sizes = sizes; link.type = 'image/png'; }
+    d.head.appendChild(link);
   }
-  function scan(root){ if (root.querySelectorAll) root.querySelectorAll('[data-count]').forEach(run); }
-  new w.MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){
-    if (n.nodeType === 1){ if (n.matches && n.matches('[data-count]')) run(n); scan(n); } }); }); })
-    .observe(d.body, {childList: true, subtree: true});
-  scan(d);
   d.addEventListener('click', function(ev){
     var a = ev.target.closest ? ev.target.closest('a[data-goto]') : null; if (!a) return;
     var el = d.getElementById(a.getAttribute('data-goto')); if (!el) return;
@@ -462,7 +517,7 @@ def css() -> str:
 
 
 def script() -> str:
-    return _JS
+    return _JS + Path(__file__).with_name("field_motion.js").read_text()
 
 
 def inject_theme() -> None:
@@ -470,7 +525,7 @@ def inject_theme() -> None:
     import streamlit as st
 
     st.html(f"<style>{css()}</style>")
-    st.html(f"<script>{_JS}</script>", unsafe_allow_javascript=True)
+    st.html(f"<script>{script()}</script>", unsafe_allow_javascript=True)
 
 
 def page_config() -> dict:
@@ -492,10 +547,10 @@ def icon(name: str) -> str:
 
 @dataclass(frozen=True)
 class Num:
-    """A headline number that counts up to its value when it appears.
+    """A formatted headline number with its underlying value.
 
     ``text`` is the final, formatted text (always what is shown at rest and to screen readers);
-    ``value`` is the same number as a float, with the decimals, prefix and suffix used while counting.
+    ``value`` is the same number as a float, with the decimals, prefix and suffix recorded alongside the rendered text.
     """
     value: float
     text: str

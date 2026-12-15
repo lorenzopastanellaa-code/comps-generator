@@ -53,7 +53,7 @@ try:
     from comps.peers.select import score_method_text, select_peers
     from comps.peers.universe import REGION_CHOICES
     from comps.reference import case_studies, curated_peers_for
-    from comps.ui import theme
+    from comps.ui import desk, theme
     from comps.ui.view import (
         CUSTOM_SET_LABEL,
         DEFAULT_TICKER,
@@ -99,7 +99,7 @@ ss.pop("_reloaded", None)
 
 CURRENCIES = ["USD", "EUR", "GBP", "CHF", "JPY", "CNY", "HKD", "CAD", "AUD", "SEK", "NOK", "DKK", "INR", "KRW", "BRL"]
 SUBTITLE = "Screen comparable companies worldwide, build trading multiples and read the peer-implied value."
-SEARCH_PLACEHOLDER = "Search a company or ticker"
+SEARCH_PLACEHOLDER = "Company or ticker"
 DISCLAIMER = ("Global Trading Comps · Data: Yahoo Finance via yfinance (unofficial, can be incomplete or delayed), "
               "cached for 24 hours · Educational, not investment advice.")
 # Size band choices, as multiples of the target's market cap. Fixed labels with a "." decimal, so the
@@ -107,7 +107,7 @@ DISCLAIMER = ("Global Trading Comps · Data: Yahoo Finance via yfinance (unoffic
 BAND_LOW = (0.05, 0.1, 0.2, 0.25, 0.33, 0.5)
 BAND_HIGH = (2.0, 3.0, 5.0, 10.0, 20.0)
 
-st.set_page_config(**theme.page_config(), layout="wide")    # page title and the brand icon come from the theme
+st.set_page_config(**theme.page_config(), layout="wide", initial_sidebar_state="collapsed")    # page title and the brand icon come from the theme
 theme.inject_theme()                                        # once per run: tokens, components, motion
 ss = st.session_state
 
@@ -137,8 +137,6 @@ def services() -> pipeline.Services:
         if svc._universe is None:
             svc._universe = shared_universe()
             svc._name_index = shared_name_index()
-        if svc._descriptions is pipeline._NOT_LOADED:      # tests inject their own (or None)
-            svc._descriptions = shared_descriptions()
         ss.services = svc
     return ss.services
 
@@ -157,10 +155,12 @@ def notice(level: str, title: str, body: str = "") -> None:
 
 def show_error(prefix: str, exc: Exception) -> None:
     msg = str(exc)
+    if ": " in msg and prefix.endswith(" " + msg.split(": ", 1)[0]):
+        msg = msg.split(": ", 1)[1]
     rate_limited = any(k in msg.lower() for k in ("too many requests", "rate limit", "ratelimit", "429"))
     if rate_limited and "try again" not in msg.lower():
         msg += " (Yahoo Finance is rate-limiting this server: wait a minute and try again.)"
-    st.error(f"{prefix}: {msg}")
+    st.error(f"{prefix} — {msg}")
 
 
 def progress_in(slot):
@@ -178,6 +178,8 @@ def run_selection(ticker: str, params: dict, include: list[str], chosen: list[st
     A set that does not exist for this company falls back to the automatic one, with a visible note.
     """
     svc = services()
+    if svc._descriptions is pipeline._NOT_LOADED:
+        svc._descriptions = shared_descriptions()
     n = params["n_peers"]
     cfg = pipeline.peer_config_for(n, params["band"], params["region"])
     wanted = "auto" if peer_set == "default" else peer_set
@@ -276,20 +278,79 @@ def render_daily_comps() -> None:
                "rebuilt every weekday after the European close.")
     failed = []
     for ticker, info in manifest["tickers"].items():
-        if info.get("path") is None:
+        if not snapshot(ticker, info, sidebar=True):
             failed.append(ticker)
-            continue
-        stale = info["status"] != "ok"
-        label = f"{ticker}" + (f"  (from {info['as_of']})" if stale else "")
-        st.download_button(
-            label, data=info["path"].read_bytes(), key=f"daily_{ticker}",
-            file_name=f"{ticker}_comps_{info['as_of']}.xlsx", icon=":material/download:", width="stretch",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            help=(f"Today's refresh failed ({info['error']}); this is the last good file." if stale
-                  else f"Refreshed {info['as_of']}"),
-        )
     if failed:
         st.caption("Not available today: " + ", ".join(failed))
+
+
+def snapshot(ticker, info=None, sidebar=False):
+    if info is None:
+        manifest = refresh.load_latest(refresh.SNAPSHOTS_DIR) or {}
+        info = manifest.get("tickers", {}).get(ticker, {})
+    path = info.get("path")
+    if not path:
+        return False
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return False
+    day = desk.snapshot_date(ticker, data)
+    if not day:
+        return False
+    stale = not sidebar or info.get("status") != "ok" or day < pd.Timestamp.now(tz="UTC").date()
+    state = "Stale snapshot" if stale else "Snapshot"
+    st.html(f'<div class="source-date">{state} · Yahoo Finance · {day:%d %b %Y}</div>')
+    st.download_button(ticker if sidebar else f"Download {ticker} snapshot (.xlsx)", data,
+                       file_name=f"{ticker}_snapshot_{day}.xlsx", key=f"archive_{sidebar}_{ticker}",
+                       width="stretch", on_click="ignore")
+    return True
+
+
+def unavailable(ticker, exc, prefix):
+    show_error(prefix, exc)
+    if not snapshot(ticker):
+        st.caption(f"No verified snapshot available for {ticker}.")
+
+
+@st.fragment
+def demo():
+    with st.container(key="ferrari"):
+        info, plot = st.columns([2, 3], gap="large")
+        with info:
+            st.html('<div class="marque">Ferrari <small>RACE.MI</small></div>')
+            day = desk.ferrari("auto")[0].target.company.data_date
+            st.html(f'<div class="source-date">Recorded demo · Yahoo Finance · {day:%d %b %Y}</div>')
+            choice = st.segmented_control("Ferrari peers", ["Auto-selected", "Curated luxury"],
+                                          default="Auto-selected", label_visibility="collapsed",
+                                          required=True, key="demo_set")
+            mode = "auto" if choice == "Auto-selected" else "curated"
+            result, option, tp = desk.ferrari(mode)
+            other = "curated" if mode == "auto" else "auto"
+            delta = tp.mid - desk.ferrari(other)[2].mid
+            comparison = "vs luxury" if mode == "auto" else "vs auto"
+            st.html(f'<div class="quote {mode}" aria-live="polite" aria-atomic="true">Peer-implied price'
+                    f'<div class="price-line"><strong>€{tp.mid:.2f}</strong>'
+                    f'<span class="change">{"+" if delta > 0 else "−"}€{abs(delta):.2f} {comparison}</span></div>'
+                    f'€{tp.low:.2f} – €{tp.high:.2f}<span class="market">Market €{tp.current:.2f}</span></div>')
+            st.html('<div class="peer-story">' + (
+                "The screen pairs Ferrari with GM and Toyota. Switch to luxury peers to test its pricing power."
+                if mode == "auto" else
+                "Hermès, LVMH and Porsche lift the blend. Ferrari still trades above the luxury range."
+            ) + '</div>')
+            st.download_button("Download demo Excel", desk.demo_book(mode), f"Ferrari_{mode}_{day}.xlsx",
+                               type="primary", on_click="ignore", icon=":material/download:")
+        with plot:
+            st.plotly_chart(desk.field(mode), key="demo_chart", config=desk.charts.PLOTLY_CONFIG, theme=None)
+            st.html(desk.comparison(mode))
+            st.html('<div class="source-date">Middle 50% of prices per multiple · Median ticks · Equal weights</div>')
+        with st.expander(f"Which of the {len(result.peers)} peers count?"):
+            st.write(option.how)
+            frame = multiples_frame(result)
+            st.html(theme.bank_table_html(frame, css=multiples_css(result, frame),
+                                          stats_rows=STAT_INDEX, notes=cell_notes(result)))
+            for line in table_footnotes(result)[1]:
+                st.caption(line)
 
 
 def match_buttons(matches, prefix: str, limit: int = 6) -> str | None:
@@ -404,7 +465,7 @@ ss.setdefault("left_out", [])
 
 # ============================================================================================ page frame
 # Placeholders in page order; they are filled further down, once we know what to show.
-st.html(theme.header("Global Trading Comps", SUBTITLE))
+st.html(theme.header("Global Trading Comps"))
 search_area = st.container(key="searchbox")
 lookup_area = st.container()
 steps_area = st.container(key="stepbar")
@@ -465,7 +526,7 @@ def screen_request(ticker: str, peer_set: str) -> bool:
     except Exception as exc:
         ss.pop("selection", None)
         ss.pop("run", None)
-        show_error(f"Could not screen peers for {ticker}", exc)
+        unavailable(ticker, exc, f"Could not screen peers for {ticker}")
         return False
     return True
 
@@ -474,11 +535,19 @@ def screen_request(ticker: str, peer_set: str) -> bool:
 query = ss.pop("pending_query", None)
 asked_set = ss.pop("pending_set", "default")
 if query:
-    known = suggestions().get(query)                        # a suggestion picked from the list: no lookup needed
+    ss.pop("selection", None)
+    ss.pop("run", None)
+    ss.pop("lookup", None)
+    try:
+        known = suggestions().get(query)
+    except Exception as exc:
+        unavailable(query.upper(), exc, "Company directory unavailable")
+        known = None
+        query = None
     if known:
         ss.pop("lookup", None)
         screen_request(known, asked_set)
-    else:
+    elif query:
         ss.lookup = services().name_index.resolve(query)    # a name or ticker typed freely (D-056)
         if ss.lookup.status == "resolved":
             screen_request(ss.lookup.ticker, asked_set)
@@ -492,11 +561,15 @@ elif open_from_link:
         if link["build"]:
             run_build(list(ss.set_option.tickers))
     except Exception as exc:
-        show_error(f"Could not load {link['ticker']}", exc)
+        unavailable(link["ticker"], exc, f"Could not load {link['ticker']}")
 
 # ============================================================================================ search
 with search_area:
-    options = suggestions()
+    try:
+        options = suggestions()
+    except Exception:
+        options = {}
+        st.warning("The company directory is unavailable. You can still use the recorded Ferrari demo.")
     search_key = f"search_{ss.search_version}"
     c_box, c_go = st.columns([5, 1], vertical_alignment="bottom")
     c_box.selectbox(
@@ -524,14 +597,14 @@ with lookup_area:
 
 # ============================================================================================ landing
 if "selection" not in ss:
-    # No step strip on the landing page: the three cards below say the same thing with more words.
+    demo()
     st.pills("Examples", [label for label, _ in EXAMPLES], key="examples", on_change=_on_example,
              args=("examples",), label_visibility="collapsed",
              help="Runs the automatic peer screen for that company in one click.")
-    st.html(theme.how_it_works())
     preview = refresh.load_summary(DEFAULT_TICKER)
     if preview:
-        st.html(theme.preview_card(preview))
+        with st.expander("Unilever snapshot · Yahoo Finance"):
+            st.html(theme.preview_card(preview))
     for cs in case_studies():
         # One worked example per curated set (peers_overrides.yaml): opens the company on the automatic
         # screen, with the hand-picked set one click away.
@@ -663,7 +736,7 @@ if (build or ss.pop("auto_build", False)) and chosen:
         run_build(chosen)
     except Exception as exc:
         ss.pop("run", None)
-        show_error("Could not build the comps", exc)
+        unavailable(ss.ticker, exc, "Could not build the comps")
 
 if "run" not in ss:
     steps_slot.html(theme.steps(2, reached=1))
@@ -680,10 +753,14 @@ target_cc = res.target
 tname = target_cc.company.name or target_cc.ticker
 st.divider()
 st.subheader(f"2 · Comps for {tname} ({res.currency})", anchor="build")
+if run.failures:
+    st.caption("Dropped from this build · " + " · ".join(run.failures) + ". See Notes & flags for the reasons.")
 if ss.run_peers != chosen or ss.run_settings != (ss.currency, ss.include_leases):
     st.info("Peers or settings changed since this table was built: press **Build comps** to update it.")
 
 fx_date = max(cc.company.fx.fx_date for cc in [res.target, *res.peers] if cc.company.fx)
+st.caption(f"Yahoo Finance · {target_cc.ticker} price on {target_cc.company.data_date:%d %b %Y} · "
+           f"Latest market date {max(cc.company.data_date for cc in [target_cc, *res.peers]):%d %b %Y}")
 st.caption(f"Peer set: {ss.run_set_label} · {res.currency} millions except per-share data and multiples · "
            f"FX rates of {fx_date:%d %b %Y} · leases {'included in' if res.config.include_leases else 'excluded from'} debt")
 # One banner: is this peer set a fair yardstick? (includes the implied-price check of D-046)
@@ -703,7 +780,8 @@ premium = premium_to_median(res, head_key)
 N = theme.Num
 tiles = [
     ("Market cap", N(target_cc.bridge.market_cap / 1e6, fmt_m(target_cc.bridge.market_cap), 1), f"{res.currency} m"),
-    ("Enterprise value", N(target_cc.bridge.enterprise_value / 1e6, fmt_m(target_cc.bridge.enterprise_value), 1),
+    ("Enterprise value", N(target_cc.bridge.enterprise_value / 1e6, fmt_m(target_cc.bridge.enterprise_value), 1)
+     if target_cc.bridge.enterprise_value is not None else "NM",
      f"{res.currency} m"),
     (f"Peer median {head_label}",
      N(head_stats.median, fmt_x(head_stats.median), 1, suffix="x") if head_stats.median is not None else "NM",
@@ -794,6 +872,7 @@ def value_section() -> None:
     usable, _ = price_candidates(res)
     version = ss.get("weights_version", 0)
     card_slot = st.container()
+    export_slot = st.container(key="workbook")
     col_chart, col_weights = st.columns([2, 1])
     with col_weights, st.container(key="card_weights"):
         st.markdown("**Weights**")
@@ -852,8 +931,9 @@ def value_section() -> None:
     stamp = (ss.run_id, tuple(sorted((weights or {}).items())))
     if ss.get("xlsx", (None, None))[0] != stamp:
         ss.xlsx = (stamp, workbook_bytes(res, run.selection, run.failures, weights=weights, **run.export_options()))
-    st.download_button(
+    export_slot.download_button(
         "Download Excel",
+        icon=":material/download:", on_click="ignore",
         data=ss.xlsx[1],
         file_name=default_filename(res),
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

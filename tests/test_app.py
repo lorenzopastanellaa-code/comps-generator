@@ -197,7 +197,7 @@ def test_landing_page(app):
     page = bodies(app)
     head = next(b for b in page if "c-head" in b)
     assert "Global Trading Comps" in plain(head) and head.count("<h1") == 1
-    assert 'class="c-how"' in "".join(page) and "c-steps" not in "".join(page)       # no step strip on the landing page
+    assert 'class="marque"' in "".join(page) and "c-steps" not in "".join(page)       # no step strip on the landing page
     assert [b.label for b in app.button if b.label == "Find peers"] == ["Find peers"]
     assert not app.subheader                                                          # no section before a screen
 
@@ -205,7 +205,7 @@ def test_landing_page(app):
 def test_landing_page_has_the_search_in_the_main_area_not_the_sidebar(app):
     search = [s for s in app.selectbox if s.key and s.key.startswith("search_")]
     assert len(search) == 1 and search[0].label == "Company"
-    assert search[0].value is None and search[0].placeholder == "Search a company or ticker"
+    assert search[0].value is None and search[0].placeholder == "Company or ticker"
     assert not [s for s in app.sidebar.selectbox if s.label == "Company"]
     assert not app.sidebar.text_input
     assert "Find peers" not in [b.label for b in app.sidebar.button]
@@ -221,7 +221,7 @@ def test_landing_page_does_not_send_the_user_to_the_left_or_the_sidebar(app):
 def test_landing_page_offers_the_examples_and_the_method(app):
     from comps.ui.view import DEFAULT_TICKER, EXAMPLES
 
-    chips = app.get("button_group")[0]
+    chips = app.get("button_group")[1]
     assert [o.content for o in chips.proto.options] == [label for label, _ in EXAMPLES]
     assert len(EXAMPLES) == 6 and DEFAULT_TICKER in dict(EXAMPLES).values()
     assert any(e.label == "How the method works" for e in app.expander)
@@ -315,7 +315,7 @@ def test_example_chip_runs_a_screen(monkeypatch):
 
     monkeypatch.setattr(view, "EXAMPLES", (("Target", "TGT"), ("Auto Two", "AUT2")))
     at = make_app(monkeypatch)
-    chips = at.get("button_group")[0]
+    chips = at.get("button_group")[1]
     assert [o.content for o in chips.proto.options] == ["Target", "Auto Two"]
     chips.set_value("Auto Two")
     at.run()
@@ -535,7 +535,7 @@ def test_daily_comps_section(monkeypatch, tmp_path):
         def __call__(self, ticker, out, wl):
             if ticker == "BAD":
                 return False, "rate limited"
-            out.write_bytes(b"x")
+            out.write_bytes((APP.parent / "snapshots/latest/AAPL_comps.xlsx").read_bytes())
             return True, "ok"
 
     R.refresh(R.Watchlist(("AAPL", "BAD")), tmp_path, date(2026, 12, 14), Runner(), lambda s: None)
@@ -543,7 +543,7 @@ def test_daily_comps_section(monkeypatch, tmp_path):
     assert not at.exception
     assert any(h.value == "Daily comps" for h in at.sidebar.header)
     assert any("Latest refresh" in c.value for c in at.sidebar.caption)
-    assert [b.proto.label for b in at.get("download_button")] == ["AAPL"]
+    assert [b.proto.label for b in at.sidebar.get("download_button")] == ["AAPL"]
     assert any("Not available today: BAD" in c.value for c in at.sidebar.caption)
 
 
@@ -939,3 +939,27 @@ def test_curated_set_and_alternatives_share_one_control(monkeypatch, provider):
     pick(at, INDUSTRY_LABEL)                                   # and leaving it screens again, automatic this time
     assert provider.screens > screens and at.session_state["peer_set"] == "industry"
     assert at.session_state["selection"].curated is None
+
+
+def test_offline_demo_without_company_directory(monkeypatch):
+    def offline():
+        raise OSError("directory offline")
+
+    monkeypatch.setattr(pipeline, "default_services", offline)
+    at = AppTest.from_file(str(APP), default_timeout=30).run()
+    assert not at.exception and "€142.16" in visible_text(at)
+    pick(at, "Curated luxury")
+    assert not at.exception and "€199.99" in visible_text(at)
+
+
+def test_failed_build_offers_no_unverified_download(monkeypatch):
+    from comps.data.fetch import DataFetchError
+
+    class Incomplete(FullStub):
+        def fetch(self, ticker, refresh=False):
+            raise DataFetchError("incomplete financials")
+
+    at = build(find_peers(make_app(monkeypatch, provider=Incomplete(DATA))))
+    assert "incomplete financials" in at.error[0].value
+    assert any("No verified snapshot" in line for line in captions(at))
+    assert "run" not in at.session_state and not at.get("download_button")

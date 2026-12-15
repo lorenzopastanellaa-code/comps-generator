@@ -46,7 +46,7 @@ from datetime import date
 import pandas as pd
 
 from comps.data.fetch import DataProvider, YFinanceProvider
-from comps.data.fx import FxError, FxProvider, YFinanceFxProvider, get_fx_rate
+from comps.data.fx import FxError, FxProviderError, FxProvider, YFinanceFxProvider, get_fx_rate
 from comps.data.models import ScreeningData
 from comps.peers.embeddings import DescriptionIndex
 from comps.peers.ownership import Party, holding_of, holding_parent_of, ownership_link, same_business
@@ -422,6 +422,8 @@ class _UsdConverter:
         if ccy not in self.rates:
             try:
                 self.rates[ccy] = get_fx_rate(ccy, "USD", self.as_of, self.fx_provider).rate
+            except FxProviderError:
+                raise
             except FxError:
                 self.rates[ccy] = None
         rate = self.rates[ccy]
@@ -631,15 +633,17 @@ def build_target(ticker: str, universe: Universe, provider: DataProvider, usd: _
             f"{ticker} is not in the equity universe (financedatabase); cannot classify it. "
             "Check the ticker or pick peers manually."
         )
-    scr = provider.screen(ticker) or provider.screen(row.name)
+    scr = provider.screen(ticker)
+    if scr is None and row.name != ticker and not getattr(provider, "failure_reason", lambda _: None)(ticker):
+        scr = provider.screen(row.name)
     if scr is None or scr.market_cap is None:
         # A provider that did not answer (rate limit, blocked address) is a different problem from a
         # company without market data, and the user can do something about only one of them (D-071).
         why = getattr(provider, "failure_reason", lambda _t: None)(ticker)
         if why:
-            raise PeerSelectionError(
-                f"{ticker}: the data provider refused the request ({why}). Nothing is wrong with the "
-                "ticker and nothing was stored; this is usually temporary, so try again in a few minutes.")
+            raise PeerSelectionError(f"{ticker}: Yahoo Finance unavailable ({why}). Try again later.")
+        if getattr(provider, "unknown", lambda _: False)(ticker):
+            raise PeerSelectionError(f"{ticker}: ticker not found on Yahoo Finance (HTTP 404)")
         raise PeerSelectionError(f"{ticker}: no market data available to size the peer search")
     mcap_usd = usd(scr.market_cap, scr.currency)
     if mcap_usd is None:
@@ -725,6 +729,11 @@ def select_peers(
                        "detail": f"best {config.max_screen} by description + classification pre-score"})
 
     screened = _screen_many(provider, pool.symbols, config.workers, progress)
+    if not any(screened.values()):
+        failure = getattr(provider, "failure_reason", lambda _: None)
+        reason = next((failure(t) for t in screened if failure(t)), None)
+        if reason:
+            raise PeerSelectionError(f"Yahoo Finance peer data unavailable ({reason})")
     say(f"Scoring {len(pool.symbols):,} candidates…")
     passing: dict[str, tuple[ScreeningData, float]] = {}
     unreliable: list[str] = []
@@ -744,7 +753,7 @@ def select_peers(
                 unreliable_cap[sym] = mcap_usd
             else:
                 passing[sym] = (scr, mcap_usd)
-    funnel.append({"step": "With market data", "count": with_data, "detail": "live market cap available"})
+    funnel.append({"step": "With market data", "count": with_data, "detail": "market cap available"})
 
     n_screened_in_band = len(passing)
     in_band_caps = {s: m for s, (_, m) in passing.items()}

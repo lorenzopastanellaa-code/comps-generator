@@ -39,6 +39,10 @@ class FxError(Exception):
     """Raised when no FX rate can be found."""
 
 
+class FxProviderError(FxError):
+    """The provider is unavailable, including for other pairs."""
+
+
 def normalize_currency(code: str) -> tuple[str, float]:
     """Return (ISO major currency, factor to multiply values by). E.g. "GBp" -> ("GBP", 0.01)."""
     if code is None:
@@ -73,10 +77,13 @@ def _yf_history(symbol: str, start: date, end: date) -> pd.Series | None:
 
     try:
         hist = yf.Ticker(symbol).history(start=start, end=end, auto_adjust=False)
-    except Exception:
-        # The data layer makes yfinance raise instead of returning an empty table (D-071). For FX a
-        # pair that does not exist is normal: the caller then tries the inverse pair or a cross via
-        # USD, so "no history" is the right answer here either way.
+    except Exception as exc:
+        # Missing pairs allow inversion. A provider refusal must stop the lookup.
+        from comps.data.fetch import describe_refusal
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        if status in (401, 403, 429, 502, 503, 504) or isinstance(exc, TimeoutError) or any(
+                word in type(exc).__name__.lower() for word in ("timeout", "ratelimit")):
+            raise FxProviderError(f"Yahoo Finance FX unavailable ({describe_refusal(exc)})") from exc
         return None
     if hist is None or hist.empty or "Close" not in hist:
         return None
@@ -110,6 +117,8 @@ class YFinanceFxProvider:
         start = as_of - timedelta(days=self.LOOKBACK_DAYS)
         try:
             closes = self.history_fn(symbol, start, as_of + timedelta(days=1))
+        except FxError:
+            raise
         except Exception:
             closes = None
         if closes is None or len(closes) == 0:
