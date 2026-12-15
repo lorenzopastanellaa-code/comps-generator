@@ -208,7 +208,10 @@ def main(argv: list[str] | None = None, services: Services | None = None) -> int
     if args.summary_json:
         # Headline numbers of this run, for the app's landing-page preview (written by the daily refresh).
         summary = summary_dict(res, tp, res.target.company.data_date.isoformat(), run.comparability)
-        Path(args.summary_json).write_text(json.dumps(summary, indent=2) + "\n")
+        if not args.no_excel and args.peer_set in ("auto", "default") and not args.include:
+            from comps.recorded import encode
+            summary["recording"] = encode(run, Path(path).read_bytes())
+        Path(args.summary_json).write_text(json.dumps(summary, indent=2, default=str) + "\n")
         print(f"Saved {args.summary_json}")
     return 0
 

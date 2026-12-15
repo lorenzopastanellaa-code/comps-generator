@@ -8,6 +8,8 @@ tickers:
   - NESN.SW
   - MSFT
   - 7203.T
+  - ASML.AS
+  - MC.PA
 
 # Optional settings (defaults shown)
 peers: 10                  # peers per comps table

@@ -11,7 +11,7 @@ from openpyxl import load_workbook
 
 from comps.calc.multiples import MULTIPLE_SPECS, build_comps
 from comps.calc.target_price import target_price
-from comps.data.models import CompanyData, FxInfo
+from comps.recorded import decode_company
 from comps.output.excel import workbook_bytes
 from comps.peers.alternatives import PeerSetOption
 from comps.ui import charts, tokens
@@ -19,24 +19,12 @@ from comps.ui import charts, tokens
 DEMO = Path(__file__).resolve().parents[2] / "assets" / "ferrari.json"
 
 
-def _company(record):
-    d = dict(record)
-    for k in ("balance_sheet_date", "ltm_period_end", "last_fiscal_year_end", "data_date"):
-        d[k] = date.fromisoformat(d[k]) if d[k] else None
-    d["fetched_at"] = datetime.fromisoformat(d["fetched_at"])
-    d["warnings"] = tuple(d["warnings"])
-    fx = d.pop("fx")
-    fx["fx_date"] = date.fromisoformat(fx["fx_date"])
-    fx["rate_dates"] = tuple(map(date.fromisoformat, fx["rate_dates"]))
-    return CompanyData(**d, fx=FxInfo(**fx))
-
-
 @lru_cache(maxsize=2)
 def ferrari(mode):
     data = json.loads(DEMO.read_text())
     names = tuple(data["sets"][mode])
     companies = data["companies"]
-    result = build_comps([_company(companies[t]) for t in names], _company(companies["RACE.MI"]))
+    result = build_comps([decode_company(companies[t]) for t in names], decode_company(companies["RACE.MI"]))
     label, rule = (
         ("Auto-selected", "Ranked by business description, industry, margins, size and growth.")
         if mode == "auto" else
