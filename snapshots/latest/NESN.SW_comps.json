@@ -1,0 +1,75 @@
+{
+  "ticker": "NESN.SW",
+  "name": "Nestl\u00e9 S.A.",
+  "short_name": "Nestl",
+  "as_of": "2026-12-15",
+  "currency": "USD",
+  "n_peers": 8,
+  "median_ev_ebitda": 13.370130877747936,
+  "p25_ev_ebitda": 11.403128345283431,
+  "p75_ev_ebitda": 21.19021743965164,
+  "target_ev_ebitda": 16.07294539570796,
+  "premium": 0.20215318329144782,
+  "peers": [
+    {
+      "ticker": "PEP",
+      "ev_ebitda": 11.805382060676278,
+      "in_stats": true
+    },
+    {
+      "ticker": "BN.PA",
+      "ev_ebitda": 10.19636719910489,
+      "in_stats": true
+    },
+    {
+      "ticker": "MDLZ",
+      "ev_ebitda": 20.184712958903173,
+      "in_stats": true
+    },
+    {
+      "ticker": "LISN.SW",
+      "ev_ebitda": 74.07283915643688,
+      "in_stats": false
+    },
+    {
+      "ticker": "ULVR.L",
+      "ev_ebitda": 13.614759177104169,
+      "in_stats": true
+    },
+    {
+      "ticker": "KHC",
+      "ev_ebitda": 8.774207447937743,
+      "in_stats": true
+    },
+    {
+      "ticker": "HSY",
+      "ev_ebitda": 13.125502578391702,
+      "in_stats": true
+    },
+    {
+      "ticker": "SBUX",
+      "ev_ebitda": 24.22925860065495,
+      "in_stats": true
+    },
+    {
+      "ticker": "OR.PA",
+      "ev_ebitda": 24.20673088189704,
+      "in_stats": true
+    },
+    {
+      "ticker": "000333.SZ",
+      "ev_ebitda": null,
+      "in_stats": false
+    }
+  ],
+  "target_price": {
+    "currency": "CHF",
+    "current": 87.91,
+    "low": 57.21752708378856,
+    "mid": 74.47361389303954,
+    "high": 116.57391420023384,
+    "upside": -0.1528425219765721,
+    "weights": "equal weights: EV / LTM Revenue 17%, EV / NTM Revenue 17%, EV / LTM EBITDA 17%, EV / LTM EBIT 17%, P / E LTM 17%, P / E NTM 17%"
+  },
+  "comparability": "ok"
+}

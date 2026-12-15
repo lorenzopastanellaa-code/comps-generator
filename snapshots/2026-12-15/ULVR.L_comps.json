@@ -1,0 +1,75 @@
+{
+  "ticker": "ULVR.L",
+  "name": "Unilever PLC",
+  "short_name": "Unilever",
+  "as_of": "2026-12-15",
+  "currency": "USD",
+  "n_peers": 10,
+  "median_ev_ebitda": 16.785513711762015,
+  "p25_ev_ebitda": 10.30087557794268,
+  "p75_ev_ebitda": 20.312286619088287,
+  "target_ev_ebitda": 13.619238959720443,
+  "premium": -0.18863138813695568,
+  "peers": [
+    {
+      "ticker": "CL",
+      "ev_ebitda": 17.498082027816068,
+      "in_stats": true
+    },
+    {
+      "ticker": "KMB",
+      "ev_ebitda": 21.919051576569064,
+      "in_stats": true
+    },
+    {
+      "ticker": "PG",
+      "ev_ebitda": 18.44149070962108,
+      "in_stats": true
+    },
+    {
+      "ticker": "RKT.L",
+      "ev_ebitda": 10.61440071445605,
+      "in_stats": true
+    },
+    {
+      "ticker": "OR.PA",
+      "ev_ebitda": 24.209220843733952,
+      "in_stats": true
+    },
+    {
+      "ticker": "NESN.SW",
+      "ev_ebitda": 16.07294539570796,
+      "in_stats": true
+    },
+    {
+      "ticker": "HEN.DE",
+      "ev_ebitda": 9.830453863955851,
+      "in_stats": true
+    },
+    {
+      "ticker": "CHD",
+      "ev_ebitda": 20.935885255577357,
+      "in_stats": true
+    },
+    {
+      "ticker": "ESSITY-A.ST",
+      "ev_ebitda": 8.959359978857933,
+      "in_stats": true
+    },
+    {
+      "ticker": "BN.PA",
+      "ev_ebitda": 10.19636719910489,
+      "in_stats": true
+    }
+  ],
+  "target_price": {
+    "currency": "GBP",
+    "current": 51.22,
+    "low": 41.95208536899386,
+    "mid": 65.87288046838148,
+    "high": 86.1919502021861,
+    "upside": 0.28607732269389863,
+    "weights": "equal weights: EV / LTM Revenue 17%, EV / NTM Revenue 17%, EV / LTM EBITDA 17%, EV / LTM EBIT 17%, P / E LTM 17%, P / E NTM 17%"
+  },
+  "comparability": "ok"
+}

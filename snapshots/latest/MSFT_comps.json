@@ -1,0 +1,75 @@
+{
+  "ticker": "MSFT",
+  "name": "Microsoft Corporation",
+  "short_name": "Microsoft",
+  "as_of": "2026-12-14",
+  "currency": "USD",
+  "n_peers": 10,
+  "median_ev_ebitda": 16.19131406783155,
+  "p25_ev_ebitda": 12.786516515114243,
+  "p75_ev_ebitda": 19.33909635402037,
+  "target_ev_ebitda": 15.452451491904812,
+  "premium": -0.045633268110998326,
+  "peers": [
+    {
+      "ticker": "ORCL",
+      "ev_ebitda": 12.174936206684906,
+      "in_stats": true
+    },
+    {
+      "ticker": "AVGO",
+      "ev_ebitda": 32.63860365384897,
+      "in_stats": true
+    },
+    {
+      "ticker": "NVDA",
+      "ev_ebitda": 14.621257440402253,
+      "in_stats": true
+    },
+    {
+      "ticker": "IBM",
+      "ev_ebitda": 17.26829372845899,
+      "in_stats": true
+    },
+    {
+      "ticker": "CRM",
+      "ev_ebitda": 12.056664424011363,
+      "in_stats": true
+    },
+    {
+      "ticker": "INTC",
+      "ev_ebitda": 15.468323947438991,
+      "in_stats": true
+    },
+    {
+      "ticker": "ADBE",
+      "ev_ebitda": 8.058359669223872,
+      "in_stats": true
+    },
+    {
+      "ticker": "GOOG",
+      "ev_ebitda": 16.914304188224104,
+      "in_stats": true
+    },
+    {
+      "ticker": "AAPL",
+      "ev_ebitda": 28.327735126715883,
+      "in_stats": true
+    },
+    {
+      "ticker": "NDAQ",
+      "ev_ebitda": 20.029363895874166,
+      "in_stats": true
+    }
+  ],
+  "target_price": {
+    "currency": "USD",
+    "current": 428.19,
+    "low": 276.358150557059,
+    "mid": 361.47937593547357,
+    "high": 492.12117112986374,
+    "upside": -0.1557967819531666,
+    "weights": "equal weights: EV / LTM Revenue 17%, EV / NTM Revenue 17%, EV / LTM EBITDA 17%, EV / LTM EBIT 17%, P / E LTM 17%, P / E NTM 17%"
+  },
+  "comparability": "caution"
+}

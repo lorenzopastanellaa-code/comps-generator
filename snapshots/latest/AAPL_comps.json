@@ -1,0 +1,75 @@
+{
+  "ticker": "AAPL",
+  "name": "Apple Inc.",
+  "short_name": "Apple",
+  "as_of": "2026-12-14",
+  "currency": "USD",
+  "n_peers": 8,
+  "median_ev_ebitda": 13.602837154209137,
+  "p25_ev_ebitda": 7.9166911596682485,
+  "p75_ev_ebitda": 15.829819007635269,
+  "target_ev_ebitda": 28.327735126715883,
+  "premium": 1.0824872639124705,
+  "peers": [
+    {
+      "ticker": "GOOG",
+      "ev_ebitda": 16.914304188224104,
+      "in_stats": true
+    },
+    {
+      "ticker": "INTC",
+      "ev_ebitda": 15.468323947438991,
+      "in_stats": true
+    },
+    {
+      "ticker": "T",
+      "ev_ebitda": 7.08421676393434,
+      "in_stats": true
+    },
+    {
+      "ticker": "AMD",
+      "ev_ebitda": 60.31311162315249,
+      "in_stats": false
+    },
+    {
+      "ticker": "BRK-A",
+      "ev_ebitda": null,
+      "in_stats": false
+    },
+    {
+      "ticker": "CSCO",
+      "ev_ebitda": 23.386647871525245,
+      "in_stats": true
+    },
+    {
+      "ticker": "MSFT",
+      "ev_ebitda": 15.452451491904812,
+      "in_stats": true
+    },
+    {
+      "ticker": "NFLX",
+      "ev_ebitda": 7.491685631001377,
+      "in_stats": true
+    },
+    {
+      "ticker": "ADBE",
+      "ev_ebitda": 8.058359669223872,
+      "in_stats": true
+    },
+    {
+      "ticker": "1810.HK",
+      "ev_ebitda": 11.75322281651346,
+      "in_stats": true
+    }
+  ],
+  "target_price": {
+    "currency": "USD",
+    "current": 332.67,
+    "low": 119.65584376947236,
+    "mid": 168.34713895258486,
+    "high": 224.30306287105,
+    "upside": -0.4939515467202187,
+    "weights": "equal weights: EV / LTM Revenue 17%, EV / NTM Revenue 17%, EV / LTM EBITDA 17%, EV / LTM EBIT 17%, P / E LTM 17%, P / E NTM 17%"
+  },
+  "comparability": "caution"
+}

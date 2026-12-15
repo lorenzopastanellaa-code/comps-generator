@@ -1,0 +1,75 @@
+{
+  "ticker": "7203.T",
+  "name": "Toyota Motor Corporation",
+  "short_name": "Toyota Motor",
+  "as_of": "2026-12-15",
+  "currency": "USD",
+  "n_peers": 3,
+  "median_ev_ebitda": 4.741284298412862,
+  "p25_ev_ebitda": 2.9550515558006456,
+  "p75_ev_ebitda": 12.54464387641319,
+  "target_ev_ebitda": 10.77780210694524,
+  "premium": 1.2731819963955955,
+  "peers": [
+    {
+      "ticker": "GM",
+      "ev_ebitda": 9.33494051528158,
+      "in_stats": false
+    },
+    {
+      "ticker": "005380.KS",
+      "ev_ebitda": 12.704058503985955,
+      "in_stats": false
+    },
+    {
+      "ticker": "MARUTI.NS",
+      "ev_ebitda": 20.34800345441352,
+      "in_stats": true
+    },
+    {
+      "ticker": "7269.T",
+      "ev_ebitda": 4.741284298412862,
+      "in_stats": true
+    },
+    {
+      "ticker": "TSLA",
+      "ev_ebitda": 135.98339609767905,
+      "in_stats": false
+    },
+    {
+      "ticker": "000270.KS",
+      "ev_ebitda": 1.168818813188429,
+      "in_stats": true
+    },
+    {
+      "ticker": "VOW.DE",
+      "ev_ebitda": 3.5717058545707054,
+      "in_stats": false
+    },
+    {
+      "ticker": "7267.T",
+      "ev_ebitda": 7.695835832370626,
+      "in_stats": false
+    },
+    {
+      "ticker": "F",
+      "ev_ebitda": 24.892141821486906,
+      "in_stats": false
+    },
+    {
+      "ticker": "000333.SZ",
+      "ev_ebitda": null,
+      "in_stats": false
+    }
+  ],
+  "target_price": {
+    "currency": "JPY",
+    "current": 3429.0,
+    "low": 1456.7149870082203,
+    "mid": 3910.418326501043,
+    "high": 6282.973254155435,
+    "upside": 0.1403961290466733,
+    "weights": "equal weights: EV / LTM Revenue 25%, EV / NTM Revenue 25%, P / E LTM 25%, P / E NTM 25%"
+  },
+  "comparability": "caution"
+}

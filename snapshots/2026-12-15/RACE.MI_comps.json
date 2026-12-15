@@ -1,0 +1,75 @@
+{
+  "ticker": "RACE.MI",
+  "name": "Ferrari N.V.",
+  "short_name": "Ferrari",
+  "as_of": "2026-12-15",
+  "currency": "USD",
+  "n_peers": 6,
+  "median_ev_ebitda": 8.35050030800802,
+  "p25_ev_ebitda": 8.113010090996784,
+  "p75_ev_ebitda": 17.387364419338866,
+  "target_ev_ebitda": 22.41724366447329,
+  "premium": 1.6845389901938508,
+  "peers": [
+    {
+      "ticker": "MARUTI.NS",
+      "ev_ebitda": 20.34800345441352,
+      "in_stats": true
+    },
+    {
+      "ticker": "GM",
+      "ev_ebitda": 9.33494051528158,
+      "in_stats": false
+    },
+    {
+      "ticker": "005380.KS",
+      "ev_ebitda": 12.704058503985955,
+      "in_stats": false
+    },
+    {
+      "ticker": "1913.HK",
+      "ev_ebitda": 6.742405627460172,
+      "in_stats": true
+    },
+    {
+      "ticker": "FWONA",
+      "ev_ebitda": 29.99646554263862,
+      "in_stats": true
+    },
+    {
+      "ticker": "MONC.MI",
+      "ev_ebitda": 8.085495687362004,
+      "in_stats": true
+    },
+    {
+      "ticker": "CCL",
+      "ev_ebitda": 8.50544731411491,
+      "in_stats": true
+    },
+    {
+      "ticker": "MC.PA",
+      "ev_ebitda": 8.195553301901127,
+      "in_stats": true
+    },
+    {
+      "ticker": "BMW.DE",
+      "ev_ebitda": 6.226368257597472,
+      "in_stats": false
+    },
+    {
+      "ticker": "7267.T",
+      "ev_ebitda": 7.695835832370626,
+      "in_stats": false
+    }
+  ],
+  "target_price": {
+    "currency": "EUR",
+    "current": 366.45,
+    "low": 108.79625859785605,
+    "mid": 129.81347505746595,
+    "high": 202.5841012732502,
+    "upside": -0.6457539226157294,
+    "weights": "equal weights: EV / LTM Revenue 17%, EV / NTM Revenue 17%, EV / LTM EBITDA 17%, EV / LTM EBIT 17%, P / E LTM 17%, P / E NTM 17%"
+  },
+  "comparability": "poor"
+}
