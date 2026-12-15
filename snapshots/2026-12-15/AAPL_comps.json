@@ -5,11 +5,11 @@
   "as_of": "2026-12-14",
   "currency": "USD",
   "n_peers": 8,
-  "median_ev_ebitda": 13.602980889612438,
+  "median_ev_ebitda": 13.603547418644503,
   "p25_ev_ebitda": 7.9166911596682485,
   "p75_ev_ebitda": 15.829819007635269,
   "target_ev_ebitda": 28.327735126715883,
-  "premium": 1.0824652593864643,
+  "premium": 1.082378533697098,
   "peers": [
     {
       "ticker": "GOOG",
@@ -58,23 +58,23 @@
     },
     {
       "ticker": "1810.HK",
-      "ev_ebitda": 11.753510287320063,
+      "ev_ebitda": 11.754643345384196,
       "in_stats": true
     }
   ],
   "target_price": {
     "currency": "USD",
     "current": 332.67,
-    "low": 119.65693128007085,
-    "mid": 168.34772700802986,
+    "low": 119.66121767237632,
+    "mid": 168.3500448119557,
     "high": 224.30306287105,
-    "upside": -0.4939497790361924,
+    "upside": -0.49394281175953436,
     "weights": "equal weights: EV / LTM Revenue 17%, EV / NTM Revenue 17%, EV / LTM EBITDA 17%, EV / LTM EBIT 17%, P / E LTM 17%, P / E NTM 17%"
   },
   "comparability": "caution",
   "recording": {
     "version": 1,
-    "sha256": "f566355d3c7575b6b873074453a32102b0bb1be8f84187085f0cbe642d07f609",
+    "sha256": "c16809778331b92fe45bd3652380f40a754bdfb26529be2c177b520d9dff9f19",
     "target": {
       "ticker": "AAPL",
       "name": "Apple Inc.",
@@ -160,12 +160,12 @@
       },
       {
         "step": "With market data",
-        "count": 148,
+        "count": 149,
         "detail": "market cap available"
       },
       {
         "step": "In size band",
-        "count": 56,
+        "count": 57,
         "detail": "0.01x\u201310x target market cap ($50.0bn\u2013$48,344.2bn); size floor applied: lower edge $50bn instead of $483bn (0.1x), so the largest companies still have a peer pool"
       }
     ],
@@ -396,8 +396,8 @@
         "industry": "Computers & Hardware",
         "match": "Industry",
         "route": "description, industry",
-        "market_cap_usd": 82374353912.4961,
-        "size_x": 0.017039134060362,
+        "market_cap_usd": 82381180986.83203,
+        "size_x": 0.017040546240602,
         "revenue_growth": -0.052,
         "ebitda_margin": 0.05167,
         "description_similarity": 0.721580326557159,
@@ -405,8 +405,8 @@
         "pts_class": 11.0,
         "pts_margin": 0.0,
         "pts_growth": 0.775,
-        "pts_size": 2.293402258912657,
-        "score": 50.35599621174107,
+        "pts_size": 2.293782961458655,
+        "score": 50.35637691428707,
         "manual": false,
         "curated": false,
         "flags": "",
@@ -452,7 +452,7 @@
         "fiscal_year_end": "September",
         "last_fiscal_year_end": "2026-09-26",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:08.626280+00:00",
+        "fetched_at": "2026-12-15 14:16:50.707573+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported",
@@ -515,7 +515,7 @@
         "fiscal_year_end": "December",
         "last_fiscal_year_end": "2025-12-31",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:10.741585+00:00",
+        "fetched_at": "2026-12-15 14:16:51.773810+00:00",
         "source": "yfinance",
         "warnings": [
           "Multiple share classes: market cap uses 12,294m shares across all classes (listed line 5,579m) valued at this line's price; check class price differences",
@@ -578,7 +578,7 @@
         "fiscal_year_end": "December",
         "last_fiscal_year_end": "2025-12-27",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:10.302334+00:00",
+        "fetched_at": "2026-12-15 14:16:51.765328+00:00",
         "source": "yfinance",
         "warnings": [
           "Preferred equity not reported"
@@ -640,7 +640,7 @@
         "fiscal_year_end": "December",
         "last_fiscal_year_end": "2025-12-31",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:10.803420+00:00",
+        "fetched_at": "2026-12-15 14:16:51.815033+00:00",
         "source": "yfinance",
         "warnings": [
           "Total debt exceeds market cap: check for captive finance / financial-services debt"
@@ -702,7 +702,7 @@
         "fiscal_year_end": "December",
         "last_fiscal_year_end": "2025-12-27",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:10.760345+00:00",
+        "fetched_at": "2026-12-15 14:16:51.732918+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported",
@@ -765,7 +765,7 @@
         "fiscal_year_end": "December",
         "last_fiscal_year_end": "2025-12-31",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:12.142635+00:00",
+        "fetched_at": "2026-12-15 14:16:52.662985+00:00",
         "source": "yfinance",
         "warnings": [
           "Multiple share classes: market cap uses 1m shares across all classes (listed line 0m) valued at this line's price; check class price differences",
@@ -829,7 +829,7 @@
         "fiscal_year_end": "July",
         "last_fiscal_year_end": "2026-07-25",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:12.779000+00:00",
+        "fetched_at": "2026-12-15 14:16:52.662128+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported"
@@ -891,7 +891,7 @@
         "fiscal_year_end": "June",
         "last_fiscal_year_end": "2026-06-30",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:12.593481+00:00",
+        "fetched_at": "2026-12-15 14:16:52.739334+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported",
@@ -954,7 +954,7 @@
         "fiscal_year_end": "December",
         "last_fiscal_year_end": "2025-12-31",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:12.404859+00:00",
+        "fetched_at": "2026-12-15 14:16:52.888278+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported",
@@ -1018,7 +1018,7 @@
         "fiscal_year_end": "November",
         "last_fiscal_year_end": "2026-11-27",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:14.051352+00:00",
+        "fetched_at": "2026-12-15 14:16:53.750085+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported"
@@ -1052,10 +1052,10 @@
         "price_currency": "USD",
         "financial_currency": "USD",
         "estimates_currency": "USD",
-        "price": 3.204125900566578,
+        "price": 3.2043914541602136,
         "shares_outstanding": 25708838557.0,
-        "market_cap": 82374355493.9684,
-        "provider_market_cap": 82374353912.4961,
+        "market_cap": 82381182568.43541,
+        "provider_market_cap": 82381180986.83203,
         "balance_sheet_date": "2026-06-30",
         "total_debt": 6626027750.326395,
         "lease_liabilities": 753657377.0409822,
@@ -1080,7 +1080,7 @@
         "fiscal_year_end": "December",
         "last_fiscal_year_end": "2025-12-31",
         "data_date": "2026-12-15",
-        "fetched_at": "2026-12-15 14:10:14.311373+00:00",
+        "fetched_at": "2026-12-15 14:16:53.767908+00:00",
         "source": "yfinance",
         "warnings": [
           "Shares trade in HKD but financials are reported in CNY",
@@ -1095,7 +1095,7 @@
           "original_price_currency": "HKD",
           "original_financial_currency": "CNY",
           "original_estimates_currency": "CNY",
-          "rate_price": 0.12765441834926605,
+          "rate_price": 0.12766499817371368,
           "rate_financials": 0.14951258897781372,
           "rate_estimates": 0.14951258897781372,
           "rate_dates": [

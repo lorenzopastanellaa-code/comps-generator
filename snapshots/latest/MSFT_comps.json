@@ -74,7 +74,7 @@
   "comparability": "caution",
   "recording": {
     "version": 1,
-    "sha256": "7c7866f78f3934e70c620b271ba46f20acb0472c90eb83f6363166a4823c2cba",
+    "sha256": "8df4f03115bafe15d7d85f59974891c254cc40e253bf1a18a19cd05839e53c44",
     "target": {
       "ticker": "MSFT",
       "name": "Microsoft Corporation",
@@ -160,12 +160,12 @@
       },
       {
         "step": "With market data",
-        "count": 147,
+        "count": 150,
         "detail": "market cap available"
       },
       {
         "step": "In size band",
-        "count": 55,
+        "count": 56,
         "detail": "0.016x\u201310x target market cap ($50.0bn\u2013$31,798.2bn); size floor applied: lower edge $50bn instead of $318bn (0.1x), so the largest companies still have a peer pool"
       }
     ],
@@ -452,7 +452,7 @@
         "fiscal_year_end": "June",
         "last_fiscal_year_end": "2026-06-30",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:41.277920+00:00",
+        "fetched_at": "2026-12-15 14:17:07.839403+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported",
@@ -515,7 +515,7 @@
         "fiscal_year_end": "May",
         "last_fiscal_year_end": "2026-05-31",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:43.428055+00:00",
+        "fetched_at": "2026-12-15 14:17:08.660229+00:00",
         "source": "yfinance",
         "warnings": [],
         "fx": {
@@ -575,7 +575,7 @@
         "fiscal_year_end": "November",
         "last_fiscal_year_end": "2026-11-01",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:43.107209+00:00",
+        "fetched_at": "2026-12-15 14:17:08.866454+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported"
@@ -637,7 +637,7 @@
         "fiscal_year_end": "January",
         "last_fiscal_year_end": "2026-01-25",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:43.311623+00:00",
+        "fetched_at": "2026-12-15 14:17:08.788403+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported"
@@ -699,7 +699,7 @@
         "fiscal_year_end": "December",
         "last_fiscal_year_end": "2025-12-31",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:43.607848+00:00",
+        "fetched_at": "2026-12-15 14:17:08.900434+00:00",
         "source": "yfinance",
         "warnings": [
           "Preferred equity not reported"
@@ -761,7 +761,7 @@
         "fiscal_year_end": "January",
         "last_fiscal_year_end": "2026-01-31",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:44.700046+00:00",
+        "fetched_at": "2026-12-15 14:17:09.706389+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported",
@@ -824,7 +824,7 @@
         "fiscal_year_end": "December",
         "last_fiscal_year_end": "2025-12-27",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:45.150341+00:00",
+        "fetched_at": "2026-12-15 14:17:09.671811+00:00",
         "source": "yfinance",
         "warnings": [
           "Preferred equity not reported"
@@ -886,7 +886,7 @@
         "fiscal_year_end": "November",
         "last_fiscal_year_end": "2026-11-27",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:45.355643+00:00",
+        "fetched_at": "2026-12-15 14:17:09.909376+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported"
@@ -948,7 +948,7 @@
         "fiscal_year_end": "December",
         "last_fiscal_year_end": "2025-12-31",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:45.406649+00:00",
+        "fetched_at": "2026-12-15 14:17:09.926833+00:00",
         "source": "yfinance",
         "warnings": [
           "Multiple share classes: market cap uses 12,294m shares across all classes (listed line 5,579m) valued at this line's price; check class price differences",
@@ -1011,7 +1011,7 @@
         "fiscal_year_end": "September",
         "last_fiscal_year_end": "2026-09-26",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:46.582724+00:00",
+        "fetched_at": "2026-12-15 14:17:10.773451+00:00",
         "source": "yfinance",
         "warnings": [
           "Minority interest not reported",
@@ -1074,7 +1074,7 @@
         "fiscal_year_end": "December",
         "last_fiscal_year_end": "2025-12-31",
         "data_date": "2026-12-14",
-        "fetched_at": "2026-12-15 14:10:47.111668+00:00",
+        "fetched_at": "2026-12-15 14:17:10.559088+00:00",
         "source": "yfinance",
         "warnings": [
           "Preferred equity not reported",

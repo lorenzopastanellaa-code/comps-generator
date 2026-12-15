@@ -1,5 +1,5 @@
 {
-  "refreshed_at": "2026-12-15T14:12:31+00:00",
+  "refreshed_at": "2026-12-15T14:17:35+00:00",
   "date": "2026-12-15",
   "currency": "USD",
   "peers": 10,
@@ -54,11 +54,11 @@
       "error": null
     },
     "MC.PA": {
-      "status": "failed",
-      "file": null,
-      "as_of": null,
-      "attempts": 2,
-      "error": "error: MC.PA: could not download data from Yahoo Finance (YFRateLimitError: Too Many Requests. Rate limited. Try after a while.)"
+      "status": "ok",
+      "file": "MC.PA_comps.xlsx",
+      "as_of": "2026-12-15",
+      "attempts": 1,
+      "error": null
     }
   }
 }
