@@ -478,10 +478,18 @@ table.bank tr.after td,table.bank tr.after th{color:var(--c-muted)}
 # carry their final text already, so without JavaScript (or with reduced motion) nothing is lost.
 _JS = r"""
 (function(){
-  var w = window.parent && window.parent.document && window.parent.document.body ? window.parent : window;
+  // Community Cloud serves the app in a same-origin frame under /~/+/.
+  // Leave unrelated embedding pages alone and resolve assets inside the app.
+  var w = window;
+  try {
+    if (window.location.pathname.startsWith('/~/+/') && window.parent.location.origin === location.origin) {
+      w = window.parent;
+    }
+  } catch (_) { /* A cross-origin embed owns its own shortcuts. */ }
   if (w.__cmpMotion) return; w.__cmpMotion = true;
   var d = w.document, still = w.matchMedia('(prefers-reduced-motion: reduce)');
-  // Stable same-origin icons remain available after the Streamlit session ends.
+  // The first manifest wins. Replace the wrapper defaults before registering ours.
+  d.head.querySelectorAll('link[rel="manifest"],link[rel="apple-touch-icon"]').forEach(el => el.remove());
   for (const [rel, file, sizes] of [
     ['manifest', 'desk.webmanifest', ''],
     ['apple-touch-icon', 'apple-icon-180.png', '180x180'],
@@ -490,13 +498,13 @@ _JS = r"""
   ]) {
     const link = d.createElement('link');
     link.rel = rel;
-    link.href = new URL('app/static/' + file, d.baseURI).href;
+    link.href = new URL('app/static/' + file, window.location.href).href;
     if (sizes) { link.sizes = sizes; link.type = 'image/png'; }
     d.head.appendChild(link);
   }
-  d.addEventListener('click', function(ev){
+  document.addEventListener('click', function(ev){
     var a = ev.target.closest ? ev.target.closest('a[data-goto]') : null; if (!a) return;
-    var el = d.getElementById(a.getAttribute('data-goto')); if (!el) return;
+    var el = document.getElementById(a.getAttribute('data-goto')); if (!el) return;
     ev.preventDefault(); el.scrollIntoView({behavior: still.matches ? 'auto' : 'smooth', block: 'start'});
   });
 })();

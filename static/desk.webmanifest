@@ -2,8 +2,8 @@
   "name": "Global Trading Comps",
   "short_name": "Comps",
   "display": "standalone",
-  "start_url": "../../",
-  "scope": "../../",
+  "start_url": "/",
+  "scope": "/",
   "background_color": "#0B111A",
   "theme_color": "#0B111A",
   "icons": [
