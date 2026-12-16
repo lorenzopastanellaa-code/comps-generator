@@ -549,7 +549,11 @@ form_params = {"n_peers": n_peers, "band": (float(band_lo), float(band_hi)), "re
 
 
 def screen_request(ticker: str, peer_set: str) -> bool:
-    """Screen `ticker` with the sidebar filters. False (with a visible error) if it could not be done."""
+    """Use exchange data for Taiwan listings and the full screen elsewhere."""
+    if re.fullmatch(r"[0-9]{4}\.TW(?:O)?", ticker):
+        ss.close_symbol = ticker
+        st.query_params.from_dict({"ticker": ticker})
+        return True
     try:
         run_selection(ticker, form_params, include=[], chosen=None, peer_set=peer_set)
     except Exception as exc:
@@ -564,11 +568,13 @@ def screen_request(ticker: str, peer_set: str) -> bool:
 query = ss.pop("pending_query", None)
 asked_set = ss.pop("pending_set", "default")
 if query:
+    ss.pop("close_symbol", None)
     ss.pop("selection", None)
     ss.pop("run", None)
     ss.pop("lookup", None)
     try:
-        known = suggestions().get(query)
+        symbol = query.strip().upper()
+        known = symbol if re.fullmatch(r"[0-9]{4}\.TW(?:O)?", symbol) else suggestions().get(query)
     except Exception as exc:
         unavailable(query.upper(), exc, "Company directory unavailable")
         known = None
@@ -582,6 +588,8 @@ if query:
             screen_request(ss.lookup.ticker, asked_set)
 elif apply_filters and "selection" in ss:
     screen_request(ss.ticker, ss.get("peer_set", "default"))
+elif open_from_link and re.fullmatch(r"[0-9]{4}\.TW(?:O)?", link["ticker"]):
+    screen_request(link["ticker"], "default")
 elif open_from_link:
     # Opened from a shareable link: run the same steps a user would click through.
     try:
@@ -625,8 +633,14 @@ with lookup_area:
         st.rerun()
 
 # ============================================================================================ landing
+if ss.get("close_symbol"):
+    from comps.ui.market_close import render
+    render(ss.close_symbol)
+    st.stop()
+
 if "selection" not in ss:
     demo()
+    st.caption("Taiwan exchange closes · Search 2330.TW or 1240.TWO for P/E and P/B comparisons.")
     st.pills("Examples", [label for label, _ in EXAMPLES], key="examples", on_change=_on_example,
              args=("examples",), label_visibility="collapsed",
              help="Runs the automatic peer screen for that company in one click.")
