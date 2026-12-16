@@ -3,7 +3,7 @@
 [![tests](https://github.com/lorenzopastanellaa-code/comps-generator/actions/workflows/tests.yml/badge.svg)](https://github.com/lorenzopastanellaa-code/comps-generator/actions/workflows/tests.yml)
 ![python](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14-blue)
 
-Enter a company name or any listed ticker in the world (`ferrari`, `LVMH`, `AAPL`, `RACE.MI`, `7203.T`). The tool finds comparable
+Search by company name or ticker (`ferrari`, `LVMH`, `AAPL`, `RACE.MI`, `7203.T`). The tool finds comparable
 public companies, pulls their financials, builds Enterprise Value step by step, converts everything to
 one currency at one date, computes trading multiples, reads a **peer-implied price range** for the
 target and exports a **bank-formatted Excel comps table with live formulas**. It also tells you when
@@ -22,6 +22,29 @@ Select a multiple to compare both prices, then download the workbook for the act
 ![Ferrari comparison](docs/screenshots/desk-chromium-1440-auto.png)
 
 ---
+
+## Coverage and exchange close comparisons
+
+Search [2330.TW](https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app/?ticker=2330.TW)
+or [1240.TWO](https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app/?ticker=1240.TWO)
+to compare Taiwan listings without a market data account. The app joins the latest published
+close and ratios by exchange, code and date. It selects peers from the same exchange industry
+and lets you exclude companies. The Excel file calculates each implied price as the closing
+price multiplied by the peer percentile divided by the company's own ratio. Exchange ratios
+are rounded. Negative or missing ratios and peer P/E above 100× are omitted. Each method needs
+three eligible peers.
+
+Data from [TWSE](https://openapi.twse.com.tw/) and [TPEx](https://www.tpex.org.tw/openapi/),
+under the [Taiwan Open Government Data License 1.0](https://data.gov.tw/license).
+This view is limited to closing prices, P/E and P/B. It has no EV bridge or earnings forecasts.
+Elsewhere the full valuation depends on Yahoo Finance availability or an existing recorded screen.
+
+When live screening fails without an archive, **Compare model estimates** requests a separate
+daily model comparison from [fairvalue-calculator.com](https://www.fairvalue-calculator.com/developers)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app requests up to 25 listings
+and filters by symbol, industry, currency and model date. This source supplies estimates and
+assessments. It does not provide closing prices, financial statements or trading multiples.
+The model workbook contains only the selected estimates. No market price is inferred.
 
 ## What it does
 

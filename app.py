@@ -336,6 +336,7 @@ def unavailable(ticker, exc, prefix):
     if not snapshot(ticker):
         st.caption(f"No verified snapshot available for {ticker}.")
         if isinstance(exc, ProviderUnavailable):
+            ss.estimate_symbol = ticker
             available = (refresh.load_latest(refresh.SNAPSHOTS_DIR) or {}).get("tickers", {})
             names = [name for name in available if recorded.load(name, refresh.SNAPSHOTS_DIR)]
             if names:
@@ -569,6 +570,7 @@ query = ss.pop("pending_query", None)
 asked_set = ss.pop("pending_set", "default")
 if query:
     ss.pop("close_symbol", None)
+    ss.pop("estimate_symbol", None)
     ss.pop("selection", None)
     ss.pop("run", None)
     ss.pop("lookup", None)
@@ -633,6 +635,12 @@ with lookup_area:
         st.rerun()
 
 # ============================================================================================ landing
+if ss.get("estimate_symbol") and "selection" not in ss:
+    from comps.ui.model_estimates import render as render_estimates
+    render_estimates(ss.estimate_symbol, services().universe.companies)
+    if ss.get("estimates_" + ss.estimate_symbol):
+        st.stop()
+
 if ss.get("close_symbol"):
     from comps.ui.market_close import render
     render(ss.close_symbol)
