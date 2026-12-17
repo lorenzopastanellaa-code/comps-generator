@@ -102,7 +102,7 @@ ss.pop("_reloaded", None)
 CURRENCIES = ["USD", "EUR", "GBP", "CHF", "JPY", "CNY", "HKD", "CAD", "AUD", "SEK", "NOK", "DKK", "INR", "KRW", "BRL"]
 SUBTITLE = "Screen comparable companies worldwide, build trading multiples and read the peer-implied value."
 SEARCH_PLACEHOLDER = "Company or ticker"
-DISCLAIMER = ("Global Trading Comps · Data: Yahoo Finance via yfinance (unofficial, can be incomplete or delayed), "
+DISCLAIMER = ("Global Trading Comps · Full screens use Yahoo Finance via yfinance (unofficial, can be incomplete or delayed), "
               "cached for 24 hours · Educational, not investment advice.")
 # Size band choices, as multiples of the target's market cap. Fixed labels with a "." decimal, so the
 # control reads the same in every browser language.
@@ -350,7 +350,7 @@ def demo():
         with info:
             st.html('<div class="marque">Ferrari <small>RACE.MI</small></div>')
             day = desk.ferrari("auto")[0].target.company.data_date
-            st.html(f'<div class="source-date">Recorded demo · Yahoo Finance · {day:%d %b %Y}</div>')
+            st.html(f'<div class="source-date">Recorded demo <span>Yahoo Finance</span> {day:%d %b %Y}</div>')
             choice = st.segmented_control("Ferrari peers", ["Auto-selected", "Curated luxury"],
                                           default="Auto-selected", label_visibility="collapsed",
                                           required=True, key="demo_set")
@@ -362,18 +362,21 @@ def demo():
             st.html(f'<div class="quote {mode}" aria-live="polite" aria-atomic="true">Peer-implied price'
                     f'<div class="price-line"><strong>€{tp.mid:.2f}</strong>'
                     f'<span class="change">{"+" if delta > 0 else "−"}€{abs(delta):.2f} {comparison}</span></div>'
-                    f'€{tp.low:.2f} – €{tp.high:.2f}<span class="market">Market €{tp.current:.2f}</span></div>')
+                    f'<dl class="ledger"><div><dt>Blended range</dt><dd>€{tp.low:.2f} – €{tp.high:.2f}</dd></div>'
+                    f'<div><dt>Market price</dt><dd>€{tp.current:.2f}</dd></div>'
+                    f'<div><dt>Gap to market</dt><dd>{tp.upside:+.1%}</dd></div></dl></div>')
             st.html('<div class="peer-story">' + (
-                "The screen pairs Ferrari with GM and Toyota. Switch to luxury peers to test its pricing power."
+                "GM and Toyota anchor the auto screen. Try luxury peers to test Ferrari’s pricing power."
                 if mode == "auto" else
                 "Hermès, LVMH and Porsche lift the blend. Ferrari still trades above the luxury range."
             ) + '</div>')
             st.download_button("Download demo Excel", desk.demo_book(mode), f"Ferrari_{mode}_{day}.xlsx",
                                type="primary", on_click="ignore", icon=":material/download:")
         with plot:
+            st.html('<div class="range-title">Valuation by multiple<span>EUR per share</span></div>')
             st.plotly_chart(desk.field(mode), key="demo_chart", config=desk.charts.PLOTLY_CONFIG, theme=None)
             st.html(desk.comparison(mode))
-            st.html('<div class="source-date">Middle 50% of prices per multiple · Median ticks · Equal weights</div>')
+            st.html('<div class="source-date">Bars show the middle 50%. Ticks mark medians. Each multiple has equal weight.</div>')
         with st.expander(f"Which of the {len(result.peers)} peers count?"):
             st.write(option.how)
             frame = multiples_frame(result)
@@ -495,7 +498,13 @@ ss.setdefault("left_out", [])
 
 # ============================================================================================ page frame
 # Placeholders in page order; they are filled further down, once we know what to show.
-st.html(theme.header("Global Trading Comps"))
+with st.container(horizontal=True, vertical_alignment="center", key="masthead"):
+    st.html(theme.header("Global Trading Comps"))
+    with st.container(horizontal=True, vertical_alignment="center", width="content", key="venues"):
+        st.html('<span class="venue-label">Exchange closes</span>', width="content")
+        for label, symbol in (("TSMC", "2330.TW"), ("MORNSUN", "1240.TWO")):
+            st.button(label, key="venue_" + symbol, type="tertiary", on_click=_ask, args=(symbol,),
+                      help=f"Open {symbol} closing price and exchange multiples")
 search_area = st.container(key="searchbox")
 lookup_area = st.container()
 steps_area = st.container(key="stepbar")
@@ -530,7 +539,7 @@ with st.sidebar:
     render_daily_comps()
     with st.expander("About this tool"):
         st.markdown(
-            "Trading comparables for any listed company worldwide.\n\n"
+            "Global company search. Valuation coverage depends on the listing and data source.\n\n"
             "- **EV** = market cap + total debt (incl. leases) + preferred + minority interest − cash\n"
             "- **LTM** = last four reported quarters; **NTM** = time-weighted blend of current and next "
             "fiscal-year consensus\n"
@@ -539,9 +548,11 @@ with st.sidebar:
             "amber with the reason\n"
             "- **Peer-implied price** = the price the target would have on its peers' multiples; not a "
             "forecast or a recommendation\n\n"
-            "Data: Yahoo Finance via `yfinance` (unofficial, can be incomplete or delayed), cached 24h. "
+            "Full screens use Yahoo Finance via `yfinance` (unofficial, can be incomplete or delayed), cached 24h. "
             "Size band = peer market cap ÷ target market cap in USD.\n\n"
-            "*Educational, not investment advice.*"
+            "TWSE and TPEx supply closing prices and exchange ratios for Taiwan. "
+            "Optional model estimates from Fair Value Calculator are separate from market data.\n\n"
+            "*Educational use only.*"
         )
 
 # Valuation settings apply at build time, so they can change without re-screening.
@@ -638,8 +649,8 @@ with lookup_area:
 if ss.get("estimate_symbol") and "selection" not in ss:
     from comps.ui.model_estimates import render as render_estimates
     render_estimates(ss.estimate_symbol, services().universe.companies)
-    if ss.get("estimates_" + ss.estimate_symbol):
-        st.stop()
+    # Keep the failed search distinct from the unrelated Ferrari demo.
+    st.stop()
 
 if ss.get("close_symbol"):
     from comps.ui.market_close import render
@@ -648,7 +659,6 @@ if ss.get("close_symbol"):
 
 if "selection" not in ss:
     demo()
-    st.caption("Taiwan exchange closes · Search 2330.TW or 1240.TWO for P/E and P/B comparisons.")
     st.pills("Examples", [label for label, _ in EXAMPLES], key="examples", on_change=_on_example,
              args=("examples",), label_visibility="collapsed",
              help="Runs the automatic peer screen for that company in one click.")

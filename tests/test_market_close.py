@@ -62,8 +62,9 @@ def test_exchange_route_without_yahoo(monkeypatch):
 
     monkeypatch.setattr(market_close, "quotes", market)
     at = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=60)
-    at.session_state["pending_query"] = "2330.TW"
     at.run()
+    assert not at.exception
+    at.button(key="venue_2330.TW").click().run()
     assert not at.error and not at.exception
     assert any("2330.TW" in h.value for h in at.subheader)
     assert any(d.proto.label == "Download Excel" for d in at.get("download_button"))

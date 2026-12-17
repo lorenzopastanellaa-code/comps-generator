@@ -48,11 +48,16 @@ def field(mode):
                   for iv in ferrari(key)[0].implied.values() if iv.high)
     fig.update_xaxes(range=[0, max(ceiling, tp.current) * 1.06], title=None, tickprefix="€")
     fig.update_layout(height=348, margin_l=0, paper_bgcolor=tokens.BG, plot_bgcolor=tokens.BG)
+    # Each included multiple has equal weight. Avoid six rounded 17% labels totalling 102%.
+    fig.data[0].marker.color = [tokens.ACCENT] + [tokens.PEER_SOFT] * (len(fig.data[0].x) - 1)
+    fig.data[0].marker.line.color = [tokens.ACCENT] + [tokens.TEXT_FAINT] * (len(fig.data[0].x) - 1)
     # The comparison underneath the chart replaces the floating tooltip.
     fig.update_layout(hovermode=False, transition_duration=0)
     fig.layout.shapes[0].line.update(color=tokens.ACCENT_TEXT, width=2)
     for note in fig.layout.annotations:
         note.bgcolor = tokens.BG
+        if note.text.endswith("%"):
+            note.text = note.text.rsplit(" · ", 1)[0]
         if note.text.startswith("Current"):
             note.text = f"Market €{tp.current:.2f}"
             note.font.color = tokens.ACCENT_TEXT
@@ -72,7 +77,8 @@ def comparison(mode):
                       for i, (label, _, _) in enumerate(rows))
     return (f'<div class="compare {mode}"><select aria-label="Compare implied prices by multiple">{options}</select>'
             + "".join(f'<div class="pair"><span>Auto <b>€{left:.2f}</b></span>'
-                      f'<span>Luxury <b>€{right:.2f}</b></span></div>' for _, left, right in rows)
+                      f'<span>Luxury <b>€{right:.2f}</b></span>'
+                      f'<span>Luxury − auto <b>{'+' if right >= left else '−'}€{abs(right-left):.2f}</b></span></div>' for _, left, right in rows)
             + '</div>')
 
 

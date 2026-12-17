@@ -200,6 +200,8 @@ def test_landing_page(app):
     assert "Global Trading Comps" in plain(head) and head.count("<h1") == 1
     assert 'class="marque"' in "".join(page) and "c-steps" not in "".join(page)       # no step strip on the landing page
     assert [b.label for b in app.button if b.label == "Find peers"] == ["Find peers"]
+    assert "Gap to market" in "".join(page) and "€380.25" in "".join(page)
+    assert app.button(key="venue_1240.TWO").label == "MORNSUN"
     assert not app.subheader                                                          # no section before a screen
 
 
