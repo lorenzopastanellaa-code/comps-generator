@@ -43,8 +43,8 @@ def check(page, engine, width, folder):
     expect(frame.locator(".quote strong")).to_have_text("€142.16")
     expect(frame.locator(".compare.auto select")).to_have_value("3")
     if engine == "chromium" and width == 1440:
-        frame.locator(".st-key-venues").get_by_text("TSMC", exact=True).click()
-        frame.get_by_text("Implied prices", exact=True).first.wait_for(timeout=45000)
+        frame.locator(".st-key-venues").get_by_role("button", name="TSMC", exact=True).click()
+        frame.get_by_text("Implied prices", exact=False).first.wait_for(timeout=45000)
         with page.expect_download() as ev:
             frame.get_by_text("Download Excel", exact=True).first.click()
         ev.value.save_as(folder / "2330.TW.xlsx")
