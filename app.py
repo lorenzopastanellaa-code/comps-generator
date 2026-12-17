@@ -361,10 +361,10 @@ def demo():
             comparison = "vs luxury" if mode == "auto" else "vs auto"
             st.html(f'<div class="quote {mode}" aria-live="polite" aria-atomic="true">Peer-implied price'
                     f'<div class="price-line"><strong>€{tp.mid:.2f}</strong>'
-                    f'<span class="change">{"+" if delta > 0 else "−"}€{abs(delta):.2f} {comparison}</span></div>'
-                    f'<dl class="ledger"><div><dt>Blended range</dt><dd>€{tp.low:.2f} – €{tp.high:.2f}</dd></div>'
-                    f'<div><dt>Market price</dt><dd>€{tp.current:.2f}</dd></div>'
-                    f'<div><dt>Gap to market</dt><dd>{tp.upside:+.1%}</dd></div></dl></div>')
+                    f'<span class="change">{"+" if delta > 0 else "−"}€{abs(delta):.2f} {comparison}</span></div></div>')
+            st.html(desk.price_scale())
+            st.html(f'<dl class="ledger"><div><dt>Blended range</dt><dd>€{tp.low:.2f} – €{tp.high:.2f}</dd></div>'
+                    f'<div><dt>Gap to market</dt><dd>{tp.upside:+.1%}</dd></div></dl>')
             st.html('<div class="peer-story">' + (
                 "GM and Toyota anchor the auto screen. Try luxury peers to test Ferrari’s pricing power."
                 if mode == "auto" else

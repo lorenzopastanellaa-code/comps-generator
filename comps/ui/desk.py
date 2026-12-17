@@ -64,6 +64,25 @@ def field(mode):
     return fig
 
 
+def price_scale():
+    """Fixed demo scale. Both sets share the same recorded market price."""
+    auto, luxury = (ferrari(k)[2] for k in ("auto", "curated"))
+    ceiling = max(auto.high, luxury.high, auto.current)
+    props = []
+    for key, tp in (("auto", auto), ("lux", luxury)):
+        props.extend((f"--{key}-start:{100 * tp.low / ceiling:.4f}%",
+                      f"--{key}-span:{(tp.high - tp.low) / ceiling:.6f}",
+                      f"--{key}-mid:{100 * tp.mid / ceiling:.4f}%"))
+    ticks = "".join("<i></i>" for _ in range(41))
+    return (f'<div class="price-scale" style="{";".join(props)}">'
+            f'<div class="graduations" aria-hidden="true">{ticks}</div>'
+            '<div class="band"></div><div class="needle"></div>'
+            f'<div class="alternative"><span>Auto €{auto.mid:.2f}</span>'
+            f'<span>Luxury €{luxury.mid:.2f}</span></div>'
+            f'<div class="scale-market" style="left:{100 * auto.current / ceiling:.4f}%">'
+            f'<span>Market €{auto.current:.2f}</span></div><span>€0</span></div>')
+
+
 def comparison(mode):
     """Both local-currency prices, indexed in the order of the field's visible rows."""
     auto, luxury = (ferrari(key)[2] for key in ("auto", "curated"))

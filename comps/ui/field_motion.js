@@ -13,6 +13,49 @@
   }
   reduce.addEventListener('change', stop);
 
+  // Reveal results once, including sections mounted later by Streamlit.
+  // Leave the document visible if observers or animations are unavailable.
+  if ('IntersectionObserver' in window) {
+    const seen = new WeakSet();
+    const reveals = new Set();
+    const targets = '.c-tp-cell,.c-tp-v,.c-strip-dot,.c-steps li,[data-testid="stMetricValue"],' +
+      '.c-table-wrap tbody tr:nth-child(-n+8),[data-testid="stMain"] [data-testid="stDownloadButton"]';
+    const observer = new IntersectionObserver(entries => {
+      let order = 0;
+      for (const {target, isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (reduce.matches || !target.isConnected) continue;
+        const motion = target.animate(
+          [{opacity:.25, translate:'0 10px'}, {opacity:1, translate:'0 0'}],
+          {duration:260, delay:Math.min(order++, 6)*32, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'}
+        );
+        reveals.add(motion);
+        motion.onfinish = motion.oncancel = () => reveals.delete(motion);
+      }
+    });
+    function track(node, added) {
+      if (node.nodeType !== 1 || node.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
+      const matches = node.querySelectorAll(targets);
+      for (const el of node.matches(targets) ? [node, ...matches] : matches) {
+        if (!added) {
+          observer.unobserve(el);
+        } else if (!seen.has(el)) {
+          seen.add(el);
+          observer.observe(el);
+        }
+      }
+    }
+    track(doc.body, true);
+    new MutationObserver(changes => {
+      for (const change of changes) {
+        for (const node of change.removedNodes) track(node, false);
+        for (const node of change.addedNodes) track(node, true);
+      }
+    }).observe(doc.body, {subtree:true, childList:true});
+    reduce.addEventListener('change', () => reveals.forEach(a => a.cancel()));
+  }
+
   function play(el, from, to, delay = 0) {
     const animation = el.animate([from, to], {
       duration: 280, delay, easing: 'cubic-bezier(.22,.7,.25,1)', fill: 'backwards'

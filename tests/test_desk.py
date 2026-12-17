@@ -50,3 +50,14 @@ def test_missing_cash_keeps_pe_prices(tmp_path):
     path = tmp_path / "cash.xlsx"
     path.write_bytes(workbook_bytes(result))
     reconcile(result, path)
+
+
+def test_price_scale_uses_both_recorded_blends():
+    html = desk.price_scale()
+    for mode, name in (("auto", "auto"), ("curated", "lux")):
+        tp = desk.ferrari(mode)[2]
+        assert f"--{name}-mid:{100 * tp.mid / tp.current:.4f}%" in html
+        assert f"--{name}-start:{100 * tp.low / tp.current:.4f}%" in html
+        assert f"--{name}-span:{(tp.high - tp.low) / tp.current:.6f}" in html
+        assert f"€{tp.mid:.2f}" in html
+    assert "Market €380.25" in html

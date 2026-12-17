@@ -488,7 +488,7 @@ table.bank tr.after td,table.bank tr.after th{color:var(--c-muted)}
 .marque small{vertical-align:middle;letter-spacing:0}
 .quote strong{font-size:clamp(44px,4vw,60px);font-weight:500;line-height:1.12}
 .ledger,.ledger dt,.ledger dd{margin:0}
-.quote .ledger{padding:0;margin:8px 0 0}
+
 .ledger>div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--c-border);padding:4px 0}
 .ledger dd{color:var(--c-text);font-weight:500}
 .range-title{display:flex;align-items:baseline;justify-content:space-between;font-size:20px;font-weight:500}
@@ -522,6 +522,62 @@ table.bank tr.after td,table.bank tr.after th{color:var(--c-muted)}
   content:"";position:absolute;inset:0 0 auto;pointer-events:none;height:1px;
   background:var(--c-accent-line);transform:translateY(var(--guide-y));opacity:.6;
   transition:transform 150ms var(--c-ease)}
+/* The unchanging scale survives a Streamlit fragment update. Only the range moves. */
+.price-scale{position:relative;overflow:clip;height:44px;color:var(--c-muted);font-size:13px;
+  --start:var(--auto-start);--span:var(--auto-span);--mid:var(--auto-mid);--other:var(--lux-mid)}
+.st-key-ferrari:has(.quote.curated) .price-scale{
+  --start:var(--lux-start);--span:var(--lux-span);--mid:var(--lux-mid);--other:var(--auto-mid)}
+.graduations{height:24px;display:flex;justify-content:space-between;align-items:center}
+.graduations i{height:7px;width:1px;background:var(--c-border-strong)}
+.graduations i:nth-child(5n+1){height:14px}
+.price-scale .band,.price-scale .needle,.price-scale .alternative{
+  position:absolute;inset:0 0 auto;pointer-events:none;transition:transform 280ms var(--c-ease)}
+.price-scale .band{top:7px;height:10px;background:var(--c-accent);
+  transform-origin:left;transform:translateX(var(--start)) scaleX(var(--span))}
+.price-scale .needle{transform:translateX(var(--mid))}
+.price-scale .needle::before,.price-scale .alternative::before{
+  content:"";display:block;width:3px;height:24px;background:var(--c-accent-text);
+  margin-left:-1px;box-shadow:0 0 0 1px var(--c-bg)}
+.price-scale .scale-market{position:absolute;top:0;border-left:2px solid var(--c-text);height:22px;margin-left:-2px}
+.price-scale .scale-market span{position:absolute;right:0;top:24px;white-space:nowrap;color:var(--c-text)}
+.price-scale .alternative{width:100%;opacity:0;transform:translateX(var(--other)) scaleY(.5);
+  transform-origin:left 12px;transition:opacity 160ms ease,transform 220ms var(--c-ease)}
+.price-scale .alternative::before{background:var(--c-text)}
+.price-scale .alternative span{position:absolute;top:24px;white-space:nowrap;transform:translateX(-50%)}
+.st-key-ferrari:has(.quote.auto) .alternative span:first-child,
+.st-key-ferrari:has(.quote.curated) .alternative span:last-child{display:none}
+.st-key-ferrari:has([role=radio][aria-checked=false]:focus-visible) .alternative{
+  opacity:1;transform:translateX(var(--other))}
+@media(hover:hover){
+  .st-key-ferrari:has([role=radio][aria-checked=false]:hover) .alternative,
+  .price-scale:hover .alternative{opacity:1;transform:translateX(var(--other))}
+}
+.st-key-ferrari .ledger{padding:0;margin:0;color:var(--c-muted);font-size:15px}
+@media(max-width:640px){.st-key-ferrari .ledger{font-size:14px}.price-scale{font-size:12px}}
+.st-key-searchbox [role=group]{position:relative}
+.st-key-searchbox [role=group]::after,.st-key-venues button::after{
+  content:"";position:absolute;inset:auto 12px 0;height:2px;pointer-events:none;
+  background:var(--c-accent);transform:scaleX(0);transform-origin:left;transition:transform 240ms var(--c-ease)}
+.st-key-venues button{position:relative}
+.st-key-venues button::after{inset:auto 0 0}
+.st-key-searchbox [role=group]:focus-within::after,.st-key-venues button:is(:hover,:focus-visible)::after{
+  transform:scaleX(1)}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes desk-rise{from{opacity:.12;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes desk-mark{from{opacity:0;transform:scaleY(.05)}to{opacity:1;transform:scaleY(1)}}
+  .graduations i{animation:desk-mark 240ms var(--c-ease) backwards}
+  .graduations i:nth-child(2n){animation-delay:60ms}
+  .graduations i:nth-child(5n+1){animation-delay:120ms}
+  .compare .pair.active b{display:inline-block;animation:desk-rise 180ms var(--c-ease)}
+  .st-key-ferrari .ledger dd{animation:desk-rise 260ms var(--c-ease) 40ms backwards}
+  .st-key-ferrari .peer-story{animation:desk-rise 240ms var(--c-ease) 80ms backwards}
+  .st-key-ferrari .marque{animation:desk-rise 300ms var(--c-ease) backwards}
+  .st-key-ferrari .marque small{display:inline-block;animation:desk-rise 260ms var(--c-ease) 100ms backwards}
+  .st-key-ferrari .range-title{animation:desk-rise 260ms var(--c-ease) 120ms backwards}
+  .st-key-masthead .c-head-mark{animation:desk-mark 260ms var(--c-ease)}
+  .st-key-searchbox{animation:desk-rise 240ms var(--c-ease) 40ms backwards}
+}
+
 /* ---------- motion safety ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
