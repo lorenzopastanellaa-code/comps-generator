@@ -40,3 +40,9 @@ Run `python scripts/desk_motion.py` for fixture-based geometry checks and `pytho
 ## Rewritten brief
 
 Give the first visit a short sequence that leads the eye to the peer-implied price. Show both peer scenarios on a common scale, preview the alternative on hover or focus and commit it on selection. Keep the market reference and the source date stable. Bring results into view once, respect reduced motion and leave the screen still for reading.
+
+## Hosted check on 17 December 2026
+
+Playwright sampled the mobile and desktop price scale during the switch from auto to luxury. Chromium at 1440 px showed 15 distinct positions. WebKit showed 12 at 1440 px and 15 at 390 px. With reduced motion enabled, Chromium at 375 px showed only the two endpoints. The market reference moved less than one pixel in all four checks. The desktop hover preview left the selected price unchanged.
+
+The colour review compared blue ink, graphite and petrol. Graphite keeps the price and its interval in champagne while the search action uses ivory. The smallest measured contrast across the 21 text and background pairs in the theme tests was 5.83 to 1.

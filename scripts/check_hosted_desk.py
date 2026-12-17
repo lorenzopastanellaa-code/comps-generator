@@ -23,9 +23,32 @@ def check(page, engine, width, folder):
     original = marker.bounding_box()
     select = frame.locator(".compare select")
     download = frame.get_by_text("Download demo Excel", exact=True).first
+    scale = frame.locator(".price-scale")
+    scale.wait_for()
+    needle = scale.locator(".needle")
+    market = scale.locator(".scale-market")
+    start = needle.bounding_box()["x"]
+    anchor = market.bounding_box()["x"]
+    if width == 1440:
+        frame.get_by_text("Curated luxury", exact=True).first.hover()
+        expect(scale.locator(".alternative")).to_have_css("opacity", "1")
+        expect(frame.locator(".quote strong")).to_have_text("€142.16")
+        page.mouse.move(0, 0)
     for mode, price in (("auto", "€142.16"), ("luxury", "€199.99")):
         if mode == "luxury":
+            frame.evaluate("""() => {
+              const samples = window.scaleSamples = [];
+              const begin = performance.now();
+              function read() {
+                const el = document.querySelector('.price-scale .needle');
+                if (el) samples.push(el.getBoundingClientRect().x);
+                if (performance.now() - begin < 2000) requestAnimationFrame(read);
+              }
+              read();
+            }""")
             frame.get_by_text("Curated luxury", exact=True).first.click()
+            if width == 1440:
+                page.mouse.move(0, 0)
         expect(frame.locator(".quote strong")).to_have_text(price)
         page.wait_for_timeout(700)
         page.screenshot(path=folder / f"desk-{engine}-{width}-{mode}.png")
@@ -33,6 +56,12 @@ def check(page, engine, width, folder):
         assert download.bounding_box()["y"] < 780
         assert abs(marker.bounding_box()["x"] - original["x"]) < 1
 
+    samples = frame.evaluate("window.scaleSamples")
+    count = len(set(round(x, 1) for x in samples))
+    end = needle.bounding_box()["x"]
+    print(engine, width, "positions", count, "shift", round(end-start, 1), flush=True)
+    assert end > start and abs(market.bounding_box()["x"]-anchor) < 1
+    assert count <= 2 if width == 375 else count >= 4
     if engine == "chromium" and width == 1440:
         with page.expect_download() as ev:
             download.click()
