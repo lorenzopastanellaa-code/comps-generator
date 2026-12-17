@@ -1,5 +1,5 @@
 {
-  "refreshed_at": "2026-12-17T00:28:05+00:00",
+  "refreshed_at": "2026-12-17T22:25:25+00:00",
   "date": "2026-12-17",
   "currency": "USD",
   "peers": 10,
@@ -47,17 +47,17 @@
       "error": null
     },
     "ASML.AS": {
-      "status": "ok",
+      "status": "stale",
       "file": "ASML.AS_comps.xlsx",
       "as_of": "2026-12-17",
-      "attempts": 1,
-      "error": null
+      "attempts": 2,
+      "error": "error: ASML.AS: could not download data from Yahoo Finance (YFRateLimitError: Too Many Requests. Rate limited. Try after a while.)"
     },
     "MC.PA": {
       "status": "ok",
       "file": "MC.PA_comps.xlsx",
       "as_of": "2026-12-17",
-      "attempts": 1,
+      "attempts": 2,
       "error": null
     }
   }
