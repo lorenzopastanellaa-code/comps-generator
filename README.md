@@ -17,7 +17,9 @@ recalculated in tests and checked against the Python engine.
 Try Ferrari first. Switch from **Auto-selected** to **Curated luxury** and watch the blended price
 move from **€142.16 to €199.99** against the same €380.25 market price. The demo uses recorded
 Yahoo Finance data from 11 December 2026 and works even when Yahoo is unavailable.
-Select a multiple to compare both prices, then download the workbook for the active peer set.
+Select a multiple to compare both prices and see the difference. The guide follows the selected
+row as you switch sets. Download the workbook for the active set.
+See the [design brief](docs/DESIGN_BRIEF.md) for the interaction and data requirements.
 
 ![Ferrari comparison](docs/screenshots/desk-chromium-1440-auto.png)
 
@@ -25,7 +27,7 @@ Select a multiple to compare both prices, then download the workbook for the act
 
 ## Coverage and exchange close comparisons
 
-Search [2330.TW](https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app/?ticker=2330.TW)
+Select **TSMC** or **MORNSUN** in the header, or search [2330.TW](https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app/?ticker=2330.TW)
 or [1240.TWO](https://comps-generator-dcvsxt5ndgczesaapppptt2j.streamlit.app/?ticker=1240.TWO)
 to compare Taiwan listings without a market data account. The app joins the latest published
 close and ratios by exchange, code and date. It selects peers from the same exchange industry
@@ -422,6 +424,10 @@ The first command launches a loopback-only fixture server, records screenshots a
 `output/desk-check/`. The second recalculates those downloads. Only the third contacts Yahoo for current
 quotes and FX using a fresh temporary cache. For shortcut icons, run Streamlit from the project root so
 its static serving configuration and `static/desk.webmanifest` are available.
+
+Run `python scripts/check_hosted_desk.py` against the public site to check the Ferrari switch,
+the retained chart selection and the TSMC shortcut. It saves browser captures and downloads to
+`output/hosted/`. The TSMC step requires the TWSE service.
 
 Run `python scripts/desk_motion.py` to measure the [Ferrari comparison](docs/MOTION.md) in both browsers.
 Set `DESK_RECORD=1` to save a short preview in `output/desk-check/ferrari-motion.webm`.

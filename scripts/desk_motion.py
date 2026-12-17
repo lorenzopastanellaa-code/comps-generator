@@ -75,7 +75,7 @@ def check(browser, engine, width, reduced=False):
     select.focus()
     select.select_option("5")
     expect(page.locator(".compare .pair").nth(5)).to_be_visible()
-    select.select_option("0")
+    expect(page.locator(".st-key-ferrari .has-guide")).to_have_count(1)
     luxury = page.get_by_text("Curated luxury", exact=True).first
     auto = page.get_by_text("Auto-selected", exact=True).first
     original = chart.bounding_box()
@@ -85,6 +85,9 @@ def check(browser, engine, width, reduced=False):
     auto.click()
     expect(quote).to_have_text("€142.16")
     page.wait_for_timeout(500)
+    expect(select).to_have_value("5")
+    expect(page.locator(".compare .pair").nth(5)).to_be_visible()
+    select.select_option("0")
     final = chart.bounding_box()
     assert abs(final["x"] - original["x"]) < 1
     assert abs(final["width"] - original["width"]) < 1

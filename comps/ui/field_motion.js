@@ -6,7 +6,7 @@
   window.__fieldMotion = true;
   const root = '.st-key-ferrari';
   const active = new Set();
-  let last, pending;
+  let last, pending, selectedRow;
   function stop() {
     active.forEach(a => a.cancel());
     active.clear();
@@ -28,7 +28,16 @@
     const field = doc.querySelector(root);
     const select = field?.querySelector('.compare select');
     if (!select || 0 > index || index >= select.options.length) return;
+    selectedRow = index;
     select.selectedIndex = index;
+    // The guide follows the inspected row, even when the range itself moves.
+    const plot = field.querySelector('.js-plotly-plot');
+    const tick = plot?.querySelectorAll('.scatterlayer .point')[index];
+    if (tick) {
+      const box = tick.getBoundingClientRect();
+      plot.style.setProperty('--guide-y', (box.y + box.height/2 - plot.getBoundingClientRect().y) + 'px');
+      plot.classList.add('has-guide');
+    }
     for (const selector of ['.compare .pair', '.barlayer path', '.scatterlayer .point']) {
       field.querySelectorAll(selector).forEach((el,i) =>
         el.classList.toggle(selector === '.compare .pair' ? 'active' : 'inspected', i === index));
@@ -59,6 +68,7 @@
     const bars = [...plot.querySelectorAll('.barlayer .point path')];
     const ticks = [...plot.querySelectorAll('.scatterlayer .point')];
     if (!bars.length || bars.length !== ticks.length) return;
+    if (selectedRow !== undefined) inspect(selectedRow);
     // Use SVG coordinates, independent of scrolling and the position of the panel.
     if (ticks.some(t => !t.transform.baseVal.numberOfItems)) return;
     const rows = bars.map((bar,i) => {
@@ -105,7 +115,9 @@
   new MutationObserver(records => {
     for (const record of records) {
       const node = record.target;
-      if (node.nodeType === 1 && node.closest('.barlayer,.scatterlayer') && node.closest(root)) {
+      if (node.nodeType === 1 && node.closest(root) &&
+          (node.closest('.barlayer,.scatterlayer') ||
+           [...record.addedNodes].some(el => el.matches?.('.compare') || el.querySelector?.('.compare')))) {
         schedule();
         break;
       }

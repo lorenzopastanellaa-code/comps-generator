@@ -97,7 +97,7 @@ def _variables() -> str:
         "pos": T.POSITIVE, "neg": T.NEGATIVE, "amber": T.AMBER,
         "pos-soft": T.POSITIVE_SOFT, "neg-soft": T.NEGATIVE_SOFT, "amber-soft": T.AMBER_SOFT,
         "ok-bg": OK_BG, "caution-bg": CAUTION_BG, "poor-bg": POOR_BG,
-        "peer": T.PEER, "peer-soft": T.PEER_SOFT,
+        "shadow": "rgba(0,0,0,.4)", "peer": T.PEER, "peer-soft": T.PEER_SOFT,
         "font": T.FONT, "mono": T.FONT_MONO,
         "r": f"{T.RADIUS}px", "r-sm": f"{T.RADIUS_SM}px",
         "d": f"{T.MOTION_MS}ms", "d-fast": "120ms", "d-slow": "300ms", "ease": T.EASE,
@@ -115,6 +115,10 @@ _FIELD = ('[data-testid="stTextInputRootElement"],[data-testid="stNumberInputCon
           '[data-testid="stSelectbox"] .react-aria-ComboBox > [role="group"]')
 
 _CSS = r"""
+/* Hallmark · shape: app screen · genre: finance · theme: brand
+ * nav: exchange shortcuts and company search · signature: linked Ferrari ranges
+ * states: recorded, exchange close, stale, unavailable, model estimate · v2.0.0 */
+/* Hallmark · pre-emit critique: dense price labels competed with the blend. The blend now owns the accent. */
 .stApp :focus-visible{outline:3px solid var(--c-accent-text)!important;outline-offset:3px}
 .st-key-ferrari{padding:24px 0;border-block:1px solid var(--c-border)}
 .source-date{font-size:14px;color:var(--c-muted)}
@@ -199,7 +203,7 @@ hr{border:0;height:1px;background:var(--c-border);margin:32px 0}
 [data-testid="stSidebar"] > div:first-child{background:transparent}
 [data-testid="stSidebarUserContent"]{padding:8px 16px 32px}
 [data-testid="stSidebar"] h1,[data-testid="stSidebar"] h2,[data-testid="stSidebar"] h3{
-  font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c-muted);margin:16px 0 8px}
+  font-size:.72rem;font-weight:600;color:var(--c-muted);margin:16px 0 8px}
 
 /* ---------- buttons: solid, 8px radius, visible hover and press ---------- */
 __BTN__{border-radius:var(--c-r-sm);font-weight:550;min-height:40px;padding:8px 16px;color:var(--c-text);
@@ -241,7 +245,7 @@ input::placeholder{color:var(--c-faint);opacity:1}
 /* suggestion list and tooltips: FRAGILE (they render in a portal outside the app tree) */
 [data-testid="stSelectboxVirtualDropdown"]{
   background:var(--c-surface-2) !important;border:1px solid var(--c-border-strong) !important;border-radius:var(--c-r-sm) !important;
-  box-shadow:0 8px 24px rgba(0,0,0,.4) !important}
+  box-shadow:0 8px 24px var(--c-shadow) !important}
 [data-testid="stSelectboxVirtualDropdown"] [role="option"]{transition:background var(--c-d-fast) var(--c-ease);color:var(--c-text)}
 [data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover,
 [data-testid="stSelectboxVirtualDropdown"] [role="option"][data-focused],
@@ -308,7 +312,7 @@ code{background:var(--c-surface-2);color:var(--c-text);border-radius:4px;padding
 .c-ic.check{--ic:var(--c-ic-check)} .c-ic.alert{--ic:var(--c-ic-alert)} .c-ic.cross{--ic:var(--c-ic-cross)}
 .c-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .c-num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
-.c-label{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-muted)}
+.c-label{font-size:.72rem;font-weight:600;color:var(--c-muted)}
 
 /* page header */
 .c-head{display:flex;align-items:center;gap:16px;margin:0 0 8px}
@@ -442,11 +446,11 @@ table.bank{border-collapse:separate;border-spacing:0;width:100%;font-family:var(
 table.bank th,table.bank td{padding:8px 12px;border-bottom:1px solid var(--c-border);white-space:nowrap;text-align:right;
   background:var(--c-surface);color:var(--c-text);font-weight:400}
 table.bank thead th{position:sticky;top:0;z-index:2;background:var(--c-surface-2);color:var(--c-muted);font-weight:600;font-size:.72rem;
-  letter-spacing:.04em;text-transform:uppercase;vertical-align:bottom;border-bottom:1px solid var(--c-border-strong)}
+  vertical-align:bottom;border-bottom:1px solid var(--c-border-strong)}
 table.bank .txt,table.bank tbody th{text-align:left}
 table.bank tbody th{position:sticky;left:0;z-index:1;font-weight:500;color:var(--c-muted);border-right:1px solid var(--c-border)}
 table.bank thead th:first-child{left:0;z-index:3;border-right:1px solid var(--c-border)}
-table.bank tbody tr.peer:nth-child(even) td,table.bank tbody tr.peer:nth-child(even) th{background:#191B1F}
+table.bank tbody tr.peer:nth-child(even) td,table.bank tbody tr.peer:nth-child(even) th{background:var(--c-surface)}
 table.bank tbody tr :is(td,th){transition:background var(--c-d-fast) var(--c-ease)}
 table.bank tbody tr:hover td,table.bank tbody tr:hover th{background:var(--c-surface-2)}
 table.bank tbody tr:last-child td,table.bank tbody tr:last-child th{border-bottom:0}
@@ -483,7 +487,7 @@ table.bank tr.after td,table.bank tr.after th{color:var(--c-muted)}
 .quote strong{font-size:clamp(44px,4vw,60px);font-weight:500;line-height:1.12}
 .ledger,.ledger dt,.ledger dd{margin:0}
 .ledger{margin-top:12px}
-.ledger>div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--c-border);padding:6px 0}
+.ledger>div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--c-border);padding:8px 0}
 .ledger dd{color:var(--c-text);font-weight:500}
 .range-title{display:flex;align-items:baseline;justify-content:space-between;font-size:20px;font-weight:500}
 .range-title span{font-size:14px;font-weight:400;color:var(--c-muted)}
@@ -513,6 +517,10 @@ table.bank tr.after td,table.bank tr.after th{color:var(--c-muted)}
  .st-key-ferrari .compare .pair span{display:grid;gap:4px}
 }
 
+.st-key-ferrari .has-guide::after{
+  content:"";position:absolute;inset:0 0 auto;pointer-events:none;height:1px;
+  background:var(--c-accent-line);transform:translateY(var(--guide-y));opacity:.6;
+  transition:transform 150ms var(--c-ease)}
 /* ---------- motion safety ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
