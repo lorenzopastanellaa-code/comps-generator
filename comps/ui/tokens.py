@@ -13,26 +13,26 @@ Look: a calm, warm-neutral dark interface with ONE accent colour. Colour carries
 from __future__ import annotations
 
 # --- surfaces (dark, slightly warm, low saturation) ------------------------------------------------
-BG = "#0B111A"              # page
-SURFACE = "#131D29"         # cards, tables, sidebar
-SURFACE_2 = "#192534"       # raised / hover / table header
-SURFACE_3 = "#202F40"       # pressed, zebra accent
-BORDER = "#2C3949"          # 1px hairlines
+BG = "#101215"              # page
+SURFACE = "#191D22"         # cards, tables, sidebar
+SURFACE_2 = "#21262D"       # raised / hover / table header
+SURFACE_3 = "#2B323B"       # pressed, zebra accent
+BORDER = "#353C44"          # 1px hairlines
 BORDER_STRONG = "#627489"   # control borders, hover borders
 
 # --- text ------------------------------------------------------------------------------------------
 TEXT = "#F2F1EC"            # warm off-white (13.9:1 on BG)
 TEXT_MUTED = "#B8C2CE"      # secondary text (7.4:1 on BG)
 TEXT_FAINT = "#A0ADBD"      # captions, axis ticks (4.4:1 on BG; never for body text)
-INK = "#0B111A"             # text on an accent fill
+INK = "#101215"             # text on an accent fill
 
 # --- the one accent: champagne ---------------------------------------------------------------------
-ACCENT = "#D6B77D"          # fills: primary button, current step, target marker (dark text)
-ACCENT_HOVER = "#EACF9F"
+ACCENT = "#DDBE90"          # fills: primary button, current step, target marker (dark text)
+ACCENT_HOVER = "#F1D4AA"
 ACCENT_PRESSED = "#C2A16A"
-ACCENT_TEXT = "#EACF9F"     # the accent as TEXT or thin lines on dark surfaces (7.9:1 on BG)
-ACCENT_SOFT = "rgba(214,183,125,0.16)"     # tinted fills (selected chip, range bars)
-ACCENT_LINE = "rgba(214,183,125,0.85)"    # focus rings, bar outlines
+ACCENT_TEXT = "#F1D4AA"     # the accent as TEXT or thin lines on dark surfaces (7.9:1 on BG)
+ACCENT_SOFT = "rgba(221,190,144,0.16)"     # tinted fills (selected chip, range bars)
+ACCENT_LINE = "rgba(221,190,144,0.85)"    # focus rings, bar outlines
 
 # --- meaning-only colours ----------------------------------------------------------------------------
 POSITIVE = "#4FB286"        # discount to the peer median / up

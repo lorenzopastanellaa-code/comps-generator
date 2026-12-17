@@ -1,40 +1,42 @@
-# What makes the valuation desk feel alive?
+# Motion on the valuation desk
 
-1. **Transition continuity** matters when your eye loses the old value during a switch. The original chart showed only two positions for each moving part. This is the main problem.
-2. **Interaction feedback** matters when pointing at a row leaves you unsure which value you are reading. The highlighted range and paired prices address this.
-3. **Ambient motion** means the page moves even when nobody interacts. That would be misleading here. The Ferrari quote is a dated observation.
+Three issues can make a site feel static.
 
-## What other sites do
+1. **Choreography** is missing when the whole screen appears at once. This is the main issue here. The old field already moved, but almost everything around it appeared together.
+2. **Interaction feedback** is missing when exploring a control gives no hint about what will change. On mobile the chart starts below the price, so it is easy to miss the effect of a switch.
+3. **Ambient motion** is movement while nobody is interacting. A recurring pulse could suggest an incoming quote, which would misrepresent a dated demo.
 
-The [Highcharts bar race](https://www.highcharts.com/demo/highcharts/bar-race) uses 500 ms linear updates to show time passing. Its [Olympic comparison](https://www.highcharts.com/demo/highcharts/column-comparison) uses an 800 ms update to compare two results. These timings come from the published examples. Ferrari is closer to the second example, but the analyst may switch back immediately. I chose 280 ms with a fast start and a gentle stop. The market line stays put so you can judge the size of the move.
+## Reference observations
+
+I followed the [Awwwards nominees](https://www.awwwards.com/#nominees) on 17 December 2026 in desktop Chromium. On [Sums Lab](https://sumslab.com/) the browser reported opacity and transform animations between 450 and 600 ms on entry, then a 1,800 ms pulse. [Slate](https://slateteams.com/) exposed a 200 ms opacity transition at entry and a 600 ms transform after scrolling. These are samples of animation timings from the browser, not a complete catalogue. [Exosat](https://www.exosat.com/) showed media elements but no active Web Animations in the samples. That API does not measure video or canvas playback.
+
+On this desk, short overlapping entrances carry the rhythm. The longer pause belongs to the reader. A fixed price scale puts the comparison above the fold on a phone.
 
 ## Vocabulary in order of impact
 
-| Term and meaning | Where it matters | What to ask for |
-|---|---|---|
-| 1. [Interpolation](https://d3js.org/d3-transition) fills in positions between known values. | The moving field | Move both endpoints and the median on the same scale. |
-| 2. [Layout animation](https://motion.dev/docs/react-layout-animations) makes a change in geometry visible using transforms. | Streamlit redraws | Remember the previous SVG geometry across replacement. |
-| 3. [Cancellation](https://developer.mozilla.org/en-US/docs/Web/API/Animation/cancel) stops an animation and clears its effects. | Rapid switches | Sample the current position before reversing. |
-| 4. [Reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) signals a preference to limit movement. | Accessibility | Show both final states immediately and respect changes during use. |
-| 5. [Hover](https://motion.dev/docs/react-hover-animation) gives feedback when a pointer rests over a target. | Exploring multiples | Provide touch and keyboard access to the same prices. |
-| 6. [Easing](https://d3js.org/d3-ease) controls how quickly a transition progresses. | The feel of the switch | Decelerate without overshooting a price. |
-| 7. [Keyframes](https://developer.mozilla.org/en-US/docs/Web/API/Element/animate) describe the states of an animation. | Moving ranges | Derive the start and end from the measured bars. |
-| 8. [Stagger](https://motion.dev/docs/stagger) delays successive starts. | First impression | Open rows 22 ms apart on entry, then move them together on comparison. |
+| Term and reference | Meaning | Where it applies | What to request |
+|---|---|---|---|
+| 1. [Stagger, Motion](https://motion.dev/docs/stagger) | Successive elements start at slightly different times. | First impression | Introduce the Ferrari name, ticker and ranges in order. |
+| 2. [Intersection Observer, MDN](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API) | The browser reports when an element intersects the viewport. | Scrolling | Reveal each visible group of results once. |
+| 3. [Hover, Motion](https://motion.dev/docs/react-hover-animation) | A pointer over a control can preview an action. | Peer choice | Preview the alternative price and offer the same information on keyboard focus. |
+| 4. [Interpolation, D3](https://d3js.org/d3-transition) | Positions between two known values make a change traceable. | Switching sets | Move the range and its midpoint while the market stays fixed. |
+| 5. [Easing, D3](https://d3js.org/d3-ease) | The speed changes during the movement. | Price changes | Slow to a stop without crossing the final price. |
+| 6. [Keyframes, MDN](https://developer.mozilla.org/en-US/docs/Web/API/Element/animate) | Defined visual states bound the animation. | New metrics | Reveal a completed result with a small shift and a fade. |
+| 7. [Cancellation, MDN](https://developer.mozilla.org/en-US/docs/Web/API/Animation/cancel) | A running animation can be stopped and its effects cleared. | Rapid switches | Start a reversal from the visible position. |
+| 8. [Reduced motion, MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) | The device signals that the user wants less movement. | Accessibility | Show the target state directly and stop ongoing movement. |
 
 ## Lessons from nearby fields
 
-**Sports graphics** uses interpolation to let viewers follow a competitor. Here, keep row order constant because rank changes would make the financial comparison harder.
+**Broadcast graphics** uses stagger and easing to direct attention. Here the reader sets the pace, so the sequence must be interruptible.
 
-**Interface design** uses layout animation and cancellation to keep an object under visual control. A valuation has numerical bounds, so avoid the bounce common in playful controls.
-
-**Accessibility engineering** supplies reduced motion and keyboard alternatives to hover. A highlighted bar alone cannot convey two precise euro values. Keep both in text and leave the market date in view.
+**Measurement instruments** use a stable scale for comparing positions. Interpolation helps follow the needle, but the prices in the text must always be real scenario outputs. A pointer preview must leave the workbook unchanged.
 
 ## Risks and verification
 
-Follow the market marker on both axes. Text wrapping above the chart can move it even with a fixed price scale. Watch for tooltips obscuring another row, interrupted transitions, and changes to Plotly's SVG structure after upgrades. Idle animation costs battery and could suggest a quote feed.
+Keep values readable with scripts disabled, test rapid reversals, avoid moving the benchmark as text wraps, and check the view on narrow phones. Watch for battery use, colour contrast and keyboard focus. A page at rest should not poll for animation work.
 
-Run `.venv/bin/python scripts/desk_motion.py` from the repository root. Set `DESK_RECORD=1` for a Chromium clip. The check samples visible geometry on animation frames, verifies the final range after a reversal, and exercises the row selector. Counts describe distinct positions in this run and do not measure display refresh rate.
+Run `python scripts/desk_motion.py` for fixture-based geometry checks and `python scripts/check_hosted_desk.py` against the deployed version. Frame positions measure visible changes, not refresh rate.
 
 ## Rewritten brief
 
-Make the Ferrari comparison easy to follow through a Streamlit redraw. Interpolate ranges and median ticks on a fixed scale with brief ease-out motion. Keep the dated quote stationary. Allow immediate reversal, offer one comparison readout for pointer, touch and keyboard, and honor reduced motion. Verify the movement in Chromium and WebKit and leave the desk still while the reader studies it.
+Give the first visit a short sequence that leads the eye to the peer-implied price. Show both peer scenarios on a common scale, preview the alternative on hover or focus and commit it on selection. Keep the market reference and the source date stable. Bring results into view once, respect reduced motion and leave the screen still for reading.

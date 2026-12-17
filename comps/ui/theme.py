@@ -522,6 +522,16 @@ table.bank tr.after td,table.bank tr.after th{color:var(--c-muted)}
   content:"";position:absolute;inset:0 0 auto;pointer-events:none;height:1px;
   background:var(--c-accent-line);transform:translateY(var(--guide-y));opacity:.6;
   transition:transform 150ms var(--c-ease)}
+/* Let the price carry the accent. Excel stays in the same place in both scenarios. */
+.stApp .st-key-searchbox button[data-testid=stBaseButton-primary]{
+  background:var(--c-text);border-color:var(--c-text);color:var(--c-ink)}
+.stApp .st-key-searchbox button[data-testid=stBaseButton-primary]:hover{
+  background:var(--c-accent-hover);border-color:var(--c-accent-hover)}
+.stApp .st-key-ferrari [data-testid=stDownloadButton] button{
+  background:transparent;border-color:var(--c-accent-line);color:var(--c-accent-text)}
+.stApp .st-key-ferrari [data-testid=stDownloadButton] button p{color:inherit}
+.stApp .st-key-ferrari [data-testid=stDownloadButton] button:hover{
+  background:var(--c-accent);color:var(--c-ink)}
 /* The unchanging scale survives a Streamlit fragment update. Only the range moves. */
 .price-scale{position:relative;overflow:clip;height:44px;color:var(--c-muted);font-size:13px;
   --start:var(--auto-start);--span:var(--auto-span);--mid:var(--auto-mid);--other:var(--lux-mid)}

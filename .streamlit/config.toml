@@ -7,15 +7,15 @@ gatherUsageStats = false
 # itself paints. tests/test_theme.py checks that they are the same values.
 [theme]
 base = "dark"
-primaryColor = "#D6B77D"
-backgroundColor = "#0B111A"
-secondaryBackgroundColor = "#131D29"
+primaryColor = "#DDBE90"
+backgroundColor = "#101215"
+secondaryBackgroundColor = "#191D22"
 textColor = "#F2F1EC"
-linkColor = "#EACF9F"
-borderColor = "#2C3949"
-dataframeBorderColor = "#2C3949"
-dataframeHeaderBackgroundColor = "#192534"
-codeBackgroundColor = "#192534"
+linkColor = "#F1D4AA"
+borderColor = "#353C44"
+dataframeBorderColor = "#353C44"
+dataframeHeaderBackgroundColor = "#21262D"
+codeBackgroundColor = "#21262D"
 baseRadius = "8px"
 buttonRadius = "8px"
 showWidgetBorder = true

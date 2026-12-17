@@ -126,6 +126,7 @@ USED_PAIRS = [
     ("POSITIVE", "BG"), ("POSITIVE", "SURFACE"), ("POSITIVE", "SURFACE_2"),
     ("NEGATIVE", "BG"), ("NEGATIVE", "SURFACE"), ("NEGATIVE", "SURFACE_2"),
     ("AMBER", "BG"), ("AMBER", "SURFACE"), ("AMBER", "SURFACE_2"),
+    ("INK", "TEXT"),                       # ivory search action
     ("INK", "ACCENT"),                      # primary button text and the active step number
 ]
 
