@@ -127,7 +127,7 @@ _CSS = r"""
 .quote{font-size:15px;color:var(--c-muted);font-variant-numeric:tabular-nums}
 .quote strong{display:block;color:var(--c-accent-text);font-size:clamp(36px,4vw,54px);line-height:1.2;letter-spacing:-.04em}
 
-.price-line{display:flex;align-items:center;gap:14px;margin:3px 0 6px}
+.price-line{display:flex;align-items:center;gap:12px;margin:4px 0}
 .quote .change{font-size:14px;color:var(--c-text);font-weight:500;white-space:nowrap}
 .peer-story{max-width:44ch;font-size:15px;line-height:1.55;min-height:3.1em}
 .st-key-ferrari .barlayer path{transform-box:fill-box;transform-origin:left center;
@@ -139,7 +139,7 @@ _CSS = r"""
 .compare select{background:var(--c-bg);border:none;color:var(--c-text);font:inherit;cursor:pointer;min-height:32px}
 .compare .pair{display:none;gap:16px;color:var(--c-muted)}
 .compare .pair.active,.compare:not(:has(.active)) .pair:first-of-type{display:flex}
-.compare b{margin-left:3px;color:var(--c-text);font-weight:550}
+.compare b{margin-left:4px;color:var(--c-text);font-weight:550}
 .compare.auto span:first-child b,.compare.curated span:nth-child(2) b{color:var(--c-accent-text)}
 @media(max-width:640px){.compare{font-size:15px}.compare select,.compare .pair{width:100%;justify-content:space-between}}
 .st-key-ferrari [role=radiogroup]{position:relative;display:grid;grid-template-columns:1fr 1fr;
@@ -479,15 +479,17 @@ table.bank tr.after td,table.bank tr.after th{color:var(--c-muted)}
 .venue-label{color:var(--c-muted)}
 .st-key-venues button p{color:var(--c-accent-text)}
 .st-key-venues button:hover p{text-decoration:underline;text-underline-offset:4px}
-.st-key-ferrari{padding:24px 0 16px}
+.st-key-ferrari{padding:16px 0;margin-top:-12px}
+.st-key-ferrari [data-testid=stColumn] [data-testid=stVerticalBlock]{gap:12px}
+.st-key-ferrari [data-testid=stColumn] [data-testid=stDownloadButton] button{width:100%}
 .st-key-ferrari .source-date span{border-inline:1px solid var(--c-border-strong);padding-inline:8px;margin-inline:4px}
 .st-key-ferrari [role=radiogroup]{width:100%;border-radius:var(--c-r-sm)}
 .st-key-ferrari .marque{font-size:clamp(44px,5vw,68px)}
 .marque small{vertical-align:middle;letter-spacing:0}
 .quote strong{font-size:clamp(44px,4vw,60px);font-weight:500;line-height:1.12}
 .ledger,.ledger dt,.ledger dd{margin:0}
-.ledger{margin-top:12px}
-.ledger>div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--c-border);padding:8px 0}
+.quote .ledger{padding:0;margin:8px 0 0}
+.ledger>div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--c-border);padding:4px 0}
 .ledger dd{color:var(--c-text);font-weight:500}
 .range-title{display:flex;align-items:baseline;justify-content:space-between;font-size:20px;font-weight:500}
 .range-title span{font-size:14px;font-weight:400;color:var(--c-muted)}
@@ -509,10 +511,9 @@ table.bank tr.after td,table.bank tr.after th{color:var(--c-muted)}
 }
 @media(max-width:640px){
  .st-key-ferrari{padding-top:12px}
+ .st-key-ferrari [data-testid=stColumn] [data-testid=stVerticalBlock]{gap:8px}
  .st-key-ferrari .marque{font-size:40px}
  .st-key-ferrari .range-title{font-size:17px}
- .ledger{margin-top:8px}
- .ledger>div{padding:4px 0}
  .st-key-ferrari .peer-story{line-height:1.4}
  .st-key-ferrari .compare .pair span{display:grid;gap:4px}
 }

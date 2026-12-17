@@ -18,7 +18,7 @@ def check(page, engine, width, folder):
     assert frame, "Ferrari demo missing from the public site"
     expect(frame.locator(".st-key-venues")).to_be_visible()
     marker = frame.locator(".st-key-ferrari .shapelayer path").first
-    marker.wait_for()
+    marker.wait_for(state="attached")
     page.wait_for_timeout(700)
     original = marker.bounding_box()
     select = frame.locator(".compare select")

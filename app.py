@@ -371,7 +371,7 @@ def demo():
                 "Hermès, LVMH and Porsche lift the blend. Ferrari still trades above the luxury range."
             ) + '</div>')
             st.download_button("Download demo Excel", desk.demo_book(mode), f"Ferrari_{mode}_{day}.xlsx",
-                               type="primary", on_click="ignore", icon=":material/download:")
+                               type="primary", width="stretch", on_click="ignore", icon=":material/download:")
         with plot:
             st.html('<div class="range-title">Valuation by multiple<span>EUR per share</span></div>')
             st.plotly_chart(desk.field(mode), key="demo_chart", config=desk.charts.PLOTLY_CONFIG, theme=None)
