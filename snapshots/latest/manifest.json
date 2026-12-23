@@ -1,63 +1,63 @@
 {
-  "refreshed_at": "2026-12-22T23:28:59+00:00",
-  "date": "2026-12-22",
+  "refreshed_at": "2026-12-23T23:23:25+00:00",
+  "date": "2026-12-23",
   "currency": "USD",
   "peers": 10,
   "tickers": {
     "ULVR.L": {
       "status": "ok",
       "file": "ULVR.L_comps.xlsx",
-      "as_of": "2026-12-22",
+      "as_of": "2026-12-23",
       "attempts": 1,
       "error": null
     },
     "RACE.MI": {
       "status": "ok",
       "file": "RACE.MI_comps.xlsx",
-      "as_of": "2026-12-22",
+      "as_of": "2026-12-23",
       "attempts": 1,
       "error": null
     },
     "AAPL": {
       "status": "ok",
       "file": "AAPL_comps.xlsx",
-      "as_of": "2026-12-22",
+      "as_of": "2026-12-23",
       "attempts": 1,
       "error": null
     },
     "NESN.SW": {
       "status": "ok",
       "file": "NESN.SW_comps.xlsx",
-      "as_of": "2026-12-22",
+      "as_of": "2026-12-23",
       "attempts": 1,
       "error": null
     },
     "MSFT": {
       "status": "ok",
       "file": "MSFT_comps.xlsx",
-      "as_of": "2026-12-22",
+      "as_of": "2026-12-23",
       "attempts": 1,
       "error": null
     },
     "7203.T": {
       "status": "ok",
       "file": "7203.T_comps.xlsx",
-      "as_of": "2026-12-22",
+      "as_of": "2026-12-23",
       "attempts": 1,
       "error": null
     },
     "ASML.AS": {
-      "status": "stale",
+      "status": "ok",
       "file": "ASML.AS_comps.xlsx",
-      "as_of": "2026-12-18",
-      "attempts": 2,
-      "error": "error: ASML.AS: could not download data from Yahoo Finance (YFRateLimitError: Too Many Requests. Rate limited. Try after a while.)"
+      "as_of": "2026-12-23",
+      "attempts": 1,
+      "error": null
     },
     "MC.PA": {
       "status": "ok",
       "file": "MC.PA_comps.xlsx",
-      "as_of": "2026-12-22",
-      "attempts": 2,
+      "as_of": "2026-12-23",
+      "attempts": 1,
       "error": null
     }
   }
