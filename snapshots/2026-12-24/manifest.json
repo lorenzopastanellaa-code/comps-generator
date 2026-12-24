@@ -1,0 +1,64 @@
+{
+  "refreshed_at": "2026-12-24T23:10:47+00:00",
+  "date": "2026-12-24",
+  "currency": "USD",
+  "peers": 10,
+  "tickers": {
+    "ULVR.L": {
+      "status": "ok",
+      "file": "ULVR.L_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": null
+    },
+    "RACE.MI": {
+      "status": "ok",
+      "file": "RACE.MI_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": null
+    },
+    "AAPL": {
+      "status": "ok",
+      "file": "AAPL_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": null
+    },
+    "NESN.SW": {
+      "status": "ok",
+      "file": "NESN.SW_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": null
+    },
+    "MSFT": {
+      "status": "ok",
+      "file": "MSFT_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": null
+    },
+    "7203.T": {
+      "status": "ok",
+      "file": "7203.T_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": null
+    },
+    "ASML.AS": {
+      "status": "ok",
+      "file": "ASML.AS_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": null
+    },
+    "MC.PA": {
+      "status": "ok",
+      "file": "MC.PA_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": null
+    }
+  }
+}
