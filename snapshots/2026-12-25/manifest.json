@@ -1,0 +1,64 @@
+{
+  "refreshed_at": "2026-12-25T23:07:35+00:00",
+  "date": "2026-12-25",
+  "currency": "USD",
+  "peers": 10,
+  "tickers": {
+    "ULVR.L": {
+      "status": "ok",
+      "file": "ULVR.L_comps.xlsx",
+      "as_of": "2026-12-25",
+      "attempts": 1,
+      "error": null
+    },
+    "RACE.MI": {
+      "status": "ok",
+      "file": "RACE.MI_comps.xlsx",
+      "as_of": "2026-12-25",
+      "attempts": 1,
+      "error": null
+    },
+    "AAPL": {
+      "status": "stale",
+      "file": "AAPL_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": "error: AAPL: Yahoo Finance unavailable (HTTP 401 Invalid Crumb). Try again later."
+    },
+    "NESN.SW": {
+      "status": "stale",
+      "file": "NESN.SW_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": "error: NESN.SW: could not download data from Yahoo Finance (HTTP 401 Invalid Crumb)"
+    },
+    "MSFT": {
+      "status": "stale",
+      "file": "MSFT_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": "error: MSFT: Yahoo Finance unavailable (HTTP 401 Invalid Crumb). Try again later."
+    },
+    "7203.T": {
+      "status": "stale",
+      "file": "7203.T_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": "error: 7203.T: could not download data from Yahoo Finance (HTTP 401 Invalid Crumb)"
+    },
+    "ASML.AS": {
+      "status": "stale",
+      "file": "ASML.AS_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": "error: ASML.AS: Yahoo Finance unavailable (HTTP 401 Invalid Crumb). Try again later."
+    },
+    "MC.PA": {
+      "status": "stale",
+      "file": "MC.PA_comps.xlsx",
+      "as_of": "2026-12-24",
+      "attempts": 1,
+      "error": "error: MC.PA: could not download data from Yahoo Finance (HTTP 401 Invalid Crumb)"
+    }
+  }
+}
